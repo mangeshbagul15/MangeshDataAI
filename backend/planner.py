@@ -102,12 +102,17 @@ def _try_llm_plan(topic: str, target_duration: int, prewritten: str) -> dict[str
 
     brands_avail = list(load_logo_catalog().keys())
     prompt = f"""You are a Visual Director for 9:16 vertical Claymorphism tech reels in Hinglish.
+Current year: 2026 (NEVER say 2024 or 2025!).
 Topic: {topic}
 Pre-written script (if provided, keep narration faithful): {prewritten or "None"}
 Target duration: {target_duration} seconds.
 Available brand keys: {brands_avail}
 Available engines (52): viral_hook, cta_outro, vertical_stack, fork_join, s_curve, fan_out, swimlane, horizontal_pan, sql_table_sim, code_sql, code_python, data_table, json_tree, diff_compare, terminal_error, metric_duel, portal_walkthrough, sequence, er_schema, dag_graph, state_machine, query_plan, cluster_shards, medallion_stack, recon_gate, lineage_map, vpc_network, agent_loop, cache_miss, kafka_partitions, scd_type2, window_func, btree_index, dns_lookup, rag_pipeline, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, zero_downtime_deploy, mcp_architecture, vector_search, saga_pattern, multi_agent_crew, rate_limiter, cdc_log, checklist_rules, flowchart, git_flow, timeline_race, load_balancer.
 Use a 4-beat scroll-stopper arc: (1) viral_hook (MUST stop scrolling in 1.5s!) -> (2) Architecture/Mechanism -> (3) Proof/Code/Fix -> (4) Result/CTA.
+STRICT QUALITY RULES:
+- In viral_hook: ONLY use VS mode (left_brand/right_brand) if BOTH brands exist verbatim in Available brand keys above. For concepts like GDPR/DPDP/Security, use Shock mode (kicker, hero, headline, cta) instead!
+- Factuality: For Security/Compliance topics, NEVER claim fake speedups like "masking makes queries 10x faster". Use recon_gate, kpi_quad, checklist_rules, or cta_outro for Beat 4 instead of metric_duel.
+- Only use metric_duel when comparing real speed/cost/throughput numbers, and make left_pct/right_pct visually proportional to the actual values.
 
 Return ONLY valid JSON with this exact shape. NEVER leave "data" empty — populate realistic, topic-specific values matching the engine schema!
 {{
