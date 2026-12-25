@@ -1855,8 +1855,8 @@
             ${left.map((n) => clayNodeBadge(n, p < 0.45, p >= 0.45, 50, "#38BDF8")).join("")}
           </div>
           <div style="text-align:center;">
-            <div style="font-size:14px;font-weight:900;color:#5CE6BC;margin-bottom:6px;">${esc(data.tunnel_label || "🔒 mTLS TUNNEL")}</div>
-            ${flowPacketSVG(p, "#5CE6BC", "AES")}
+            <div style="font-size:17px;font-weight:900;color:#5CE6BC;margin-bottom:10px;letter-spacing:0.6px;">${esc(data.tunnel_label || "🔒 mTLS TUNNEL")}</div>
+            ${flowPacketSVG(p, "#5CE6BC", data.packet_label || "SYNC")}
           </div>
           <div class="clay-card" style="padding:18px;background:rgba(15,23,42,0.85);border:2px dashed #5CE6BC;display:flex;flex-direction:column;gap:14px;">
             <div style="text-align:center;font-weight:900;color:#6EE7B7;font-size:15px;">${esc(data.right_title || "CLOUD ISLAND")}</div>

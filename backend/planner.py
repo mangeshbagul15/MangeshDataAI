@@ -694,13 +694,18 @@ def _build_local_plan(
             "subtitle": "Transactional vs Analytical DB",
             "beats": [
                 {
-                    "id": "b1", "label": "01. VS Hook", "engine": "metric_duel", "duration": b1,
+                    "id": "b1", "label": "01. OLTP vs OLAP Split", "engine": "clay_diamond_split", "duration": b1,
                     "spoken_text": "OLTP aur OLAP mein asli farak kya hai? Ek fast daily app transactions chalata hai, doosra crore rows pe deep analytics!",
-                    "highlight_word": "OLTP aur OLAP", "visual_goal": "OLTP vs OLAP balanced head-to-head duel",
+                    "highlight_word": "OLTP aur OLAP", "visual_goal": "Animated 3D clay diamond split comparing OLTP vs OLAP",
                     "data": {
-                        "headline": "OLTP vs OLAP",
-                        "left_label": "OLTP (App DB)", "left_val": "Row-Based", "left_sub": "1ms Writes", "left_pct": 72,
-                        "right_label": "OLAP (DWH)", "right_val": "Columnar", "right_sub": "TB Scans", "right_pct": 72,
+                        "title": "OLTP vs OLAP — Where Requests Go",
+                        "source": {"name": "App / BI Query", "brand": "clay_api_gateway", "sub": "Incoming"},
+                        "nodes": [
+                            {"name": "OLTP (App DB)", "brand": "clay_upi", "sub": "1ms Writes"},
+                            {"name": "CDC / ETL", "brand": "clay_data_pipeline", "sub": "Live Sync"},
+                            {"name": "OLAP (DWH)", "brand": "clay_data_warehouse", "sub": "TB Scans"},
+                        ],
+                        "sink": {"name": "Business Value", "brand": "clay_dashboard", "sub": "Live + BI ✓"},
                     },
                 },
                 {
@@ -1723,7 +1728,7 @@ def _build_local_plan(
             "subtitle": "100GB Full Scan → 2GB Query",
             "beats": [
                 {
-                    "id": "b1", "label": "01. Cost Trap Hook", "engine": "metric_duel", "duration": b1,
+                    "id": "b1", "label": "01. Cost Trap Hook", "engine": "tradeoff_slider", "duration": b1,
                     "spoken_text": "Aapki ek chhoti SQL query 500 rupaye ka bill kyun bana rahi hai?",
                     "highlight_word": "500 rupaye",
                     "visual_goal": "Show high query bill alert",
@@ -2331,6 +2336,7 @@ def create_project_plan(
         "palette": chosen_palette,
         "flow_layout": chosen_flow,
         "duration_mode": duration_mode,
+        "manual_target_sec": int(manual_duration) if duration_mode == "manual" else 0,
         "target_duration": round(cursor, 2),
         "voice": voice,
         "speed": float(speed),

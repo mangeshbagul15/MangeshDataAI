@@ -750,6 +750,7 @@ with col_right:
             proj["voice"] = voice
             proj["speed"] = float(speed)
             proj["duration_mode"] = dur_mode
+            proj["manual_target_sec"] = int(manual_dur) if dur_mode == "manual" else 0
             # Live-rescale beat timings whenever Voice Speed changes (keeps Stage & Timeline synced!)
             if abs(prev_spd - float(speed)) > 1e-4 and proj.get("beats"):
                 _cur = 0.0

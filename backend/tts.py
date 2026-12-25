@@ -632,6 +632,17 @@ def generate_expressive_beats_tts(
     if not beats or shutil.which("ffmpeg") is None:
         return generate_tts(project.get("full_script", ""), out_mp3, voice=voice, speed=speed)
 
+    # Smart Manual Duration Mode pacing: gently adjust effective_speed so real audio lands near target_sec
+    effective_speed = float(speed)
+    if project.get("duration_mode") == "manual":
+        target_sec = float(project.get("manual_target_sec") or 0)
+        total_words = sum(len((b.get("spoken_text") or "").split()) for b in beats)
+        if target_sec >= 15 and total_words >= 8:
+            est_at_1x = total_words / 2.55 + len(beats) * pause_sec
+            ratio = est_at_1x / max(target_sec, 10.0)
+            # Clamp inside natural human-sounding bounds (0.82x .. 1.32x)
+            effective_speed = max(0.82, min(1.32, ratio))
+
     out_mp3.parent.mkdir(parents=True, exist_ok=True)
     tmp_dir = out_mp3.parent / "_tts_beats"
     tmp_dir.mkdir(parents=True, exist_ok=True)
@@ -659,7 +670,7 @@ def generate_expressive_beats_tts(
                 results.append((b"", [], ""))
                 continue
             norm_text = _normalize_for_speech(raw_text, voice=voice)
-            rate, pitch = _beat_prosody(idx, len(beats), b, speed)
+            rate, pitch = _beat_prosody(idx, len(beats), b, effective_speed)
             audio_b = b""
             timings: list[dict[str, Any]] = []
             for v in (voice, "hi-IN-SwaraNeural", "en-IN-PrabhatNeural"):
