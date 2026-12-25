@@ -762,6 +762,7 @@ with col_right:
                                 "meta": str(OUTPUTS_DIR / f"{proj['id']}_meta.json"),
                                 "res": res_key.upper(),
                             }
+                            st.session_state["stage_view_mode"] = "🎬 Rendered MP4"
                             st.success(f"✓ Ready: {mp4.name}")
                         except Exception as e:
                             st.error(f"Render error: {e}")
@@ -847,7 +848,7 @@ with col_right:
                     st.session_state["chat_suggestions"] = res["suggestions"][:4]
                 st.rerun()
 
-# CENTER COLUMN: Live 9:16 Stage Phone Frame + Scrubber
+# CENTER COLUMN: Live 9:16 Stage Phone Frame + Scrubber / Rendered MP4 Player
 with col_mid:
     with st.container(border=True):
         st.markdown(
@@ -855,25 +856,41 @@ with col_mid:
             f'<span class="panel-badge-lav">{proj.get("palette")}</span></div>',
             unsafe_allow_html=True,
         )
-        total_dur = float(proj.get("target_duration", 24.0))
-        t_val = st.slider(
-            "Scrub Frame",
-            0.0,
-            max(total_dur, 1.0),
-            min(1.0, total_dur),
-            0.2,
-            label_visibility="collapsed",
-        )
-        components.html(build_stage_html(proj, t_val), height=514)
-        frame_no = int(round(t_val * 30))
-        st.markdown(
-            f'<div class="scrubber-bar">'
-            f'<span class="play-dot">▶</span>'
-            f'<span>{fmt_mmss(t_val)} / {fmt_mmss(total_dur)}</span>'
-            f'<span class="seek-code">seekToFrame({frame_no})</span>'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
+        last_exp = st.session_state.get("last_export") or {}
+        mp4_preview = Path(last_exp["mp4"]) if last_exp.get("mp4") else None
+        has_mp4 = bool(mp4_preview and mp4_preview.exists())
+        view_mode = "Live Stage Scrub"
+        if has_mp4:
+            view_mode = st.radio(
+                "Stage Mode",
+                ["🎬 Rendered MP4", "📱 Live Stage Scrub"],
+                horizontal=True,
+                label_visibility="collapsed",
+                key="stage_view_mode",
+            )
+        if has_mp4 and view_mode == "🎬 Rendered MP4":
+            st.video(str(mp4_preview))
+            st.caption(f"✓ Playing rendered video: `{mp4_preview.name}` ({last_exp.get('res', 'MP4')})")
+        else:
+            total_dur = float(proj.get("target_duration", 24.0))
+            t_val = st.slider(
+                "Scrub Frame",
+                0.0,
+                max(total_dur, 1.0),
+                min(1.0, total_dur),
+                0.2,
+                label_visibility="collapsed",
+            )
+            components.html(build_stage_html(proj, t_val), height=514)
+            frame_no = int(round(t_val * 30))
+            st.markdown(
+                f'<div class="scrubber-bar">'
+                f'<span class="play-dot">▶</span>'
+                f'<span>{fmt_mmss(t_val)} / {fmt_mmss(total_dur)}</span>'
+                f'<span class="seek-code">seekToFrame({frame_no})</span>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
 
 # --- Bottom Multi-Track Beat Timeline & Editor ---
 with st.container(border=True):
