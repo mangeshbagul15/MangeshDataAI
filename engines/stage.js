@@ -3036,6 +3036,7 @@
 
     const canvas = document.getElementById("canvas");
     switch (effectiveEngine) {
+      case "vertical_stack": canvas.innerHTML = renderVerticalStack(d, p); break;
       case "fork_join": canvas.innerHTML = renderForkJoin(d, p); break;
       case "s_curve": canvas.innerHTML = renderSCurve(d, p); break;
       case "sql_table_sim": canvas.innerHTML = renderSqlTableSim(d, p); break;

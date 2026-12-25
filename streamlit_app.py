@@ -659,6 +659,7 @@ with col_right:
             # Build / Refresh Project Plan
             force_replan = st.session_state.pop("force_replan", False)
             if gen_local or gen_ai or force_replan or "project" not in st.session_state:
+                st.session_state.pop("last_export", None)
                 with st.spinner("Directing storyboard..."):
                     st.session_state["project"] = create_project_plan(
                         topic=topic.strip() or "Modern Data Pipeline",
@@ -675,6 +676,8 @@ with col_right:
 
             proj = st.session_state["project"]
             proj["karaoke_style"] = k_style
+            proj["voice"] = voice
+            proj["speed"] = float(speed)
 
             x1, x2 = st.columns(2)
             with x1:
@@ -727,11 +730,15 @@ with col_right:
                             pdir = PROJECTS_DIR / proj["id"]
                             pdir.mkdir(parents=True, exist_ok=True)
                             audio_mp3 = pdir / "audio.mp3"
-                            if not audio_mp3.exists() and proj.get("full_script"):
+                            sig_file = pdir / "audio_sig.txt"
+                            cur_sig = f"{voice}|{speed}|{proj.get('full_script', '').strip()}"
+                            stale_audio = (not sig_file.exists()) or (sig_file.read_text(encoding="utf-8", errors="ignore") != cur_sig)
+                            if (not audio_mp3.exists() or stale_audio) and proj.get("full_script"):
                                 tts_res = generate_tts(proj["full_script"], audio_mp3, voice=voice, speed=speed)
                                 proj["words"] = tts_res["words"]
                                 proj["target_duration"] = tts_res["duration"]
                                 align_beats_to_words(proj)
+                                sig_file.write_text(cur_sig, encoding="utf-8")
                             save_json(pdir / "project.json", proj)
 
                             mp4 = render_project_mp4(proj, fps=fps, resolution=res_key)
@@ -770,7 +777,11 @@ with col_right:
             ch1, ch2 = st.columns([2.2, 1.0])
             ch1.markdown('<span class="panel-title">💬 AI Director (Live Edit)</span>', unsafe_allow_html=True)
             if ch2.button("↩ Undo", use_container_width=True, disabled=not bool(st.session_state["undo_stack"])):
-                st.session_state["project"] = st.session_state["undo_stack"].pop()
+                prev_proj = st.session_state["undo_stack"].pop()
+                st.session_state["project"] = prev_proj
+                if prev_proj.get("karaoke_style"):
+                    st.session_state["karaoke_style"] = prev_proj["karaoke_style"]
+                st.session_state.pop("last_export", None)
                 st.session_state["chat_history"].append({"role": "assistant", "content": "↩ आधीच्या storyboard version वर परत आलो."})
                 st.rerun()
 
@@ -884,7 +895,7 @@ with st.container(border=True):
             ec1, ec2 = st.columns([1.8, 1.0])
             b["spoken_text"] = ec1.text_input("Narration", value=b.get("spoken_text", ""), key=f"spk_{proj['id']}_{i}")
             eng_idx = ALL_ENGINES.index(b["engine"]) if b.get("engine") in ALL_ENGINES else 0
-            b["engine"] = ec2.selectbox("Engine (1,462)", ALL_ENGINES, index=eng_idx, key=f"eng_{proj['id']}_{i}")
+            b["engine"] = ec2.selectbox(f"Engine ({len(ALL_ENGINES):,})", ALL_ENGINES, index=eng_idx, key=f"eng_{proj['id']}_{i}")
 
     proj["full_script"] = " ".join(b.get("spoken_text", "") for b in proj.get("beats", []))
     st.download_button(
