@@ -170,10 +170,10 @@
       </div>`;
   }
 
-  /* ---- ENGINE: S-CURVE (ZIG-ZAG) ---- */
+  /* ---- ENGINE: S-CURVE (ZIG-ZAG PROGRESSIVE) ---- */
   function renderSCurve(data, p) {
     const nodes = (data.nodes || []).slice(0, 4);
-    const active = Math.min(nodes.length - 1, data.active_step ?? Math.floor(p * nodes.length));
+    const active = Math.min(nodes.length - 1, Math.floor(p * nodes.length * 0.999));
     const coords = [
       { left: 10, top: 40 },
       { left: 460, top: 315 },
@@ -183,8 +183,8 @@
     const cards = nodes.map((n, i) => {
       const cls = i === active ? "clay-gold" : (i < active ? "clay-mint" : "clay-dim");
       return `
-        <div class="clay-card ${cls}" style="position:absolute;left:${coords[i].left}px;top:${coords[i].top}px;width:490px;padding:28px 30px;display:flex;align-items:center;gap:20px;">
-          ${logoTile(n.brand, 82)}
+        <div class="clay-card ${cls}" style="position:absolute;left:${coords[i].left}px;top:${coords[i].top}px;width:490px;padding:28px 30px;display:flex;align-items:center;gap:20px;${popStyle(p, i * 0.08, 0.25)}">
+          ${logoTile(resolveBrand(n), 82)}
           <div>
             <div style="font-size:18px;font-weight:900;opacity:0.68;">0${i + 1} • ${i === active ? "ACTIVE" : (i < active ? "DONE" : "NEXT")}</div>
             <div style="font-size:31px;font-weight:900;">${esc(n.title)}</div>
@@ -491,34 +491,36 @@
     return `<div style="display:flex;flex-direction:column;align-items:center;gap:12px;">${items}</div>`;
   }
 
-  /* ---- ENGINE: CLUSTER SHARDS / DATA SKEW ---- */
-  function renderClusterShards(data) {
+  /* ---- ENGINE: CLUSTER SHARDS / DATA SKEW (ANIMATED BARS) ---- */
+  function renderClusterShards(data, p) {
+    const grow = easeOutCubic(p / 0.55);
     const workers = data.workers || [
       { name: "Worker 1", load: 22, status: "ok" },
       { name: "Worker 2", load: 96, status: "skew" },
       { name: "Worker 3", load: 18, status: "ok" },
       { name: "Worker 4", load: 20, status: "ok" },
     ];
-    const rows = workers.map((w) => {
+    const rows = workers.map((w, i) => {
       const isSkew = w.status === "skew" || w.load > 75;
       const barBg = isSkew ? "linear-gradient(90deg,#FF7A66,#E03B28)" : "linear-gradient(90deg,#5CE6BC,#24A982)";
+      const curLoad = Math.round(w.load * grow);
       return `
-        <div class="clay-card clay-white" style="width:880px;padding:26px 32px;display:flex;flex-direction:column;gap:14px;">
+        <div class="clay-card clay-white" style="width:880px;padding:26px 32px;display:flex;flex-direction:column;gap:14px;${popStyle(p, i * 0.08, 0.25)}">
           <div style="display:flex;justify-content:space-between;font-size:28px;font-weight:900;">
             <span>${esc(w.name)}</span>
-            <span style="color:${isSkew ? "#D63826" : "#168F68"};">${w.load}% ${isSkew ? "🔥 SKEW!" : "✓"}</span>
+            <span style="color:${isSkew ? "#D63826" : "#168F68"};">${curLoad}% ${isSkew ? "🔥 SKEW!" : "✓"}</span>
           </div>
           <div style="height:34px;border-radius:999px;background:#E2E8EE;overflow:hidden;box-shadow:inset 2px 3px 6px rgba(0,0,0,0.16);">
-            <div style="width:${w.load}%;height:100%;border-radius:999px;background:${barBg};"></div>
+            <div style="width:${curLoad}%;height:100%;border-radius:999px;background:${barBg};"></div>
           </div>
         </div>`;
     }).join("");
     return `<div style="display:flex;flex-direction:column;gap:24px;">${rows}</div>`;
   }
 
-  /* ---- ENGINE: MEDALLION STACK (BRONZE / SILVER / GOLD) ---- */
-  function renderMedallionStack(data) {
-    const active = data.active_layer ?? 2;
+  /* ---- ENGINE: MEDALLION STACK (PROGRESSIVE BRONZE -> SILVER -> GOLD) ---- */
+  function renderMedallionStack(data, p) {
+    const active = Math.min(2, Math.floor(p * 3 * 0.999));
     const layers = [
       { title: "🥇 GOLD LAYER", sub: "BI-Ready Aggregates & KPIs", bg: "linear-gradient(145deg,#FFE472,#F5B824)", fg: "#241D06" },
       { title: "🥈 SILVER LAYER", sub: "Cleaned, Typed & Deduped", bg: "linear-gradient(145deg,#FFFFFF,#DCE4EE)", fg: "#1E2638" },
@@ -530,7 +532,7 @@
           const isAct = (2 - idx) === active;
           const sc = isAct ? "transform:scale(1.06);box-shadow:0 0 56px rgba(255,216,77,0.55),0 26px 50px rgba(0,0,0,0.42);" : "opacity:0.84;";
           return `
-            <div class="clay-card" style="padding:44px 46px;background:${l.bg};color:${l.fg};${sc}display:flex;justify-content:space-between;align-items:center;">
+            <div class="clay-card" style="padding:44px 46px;background:${l.bg};color:${l.fg};${sc}display:flex;justify-content:space-between;align-items:center;${popStyle(p, (2 - idx) * 0.08, 0.25)}">
               <div>
                 <div style="font-size:40px;font-weight:900;">${l.title}</div>
                 <div style="font-size:25px;font-weight:700;opacity:0.82;margin-top:8px;">${l.sub}</div>

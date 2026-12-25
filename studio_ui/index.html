@@ -210,9 +210,16 @@
         </div>
         <audio id="ttsAudio" controls class="w-full h-8 hidden"></audio>
 
-        <button onclick="renderMP4()" class="tap btn-mint w-full py-3 rounded-2xl text-xs font-black tracking-wide">
-          🎬 Render & Export 1080×1920 MP4
-        </button>
+        <div class="flex gap-2 items-center">
+          <select id="fpsSelect" class="d-inset px-2.5 py-2.5 text-xs font-extrabold text-[#FFD84D] bg-[#1F1C28] rounded-2xl focus:outline-none">
+            <option value="10">10 FPS</option>
+            <option value="15" selected>15 FPS</option>
+            <option value="30">30 FPS</option>
+          </select>
+          <button onclick="renderMP4()" class="tap btn-mint flex-1 py-3 rounded-2xl text-xs font-black tracking-wide">
+            🎬 Render & Export MP4
+          </button>
+        </div>
       </section>
     </div>
 
@@ -345,7 +352,7 @@
       document.getElementById("scrubber").max = currentProject.target_duration;
       renderTimeline();
       await pushProjectToStage();
-      setStatus(`Plan Ready (${currentProject.flow_layout} • ${currentProject.target_duration}s)`, "#56E0B5");
+      setStatus(`Plan Ready (${currentProject.source} • ${currentProject.target_duration}s)`, "#56E0B5");
     }
 
     function renderTimeline() {
@@ -545,11 +552,12 @@
 
     async function renderMP4() {
       if (!currentProject) await generatePlan(false);
-      setStatus("Rendering 1080×1920 MP4 (Playwright + FFmpeg)...", "#FFD84D");
+      const fps = Number(document.getElementById("fpsSelect").value) || 15;
+      setStatus(`Rendering 1080×1920 MP4 @ ${fps}fps...`, "#FFD84D");
       const res = await fetch("/api/render", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ project: currentProject, fps: 15 }),
+        body: JSON.stringify({ project: currentProject, fps }),
       });
       const data = await res.json();
       if (!res.ok) {
