@@ -592,24 +592,24 @@
 
   /* ---- ENGINE: MEDALLION STACK (PROGRESSIVE BRONZE -> SILVER -> GOLD) ---- */
   function renderMedallionStack(data, p) {
-    const active = Math.min(2, Math.floor(p * 3 * 0.999));
-    const layers = [
+    const layers = Array.isArray(data.layers) && data.layers.length ? data.layers : [
       { title: "🥇 GOLD LAYER", sub: "BI-Ready Aggregates & KPIs", bg: "linear-gradient(145deg,#FFE472,#F5B824)", fg: "#241D06" },
       { title: "🥈 SILVER LAYER", sub: "Cleaned, Typed & Deduped", bg: "linear-gradient(145deg,#FFFFFF,#DCE4EE)", fg: "#1E2638" },
       { title: "🥉 BRONZE LAYER", sub: "Raw Immutable Ingestion", bg: "linear-gradient(145deg,#F0B086,#C97A4B)", fg: "#FFFFFF" },
     ];
+    const active = Number.isInteger(data.active_layer) ? data.active_layer : Math.min(layers.length - 1, Math.floor(p * layers.length * 0.999));
     return `
       <div style="width:880px;display:flex;flex-direction:column;gap:34px;">
         ${layers.map((l, idx) => {
-          const isAct = (2 - idx) === active;
+          const isAct = (layers.length - 1 - idx) === active;
           const sc = isAct ? "transform:scale(1.06);box-shadow:0 0 56px rgba(255,216,77,0.55),0 26px 50px rgba(0,0,0,0.42);" : "opacity:0.84;";
           return `
-            <div class="clay-card" style="padding:44px 46px;background:${l.bg};color:${l.fg};${sc}display:flex;justify-content:space-between;align-items:center;${popStyle(p, (2 - idx) * 0.08, 0.25)}">
+            <div class="clay-card" style="padding:44px 46px;background:${l.bg || "linear-gradient(145deg,#FFFFFF,#DCE4EE)"};color:${l.fg || "#1E2638"};${sc}display:flex;justify-content:space-between;align-items:center;${popStyle(p, (layers.length - 1 - idx) * 0.08, 0.25)}">
               <div>
-                <div style="font-size:40px;font-weight:900;">${l.title}</div>
-                <div style="font-size:25px;font-weight:700;opacity:0.82;margin-top:8px;">${l.sub}</div>
+                <div style="font-size:40px;font-weight:900;">${esc(l.title || "")}</div>
+                <div style="font-size:25px;font-weight:700;opacity:0.82;margin-top:8px;">${esc(l.sub || "")}</div>
               </div>
-              <div style="font-size:24px;font-weight:900;padding:12px 24px;border-radius:999px;background:rgba(0,0,0,0.16);">${isAct ? "● ACTIVE" : "LAYER"}</div>
+              <div style="font-size:24px;font-weight:900;padding:12px 24px;border-radius:999px;background:rgba(0,0,0,0.16);">${isAct ? "● ACTIVE" : esc(l.badge || "LAYER")}</div>
             </div>`;
         }).join("")}
       </div>`;
@@ -1051,46 +1051,51 @@
 
   /* ---- ENGINE: CACHE MISS -> DB -> POPULATE ---- */
   function renderCacheMiss(data, p) {
-    const steps = [
+    const steps = Array.isArray(data.steps) && data.steps.length ? data.steps : [
       { title: "1. Cache MISS", sub: "Key not in Redis", bg: "linear-gradient(145deg,#FF7E66,#D63826)", fg: "#fff", brand: "redis" },
       { title: "2. Query DB", sub: "Fetch row (180ms)", bg: "linear-gradient(145deg,#FFFFFF,#E4ECF5)", fg: "#1C2438", brand: "postgresql" },
       { title: "3. Save to Cache", sub: "SET ttl=300s (4ms next!)", bg: "linear-gradient(145deg,#5CE6BC,#24A982)", fg: "#092B20", brand: "redis" },
     ];
-    const active = Math.min(2, Math.floor(p * 3 * 0.999));
+    const active = Math.min(steps.length - 1, Math.floor(p * steps.length * 0.999));
     return `
       <div style="width:880px;display:flex;flex-direction:column;gap:28px;">
         ${steps.map((s, i) => `
-          <div class="clay-card" style="padding:32px 38px;background:${s.bg};color:${s.fg};display:flex;align-items:center;gap:24px;${popStyle(p, i * 0.1, 0.28)}${i === active ? "transform:scale(1.04);box-shadow:0 0 46px rgba(255,216,77,0.5);" : ""}">
-            ${logoTile(s.brand, 86)}
+          <div class="clay-card" style="padding:32px 38px;background:${s.bg || "linear-gradient(145deg,#FFFFFF,#E4ECF5)"};color:${s.fg || "#1C2438"};display:flex;align-items:center;gap:24px;${popStyle(p, i * 0.1, 0.28)}${i === active ? "transform:scale(1.04);box-shadow:0 0 46px rgba(255,216,77,0.5);" : ""}">
+            ${logoTile(s.brand || "redis", 86)}
             <div>
               <div style="font-size:36px;font-weight:900;">${esc(s.title)}</div>
               <div style="font-size:24px;font-weight:700;opacity:0.84;margin-top:4px;">${esc(s.sub)}</div>
             </div>
           </div>
-          ${i < 2 ? `<div style="text-align:center;font-size:36px;font-weight:900;color:#FFD84D;">↓</div>` : ""}
+          ${i < steps.length - 1 ? `<div style="text-align:center;font-size:36px;font-weight:900;color:#FFD84D;">↓</div>` : ""}
         `).join("")}
       </div>`;
   }
 
   /* ---- ENGINE: KAFKA PARTITIONS (PRODUCER -> 3 PARTITIONS -> CONSUMERS) ---- */
   function renderKafkaPartitions(data, p) {
-    const activeP = Math.floor(p * 3 * 0.999);
+    const partitions = Array.isArray(data.partitions) && data.partitions.length ? data.partitions : [
+      { label: "P-0", val: "off: 140" },
+      { label: "P-1", val: "off: 177" },
+      { label: "P-2", val: "off: 214" },
+    ];
+    const activeP = Math.min(partitions.length - 1, Math.floor(p * partitions.length * 0.999));
     return `
       <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:28px;">
         <div class="clay-card clay-white" style="width:680px;padding:28px 34px;display:flex;align-items:center;gap:22px;${popStyle(p, 0, 0.25)}">
-          ${logoTile("kafka", 84)}
-          <div><div style="font-size:34px;font-weight:900;">Topic: orders</div><div style="font-size:22px;opacity:0.75;">Key hashed across 3 partitions</div></div>
+          ${logoTile(data.brand || "kafka", 84)}
+          <div><div style="font-size:34px;font-weight:900;">${esc(data.topic || "Topic: orders")}</div><div style="font-size:22px;opacity:0.75;">${esc(data.subtitle || `Key hashed across ${partitions.length} partitions`)}</div></div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px;width:100%;">
-          ${[0, 1, 2].map((i) => `
+        <div style="display:grid;grid-template-columns:repeat(${partitions.length},1fr);gap:22px;width:100%;">
+          ${partitions.map((pt, i) => `
             <div class="clay-card ${i === activeP ? "clay-gold" : "clay-sky"}" style="padding:32px 18px;text-align:center;${popStyle(p, 0.1 + i * 0.08, 0.25)}">
-              <div style="font-size:24px;font-weight:900;">P-${i}</div>
-              <div style="font-family:Consolas,monospace;font-size:20px;font-weight:800;margin-top:10px;">off: ${140 + i * 37}</div>
+              <div style="font-size:24px;font-weight:900;">${esc(pt.label || `P-${i}`)}</div>
+              <div style="font-family:Consolas,monospace;font-size:20px;font-weight:800;margin-top:10px;">${esc(pt.val || `off: ${140 + i * 37}`)}</div>
               <div style="font-size:20px;font-weight:800;margin-top:12px;">${i === activeP ? "● WRITING" : "READY"}</div>
             </div>`).join("")}
         </div>
         <div class="clay-card clay-mint" style="width:760px;padding:28px 34px;text-align:center;font-size:32px;font-weight:900;${popStyle(p, 0.35, 0.25)}">
-          ✓ Consumer Group Reads in Parallel!
+          ${esc(data.footer || "✓ Consumer Group Reads in Parallel!")}
         </div>
       </div>`;
   }
@@ -1100,43 +1105,44 @@
     return `
       <div style="width:900px;display:flex;flex-direction:column;gap:26px;font-family:Consolas,monospace;">
         <div style="text-align:center;font-family:'Inter',Arial,sans-serif;font-size:34px;font-weight:900;color:#FFD84D;">
-          SCD Type 2 • Keep Full History
+          ${esc(data.heading || "SCD Type 2 • Keep Full History")}
         </div>
         <div class="clay-card" style="background:rgba(255,255,255,0.16);border:2px solid rgba(255,255,255,0.35);padding:28px 32px;color:#E8E4F2;${popStyle(p, 0.05, 0.28)}">
-          <div style="font-size:22px;font-weight:900;color:#FF9E8A;margin-bottom:10px;">OLD ROW (EXPIRED)</div>
-          <div style="font-size:25px;font-weight:700;">user: Amit | city: Pune</div>
-          <div style="font-size:23px;opacity:0.85;margin-top:6px;">valid_to: 2026-12-24 • is_current: false</div>
+          <div style="font-size:22px;font-weight:900;color:#FF9E8A;margin-bottom:10px;">${esc(data.old_badge || "OLD ROW (EXPIRED)")}</div>
+          <div style="font-size:25px;font-weight:700;">${esc(data.old_row || "user: Amit | city: Pune")}</div>
+          <div style="font-size:23px;opacity:0.85;margin-top:6px;">${esc(data.old_meta || "valid_to: 2026-12-24 • is_current: false")}</div>
         </div>
-        <div style="text-align:center;font-size:36px;font-weight:900;color:#7CF5D0;">↓ City Updated → Insert New Row</div>
+        <div style="text-align:center;font-size:36px;font-weight:900;color:#7CF5D0;">${esc(data.arrow_label || "↓ Updated → Insert New Row")}</div>
         <div class="clay-card clay-mint" style="padding:30px 32px;${popStyle(p, 0.25, 0.28)}">
-          <div style="font-size:22px;font-weight:900;margin-bottom:10px;">NEW ROW (CURRENT ✓)</div>
-          <div style="font-size:26px;font-weight:900;">user: Amit | city: Mumbai</div>
-          <div style="font-size:23px;font-weight:800;margin-top:6px;">valid_to: 9999-12-31 • is_current: true</div>
+          <div style="font-size:22px;font-weight:900;margin-bottom:10px;">${esc(data.new_badge || "NEW ROW (CURRENT ✓)")}</div>
+          <div style="font-size:26px;font-weight:900;">${esc(data.new_row || "user: Amit | city: Mumbai")}</div>
+          <div style="font-size:23px;font-weight:800;margin-top:6px;">${esc(data.new_meta || "valid_to: 9999-12-31 • is_current: true")}</div>
         </div>
       </div>`;
   }
 
   /* ---- ENGINE: SQL WINDOW FUNCTION (SLIDING WINDOW) ---- */
   function renderWindowFunc(data, p) {
-    const rows = [
-      { id: 1, dt: "Mon", amt: 100, rn: 1 },
-      { id: 2, dt: "Tue", amt: 250, rn: 2 },
-      { id: 3, dt: "Wed", amt: 180, rn: 3 },
-      { id: 4, dt: "Thu", amt: 400, rn: 4 },
+    const cols = Array.isArray(data.cols) && data.cols.length === 3 ? data.cols : ["Day", "Amount", "ROW_NUM"];
+    const rows = Array.isArray(data.rows) && data.rows.length ? data.rows : [
+      { c1: "Mon", c2: "₹100", c3: "#1" },
+      { c1: "Tue", c2: "₹250", c3: "#2" },
+      { c1: "Wed", c2: "₹180", c3: "#3" },
+      { c1: "Thu", c2: "₹400", c3: "#4" },
     ];
     const active = Math.min(rows.length - 1, Math.floor(p * rows.length * 0.999));
     return `
       <div style="width:900px;display:flex;flex-direction:column;gap:22px;">
         <div class="code-card" style="width:100%;padding:22px 28px;">
-          <div style="font-size:27px;font-weight:900;color:#FFD84D;">ROW_NUMBER() OVER (ORDER BY dt)</div>
+          <div style="font-size:27px;font-weight:900;color:#FFD84D;">${esc(data.sql || "ROW_NUMBER() OVER (ORDER BY dt)")}</div>
         </div>
         <div class="dtable" style="width:100%;">
           <div class="dtable-row" style="grid-template-columns:repeat(3,1fr);background:rgba(255,255,255,0.14);color:#BFD4FF;">
-            <span>Day</span><span>Amount</span><span>ROW_NUM</span>
+            ${cols.map(c => `<span>${esc(c)}</span>`).join("")}
           </div>
           ${rows.map((r, i) => `
             <div class="dtable-row ${i === active ? "row-good" : ""}" style="grid-template-columns:repeat(3,1fr);${i === active ? "transform:scale(1.03);" : ""}">
-              <span>${r.dt}</span><span>₹${r.amt}</span><span style="font-weight:900;color:${i === active ? "#FFD84D" : "#fff"};">#${r.rn}</span>
+              <span>${esc(r.c1 ?? r.dt ?? "")}</span><span>${esc(r.c2 ?? (r.amt !== undefined ? "₹" + r.amt : ""))}</span><span style="font-weight:900;color:${i === active ? "#FFD84D" : "#fff"};">${esc(r.c3 ?? ("#" + (r.rn ?? i + 1)))}</span>
             </div>`).join("")}
         </div>
       </div>`;
@@ -1148,55 +1154,55 @@
     return `
       <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:26px;">
         <div class="clay-card ${step === 0 ? "clay-gold" : "clay-white"}" style="width:480px;padding:28px;text-align:center;font-size:32px;font-weight:900;${popStyle(p, 0, 0.25)}">
-          Root: [ 100 | 500 ]
+          ${esc(data.root || "Root: [ 100 | 500 ]")}
         </div>
         <div style="font-size:34px;font-weight:900;color:#FFD84D;">↙ &nbsp;&nbsp;&nbsp;&nbsp; ↘</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;width:100%;">
           <div class="clay-card ${step === 1 ? "clay-gold" : "clay-white"}" style="padding:28px;text-align:center;font-size:28px;font-weight:900;">
-            Branch [ 200 | 350 ]
+            ${esc(data.branch || "Branch [ 200 | 350 ]")}
           </div>
           <div class="clay-card clay-dim" style="padding:28px;text-align:center;font-size:26px;font-weight:700;">
-            Skipped [ 600 | 900 ]
+            ${esc(data.skipped || "Skipped [ 600 | 900 ]")}
           </div>
         </div>
-        <div style="font-size:34px;font-weight:900;color:#7CF5D0;">↓ Found in O(log n)!</div>
+        <div style="font-size:34px;font-weight:900;color:#7CF5D0;">${esc(data.note || "↓ Found in O(log n)!")}</div>
         <div class="clay-card ${step === 2 ? "clay-mint" : "clay-white"}" style="width:620px;padding:30px;text-align:center;font-size:34px;font-weight:900;">
-          ✓ Leaf Row id = 342 (0.2ms!)
+          ${esc(data.leaf || "✓ Leaf Row id = 342 (0.2ms!)")}
         </div>
       </div>`;
   }
 
   /* ---- ENGINE: DNS LOOKUP FLOW ---- */
   function renderDnsLookup(data, p) {
-    const hops = ["Browser Cache", "ISP Resolver", "Root Server (.)", "Authoritative NS → IP"];
-    const active = Math.min(3, Math.floor(p * 4 * 0.999));
+    const hops = Array.isArray(data.hops) && data.hops.length ? data.hops : ["Browser Cache", "ISP Resolver", "Root Server (.)", "Authoritative NS → IP"];
+    const active = Math.min(hops.length - 1, Math.floor(p * hops.length * 0.999));
     return `
       <div style="width:880px;display:flex;flex-direction:column;gap:22px;">
         ${hops.map((h, i) => `
           <div class="clay-card ${i === active ? "clay-gold" : (i < active ? "clay-mint" : "clay-white")}" style="padding:30px 36px;display:flex;justify-content:space-between;align-items:center;${popStyle(p, i * 0.08, 0.25)}">
-            <span style="font-size:32px;font-weight:900;">${i + 1}. ${h}</span>
-            <span style="font-size:22px;font-weight:900;padding:8px 20px;border-radius:999px;background:rgba(0,0,0,0.14);">${i < active ? "✓" : (i === active ? "LOOKUP" : "WAIT")}</span>
+            <span style="font-size:32px;font-weight:900;">${i + 1}. ${esc(h)}</span>
+            <span style="font-size:22px;font-weight:900;padding:8px 20px;border-radius:999px;background:rgba(0,0,0,0.14);">${i < active ? "✓" : (i === active ? esc(data.active_badge || "LOOKUP") : "WAIT")}</span>
           </div>`).join("")}
       </div>`;
   }
 
   /* ---- ENGINE: RAG PIPELINE (DOCS -> EMBED -> VECTOR -> LLM) ---- */
   function renderRagPipeline(data, p) {
-    const stages = [
+    const stages = Array.isArray(data.stages) && data.stages.length ? data.stages : [
       { ico: "📄", t: "1. Docs & Chunks", d: "Split PDFs into passages" },
       { ico: "🧬", t: "2. Embeddings", d: "Convert text → vectors" },
       { ico: "🧭", t: "3. Vector Search", d: "Fetch Top-3 relevant hits" },
       { ico: "✨", t: "4. Grounded LLM Answer", d: "Zero hallucination ✓" },
     ];
-    const active = Math.min(3, Math.floor(p * 4 * 0.999));
+    const active = Math.min(stages.length - 1, Math.floor(p * stages.length * 0.999));
     return `
       <div style="width:900px;display:flex;flex-direction:column;gap:22px;">
         ${stages.map((s, i) => `
           <div class="clay-card ${i === active ? "clay-gold" : (i < active ? "clay-mint" : "clay-white")}" style="padding:28px 34px;display:flex;align-items:center;gap:24px;${popStyle(p, i * 0.08, 0.25)}">
-            <div style="font-size:48px;">${s.ico}</div>
+            <div style="font-size:48px;">${esc(s.ico || "✨")}</div>
             <div>
-              <div style="font-size:33px;font-weight:900;">${s.t}</div>
-              <div style="font-size:23px;font-weight:700;opacity:0.8;">${s.d}</div>
+              <div style="font-size:33px;font-weight:900;">${esc(s.t || s.title || "")}</div>
+              <div style="font-size:23px;font-weight:700;opacity:0.8;">${esc(s.d || s.desc || "")}</div>
             </div>
           </div>`).join("")}
       </div>`;
@@ -1208,24 +1214,24 @@
       <div style="width:920px;display:flex;flex-direction:column;gap:26px;">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
           <div class="clay-card clay-gold" style="padding:30px 24px;text-align:center;${popStyle(p, 0, 0.25)}">
-            <div style="font-size:20px;font-weight:900;opacity:0.72;">COMMANDS (WRITE)</div>
-            <div style="font-size:32px;font-weight:900;margin:12px 0;">POST /order</div>
-            <div style="display:flex;justify-content:center;margin:10px 0;">${logoTile("postgresql", 70)}</div>
-            <div style="font-size:22px;font-weight:700;">Normalized Write DB</div>
+            <div style="font-size:20px;font-weight:900;opacity:0.72;">${esc(data.write_tag || "COMMANDS (WRITE)")}</div>
+            <div style="font-size:32px;font-weight:900;margin:12px 0;">${esc(data.write_cmd || "POST /order")}</div>
+            <div style="display:flex;justify-content:center;margin:10px 0;">${logoTile(data.write_brand || "postgresql", 70)}</div>
+            <div style="font-size:22px;font-weight:700;">${esc(data.write_sub || "Normalized Write DB")}</div>
           </div>
           <div class="clay-card clay-mint" style="padding:30px 24px;text-align:center;${popStyle(p, 0.14, 0.25)}">
-            <div style="font-size:20px;font-weight:900;opacity:0.72;">QUERIES (READ)</div>
-            <div style="font-size:32px;font-weight:900;margin:12px 0;">GET /orders</div>
-            <div style="display:flex;justify-content:center;margin:10px 0;">${logoTile("redis", 70)}</div>
-            <div style="font-size:22px;font-weight:700;">Fast Read Projection</div>
+            <div style="font-size:20px;font-weight:900;opacity:0.72;">${esc(data.read_tag || "QUERIES (READ)")}</div>
+            <div style="font-size:32px;font-weight:900;margin:12px 0;">${esc(data.read_cmd || "GET /orders")}</div>
+            <div style="display:flex;justify-content:center;margin:10px 0;">${logoTile(data.read_brand || "redis", 70)}</div>
+            <div style="font-size:22px;font-weight:700;">${esc(data.read_sub || "Fast Read Projection")}</div>
           </div>
         </div>
-        <div style="text-align:center;font-size:32px;font-weight:900;color:#FFD84D;">↙ &nbsp;&nbsp; Async Event Sync &nbsp;&nbsp; ↘</div>
+        <div style="text-align:center;font-size:32px;font-weight:900;color:#FFD84D;">${esc(data.sync_label || "↙   Async Event Sync   ↘")}</div>
         <div class="clay-card clay-white" style="padding:26px 34px;display:flex;align-items:center;justify-content:center;gap:22px;${popStyle(p, 0.28, 0.25)}">
-          ${logoTile("kafka", 74)}
+          ${logoTile(data.bus_brand || "kafka", 74)}
           <div>
-            <div style="font-size:31px;font-weight:900;">Event Bus (Kafka)</div>
-            <div style="font-size:22px;opacity:0.76;">Decouples write load from 100k read QPS!</div>
+            <div style="font-size:31px;font-weight:900;">${esc(data.bus_title || "Event Bus (Kafka)")}</div>
+            <div style="font-size:22px;opacity:0.76;">${esc(data.bus_sub || "Decouples write load from 100k read QPS!")}</div>
           </div>
         </div>
       </div>`;
@@ -1233,19 +1239,19 @@
 
   /* ---- ENGINE: CIRCUIT BREAKER (RESILIENCE) ---- */
   function renderCircuitBreaker(data, p) {
-    const active = Math.min(2, Math.floor(p * 3 * 0.999));
-    const states = [
+    const states = Array.isArray(data.states) && data.states.length ? data.states : [
       { name: "CLOSED ✓", desc: "Traffic flows normally", bg: "linear-gradient(145deg,#5CE6BC,#24A982)", fg: "#092B20" },
       { name: "OPEN 🛑", desc: "Errors > 50% • Fail fast!", bg: "linear-gradient(145deg,#FF7E66,#D63826)", fg: "#FFFFFF" },
       { name: "HALF-OPEN ⏳", desc: "Test 10% canary requests", bg: "linear-gradient(145deg,#FFE472,#F5B824)", fg: "#241D06" },
     ];
+    const active = Math.min(states.length - 1, Math.floor(p * states.length * 0.999));
     return `
       <div style="width:900px;display:flex;flex-direction:column;gap:26px;">
         ${states.map((s, i) => `
-          <div class="clay-card" style="padding:36px 40px;background:${s.bg};color:${s.fg};display:flex;justify-content:space-between;align-items:center;${popStyle(p, i * 0.1, 0.25)}${i === active ? "transform:scale(1.05);box-shadow:0 0 48px rgba(255,216,77,0.52);" : "opacity:0.78;"}">
+          <div class="clay-card" style="padding:36px 40px;background:${s.bg || "linear-gradient(145deg,#5CE6BC,#24A982)"};color:${s.fg || "#092B20"};display:flex;justify-content:space-between;align-items:center;${popStyle(p, i * 0.1, 0.25)}${i === active ? "transform:scale(1.05);box-shadow:0 0 48px rgba(255,216,77,0.52);" : "opacity:0.78;"}">
             <div>
-              <div style="font-size:38px;font-weight:900;">${s.name}</div>
-              <div style="font-size:24px;font-weight:700;opacity:0.86;margin-top:6px;">${s.desc}</div>
+              <div style="font-size:38px;font-weight:900;">${esc(s.name)}</div>
+              <div style="font-size:24px;font-weight:700;opacity:0.86;margin-top:6px;">${esc(s.desc)}</div>
             </div>
             <div style="font-size:22px;font-weight:900;padding:10px 22px;border-radius:999px;background:rgba(0,0,0,0.16);">${i === active ? "● NOW" : "STATE"}</div>
           </div>`).join("")}
@@ -1255,38 +1261,39 @@
   /* ---- ENGINE: CONSISTENT HASHING RING ---- */
   function renderConsistentHashing(data, p) {
     const angle = Math.round(p * 260);
+    const nodes = Array.isArray(data.nodes) && data.nodes.length === 4 ? data.nodes : ["Node A", "Node B", "Node C", "Node D"];
     return `
       <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:34px;">
         <div style="position:relative;width:540px;height:540px;border-radius:50%;border:18px solid rgba(124,245,208,0.45);box-shadow:0 0 48px rgba(124,245,208,0.22),inset 0 0 40px rgba(0,0,0,0.22);display:flex;align-items:center;justify-content:center;">
           <div style="text-align:center;">
-            <div style="font-size:26px;font-weight:900;color:#FFD84D;">HASH RING</div>
-            <div style="font-size:21px;font-weight:700;opacity:0.82;margin-top:6px;">hash(key) % 360°</div>
+            <div style="font-size:26px;font-weight:900;color:#FFD84D;">${esc(data.center_title || "HASH RING")}</div>
+            <div style="font-size:21px;font-weight:700;opacity:0.82;margin-top:6px;">${esc(data.center_sub || "hash(key) % 360°")}</div>
           </div>
-          <div class="clay-card clay-white" style="position:absolute;top:-42px;left:50%;transform:translateX(-50%);padding:16px 26px;font-size:24px;font-weight:900;z-index:5;">Node A</div>
-          <div class="clay-card clay-mint" style="position:absolute;right:-68px;top:50%;transform:translateY(-50%);padding:16px 26px;font-size:24px;font-weight:900;z-index:5;">Node B</div>
-          <div class="clay-card clay-sky" style="position:absolute;bottom:-42px;left:50%;transform:translateX(-50%);padding:16px 26px;font-size:24px;font-weight:900;z-index:5;">Node C</div>
-          <div class="clay-card clay-gold" style="position:absolute;left:-68px;top:50%;transform:translateY(-50%);padding:16px 26px;font-size:24px;font-weight:900;z-index:5;">Node D</div>
+          <div class="clay-card clay-white" style="position:absolute;top:-42px;left:50%;transform:translateX(-50%);padding:16px 26px;font-size:24px;font-weight:900;z-index:5;">${esc(nodes[0])}</div>
+          <div class="clay-card clay-mint" style="position:absolute;right:-68px;top:50%;transform:translateY(-50%);padding:16px 26px;font-size:24px;font-weight:900;z-index:5;">${esc(nodes[1])}</div>
+          <div class="clay-card clay-sky" style="position:absolute;bottom:-42px;left:50%;transform:translateX(-50%);padding:16px 26px;font-size:24px;font-weight:900;z-index:5;">${esc(nodes[2])}</div>
+          <div class="clay-card clay-gold" style="position:absolute;left:-68px;top:50%;transform:translateY(-50%);padding:16px 26px;font-size:24px;font-weight:900;z-index:5;">${esc(nodes[3])}</div>
           <div style="position:absolute;inset:24px;transform:rotate(${angle}deg);z-index:2;">
             <div style="width:38px;height:38px;border-radius:50%;background:#FFD84D;margin:0 auto;box-shadow:0 0 28px #FFD84D;"></div>
           </div>
         </div>
         <div class="clay-card" style="padding:20px 38px;background:rgba(0,0,0,0.34);font-size:26px;font-weight:900;color:#8CF5D3;">
-          Adding 1 node moves only 1/N keys! ✓
+          ${esc(data.footer || "Adding 1 node moves only 1/N keys! ✓")}
         </div>
       </div>`;
   }
 
   /* ---- ENGINE: BLOOM FILTER (PROBABILISTIC LOOKUP) ---- */
   function renderBloomFilter(data, p) {
-    const bits = [0, 1, 0, 1, 1, 0, 0, 0];
-    const hi = [1, 3, 6];
+    const bits = Array.isArray(data.bits) && data.bits.length ? data.bits : [0, 1, 0, 1, 1, 0, 0, 0];
+    const hi = Array.isArray(data.hi) && data.hi.length ? data.hi : [1, 3, 6];
     return `
       <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:34px;">
         <div class="clay-card clay-white" style="padding:26px 46px;font-size:34px;font-weight:900;${popStyle(p, 0, 0.2)}">
-          Key: "user_9981" → Hashes [1, 3, 6]
+          ${esc(data.key_label || `Key: "user_9981" → Hashes [${hi.join(", ")}]`)}
         </div>
         <div style="font-size:34px;font-weight:900;color:#FFD84D;">↓ check bit array ↓</div>
-        <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:14px;width:100%;">
+        <div style="display:grid;grid-template-columns:repeat(${bits.length},1fr);gap:14px;width:100%;">
           ${bits.map((b, i) => {
             const hit = hi.includes(i);
             const bg = hit ? (b === 1 ? "#24A982" : "#E04836") : "rgba(255,255,255,0.18)";
@@ -1297,7 +1304,7 @@
           }).join("")}
         </div>
         <div class="clay-card" style="background:linear-gradient(145deg,#FF7E66,#D63826);color:#fff;padding:24px 42px;font-size:30px;font-weight:900;${popStyle(p, 0.2, 0.2)}">
-          Bit #6 = 0! Skip 100GB disk read ⚡
+          ${esc(data.result || "Bit #6 = 0! Skip 100GB disk read ⚡")}
         </div>
       </div>`;
   }
@@ -1962,7 +1969,7 @@
       <div style="width:900px;display:flex;flex-direction:column;gap:30px;">
         <div class="clay-card clay-sky" style="padding:32px 36px;display:flex;flex-direction:column;gap:16px;">
           <div style="display:flex;justify-content:space-between;font-size:32px;font-weight:900;">
-            <span>🔵 Blue (v1.0 Old)</span><span>${bluePct}%</span>
+            <span>${esc(data.old_label || "🔵 Blue (v1.0 Old)")}</span><span>${bluePct}%</span>
           </div>
           <div style="height:40px;border-radius:999px;background:rgba(0,0,0,0.16);overflow:hidden;">
             <div style="width:${bluePct}%;height:100%;border-radius:999px;background:#FFFFFF;"></div>
@@ -1970,44 +1977,45 @@
         </div>
         <div class="clay-card clay-mint" style="padding:32px 36px;display:flex;flex-direction:column;gap:16px;">
           <div style="display:flex;justify-content:space-between;font-size:32px;font-weight:900;">
-            <span>🟢 Green (v2.0 New)</span><span>${greenPct}%</span>
+            <span>${esc(data.new_label || "🟢 Green (v2.0 New)")}</span><span>${greenPct}%</span>
           </div>
           <div style="height:40px;border-radius:999px;background:rgba(0,0,0,0.16);overflow:hidden;">
             <div style="width:${greenPct}%;height:100%;border-radius:999px;background:#FFD84D;"></div>
           </div>
         </div>
         <div style="text-align:center;font-size:34px;font-weight:900;color:#FFD84D;">
-          ✓ 0 Seconds Downtime • Instant Rollback Ready!
+          ${esc(data.footer || "✓ 0 Seconds Downtime • Instant Rollback Ready!")}
         </div>
       </div>`;
   }
 
   /* ---- ENGINE: MCP ARCHITECTURE (MODEL CONTEXT PROTOCOL) ---- */
   function renderMcpArchitecture(data, p) {
+    const tools = Array.isArray(data.tools) && data.tools.length ? data.tools : [
+      { b: "postgresql", t: "SQL Server", s: "query_db()" },
+      { b: "github", t: "GitHub MCP", s: "open_pr()" },
+      { b: "snowflake", t: "Warehouse", s: "get_kpi()" },
+    ];
     return `
       <div style="width:920px;display:flex;flex-direction:column;align-items:center;gap:24px;">
         <div class="clay-card clay-gold" style="width:740px;padding:30px 38px;display:flex;align-items:center;gap:24px;${popStyle(p, 0, 0.25)}">
-          ${logoTile("gemini", 86)}
+          ${logoTile(data.host_brand || "gemini", 86)}
           <div>
-            <div style="font-size:34px;font-weight:900;">AI Host + MCP Client</div>
-            <div style="font-size:22px;font-weight:700;opacity:0.78;">Standardized JSON-RPC Protocol</div>
+            <div style="font-size:34px;font-weight:900;">${esc(data.host_title || "AI Host + MCP Client")}</div>
+            <div style="font-size:22px;font-weight:700;opacity:0.78;">${esc(data.host_sub || "Standardized JSON-RPC Protocol")}</div>
           </div>
         </div>
-        <div style="font-size:34px;font-weight:900;color:#7CF5D0;">↙ &nbsp;&nbsp; MCP Tools &nbsp;&nbsp; ↘</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;">
-          ${[
-            { b: "postgresql", t: "SQL Server", s: "query_db()" },
-            { b: "github", t: "GitHub MCP", s: "open_pr()" },
-            { b: "snowflake", t: "Warehouse", s: "get_kpi()" },
-          ].map((m, i) => `
+        <div style="font-size:34px;font-weight:900;color:#7CF5D0;">${esc(data.mid_label || "↙   MCP Tools   ↘")}</div>
+        <div style="display:grid;grid-template-columns:repeat(${tools.length},1fr);gap:20px;width:100%;">
+          ${tools.map((m, i) => `
             <div class="clay-card clay-white" style="padding:26px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;${popStyle(p, 0.12 + i * 0.08, 0.25)}">
-              ${logoTile(m.b, 72)}
-              <div style="font-size:25px;font-weight:900;">${m.t}</div>
-              <div style="font-family:Consolas,monospace;font-size:19px;font-weight:800;color:#5B47C7;">${m.s}</div>
+              ${logoTile(m.b || m.brand || "python", 72)}
+              <div style="font-size:25px;font-weight:900;">${esc(m.t || m.title || "")}</div>
+              <div style="font-family:Consolas,monospace;font-size:19px;font-weight:800;color:#5B47C7;">${esc(m.s || m.sub || "")}</div>
             </div>`).join("")}
         </div>
         <div class="clay-card clay-mint" style="padding:20px 38px;font-size:27px;font-weight:900;${popStyle(p, 0.36, 0.25)}">
-          1 Protocol • Plug Any Tool Instantly! ⚡
+          ${esc(data.footer || "1 Protocol • Plug Any Tool Instantly! ⚡")}
         </div>
       </div>`;
   }
@@ -2043,46 +2051,46 @@
     return `
       <div style="width:900px;display:flex;flex-direction:column;gap:24px;">
         <div class="clay-card clay-mint" style="padding:28px 36px;display:flex;justify-content:space-between;align-items:center;${popStyle(p, 0, 0.25)}">
-          <span style="font-size:33px;font-weight:900;">1. Reserve Inventory</span>
-          <span style="font-size:23px;font-weight:900;padding:8px 20px;border-radius:999px;background:rgba(0,0,0,0.14);">✓ OK</span>
+          <span style="font-size:33px;font-weight:900;">${esc(data.step1 || "1. Reserve Inventory")}</span>
+          <span style="font-size:23px;font-weight:900;padding:8px 20px;border-radius:999px;background:rgba(0,0,0,0.14);">${esc(data.badge1 || "✓ OK")}</span>
         </div>
         <div style="text-align:center;font-size:34px;font-weight:900;color:#FF8E72;">↓</div>
         <div class="clay-card" style="padding:28px 36px;background:linear-gradient(145deg,#FF7E66,#D63826);color:#fff;display:flex;justify-content:space-between;align-items:center;${popStyle(p, 0.14, 0.25)}">
-          <span style="font-size:33px;font-weight:900;">2. Charge Payment</span>
-          <span style="font-size:23px;font-weight:900;padding:8px 20px;border-radius:999px;background:rgba(0,0,0,0.2);">✕ FAILED</span>
+          <span style="font-size:33px;font-weight:900;">${esc(data.step2 || "2. Charge Payment")}</span>
+          <span style="font-size:23px;font-weight:900;padding:8px 20px;border-radius:999px;background:rgba(0,0,0,0.2);">${esc(data.badge2 || "✕ FAILED")}</span>
         </div>
-        <div style="text-align:center;font-size:32px;font-weight:900;color:#FFD84D;">↺ Compensating Transaction</div>
+        <div style="text-align:center;font-size:32px;font-weight:900;color:#FFD84D;">${esc(data.rollback_label || "↺ Compensating Transaction")}</div>
         <div class="clay-card clay-gold" style="padding:30px 36px;display:flex;justify-content:space-between;align-items:center;${popStyle(p, 0.28, 0.25)}">
-          <span style="font-size:33px;font-weight:900;">3. Release Inventory</span>
-          <span style="font-size:23px;font-weight:900;padding:8px 20px;border-radius:999px;background:rgba(0,0,0,0.14);">↩ UNDONE</span>
+          <span style="font-size:33px;font-weight:900;">${esc(data.step3 || "3. Release Inventory")}</span>
+          <span style="font-size:23px;font-weight:900;padding:8px 20px;border-radius:999px;background:rgba(0,0,0,0.14);">${esc(data.badge3 || "↩ UNDONE")}</span>
         </div>
       </div>`;
   }
 
   /* ---- ENGINE: MULTI-AGENT CREW ORCHESTRATION ---- */
   function renderMultiAgentCrew(data, p) {
-    const active = Math.min(2, Math.floor(p * 3 * 0.999));
-    const crew = [
+    const crew = Array.isArray(data.crew) && data.crew.length ? data.crew : [
       { ico: "🔍", role: "Researcher", task: "Reads docs" },
       { ico: "💻", role: "Coder", task: "Writes SQL/Py" },
       { ico: "🧪", role: "Reviewer", task: "Verifies output" },
     ];
+    const active = Math.min(crew.length - 1, Math.floor(p * crew.length * 0.999));
     return `
       <div style="width:920px;display:flex;flex-direction:column;align-items:center;gap:28px;">
         <div class="clay-card clay-gold" style="width:660px;padding:28px 36px;text-align:center;font-size:35px;font-weight:900;${popStyle(p, 0, 0.16)}">
-          🧠 Manager Agent (Planner)
+          ${esc(data.manager || "🧠 Manager Agent (Planner)")}
         </div>
-        <div style="font-size:34px;font-weight:900;color:#7CF5D0;">↙ &nbsp;&nbsp; Parallel Crew &nbsp;&nbsp; ↘</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;">
+        <div style="font-size:34px;font-weight:900;color:#7CF5D0;">${esc(data.mid_label || "↙   Parallel Crew   ↘")}</div>
+        <div style="display:grid;grid-template-columns:repeat(${crew.length},1fr);gap:20px;width:100%;">
           ${crew.map((c, i) => `
             <div class="clay-card ${i === active ? "clay-gold" : "clay-white"}" style="padding:30px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;${popStyle(p, 0.05 + i * 0.05, 0.18)}${i === active ? "transform:scale(1.06);" : ""}">
-              <div style="font-size:50px;">${c.ico}</div>
-              <div style="font-size:27px;font-weight:900;">${c.role}</div>
-              <div style="font-size:20px;font-weight:700;opacity:0.78;">${c.task}</div>
+              <div style="font-size:50px;">${esc(c.ico || "🤖")}</div>
+              <div style="font-size:27px;font-weight:900;">${esc(c.role || "")}</div>
+              <div style="font-size:20px;font-weight:700;opacity:0.78;">${esc(c.task || "")}</div>
             </div>`).join("")}
         </div>
         <div class="clay-card clay-mint" style="width:680px;padding:24px 36px;text-align:center;font-size:31px;font-weight:900;${popStyle(p, 0.22, 0.18)}">
-          ✓ Merged &amp; Verified Final Answer!
+          ${esc(data.footer || "✓ Merged & Verified Final Answer!")}
         </div>
       </div>`;
   }
