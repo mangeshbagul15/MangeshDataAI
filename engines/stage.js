@@ -1319,6 +1319,131 @@
   }
 
   /* ---- ENGINE: APACHE ICEBERG / DELTA TIME TRAVEL ---- */
+  /* ---- SQL VISUAL 1: OLYMPIC PODIUM TIE ANIMATION (ROW_NUMBER vs RANK vs DENSE_RANK) ---- */
+  function renderRankPodiumSim(data, p) {
+    const step = p < 0.28 ? 1 : (p < 0.56 ? 2 : 3);
+    const items = Array.isArray(data.items) && data.items.length >= 3 ? data.items : [
+      { name: "Amit", val: "₹100K" },
+      { name: "Neha", val: "₹100K (TIE!)" },
+      { name: "Raj", val: "₹90K" },
+    ];
+    const titles = Array.isArray(data.col_titles) && data.col_titles.length === 3 ? data.col_titles : [
+      { name: "ROW_NUMBER()", tag: "UNIQUE", col: "#38BDF8" },
+      { name: "RANK()", tag: "SKIPS GAP", col: "#FF6B57" },
+      { name: "DENSE_RANK()", tag: "NO GAP ✓", col: "#5CE6BC" },
+    ];
+    const chip = (rank, name, val, bg, fg, show, extra = "") => `
+      <div class="clay-card" style="padding:14px 12px;background:${bg};color:${fg};text-align:center;opacity:${show ? "1" : "0.18"};transform:scale(${show ? "1" : "0.92"});${extra}">
+        <div style="font-size:28px;font-weight:900;line-height:1.1;">${esc(rank)}</div>
+        <div style="font-size:21px;font-weight:900;margin-top:4px;">${esc(name)}</div>
+        <div style="font-size:15px;font-weight:800;opacity:0.84;margin-top:2px;">${esc(val)}</div>
+      </div>`;
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:20px;">
+        <div class="clay-card clay-gold" style="padding:14px 26px;border-radius:999px;text-align:center;font-size:24px;font-weight:900;">
+          ${esc(step === 1 ? (data.s1_msg || "Step 1: Amit starts at ₹100K → All give #1") : (step === 2 ? (data.s2_msg || "Step 2: Neha TIES ₹100K! Watch #1 vs #2") : (data.s3_msg || "Step 3: Raj ₹90K → RANK skips #2 • DENSE_RANK = #2 ✓")))}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:start;">
+          <!-- Col 1: ROW_NUMBER -->
+          <div style="background:rgba(56,189,248,0.08);border:2px solid rgba(56,189,248,0.45);border-radius:22px;padding:14px 10px;display:flex;flex-direction:column;gap:12px;">
+            <div style="text-align:center;">
+              <div style="font-size:20px;font-weight:900;color:#38BDF8;">${esc(titles[0].name)}</div>
+              <div style="font-size:13px;font-weight:900;background:#38BDF8;color:#062033;display:inline-block;padding:3px 10px;border-radius:999px;margin-top:4px;">${esc(titles[0].tag)}</div>
+            </div>
+            ${chip("#1", items[0].name, items[0].val, "linear-gradient(145deg,#E0F2FE,#BAE6FD)", "#0C4A6E", step >= 1)}
+            ${chip("#2", items[1].name, items[1].val, "linear-gradient(145deg,#FFE472,#F5B824)", "#231D08", step >= 2)}
+            ${chip("#3", items[2].name, items[2].val, "linear-gradient(145deg,#E0F2FE,#BAE6FD)", "#0C4A6E", step >= 3)}
+          </div>
+          <!-- Col 2: RANK -->
+          <div style="background:rgba(255,107,87,0.08);border:2px solid rgba(255,107,87,0.5);border-radius:22px;padding:14px 10px;display:flex;flex-direction:column;gap:12px;">
+            <div style="text-align:center;">
+              <div style="font-size:20px;font-weight:900;color:#FF8E72;">${esc(titles[1].name)}</div>
+              <div style="font-size:13px;font-weight:900;background:#FF6B57;color:#fff;display:inline-block;padding:3px 10px;border-radius:999px;margin-top:4px;">${esc(titles[1].tag)}</div>
+            </div>
+            ${chip("🥇 #1", items[0].name, items[0].val, "linear-gradient(145deg,#FFE472,#F5B824)", "#231D08", step >= 1)}
+            ${chip("🥇 #1", items[1].name, items[1].val, "linear-gradient(145deg,#FFE472,#F5B824)", "#231D08", step >= 2)}
+            <div style="padding:12px 8px;border:2px dashed #FF5A4E;border-radius:16px;text-align:center;color:#FF9E8A;font-size:17px;font-weight:900;background:rgba(255,90,78,0.14);opacity:${step >= 3 ? "1" : "0.18"};">
+              ✕ #2 SKIPPED!
+            </div>
+            ${chip("🥉 #3", items[2].name, items[2].val, "linear-gradient(145deg,#FF7E66,#C93524)", "#fff", step >= 3)}
+          </div>
+          <!-- Col 3: DENSE_RANK -->
+          <div style="background:rgba(92,230,188,0.08);border:2px solid rgba(92,230,188,0.55);border-radius:22px;padding:14px 10px;display:flex;flex-direction:column;gap:12px;">
+            <div style="text-align:center;">
+              <div style="font-size:20px;font-weight:900;color:#7CF5D0;">${esc(titles[2].name)}</div>
+              <div style="font-size:13px;font-weight:900;background:#5CE6BC;color:#092B20;display:inline-block;padding:3px 10px;border-radius:999px;margin-top:4px;">${esc(titles[2].tag)}</div>
+            </div>
+            ${chip("🥇 #1", items[0].name, items[0].val, "linear-gradient(145deg,#FFE472,#F5B824)", "#231D08", step >= 1)}
+            ${chip("🥇 #1", items[1].name, items[1].val, "linear-gradient(145deg,#FFE472,#F5B824)", "#231D08", step >= 2)}
+            ${chip("🥈 #2 ✓", items[2].name, items[2].val, "linear-gradient(145deg,#5CE6BC,#24A982)", "#092B20", step >= 3, step >= 3 ? "box-shadow:0 0 30px rgba(92,230,188,0.6);" : "")}
+          </div>
+        </div>
+        <div class="clay-card clay-mint" style="padding:14px 24px;border-radius:999px;text-align:center;font-size:23px;font-weight:900;">
+          ${esc(data.footer || "2 Gold Medals (1, 1) → RANK skips Silver • DENSE_RANK keeps #2 ✓")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- SQL VISUAL 2: GROUP BY (COLLAPSE) vs WINDOW OVER() (KEEP ROWS) ---- */
+  function renderGroupVsWindowSim(data, p) {
+    const collapsed = p >= 0.42;
+    const rows = Array.isArray(data.rows) && data.rows.length ? data.rows : [
+      { name: "Amit", val: "₹100K", badge: "#1" },
+      { name: "Neha", val: "₹100K", badge: "#1" },
+      { name: "Raj", val: "₹90K", badge: "#2" },
+      { name: "Priya", val: "₹80K", badge: "#3" },
+    ];
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch;">
+          <!-- Left: GROUP BY collapses rows -->
+          <div class="clay-card" style="background:linear-gradient(145deg,#2A1418,#1B0D10);border:3px solid #FF6B57;padding:22px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+            <div style="text-align:center;">
+              <div style="font-size:27px;font-weight:900;color:#FF9E8A;">${esc(data.left_title || "GROUP BY")}</div>
+              <div style="font-size:17px;font-weight:800;color:#FECACA;margin-top:4px;">${esc(data.left_sub || "Squashes rows into 1!")}</div>
+            </div>
+            ${collapsed ? `
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;">
+                <div style="font-size:26px;color:#FF9E8A;">⬇ collapsed ⬇</div>
+                <div class="clay-card" style="width:100%;padding:28px 16px;background:linear-gradient(145deg,#FF7E66,#C93524);color:#fff;text-align:center;">
+                  <div style="font-size:28px;font-weight:900;">${esc(data.collapsed_val || "AVG: ₹92.5K")}</div>
+                  <div style="font-size:18px;font-weight:800;margin-top:6px;">${esc(data.collapsed_sub || "1 row left • Names LOST ✕")}</div>
+                </div>
+              </div>
+            ` : `
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                ${rows.map(r => `<div style="background:rgba(255,255,255,0.12);padding:12px 16px;border-radius:12px;display:flex;justify-content:space-between;font-size:20px;font-weight:800;"><span>${esc(r.name)}</span><span>${esc(r.val)}</span></div>`).join("")}
+              </div>
+            `}
+            <div style="text-align:center;font-size:18px;font-weight:900;color:#FF9E8A;background:rgba(255,90,78,0.16);padding:10px;border-radius:12px;">
+              ${esc(data.left_note || "✕ Can't see who is #2!")}
+            </div>
+          </div>
+
+          <!-- Right: WINDOW OVER() keeps all rows -->
+          <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#0F3D35);border:3px solid #5CE6BC;padding:22px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:14px;box-shadow:0 0 38px rgba(92,230,188,0.28);">
+            <div style="text-align:center;">
+              <div style="font-size:27px;font-weight:900;color:#7CF5D0;">${esc(data.right_title || "WINDOW OVER()")}</div>
+              <div style="font-size:17px;font-weight:800;color:#B9F4E5;margin-top:4px;">${esc(data.right_sub || "Keeps ALL rows intact!")}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${rows.map(r => `
+                <div style="background:rgba(92,230,188,0.15);border:2px solid rgba(92,230,188,0.45);padding:11px 14px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:900;">
+                  <span>${esc(r.name)} <small style="opacity:0.8;">${esc(r.val)}</small></span>
+                  <span style="background:${collapsed ? "#FFD84D" : "rgba(255,255,255,0.2)"};color:${collapsed ? "#231D08" : "#fff"};padding:3px 10px;border-radius:999px;font-size:17px;">${collapsed ? esc(r.badge) : "…"}</span>
+                </div>`).join("")}
+            </div>
+            <div style="text-align:center;font-size:18px;font-weight:900;color:#7CF5D0;background:rgba(92,230,188,0.18);padding:10px;border-radius:12px;">
+              ${esc(data.right_note || "✓ All 4 names + ranks kept!")}
+            </div>
+          </div>
+        </div>
+        <div class="code-card" style="width:100%;padding:16px 24px;text-align:center;">
+          <div class="code-line active" style="font-size:23px;">${esc(data.sql || "SELECT name, salary, DENSE_RANK() OVER(ORDER BY salary DESC) FROM emp;")}</div>
+        </div>
+      </div>`;
+  }
+
   /* ---- BANK UPI 1: IMPOSSIBLE TRAVEL GEO-FRAUD DETECTOR ---- */
   function renderUpiGeoFraudSim(data, p) {
     const flagged = p >= 0.48;
@@ -2364,6 +2489,7 @@
     "lakehouse_intro", "iceberg_snapshot", "schema_evolution", "lakehouse_engines",
     "spark_join_sim", "snowflake_clone_sim", "index_race", "cache_pattern_sim", "elt_pipeline_sim",
     "upi_geo_fraud_sim", "ledger_match_sim", "idempotency_sim", "bank_safety_shield",
+    "rank_podium_sim", "group_vs_window_sim",
   ]);
 
   function renderBeat(beat, idx, p) {
@@ -2433,6 +2559,8 @@
       case "ledger_match_sim": canvas.innerHTML = renderLedgerMatchSim(d, p); break;
       case "idempotency_sim": canvas.innerHTML = renderIdempotencySim(d, p); break;
       case "bank_safety_shield": canvas.innerHTML = renderBankSafetyShield(d, p); break;
+      case "rank_podium_sim": canvas.innerHTML = renderRankPodiumSim(d, p); break;
+      case "group_vs_window_sim": canvas.innerHTML = renderGroupVsWindowSim(d, p); break;
       case "zero_downtime_deploy": canvas.innerHTML = renderZeroDowntimeDeploy(d, p); break;
       case "mcp_architecture": canvas.innerHTML = renderMcpArchitecture(d, p); break;
       case "vector_search": canvas.innerHTML = renderVectorSearch(d, p); break;

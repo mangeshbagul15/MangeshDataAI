@@ -156,7 +156,7 @@ Available CORE engines (62 genuinely distinct visual layouts):
 - Data Flow: vertical_stack, fork_join, s_curve, fan_out, swimlane, horizontal_pan
 - Code/Data: sql_table_sim, code_sql, code_python, data_table, json_tree, diff_compare, terminal_error
 - Data Eng: medallion_stack, dag_graph, er_schema, query_plan, cluster_shards, recon_gate, lineage_map, kafka_partitions, scd_type2, window_func
-- Sys Design: sequence, state_machine, load_balancer, rate_limiter, vpc_network, cdc_log, cache_miss, cache_pattern_sim, btree_index, index_race, dns_lookup, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, lakehouse_intro, schema_evolution, lakehouse_engines, spark_join_sim, snowflake_clone_sim, elt_pipeline_sim, upi_geo_fraud_sim, ledger_match_sim, idempotency_sim, bank_safety_shield, zero_downtime_deploy
+- Sys Design: sequence, state_machine, load_balancer, rate_limiter, vpc_network, cdc_log, cache_miss, cache_pattern_sim, btree_index, index_race, dns_lookup, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, lakehouse_intro, schema_evolution, lakehouse_engines, spark_join_sim, snowflake_clone_sim, elt_pipeline_sim, upi_geo_fraud_sim, ledger_match_sim, idempotency_sim, bank_safety_shield, rank_podium_sim, group_vs_window_sim, zero_downtime_deploy
 - AI: agent_loop, rag_pipeline, mcp_architecture, vector_search, multi_agent_crew
 - Dev/Proof: flowchart, git_flow, timeline_race, metric_duel, saga_pattern, checklist_rules
 - Visual Charts: radial_hub, comparison_matrix, funnel_chart, pyramid_tier, kanban_board, kpi_quad, venn_overlap, heatmap_grid, step_stepper, quote_myth{banned_note}
@@ -729,34 +729,31 @@ def _build_local_plan(
             ],
         }
 
-    # Scenario 0I: SQL Window Functions (ROW_NUMBER vs RANK vs DENSE_RANK)
+    # Scenario 0I: SQL Window Functions (ROW_NUMBER vs RANK vs DENSE_RANK — Visual-First!)
     if any(k in low for k in ["window function", "row_number", "dense_rank", "rank()", "over("]):
         return {
             "title": "SQL Window Functions",
             "subtitle": "ROW_NUMBER vs RANK vs DENSE_RANK",
             "beats": [
                 {
-                    "id": "b1", "label": "01. Live Tie Comparison", "engine": "window_func", "duration": b1 + 2,
-                    "spoken_text": "Salary tie hone par ROW_NUMBER, RANK aur DENSE_RANK bilkul alag result dete hain — live table mein dekho!",
-                    "highlight_word": "DENSE_RANK",
-                    "visual_goal": "Live 5-column ranking table spotlighting 100K tie vs 90K next rank",
-                    "data": {
-                        "sql": "OVER (ORDER BY salary DESC)",
-                        "cols": ["Name", "Salary", "RN", "RANK", "DENSE"],
-                        "rows": [
-                            {"cells": ["Amit", "₹100K", "1", "1", "1"]},
-                            {"cells": ["Neha", "₹100K", "2", "1", "1"]},
-                            {"cells": ["Raj", "₹90K", "3", "3 (skip!)", "2 ✓"]},
-                            {"cells": ["Priya", "₹80K", "4", "4", "3"]},
-                        ],
-                        "note": "Raj (₹90K): RANK skips #2 • DENSE_RANK stays #2 ✓",
-                    },
+                    "id": "b1", "label": "01. Olympic Medal Tie Demo", "engine": "rank_podium_sim", "duration": b1 + 3,
+                    "spoken_text": "Amit aur Neha dono ₹100K par tie hain — ROW_NUMBER alag seat deta hai, RANK silver skip karke 3 pe jump karta hai, aur DENSE_RANK 2 rakhta hai!",
+                    "highlight_word": "silver skip",
+                    "visual_goal": "Animated 3-column podium showing Amit, Neha tie, and Raj #3 vs #2",
+                    "data": {},
                 },
                 {
-                    "id": "b2", "label": "02. Exact SQL Query", "engine": "code_sql", "duration": b2,
-                    "spoken_text": "Bas OVER ORDER BY sal DESC likho aur har row apna group aur rank saath mein le aayegi!",
-                    "highlight_word": "OVER ORDER BY",
-                    "visual_goal": "SQL query showing all three ranking functions",
+                    "id": "b2", "label": "02. GROUP BY vs OVER()", "engine": "group_vs_window_sim", "duration": b2 + 1,
+                    "spoken_text": "GROUP BY saari rows ko dabake 1 row bana deta hai aur naam kho jate hain — par OVER() sab rows bachake rank jodta hai!",
+                    "highlight_word": "OVER()",
+                    "visual_goal": "Left GROUP BY collapsing into 1 row vs Right OVER() keeping all 4 rows with rank badges",
+                    "data": {"sql": "SELECT name, DENSE_RANK() OVER(ORDER BY salary DESC) FROM emp;"},
+                },
+                {
+                    "id": "b3", "label": "03. Exact SQL Query", "engine": "code_sql", "duration": b3 - 1,
+                    "spoken_text": "Bas OVER ORDER BY salary DESC likho — teeno ranks ek hi query mein mil jayenge!",
+                    "highlight_word": "ORDER BY",
+                    "visual_goal": "Clean single-line SQL query matching the 3 visual tracks",
                     "data": {
                         "tag": "SQL INTERVIEW", "file": "ranking.sql",
                         "lines": [
@@ -769,36 +766,24 @@ def _build_local_plan(
                         "active_line": 3,
                         "input_title": "TIE SCORES",
                         "input_rows": [["100K", "Amit"], ["100K", "Neha"], ["90K", "Raj"]],
-                        "output_title": "NEXT RANK FOR 90K",
+                        "output_title": "RAJ (90K) RESULT",
                         "output_rows": [["RN: 3", "RANK: 3", "DENSE: 2 ✓"]],
                     },
                 },
                 {
-                    "id": "b3", "label": "03. Side-by-Side Diff", "engine": "comparison_matrix", "duration": b3,
-                    "spoken_text": "ROW_NUMBER hamesha unique number deta hai, RANK number skip karta hai, aur DENSE_RANK gap nahi chhodta!",
-                    "highlight_word": "gap nahi",
-                    "visual_goal": "Comparison matrix for ROW_NUMBER, RANK, DENSE_RANK",
+                    "id": "b4", "label": "04. Which One When?", "engine": "bank_safety_shield", "duration": max(5, b4 - 1),
+                    "spoken_text": "Dedup ke liye ROW_NUMBER, sports leaderboard ke liye RANK, aur 2nd highest salary ke liye DENSE_RANK use karo! Follow karo.",
+                    "highlight_word": "2nd highest",
+                    "visual_goal": "3 crisp visual picker cards for when to use each ranking function",
                     "data": {
-                        "cols": ["Function", "Tie 100K,100K", "Next 90K"],
-                        "rows": [
-                            ["ROW_NUMBER", "1, 2", "3 (unique ✓)"],
-                            ["RANK()", "1, 1", "3 (skips 2)"],
-                            ["DENSE_RANK", "1, 1", "2 (no gap ✓)"],
+                        "tag": "WHICH ONE WHEN",
+                        "start_label": "Which SQL Rank Function Should I Pick?",
+                        "shields": [
+                            {"ico": "🔢", "t": "ROW_NUMBER() → 1, 2, 3", "s": "Best for dedup & top-1 per user"},
+                            {"ico": "🏆", "t": "RANK() → 1, 1, —, 3", "s": "Best for sports / exam leaderboard"},
+                            {"ico": "💰", "t": "DENSE_RANK() → 1, 1, 2 ✓", "s": "Best for 2nd highest salary"},
                         ],
-                    },
-                },
-                {
-                    "id": "b4", "label": "04. Interview Rule", "engine": "checklist_rules", "duration": b4,
-                    "spoken_text": "Top 1 per group ke liye ROW_NUMBER, aur second highest salary ke liye DENSE_RANK use karo! Follow karo.",
-                    "highlight_word": "second highest",
-                    "visual_goal": "Quick SQL interview rule checklist",
-                    "data": {
-                        "rules": [
-                            "ROW_NUMBER() → dedup & top-1 per user",
-                            "RANK() → competition leaderboard",
-                            "DENSE_RANK() → Nth highest salary ✓",
-                            "Remember: no GROUP BY collapse!",
-                        ]
+                        "end_label": "✓ Never Fail This SQL Interview Question!",
                     },
                 },
             ],
