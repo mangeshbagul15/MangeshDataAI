@@ -9,7 +9,17 @@ from typing import Any
 
 from playwright.sync_api import sync_playwright
 
-from .config import ASSETS_DIR, CAPTURES_DIR, ENGINES_DIR, LOGOS_DIR, MOOD_PALETTES, OUTPUTS_DIR, PROJECTS_DIR
+from .config import (
+    ASSETS_DIR,
+    CAPTURES_DIR,
+    DEFAULT_RESOLUTION,
+    ENGINES_DIR,
+    EXPORT_RESOLUTIONS,
+    LOGOS_DIR,
+    MOOD_PALETTES,
+    OUTPUTS_DIR,
+    PROJECTS_DIR,
+)
 
 
 def _fmt_srt_time(sec: float) -> str:
@@ -79,7 +89,12 @@ def _inline_capture_data_urls(project: dict[str, Any]) -> None:
                 data["image_data_url"] = f"data:image/{mime};base64,{b64}"
 
 
-def render_project_mp4(project: dict[str, Any], fps: int = 15) -> Path:
+def render_project_mp4(project: dict[str, Any], fps: int = 15, resolution: str = DEFAULT_RESOLUTION) -> Path:
+    res_key = resolution.lower() if resolution and resolution.lower() in EXPORT_RESOLUTIONS else DEFAULT_RESOLUTION
+    res_cfg = EXPORT_RESOLUTIONS[res_key]
+    out_w, out_h = int(res_cfg["width"]), int(res_cfg["height"])
+    scale_factor = int(res_cfg.get("scale_factor", 1))
+
     project_id = project["id"]
     proj_dir = PROJECTS_DIR / project_id
     frames_dir = proj_dir / "frames"
@@ -91,7 +106,7 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15) -> Path:
     audio_path = proj_dir / "audio.mp3"
     bg_music_path = ASSETS_DIR / "audio" / "tech_lofi_bed.mp3"
     whoosh_path = ASSETS_DIR / "audio" / "soft_whoosh.wav"
-    out_mp4 = OUTPUTS_DIR / f"{project_id}.mp4"
+    out_mp4 = OUTPUTS_DIR / f"{project_id}_{res_key}.mp4"
     cover_png = OUTPUTS_DIR / f"{project_id}_cover.png"
     out_srt = OUTPUTS_DIR / f"{project_id}.srt"
     out_meta = OUTPUTS_DIR / f"{project_id}_meta.json"
@@ -118,7 +133,7 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15) -> Path:
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = browser.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=1)
+        page = browser.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=scale_factor)
         page.set_content(injected, wait_until="load")
         page.wait_for_timeout(200)
 
@@ -159,6 +174,7 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15) -> Path:
     elif audio_path.exists():
         cmd += ["-i", str(audio_path), "-c:a", "aac", "-b:a", "192k", "-shortest"]
     cmd += [
+        "-vf", f"scale={out_w}:{out_h}:flags=lanczos",
         "-c:v", "libx264",
         "-pix_fmt", "yuv420p",
         "-movflags", "+faststart",

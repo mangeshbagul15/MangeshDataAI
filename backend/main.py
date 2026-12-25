@@ -17,8 +17,10 @@ from .config import (
     AVAILABLE_VOICES,
     CAPTURES_DIR,
     CLAY_DIR,
+    DEFAULT_RESOLUTION,
     DEFAULT_VOICE,
     ENGINES_DIR,
+    EXPORT_RESOLUTIONS,
     HISTORY_FILE,
     LOGOS_DIR,
     MOOD_PALETTES,
@@ -62,6 +64,7 @@ class TTSRequest(BaseModel):
 class RenderRequest(BaseModel):
     project: dict[str, Any]
     fps: int = 15
+    resolution: str = DEFAULT_RESOLUTION
 
 
 class CaptureRequest(BaseModel):
@@ -87,6 +90,8 @@ def get_meta():
         "palettes": MOOD_PALETTES,
         "voices": AVAILABLE_VOICES,
         "default_voice": DEFAULT_VOICE,
+        "resolutions": EXPORT_RESOLUTIONS,
+        "default_resolution": DEFAULT_RESOLUTION,
         "history": load_json(HISTORY_FILE, {}),
         "engines": ALL_ENGINES,
     }
@@ -232,7 +237,9 @@ def api_render(req: RenderRequest):
         project["audio_url"] = f"/projects/{pid}/audio.mp3"
 
     fps = max(10, min(30, int(req.fps)))
-    out_mp4 = render_project_mp4(project, fps=fps)
+    res_key = req.resolution.lower() if req.resolution.lower() in EXPORT_RESOLUTIONS else DEFAULT_RESOLUTION
+    out_mp4 = render_project_mp4(project, fps=fps, resolution=res_key)
+    project["resolution"] = res_key
     project["output_url"] = f"/outputs/{out_mp4.name}"
     cover_name = f"{out_mp4.stem}_cover.png"
     project["cover_url"] = f"/outputs/{cover_name}"

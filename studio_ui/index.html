@@ -224,16 +224,23 @@
         </div>
         <audio id="ttsAudio" controls class="w-full h-8 hidden"></audio>
 
-        <div class="flex gap-2 items-center">
-          <select id="fpsSelect" class="d-inset px-2.5 py-2.5 text-xs font-extrabold text-[#FFD84D] bg-[#1F1C28] rounded-2xl focus:outline-none">
+        <div class="grid grid-cols-2 gap-2">
+          <select id="resSelect" class="d-inset px-2.5 py-2 text-xs font-extrabold text-[#56E0B5] bg-[#1F1C28] rounded-2xl focus:outline-none">
+            <option value="4k">4K (2160×3840)</option>
+            <option value="1440p">2K / 1440p</option>
+            <option value="1080p" selected>1080p (Full HD)</option>
+            <option value="720p">720p (HD)</option>
+            <option value="480p">480p (SD)</option>
+          </select>
+          <select id="fpsSelect" class="d-inset px-2.5 py-2 text-xs font-extrabold text-[#FFD84D] bg-[#1F1C28] rounded-2xl focus:outline-none">
             <option value="10">10 FPS</option>
             <option value="15" selected>15 FPS</option>
             <option value="30">30 FPS</option>
           </select>
-          <button onclick="renderMP4()" class="tap btn-mint flex-1 py-3 rounded-2xl text-xs font-black tracking-wide">
-            🎬 Render & Export MP4
-          </button>
         </div>
+        <button onclick="renderMP4()" class="tap btn-mint w-full py-3 rounded-2xl text-xs font-black tracking-wide">
+          🎬 Render & Export MP4
+        </button>
       </section>
     </div>
 
@@ -593,11 +600,12 @@
     async function renderMP4() {
       if (!currentProject) await generatePlan(false);
       const fps = Number(document.getElementById("fpsSelect").value) || 15;
-      setStatus(`Rendering 1080×1920 MP4 @ ${fps}fps...`, "#FFD84D");
+      const resolution = document.getElementById("resSelect").value || "1080p";
+      setStatus(`Rendering ${resolution.toUpperCase()} MP4 @ ${fps}fps...`, "#FFD84D");
       const res = await fetch("/api/render", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ project: currentProject, fps }),
+        body: JSON.stringify({ project: currentProject, fps, resolution }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -606,11 +614,13 @@
       }
       currentProject = data.project;
       document.getElementById("videoResult").classList.remove("hidden");
-      document.getElementById("downloadLink").href = "/api/outputs/" + data.output_url.split("/").pop();
+      const dl = document.getElementById("downloadLink");
+      dl.href = "/api/outputs/" + data.output_url.split("/").pop();
+      dl.textContent = `⬇ MP4 (${resolution.toUpperCase()})`;
       if (data.cover_url) document.getElementById("coverLink").href = data.cover_url;
       if (data.srt_url) document.getElementById("srtLink").href = data.srt_url;
       if (data.meta_url) document.getElementById("metaLink").href = data.meta_url;
-      setStatus("✓ MP4 Ready: " + data.output_url, "#56E0B5");
+      setStatus(`✓ ${resolution.toUpperCase()} MP4 Ready: ` + data.output_url, "#56E0B5");
     }
 
     init();

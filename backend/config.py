@@ -164,3 +164,12 @@ AVAILABLE_VOICES = [
 ]
 
 FLOW_LAYOUTS = ["fork_join", "s_curve", "vertical_stack"]
+
+DEFAULT_RESOLUTION = "1080p"
+EXPORT_RESOLUTIONS = {
+    "4k": {"label": "4K (2160×3840)", "width": 2160, "height": 3840, "scale_factor": 2},
+    "1440p": {"label": "2K / 1440p (1440×2560)", "width": 1440, "height": 2560, "scale_factor": 1},
+    "1080p": {"label": "1080p FHD (1080×1920)", "width": 1080, "height": 1920, "scale_factor": 1},
+    "720p": {"label": "720p HD (720×1280)", "width": 720, "height": 1280, "scale_factor": 1},
+    "480p": {"label": "480p SD (480×854)", "width": 480, "height": 854, "scale_factor": 1},
+}

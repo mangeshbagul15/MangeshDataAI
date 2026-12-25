@@ -23,8 +23,10 @@ except Exception:
 
 from backend.config import (
     AVAILABLE_VOICES,
+    DEFAULT_RESOLUTION,
     DEFAULT_VOICE,
     ENGINES_DIR,
+    EXPORT_RESOLUTIONS,
     LOGOS_DIR,
     MOOD_PALETTES,
     PROJECTS_DIR,
@@ -574,7 +576,23 @@ with col_right:
         proj = st.session_state["project"]
         proj["karaoke_style"] = k_style
 
-        render_clicked = st.button("🎬 Render & Export MP4", use_container_width=True, type="primary")
+        x1, x2 = st.columns(2)
+        with x1:
+            res_keys = list(EXPORT_RESOLUTIONS.keys())
+            res_key = st.selectbox(
+                "Export Resolution",
+                res_keys,
+                index=res_keys.index(DEFAULT_RESOLUTION),
+                format_func=lambda k: EXPORT_RESOLUTIONS[k]["label"],
+            )
+        with x2:
+            fps = st.selectbox("Export FPS", [10, 15, 30], index=1, format_func=lambda f: f"{f} FPS")
+
+        render_clicked = st.button(
+            f"🎬 Render & Export MP4 ({res_key.upper()})",
+            use_container_width=True,
+            type="primary",
+        )
         tts_clicked = st.button("🔊 Generate Edge-TTS Audio", use_container_width=True)
 
         if tts_clicked:
@@ -589,16 +607,16 @@ with col_right:
 
         if render_clicked:
             if is_local:
-                with st.spinner("Rendering 1080×1920 MP4 (Playwright + FFmpeg)..."):
+                with st.spinner(f"Rendering {EXPORT_RESOLUTIONS[res_key]['label']} MP4 @ {fps} FPS (Playwright + FFmpeg)..."):
                     try:
                         from backend.renderer import render_project_mp4
                         pdir = PROJECTS_DIR / proj["id"]
                         pdir.mkdir(parents=True, exist_ok=True)
                         save_json(pdir / "project.json", proj)
-                        mp4 = render_project_mp4(proj, fps=15)
+                        mp4 = render_project_mp4(proj, fps=fps, resolution=res_key)
                         st.success(f"Rendered: {mp4.name}")
                         st.download_button(
-                            "⬇ Download MP4",
+                            f"⬇ Download MP4 ({res_key.upper()})",
                             data=mp4.read_bytes(),
                             file_name=mp4.name,
                             mime="video/mp4",
@@ -607,7 +625,10 @@ with col_right:
                     except Exception as e:
                         st.error(f"Render error: {e}")
             else:
-                st.info("Cloud preview mode: download `project.json` below, or run `python run.py` locally for full 1080×1920 MP4 export.")
+                st.info(
+                    f"Cloud preview mode (`{EXPORT_RESOLUTIONS[res_key]['label']}` selected): "
+                    "Streamlit Cloud has no FFmpeg binary for MP4 encoding. Download `project.json` below and run `python run.py` locally for MP4 export."
+                )
 
 # CENTER COLUMN: Live 9:16 Stage Phone Frame + Scrubber
 with col_mid:
