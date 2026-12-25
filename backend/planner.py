@@ -203,7 +203,13 @@ Engine "data" schemas (MUST fill with topic-specific values!):
 - bank_safety_shield (ANY 3-layer guard summary): {{"start_label":"...","shields":[{{"ico":"🛡️","t":"...","s":"..."}},{{"ico":"🔑","t":"...","s":"..."}},{{"ico":"⚖️","t":"...","s":"..."}}],"end_label":"..."}}
 - schema_evolution: {{"map_title":"...","id_col":"id","old_col":"old","new_col":"new","added_col":"extra","old_file":"old.parquet","new_file":"new.parquet","rows":[["1","A"]],"new_row":["2","B","val ✓"]}}
 - elt_pipeline_sim: {{"stages":[{{"brand":"airflow","title":"1. Step","sub":"...","badge":"..."}}]}}
-Create 4 beats whose durations sum to ~{target_duration} seconds.
+Create as many beats as this topic NATURALLY needs (3 to 7 beats — NEVER force a fixed 4 beats!).
+- Simple quick tip: 3 beats (short & punchy).
+- Comparison / interview concept: 4 to 5 beats.
+- Deep architecture / real-world bank or cloud pipeline: 5 to 7 beats.
+- Vary beat durations naturally based on concept depth: short hooks/verdicts (3–5s), deep animated walkthroughs (8–14s).
+- STRICT "SHOW, DON'T TELL": prefer animated visual simulators (spark_join_sim, snowflake_clone_sim, index_race, cache_pattern_sim, elt_pipeline_sim, lakehouse_intro, iceberg_snapshot, schema_evolution, lakehouse_engines, upi_geo_fraud_sim, ledger_match_sim, idempotency_sim, bank_safety_shield, rank_podium_sim, group_vs_window_sim) over static text slides!
+- Total durations should sum to roughly ~{target_duration} seconds.
 """
 
     providers = []
@@ -1771,14 +1777,18 @@ def create_project_plan(
     if not plan_core:
         plan_core = _build_local_plan(topic, target_dur, chosen_flow, prewritten_script)
 
-    # Assign start/end timestamps to beats
+    # Assign natural, speech-length-aware start/end timestamps to beats
     cursor = 0.0
     beats = plan_core["beats"]
+    spd = max(0.7, float(speed))
     for b in beats:
-        dur = float(b.get("duration", 8))
+        wc_b = len([w for w in (b.get("spoken_text") or "").split() if w.strip()])
+        # Estimate real natural speaking duration (~2.55 words/sec @ 1.0x) instead of fixed equal blocks
+        est_dur = round(max(3.2, wc_b / (2.55 * spd) + 0.55), 2) if wc_b >= 4 else float(b.get("duration", 5))
+        b["duration"] = est_dur
         b["start"] = round(cursor, 2)
-        b["end"] = round(cursor + dur, 2)
-        cursor += dur
+        b["end"] = round(cursor + est_dur, 2)
+        cursor += est_dur
 
     project_id = f"reel_{int(time.time())}_{uuid.uuid4().hex[:6]}"
     full_script = " ".join(b["spoken_text"] for b in beats)

@@ -10,74 +10,220 @@ import edge_tts
 
 
 _TECH_PHRASE_MAP: list[tuple[str, str]] = [
+    # SQL & Window Functions
     (r"\bROW_NUMBER\s*\(\s*\)", "row number"),
     (r"\bROW_NUMBER\b", "row number"),
     (r"\bDENSE_RANK\s*\(\s*\)", "dense rank"),
     (r"\bDENSE_RANK\b", "dense rank"),
+    (r"\bPERCENT_RANK\s*\(\s*\)", "percent rank"),
     (r"\bRANK\s*\(\s*\)", "rank"),
     (r"\bOVER\s*\(\s*\)", "over"),
+    (r"\bCOUNT\s*\(\s*\*\s*\)", "count star"),
+    (r"\bSELECT\s+\*", "select star"),
     (r"\bO\s*\(\s*log\s*n\s*\)", "O log n"),
+    (r"\bO\s*\(\s*n\^?2\s*\)", "O n squared"),
+    (r"\bO\s*\(\s*1\s*\)", "O of 1"),
     (r"\bDESC\b", "descending"),
     (r"\bASC\b", "ascending"),
-    (r"\bT\+0\b", "T plus zero"),
-    (r"\bSLAs?\b", "S L A"),
-    (r"\bRBAC\b", "R B A C"),
-    (r"\bRLS\b", "row level security"),
-    (r"\bCBS\b", "core banking"),
-    (r"\bUTR\b", "U T R"),
-    (r"\bCDC\b", "C D C"),
-    (r"\bSCD\b", "S C D"),
+    (r"\bNoSQL\b", "no sequel"),
+    (r"\bSQLX\b", "sequel X"),
+    (r"\bsqlx\b", "sequel X"),
+    (r"\bSQL\b", "sequel"),
+    # Data Engineering & Warehousing
+    (r"\bOLAP\b", "oh lap"),
+    (r"\bOLTP\b", "oh L T P"),
     (r"\bELT\b", "E L T"),
     (r"\bETL\b", "E T L"),
-    (r"\bCSV\b", "C S V"),
-    (r"\bAPI\b", "A P I"),
-    (r"\bAPIs\b", "A P I s"),
-    (r"\bDB\b", "database"),
+    (r"\bCDC\b", "C D C"),
+    (r"\bSCD2\b", "S C D type 2"),
+    (r"\bSCD\b", "S C D"),
+    (r"\bDAGs\b", "dags"),
+    (r"\bDAG\b", "dag"),
+    (r"\bXCom\b", "X com"),
+    (r"\bUDFs\b", "U D Fs"),
+    (r"\bUDF\b", "U D F"),
+    (r"\bWAL\b", "W A L"),
+    (r"\bACID\b", "acid"),
+    (r"\bSLAs\b", "S L As"),
+    (r"\bSLA\b", "S L A"),
+    (r"\bKPIs\b", "K P Is"),
+    (r"\bKPI\b", "K P I"),
+    (r"\bMDM\b", "M D M"),
     (r"\bDWH\b", "data warehouse"),
-    (r"\bPII\b", "P I I"),
-    (r"\bIAM\b", "I A M"),
-    (r"\bVPC\b", "V P C"),
-    (r"\bNAT\b", "nat"),
-    (r"\bJSON\b", "jason"),
-    (r"\bJSONB\b", "jason B"),
-    (r"\bOOM\b", "out of memory"),
-    (r"\bSQL\b", "sequel"),
+    (r"\bDLQ\b", "dead letter queue"),
     (r"\bSMJ\b", "sort merge join"),
+    (r"\bMPP\b", "M P P"),
+    (r"\bdbt\b", "D B T"),
+    (r"\bPySpark\b", "pie spark"),
+    (r"\bPyIceberg\b", "pie iceberg"),
+    (r"\bBI\b", "B I"),
+    # Cloud, Infra, Security & Networking
+    (r"\bAWS\b", "A W S"),
+    (r"\bGCP\b", "G C P"),
+    (r"\bADLS\b", "A D L S"),
+    (r"\bS3\b", "S 3"),
+    (r"\bEC2\b", "E C 2"),
+    (r"\bECS\b", "E C S"),
+    (r"\bEKS\b", "E K S"),
+    (r"\bEMR\b", "E M R"),
+    (r"\bIAM\b", "I A M"),
+    (r"\bKMS\b", "K M S"),
+    (r"\bVPC\b", "V P C"),
+    (r"\bDNS\b", "D N S"),
+    (r"\bCDN\b", "C D N"),
+    (r"\bTLS\b", "T L S"),
+    (r"\bSSL\b", "S S L"),
+    (r"\bHTTPS\b", "H T T P S"),
+    (r"\bHTTP\b", "H T T P"),
+    (r"\bgRPC\b", "G R P C"),
+    (r"\bCI/CD\b", "C I C D"),
+    (r"\bRBAC\b", "R B A C"),
+    (r"\bABAC\b", "A B A C"),
+    (r"\bRLS\b", "row level security"),
+    (r"\bCLS\b", "column level security"),
+    (r"\bPII\b", "P I I"),
+    (r"\bGDPR\b", "G D P R"),
+    (r"\bHIPAA\b", "hippa"),
+    (r"\bRBI\b", "R B I"),
+    (r"\bSOC2\b", "sock 2"),
+    (r"\bMFA\b", "M F A"),
+    (r"\bOTP\b", "O T P"),
+    (r"\bSSO\b", "S S O"),
+    (r"\bJWT\b", "J W T"),
+    (r"\bOAuth\b", "oh auth"),
+    (r"\bCIDR\b", "cider"),
+    (r"\bURI\b", "U R I"),
+    (r"\bURL\b", "U R L"),
+    (r"\bIP\b", "I P"),
+    # Banking & Finance
+    (r"\bUPI\b", "U P I"),
+    (r"\bCBS\b", "core banking"),
+    (r"\bIMPS\b", "I M P S"),
+    (r"\bNEFT\b", "N E F T"),
+    (r"\bRTGS\b", "R T G S"),
+    (r"\bUTR\b", "U T R"),
+    (r"\bKYC\b", "K Y C"),
+    (r"\bAML\b", "A M L"),
+    (r"\bT\+0\b", "T plus zero"),
+    (r"\bT\+1\b", "T plus one"),
+    (r"\bYoY\b", "year over year"),
+    (r"\bQoQ\b", "quarter over quarter"),
+    (r"\bMoM\b", "month over month"),
+    # AI, Formats & General Dev
+    (r"\bLLMs\b", "L L Ms"),
+    (r"\bLLM\b", "L L M"),
+    (r"\bRAG\b", "rag"),
+    (r"\bMCP\b", "M C P"),
+    (r"\bGPUs?\b", "G P U"),
+    (r"\bCPUs?\b", "C P U"),
+    (r"\bRAM\b", "ram"),
+    (r"\bSSD\b", "S S D"),
+    (r"\bVRAM\b", "V ram"),
+    (r"\bOOM\b", "out of memory"),
+    (r"\bQPS\b", "Q P S"),
+    (r"\bTPS\b", "T P S"),
+    (r"\bTTL\b", "T T L"),
+    (r"\bJSONB\b", "jason B"),
+    (r"\bJSON\b", "jason"),
+    (r"\bYAML\b", "yammel"),
+    (r"\bTOML\b", "tommel"),
+    (r"\bXML\b", "X M L"),
+    (r"\bCSV\b", "C S V"),
+    (r"\bTSV\b", "T S V"),
+    (r"\bAPIs\b", "A P Is"),
+    (r"\bAPI\b", "A P I"),
+    (r"\bSDK\b", "S D K"),
+    (r"\bCLI\b", "C L I"),
+    (r"\bORM\b", "O R M"),
+    (r"\bUUID\b", "U U I D"),
+    (r"\bIDs\b", "I Ds"),
+    (r"\bID\b", "I D"),
+    (r"\bDB\b", "database"),
+    (r"\bPRs\b", "P Rs"),
+    (r"\bPR\b", "P R"),
+    (r"\bNLP\b", "N L P"),
 ]
 
 
 def _normalize_for_speech(text: str, voice: str = "hi-IN-MadhurNeural") -> str:
-    """Convert raw technical symbols/SQL tokens into natural spoken words for TTS.
+    """Universal technical + Hinglish speech normalizer for natural human TTS.
 
+    Handles currencies, storage/time units, throughput metrics, file extensions,
+    URIs, snake_case & camelCase identifiers, versions, 100+ acronyms, and pauses.
     Original text stays untouched for Karaoke & SRT display.
     """
     is_hi = voice.lower().startswith("hi-")
     s = text
 
-    # Currency formatting (natural Hindi/Indian phrasing)
-    def _rupee_k(m: re.Match) -> str:
-        num = m.group(1)
-        return f"{num} hazaar rupaye" if is_hi else f"{num} thousand rupees"
+    # 1. File URIs & extensions (e.g. s3://lake/a.parquet -> S 3 lake a dot parquet)
+    s = re.sub(r"\bs3://([^\s]+)", lambda m: "S 3 " + m.group(1).replace("/", " "), s, flags=re.IGNORECASE)
+    s = re.sub(r"\bgcs://([^\s]+)", lambda m: "G C S " + m.group(1).replace("/", " "), s, flags=re.IGNORECASE)
+    s = re.sub(r"\bhttps?://", "", s, flags=re.IGNORECASE)
+    for ext, spoken_ext in [
+        ("parquet", "parquet"), ("sql", "sequel"), ("py", "python"),
+        ("json", "jason"), ("csv", "C S V"), ("yaml", "yammel"), ("yml", "yammel"),
+    ]:
+        s = re.sub(rf"(?<=\w)\.{ext}\b", f" dot {spoken_ext}", s, flags=re.IGNORECASE)
 
-    def _rupee_plain(m: re.Match) -> str:
-        num = m.group(1).replace(",", "")
-        return f"{num} rupaye" if is_hi else f"{num} rupees"
+    # 2. Version numbers (v2.0 -> version 2 point 0)
+    s = re.sub(r"\bv(\d+)\.(\d+)\b", r"version \1 point \2", s)
 
-    s = re.sub(r"₹\s*(\d+(?:\.\d+)?)\s*[Kk]\b", _rupee_k, s)
-    s = re.sub(r"₹\s*([\d,]+)", _rupee_plain, s)
+    # 3. Currency (Indian + USD phrasing)
+    s = re.sub(
+        r"₹\s*(\d+(?:\.\d+)?)\s*Cr\b",
+        lambda m: f"{m.group(1)} crore rupaye" if is_hi else f"{m.group(1)} crore rupees",
+        s,
+        flags=re.IGNORECASE,
+    )
+    s = re.sub(
+        r"₹\s*(\d+(?:\.\d+)?)\s*L\b",
+        lambda m: f"{m.group(1)} lakh rupaye" if is_hi else f"{m.group(1)} lakh rupees",
+        s,
+    )
+    s = re.sub(
+        r"₹\s*(\d+(?:\.\d+)?)\s*[Kk]\b",
+        lambda m: f"{m.group(1)} hazaar rupaye" if is_hi else f"{m.group(1)} thousand rupees",
+        s,
+    )
+    s = re.sub(
+        r"₹\s*([\d,]+(?:\.\d+)?)",
+        lambda m: f"{m.group(1).replace(',', '')} rupaye" if is_hi else f"{m.group(1).replace(',', '')} rupees",
+        s,
+    )
+    s = re.sub(r"\$\s*(\d+(?:\.\d+)?)\s*[Mm]\b", r"\1 million dollars", s)
+    s = re.sub(r"\$\s*(\d+(?:\.\d+)?)\s*[Kk]\b", r"\1 thousand dollars", s)
+    s = re.sub(r"\$\s*([\d,]+(?:\.\d+)?)", lambda m: f"{m.group(1).replace(',', '')} dollars", s)
 
-    # Known tech terms
+    # 4. Technical units & throughput
+    s = re.sub(r"\b(\d+(?:\.\d+)?)\s*[Mm]/s\b", r"\1 million per second", s)
+    s = re.sub(r"\b(\d+(?:\.\d+)?)\s*[Kk]/s\b", r"\1 thousand per second", s)
+    s = re.sub(r"\b(\d+(?:\.\d+)?)\s*ms\b", r"\1 millisecond", s, flags=re.IGNORECASE)
+    s = re.sub(r"\b(\d+(?:\.\d+)?)\s*TB\b", r"\1 T B", s)
+    s = re.sub(r"\b(\d+(?:\.\d+)?)\s*GB\b", r"\1 G B", s)
+    s = re.sub(r"\b(\d+(?:\.\d+)?)\s*MB\b", r"\1 M B", s)
+    s = re.sub(r"\b(\d+(?:\.\d+)?)\s*KB\b", r"\1 K B", s)
+    s = re.sub(r"\b(\d+(?:\.\d+)?)\s*[x×]\b", r"\1 times", s)
+    s = re.sub(r"\b(\d+(?:\.\d+)?)%", r"\1 percent", s)
+    s = re.sub(r"\bp99\b", "P 99", s, flags=re.IGNORECASE)
+    s = re.sub(r"\b24/7\b", "24 by 7", s)
+
+    # 5. Domain acronym & phrase dictionary
     for pat, repl in _TECH_PHRASE_MAP:
         s = re.sub(pat, repl, s)
 
-    # Operators & punctuation
-    s = s.replace("—", ", ").replace("–", ", ").replace("•", ", ")
-    s = s.replace("→", " se " if is_hi else " to ")
-    s = s.replace("==", " equals ").replace("!=", " not equal ")
-    s = s.replace("<=", " less than ").replace(">=", " greater than ")
-    s = re.sub(r"[✓✔✕✖✗🚨⚡🔒🛡️🔑⚖️🏦📱🧊🔺📄]+", " ", s)
-    s = re.sub(r"\(\s*\)", "", s)
+    # 6. Auto-split unseen snake_case & camelCase identifiers naturally
     s = re.sub(r"(?<=\w)_(?=\w)", " ", s)
+    s = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", s)
+
+    # 7. Operators, breath pauses & emoji cleanup
+    s = s.replace("—", ", ").replace("–", ", ").replace("•", ", ").replace("|", ", ")
+    s = s.replace("→", " se " if is_hi else " to ").replace("⇒", " to ")
+    s = s.replace("==", " equals ").replace("!=", " not equal ").replace("≠", " not equal ")
+    s = s.replace("<=", " less than or equal ").replace(">=", " greater than or equal ")
+    s = s.replace("≤", " less than or equal ").replace("≥", " greater than or equal ")
+    s = re.sub(r"[✓✔✕✖✗🚨⚡🔒🛡️🔑⚖️🏦📱🧊🔺📄🔍💻🧪🎯🧠🔧✨🛑🔥❄️🌳🔎🔀🐢]+", " ", s)
+    s = re.sub(r"\(\s*\)", "", s)
+    s = re.sub(r"([a-zA-Z0-9])/([a-zA-Z0-9])", r"\1 or \2", s)
     s = re.sub(r"\s+,\s+", ", ", s)
     s = re.sub(r"\s{2,}", " ", s).strip()
     return s
