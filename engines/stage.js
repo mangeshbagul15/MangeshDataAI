@@ -1319,6 +1319,185 @@
   }
 
   /* ---- ENGINE: APACHE ICEBERG / DELTA TIME TRAVEL ---- */
+  /* ---- BATCH C-1: COHORT RETENTION HEATMAP ---- */
+  function renderCohortRetentionSim(data, p) {
+    const cohorts = Array.isArray(data.cohorts) && data.cohorts.length ? data.cohorts : [
+      { label: "Jan", vals: [100, 62, 45, 38] },
+      { label: "Feb", vals: [100, 68, 52, null] },
+      { label: "Mar", vals: [100, 74, null, null] },
+    ];
+    const headers = Array.isArray(data.headers) && data.headers.length === 5 ? data.headers : ["Cohort", "M0", "M1", "M2", "M3"];
+    const revealCol = Math.min(4, Math.max(1, Math.ceil(p * 4.5)));
+    const cellBg = (v) => v >= 70 ? "#24A982" : (v >= 50 ? "#38BDF8" : (v >= 40 ? "#F5B824" : "#E05246"));
+    const cellFg = (v) => (v >= 40 && v < 50) ? "#231D08" : "#FFFFFF";
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div class="clay-card clay-gold" style="padding:14px 26px;border-radius:999px;text-align:center;font-size:24px;font-weight:900;">
+          ${esc(data.title || "Cohort Retention Heatmap — Spot Churn Early")}
+        </div>
+        <div class="clay-card" style="background:linear-gradient(145deg,#13192B,#0B0F1A);border:2px solid rgba(255,255,255,0.12);padding:24px;color:#fff;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr 1fr;gap:10px;text-align:center;font-size:21px;font-weight:900;color:#FFD84D;">
+            ${headers.map(h => `<span>${esc(h)}</span>`).join("")}
+          </div>
+          ${cohorts.map(c => `
+            <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr 1fr;gap:10px;align-items:center;">
+              <span style="font-size:24px;font-weight:900;text-align:center;color:#E2E8F0;">${esc(c.label)}</span>
+              ${c.vals.map((v, i) => {
+                if (v === null || v === undefined || i >= revealCol) {
+                  return `<div style="height:64px;border-radius:14px;background:rgba(255,255,255,0.06);"></div>`;
+                }
+                return `<div style="height:64px;border-radius:14px;background:${cellBg(v)};color:${cellFg(v)};display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;">${v}%</div>`;
+              }).join("")}
+            </div>`).join("")}
+        </div>
+        <div class="clay-card clay-mint" style="padding:16px 26px;border-radius:999px;text-align:center;font-size:23px;font-weight:900;">
+          ${esc(data.note || "Mar M1 jumped 62% → 74% (+12 pts retention!) ✓")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- BATCH C-2: A/B TEST TRAFFIC SPLIT & WINNER ---- */
+  function renderAbTestSplitSim(data, p) {
+    const done = p >= 0.55;
+    const pctA = Number(data.pct_a) || 9.2;
+    const pctB = Number(data.pct_b) || 12.8;
+    const barA = Math.round(easeOutCubic(Math.min(1, p / 0.55)) * 46);
+    const barB = Math.round(easeOutCubic(Math.min(1, p / 0.55)) * 78);
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div class="clay-card clay-white" style="padding:18px 26px;text-align:center;font-size:26px;font-weight:900;color:#0F172A;">
+          ${esc(data.split_label || "👥 100K Users • Random 50 / 50 Split")}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;">
+          <div class="clay-card" style="background:linear-gradient(145deg,#1E293B,#0F172A);border:3px solid rgba(148,163,184,0.4);padding:24px;color:#fff;text-align:center;">
+            <div style="font-size:23px;font-weight:900;color:#CBD5E1;">${esc(data.label_a || "Control A (Old)")}</div>
+            <div style="font-size:48px;font-weight:900;margin:10px 0;color:#E2E8F0;">${pctA}%</div>
+            <div style="height:26px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;">
+              <div style="width:${barA}%;height:100%;border-radius:999px;background:#94A3B8;"></div>
+            </div>
+            <div style="font-size:18px;font-weight:700;color:#94A3B8;margin-top:10px;">${esc(data.sub_a || "50K users")}</div>
+          </div>
+          <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#0F3D35);border:3px solid #5CE6BC;padding:24px;color:#fff;text-align:center;transform:scale(${done ? "1.03" : "1"});box-shadow:${done ? "0 0 42px rgba(92,230,188,0.45)" : "none"};">
+            <div style="font-size:23px;font-weight:900;color:#7CF5D0;">${esc(data.label_b || "Variant B (New) ✓")}</div>
+            <div style="font-size:48px;font-weight:900;margin:10px 0;color:#5CE6BC;">${pctB}%</div>
+            <div style="height:26px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;">
+              <div style="width:${barB}%;height:100%;border-radius:999px;background:#5CE6BC;box-shadow:0 0 20px #5CE6BC;"></div>
+            </div>
+            <div style="font-size:18px;font-weight:800;color:#B9F4E5;margin-top:10px;">${esc(data.sub_b || "50K users • WINNER")}</div>
+          </div>
+        </div>
+        <div class="clay-card ${done ? "clay-gold" : "clay-white"}" style="padding:18px 26px;border-radius:999px;text-align:center;font-size:24px;font-weight:900;">
+          ${esc(done ? (data.winner_note || "🏆 Variant B Wins: +39% Lift (p < 0.01 Significant!)") : "Collecting conversion data…")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- BATCH C-3: DOUBLE-ENTRY ATOMIC LEDGER ---- */
+  function renderDoubleEntryLedgerSim(data, p) {
+    const committed = p >= 0.48;
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div class="clay-card" style="padding:16px 26px;border-radius:999px;text-align:center;font-size:24px;font-weight:900;background:${committed ? "linear-gradient(145deg,#5CE6BC,#24A982);color:#092B20;" : "linear-gradient(145deg,#FFE472,#F5B824);color:#231D08;"}">
+          ${esc(committed ? (data.done_banner || "✓ ATOMIC COMMIT: Both Entries Saved Together!") : (data.wait_banner || "⏳ Executing ACID Transfer Transaction…"))}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 90px 1fr;align-items:center;gap:10px;">
+          <div class="clay-card" style="background:linear-gradient(145deg,#2A1418,#1B0D10);border:3px solid #FF6B57;padding:26px 20px;color:#fff;text-align:center;">
+            <div style="font-size:22px;font-weight:900;color:#FF9E8A;">${esc(data.debit_title || "SENDER (DEBIT)")}</div>
+            <div style="font-size:44px;font-weight:900;color:#FF6B57;margin:10px 0;">${esc(data.debit_amt || "−₹500")}</div>
+            <div style="font-size:19px;font-weight:800;color:#FECACA;">${esc(data.debit_bal || "₹1,000 → ₹500")}</div>
+          </div>
+          <div style="text-align:center;font-size:38px;font-weight:900;color:#FFD84D;">⇄</div>
+          <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#0F3D35);border:3px solid #5CE6BC;padding:26px 20px;color:#fff;text-align:center;">
+            <div style="font-size:22px;font-weight:900;color:#7CF5D0;">${esc(data.credit_title || "RECEIVER (CREDIT)")}</div>
+            <div style="font-size:44px;font-weight:900;color:#5CE6BC;margin:10px 0;">${esc(data.credit_amt || "+₹500")}</div>
+            <div style="font-size:19px;font-weight:800;color:#B9F4E5;">${esc(data.credit_bal || "₹200 → ₹700")}</div>
+          </div>
+        </div>
+        <div class="clay-card clay-mint" style="padding:20px 28px;text-align:center;font-family:Consolas,monospace;font-size:26px;font-weight:900;">
+          ${esc(data.balance_eq || "Σ (DEBIT + CREDIT) = −500 + 500 = 0 ✓")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- BATCH C-4: SERVERLESS EVENT-DRIVEN PIPELINE ---- */
+  function renderServerlessEventSim(data, p) {
+    const stages = Array.isArray(data.stages) && data.stages.length ? data.stages : [
+      { ico: "📦", title: "1. S3 File Upload", sub: "raw/orders.parquet arrives", cost: "event" },
+      { ico: "📣", title: "2. EventBridge / SQS", sub: "Decoupled async trigger", cost: "queue" },
+      { ico: "λ", title: "3. AWS Lambda", sub: "Auto-scales 0 → 50 workers", cost: "pay/ms" },
+      { ico: "🔎", title: "4. Athena Query", sub: "Serverless SQL over Parquet", cost: "pay/TB" },
+    ];
+    const active = Math.min(stages.length - 1, Math.floor(p * stages.length * 0.999));
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:14px;">
+        ${stages.map((s, i) => {
+          const isAct = i === active;
+          const done = i < active;
+          return `
+            <div class="clay-card ${isAct ? "clay-gold" : (done ? "clay-mint" : "clay-white")}" style="padding:20px 26px;display:flex;justify-content:space-between;align-items:center;${isAct ? "transform:scale(1.03);box-shadow:0 0 38px rgba(255,216,77,0.45);" : ""}">
+              <div style="display:flex;align-items:center;gap:18px;">
+                <div style="width:58px;height:58px;border-radius:16px;background:rgba(0,0,0,0.12);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;">${esc(s.ico || "⚡")}</div>
+                <div>
+                  <div style="font-size:27px;font-weight:900;">${esc(s.title)}</div>
+                  <div style="font-size:19px;font-weight:700;opacity:0.84;margin-top:3px;">${esc(s.sub)}</div>
+                </div>
+              </div>
+              <span style="font-size:17px;font-weight:900;background:rgba(0,0,0,0.16);padding:7px 14px;border-radius:999px;white-space:nowrap;">${done ? "DONE ✓" : esc(s.cost || "RUN")}</span>
+            </div>
+            ${i < stages.length - 1 ? `<div style="text-align:center;font-size:22px;font-weight:900;color:#5CE6BC;line-height:0.6;">↓</div>` : ""}`;
+        }).join("")}
+        <div class="clay-card clay-mint" style="margin-top:8px;padding:16px 26px;border-radius:999px;text-align:center;font-size:24px;font-weight:900;">
+          ${esc(data.footer || "💸 Zero Idle Servers • Pay $0 When Nothing Runs ✓")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- BATCH C-5: SYNC (SEQUENTIAL) vs ASYNC (PARALLEL GATHER) ---- */
+  function renderAsyncVsSyncSim(data, p) {
+    const t = Math.min(1, p * 1.15);
+    const syncTotal = Math.round(t * 9);
+    const asyncTotal = Math.min(3, Math.round(t * 9));
+    const tasks = Array.isArray(data.tasks) && data.tasks.length === 3 ? data.tasks : ["API Call 1 (3s)", "API Call 2 (3s)", "API Call 3 (3s)"];
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:24px;">
+        <!-- Sync: one after another -->
+        <div class="clay-card" style="background:linear-gradient(145deg,#2A1418,#1B0D10);border:3px solid #FF6B57;padding:24px 26px;color:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:26px;font-weight:900;">${esc(data.sync_title || "1. Sync (Sequential Wait)")}</span>
+            <span style="font-size:20px;font-weight:900;color:#FF9E8A;">${syncTotal}s / 9s</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+            ${tasks.map((lbl, i) => {
+              const fill = Math.max(0, Math.min(100, (t * 9 - i * 3) / 3 * 100));
+              return `<div style="height:48px;border-radius:12px;background:rgba(255,255,255,0.08);overflow:hidden;position:relative;">
+                <div style="width:${fill}%;height:100%;background:#FF6B57;"></div>
+                <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;">${esc(lbl)}</span>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>
+        <!-- Async: all 3 in parallel -->
+        <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#0F3D35);border:3px solid #5CE6BC;padding:24px 26px;color:#fff;box-shadow:0 0 42px rgba(92,230,188,0.35);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:26px;font-weight:900;">${esc(data.async_title || "2. Python asyncio.gather()")}</span>
+            <span style="font-size:20px;font-weight:900;color:#7CF5D0;">${asyncTotal}s / 3s ✓</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${tasks.map(lbl => {
+              const fill = Math.max(0, Math.min(100, (t * 9) / 3 * 100));
+              return `<div style="height:36px;border-radius:10px;background:rgba(255,255,255,0.08);overflow:hidden;position:relative;">
+                <div style="width:${fill}%;height:100%;background:#5CE6BC;"></div>
+                <span style="position:absolute;inset:0;display:flex;align-items:center;padding-left:14px;font-size:17px;font-weight:900;color:${fill > 30 ? "#092B20" : "#fff"};">${esc(lbl)}</span>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>
+        <div class="clay-card clay-gold" style="padding:16px 26px;border-radius:999px;text-align:center;font-size:24px;font-weight:900;">
+          ${esc(data.footer || "3× Faster I/O — Zero Wasted Wait Time ✓")}
+        </div>
+      </div>`;
+  }
+
   /* ---- BATCH B-1: DATA SKEW & KEY SALTING SIMULATOR ---- */
   function renderDataSkewSaltingSim(data, p) {
     const salted = p >= 0.48;
@@ -2843,6 +3022,7 @@
     "rank_podium_sim", "group_vs_window_sim",
     "sql_join_anim", "pii_masking_lens_sim", "privatelink_vs_nat_sim", "warehouse_autoscale_sim", "xcom_vs_s3_sim",
     "data_skew_salting_sim", "memory_vs_lazy_sim", "batch_vs_stream_sim", "scd_history_timeline_sim",
+    "cohort_retention_sim", "ab_test_split_sim", "double_entry_ledger_sim", "serverless_event_sim", "async_vs_sync_sim",
   ]);
 
   function renderBeat(beat, idx, p) {
@@ -2923,6 +3103,11 @@
       case "memory_vs_lazy_sim": canvas.innerHTML = renderMemoryVsLazySim(d, p); break;
       case "batch_vs_stream_sim": canvas.innerHTML = renderBatchVsStreamSim(d, p); break;
       case "scd_history_timeline_sim": canvas.innerHTML = renderScdHistoryTimelineSim(d, p); break;
+      case "cohort_retention_sim": canvas.innerHTML = renderCohortRetentionSim(d, p); break;
+      case "ab_test_split_sim": canvas.innerHTML = renderAbTestSplitSim(d, p); break;
+      case "double_entry_ledger_sim": canvas.innerHTML = renderDoubleEntryLedgerSim(d, p); break;
+      case "serverless_event_sim": canvas.innerHTML = renderServerlessEventSim(d, p); break;
+      case "async_vs_sync_sim": canvas.innerHTML = renderAsyncVsSyncSim(d, p); break;
       case "zero_downtime_deploy": canvas.innerHTML = renderZeroDowntimeDeploy(d, p); break;
       case "mcp_architecture": canvas.innerHTML = renderMcpArchitecture(d, p); break;
       case "vector_search": canvas.innerHTML = renderVectorSearch(d, p); break;

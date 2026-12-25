@@ -156,7 +156,7 @@ Available CORE engines (62 genuinely distinct visual layouts):
 - Data Flow: vertical_stack, fork_join, s_curve, fan_out, swimlane, horizontal_pan
 - Code/Data: sql_table_sim, code_sql, code_python, data_table, json_tree, diff_compare, terminal_error
 - Data Eng: medallion_stack, dag_graph, er_schema, query_plan, cluster_shards, recon_gate, lineage_map, kafka_partitions, scd_type2, window_func
-- Sys Design: sequence, state_machine, load_balancer, rate_limiter, vpc_network, cdc_log, cache_miss, cache_pattern_sim, btree_index, index_race, dns_lookup, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, lakehouse_intro, schema_evolution, lakehouse_engines, spark_join_sim, snowflake_clone_sim, elt_pipeline_sim, upi_geo_fraud_sim, ledger_match_sim, idempotency_sim, bank_safety_shield, rank_podium_sim, group_vs_window_sim, sql_join_anim, pii_masking_lens_sim, privatelink_vs_nat_sim, warehouse_autoscale_sim, xcom_vs_s3_sim, data_skew_salting_sim, memory_vs_lazy_sim, batch_vs_stream_sim, scd_history_timeline_sim, zero_downtime_deploy
+- Sys Design: sequence, state_machine, load_balancer, rate_limiter, vpc_network, cdc_log, cache_miss, cache_pattern_sim, btree_index, index_race, dns_lookup, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, lakehouse_intro, schema_evolution, lakehouse_engines, spark_join_sim, snowflake_clone_sim, elt_pipeline_sim, upi_geo_fraud_sim, ledger_match_sim, idempotency_sim, bank_safety_shield, rank_podium_sim, group_vs_window_sim, sql_join_anim, pii_masking_lens_sim, privatelink_vs_nat_sim, warehouse_autoscale_sim, xcom_vs_s3_sim, data_skew_salting_sim, memory_vs_lazy_sim, batch_vs_stream_sim, scd_history_timeline_sim, cohort_retention_sim, ab_test_split_sim, double_entry_ledger_sim, serverless_event_sim, async_vs_sync_sim, zero_downtime_deploy
 - AI: agent_loop, rag_pipeline, mcp_architecture, vector_search, multi_agent_crew
 - Dev/Proof: flowchart, git_flow, timeline_race, metric_duel, saga_pattern, checklist_rules
 - Visual Charts: radial_hub, comparison_matrix, funnel_chart, pyramid_tier, kanban_board, kpi_quad, venn_overlap, heatmap_grid, step_stepper, quote_myth{banned_note}
@@ -973,19 +973,11 @@ def _build_local_plan(
             "subtitle": "S3 + Glue Catalog + Athena SQL",
             "beats": [
                 {
-                    "id": "b1", "label": "01. Serverless Stack", "engine": "vertical_stack", "duration": b1 + 1,
-                    "spoken_text": "Bina ek bhi server manage kiye AWS S3, Glue aur Athena se poora data lake minutes mein ban jata hai!",
-                    "highlight_word": "data lake",
-                    "visual_goal": "3-layer AWS serverless lake stack",
-                    "data": {
-                        "active_step": 1,
-                        "nodes": [
-                            {"brand": "python", "title": "Amazon S3", "desc": "Parquet Data Lake Storage", "badge": "RAW/GOLD"},
-                            {"brand": "spark", "title": "AWS Glue", "desc": "Crawler • Catalog • PySpark ETL", "badge": "CATALOG"},
-                            {"brand": "trino", "title": "Amazon Athena", "desc": "Serverless SQL (Pay/TB scanned)", "badge": "QUERY"},
-                        ],
-                        "packet": "orders/dt=2026-12/",
-                    },
+                    "id": "b1", "label": "01. Serverless Event Flow", "engine": "serverless_event_sim", "duration": b1 + 2,
+                    "spoken_text": "Bina ek bhi server manage kiye S3 upload, SQS trigger, Lambda auto-scale aur Athena SQL se poora AWS data lake pay-per-use pe chalta hai!",
+                    "highlight_word": "pay-per-use",
+                    "visual_goal": "Animated S3 -> EventBridge/SQS -> Lambda -> Athena serverless flow",
+                    "data": {},
                 },
                 {
                     "id": "b2", "label": "02. Scan Less = Pay Less", "engine": "sql_table_sim", "duration": b2,
