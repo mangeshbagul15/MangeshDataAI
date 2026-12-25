@@ -118,7 +118,10 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15, resolution: str =
         old.unlink(missing_ok=True)
 
     audio_path = proj_dir / "audio.mp3"
-    bg_music_path = ASSETS_DIR / "audio" / "tech_lofi_bed.mp3"
+    chosen_bed = Path(str(project.get("bg_music") or "tech_lofi_bed.mp3")).name
+    bg_music_path = ASSETS_DIR / "audio" / chosen_bed
+    if not bg_music_path.exists():
+        bg_music_path = ASSETS_DIR / "audio" / "tech_lofi_bed.mp3"
     whoosh_path = ASSETS_DIR / "audio" / "soft_whoosh.wav"
     out_mp4 = OUTPUTS_DIR / f"{project_id}_{res_key}.mp4"
     cover_png = OUTPUTS_DIR / f"{project_id}_cover.png"
