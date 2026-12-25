@@ -111,6 +111,27 @@ def main():
     ])
     print("OK:", focus_out)
 
+    # 11. Quick subtle glitch zap SFX (for network split / cache miss / error beat)
+    zap_out = AUDIO_DIR / "glitch_zap.wav"
+    run_ffmpeg([
+        "-f", "lavfi", "-i",
+        "aevalsrc=0.35*sin(2*PI*(880-620*t)*t)*exp(-22*t)+0.18*sin(2*PI*330*t)*exp(-14*t):s=44100:d=0.16",
+        "-af", "lowpass=f=1800",
+        str(zap_out),
+    ])
+    print("OK:", zap_out)
+
+    # 12. Warm soft-chord ambient bed (60s loopable, great for banking/explainer reels)
+    chord_out = AUDIO_DIR / "soft_chord_bed.mp3"
+    run_ffmpeg([
+        "-f", "lavfi", "-i",
+        "aevalsrc=0.15*sin(2*PI*174.61*t)+0.12*sin(2*PI*220.00*t)+0.10*sin(2*PI*261.63*t)+0.07*sin(2*PI*329.63*t)*sin(2*PI*0.2*t):s=44100:d=60",
+        "-af", "lowpass=f=440,volume=0.30,afade=t=in:st=0:d=2,afade=t=out:st=58:d=2",
+        "-b:a", "128k",
+        str(chord_out),
+    ])
+    print("OK:", chord_out)
+
 
 if __name__ == "__main__":
     main()

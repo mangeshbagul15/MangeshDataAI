@@ -1462,6 +1462,155 @@
       </div>`;
   }
 
+  /* ---- EXPANSION 105-1: PARTITION PRUNING vs CLUSTERING ---- */
+  function renderPartitionVsClusterSim(data, p) {
+    const pruned = p >= 0.45;
+    const total = Number(data.total_blocks) > 0 ? Math.min(12, Number(data.total_blocks)) : 12;
+    const hotIdx = Array.isArray(data.hot_indices) && data.hot_indices.length ? data.hot_indices : [4, 5];
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:20px;">
+        <div class="clay-card" style="background:linear-gradient(145deg,#13192B,#0B0F1A);border:3px solid ${pruned ? "#5CE6BC" : "#FF6B57"};padding:24px 28px;color:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <span style="font-size:25px;font-weight:900;">${esc(data.title || "WHERE dt = '2026-12-25' AND city = 'Pune'")}</span>
+            <span style="font-size:17px;font-weight:900;background:${pruned ? "#5CE6BC;color:#092B20;" : "#FF5A4E;color:#fff;"}padding:6px 14px;border-radius:999px;">
+              ${pruned ? esc(data.good_badge || "PRUNED ✓") : esc(data.bad_badge || "FULL SCAN ✕")}
+            </span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;">
+            ${Array.from({ length: total }, (_, i) => {
+              const keep = !pruned || hotIdx.includes(i);
+              return `<div style="height:78px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;border:2px solid ${keep ? (pruned ? "#5CE6BC" : "#FF8A7A") : "rgba(255,255,255,0.12)"};background:${keep ? (pruned ? "rgba(92,230,188,0.22)" : "rgba(255,90,78,0.28)") : "rgba(255,255,255,0.04)"};opacity:${keep ? "1" : "0.32"};">
+                <div style="font-size:15px;opacity:0.8;">P${i + 1}</div>
+                <div style="font-size:19px;">${keep ? (pruned ? "READ" : "SCAN") : "SKIP"}</div>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>
+        <div class="clay-card" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:18px 24px;background:#111827;color:#fff;border:2px solid rgba(255,255,255,0.14);">
+          <div style="text-align:center;">
+            <div style="font-size:15px;opacity:0.75;font-weight:800;">${esc(data.left_label || "BLOCKS READ")}</div>
+            <div style="font-size:32px;font-weight:900;color:${pruned ? "#5CE6BC" : "#FF6B57"};">${pruned ? esc(data.good_metric || "2 / 12 (16%)") : esc(data.bad_metric || "12 / 12 (100%)")}</div>
+          </div>
+          <div style="text-align:center;border-left:2px solid rgba(255,255,255,0.12);">
+            <div style="font-size:15px;opacity:0.75;font-weight:800;">${esc(data.right_label || "QUERY COST")}</div>
+            <div style="font-size:32px;font-weight:900;color:${pruned ? "#5CE6BC" : "#FF6B57"};">${pruned ? esc(data.good_cost || "$0.08") : esc(data.bad_cost || "$4.80")}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- EXPANSION 105-2: CAP THEOREM (CP vs AP) ---- */
+  function renderCapTheoremSim(data, p) {
+    const apMode = p >= 0.5;
+    const pillars = [
+      { k: "C", label: data.c_label || "Consistency", ok: !apMode },
+      { k: "A", label: data.a_label || "Availability", ok: apMode },
+      { k: "P", label: data.p_label || "Partition Tol.", ok: true },
+    ];
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div class="clay-card" style="background:linear-gradient(145deg,#1E1B4B,#0F172A);border:3px solid #818CF8;padding:24px 28px;color:#fff;text-align:center;">
+          <div style="font-size:26px;font-weight:900;margin-bottom:8px;">${esc(data.title || "Network Split Detected! Choose 2 of 3")}</div>
+          <div style="font-size:18px;font-weight:800;color:#C7D2FE;">${apMode ? esc(data.ap_mode || "AP Mode: Cassandra / DynamoDB") : esc(data.cp_mode || "CP Mode: Bank Ledger / Spanner")}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;">
+          ${pillars.map((item) => `
+            <div class="clay-card" style="padding:26px 18px;text-align:center;color:#fff;background:${item.ok ? "linear-gradient(145deg,#0B3D32,#0F5132)" : "linear-gradient(145deg,#3A1519,#240D10)"};border:3px solid ${item.ok ? "#5CE6BC" : "#FF6B57"};transform:scale(${item.ok ? "1.03" : "0.95"});opacity:${item.ok ? "1" : "0.62"};">
+              <div style="font-size:46px;font-weight:900;color:${item.ok ? "#7CF5D0" : "#FF9E8A"};">${item.k}</div>
+              <div style="font-size:21px;font-weight:900;margin-top:6px;">${esc(item.label)}</div>
+              <div style="font-size:16px;font-weight:900;margin-top:10px;padding:5px 12px;border-radius:999px;display:inline-block;background:${item.ok ? "#5CE6BC;color:#092B20;" : "#FF5A4E;color:#fff;"}">${item.ok ? "ACTIVE ✓" : "SACRIFICED ✕"}</div>
+            </div>`).join("")}
+        </div>
+        <div class="clay-card" style="padding:18px 24px;border-radius:999px;text-align:center;font-size:23px;font-weight:900;background:${apMode ? "#38BDF8;color:#082F49;" : "#FDE047;color:#1F2937;"}">
+          ${apMode ? esc(data.ap_note || "AP: Always responds, may serve slightly stale data") : esc(data.cp_note || "CP: Zero stale reads, blocks writes during split")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- EXPANSION 105-3: PYTHON GENERATOR vs LIST MEMORY ---- */
+  function renderPythonGeneratorVsListSim(data, p) {
+    const gen = p >= 0.45;
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div class="clay-card" style="background:linear-gradient(145deg,#2A1418,#1B0D10);border:3px solid ${!gen ? "#FF6B57" : "rgba(255,107,87,0.35)"};padding:22px 26px;color:#fff;opacity:${gen ? "0.58" : "1"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-size:24px;font-weight:900;">${esc(data.list_title || "✕ List Comprehension [x for x in 10M]")}</span>
+            <span style="font-size:17px;font-weight:900;background:#FF5A4E;padding:6px 14px;border-radius:999px;">${esc(data.list_ram || "RAM: 3.2 GB OOM!")}</span>
+          </div>
+          <div style="height:26px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;">
+            <div style="width:94%;height:100%;background:linear-gradient(90deg,#FF6B57,#EF4444);border-radius:999px;"></div>
+          </div>
+          <div style="font-family:Consolas,monospace;font-size:18px;font-weight:800;margin-top:10px;color:#FECACA;">${esc(data.list_code || "rows = [parse(line) for line in open('huge.csv')]  # All in RAM")}</div>
+        </div>
+        <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#0F3D35);border:3px solid #5CE6BC;padding:22px 26px;color:#fff;transform:scale(${gen ? "1.02" : "0.98"});box-shadow:${gen ? "0 0 38px rgba(92,230,188,0.34)" : "none"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-size:24px;font-weight:900;">${esc(data.gen_title || "✓ Generator Function (yield one row)")}</span>
+            <span style="font-size:17px;font-weight:900;background:#5CE6BC;color:#092B20;padding:6px 14px;border-radius:999px;">${esc(data.gen_ram || "RAM: 1.2 MB O(1)")}</span>
+          </div>
+          <div style="height:26px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;">
+            <div style="width:6%;height:100%;background:linear-gradient(90deg,#5CE6BC,#10B981);border-radius:999px;"></div>
+          </div>
+          <div style="font-family:Consolas,monospace;font-size:18px;font-weight:800;margin-top:10px;color:#D1FAE5;">${esc(data.gen_code || "def stream(): yield from (parse(l) for l in open('huge.csv'))")}</div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- EXPANSION 105-4: ZERO TRUST mTLS SERVICE MESH ---- */
+  function renderZeroTrustMeshSim(data, p) {
+    const step = p < 0.33 ? 0 : p < 0.66 ? 1 : 2;
+    const nodes = Array.isArray(data.nodes) && data.nodes.length >= 3 ? data.nodes.slice(0, 3) : [
+      { name: "API Gateway", badge: "mTLS Cert ✓" },
+      { name: "Payment Svc", badge: "SPIFFE ID ✓" },
+      { name: "Core Ledger", badge: "Policy Allow ✓" },
+    ];
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div class="clay-card" style="background:linear-gradient(145deg,#0F172A,#1E293B);border:3px solid #38BDF8;padding:20px 26px;color:#fff;text-align:center;">
+          <div style="font-size:26px;font-weight:900;">${esc(data.title || "Zero Trust: Never Trust, Always Verify")}</div>
+          <div style="font-size:18px;color:#BAE6FD;font-weight:800;margin-top:4px;">${esc(data.subtitle || "Every East-West hop checks mutual TLS + IAM policy")}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 64px 1fr 64px 1fr;align-items:center;">
+          ${nodes.map((n, i) => `
+            <div class="clay-card" style="padding:24px 16px;text-align:center;color:#fff;background:${i <= step ? "linear-gradient(145deg,#0C4A6E,#0369A1)" : "#1E293B"};border:3px solid ${i <= step ? "#5CE6BC" : "rgba(255,255,255,0.2)"};transform:scale(${i === step ? "1.05" : "1"});">
+              <div style="font-size:21px;font-weight:900;">${esc(n.name)}</div>
+              <div style="font-size:15px;font-weight:900;margin-top:10px;padding:5px 10px;border-radius:999px;display:inline-block;background:${i <= step ? "#5CE6BC;color:#092B20;" : "rgba(255,255,255,0.12);color:#CBD5E1;"}">${esc(n.badge)}</div>
+            </div>
+            ${i < 2 ? `<div style="text-align:center;font-size:30px;font-weight:900;color:${i < step ? "#5CE6BC" : "#64748B"};">→</div>` : ""}`).join("")}
+        </div>
+        <div class="clay-card" style="padding:18px 24px;border-radius:999px;text-align:center;font-size:22px;font-weight:900;background:linear-gradient(145deg,#5CE6BC,#24A982);color:#092B20;">
+          ${esc(data.footer || "🔒 Lateral Movement Blocked Even Inside Private VPC")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- EXPANSION 105-5: AIRFLOW DYNAMIC TASK MAPPING ---- */
+  function renderAirflowDynamicMappingSim(data, p) {
+    const mapped = p >= 0.45;
+    const files = Array.isArray(data.items) && data.items.length ? data.items.slice(0, 4) : ["US.csv", "IN.csv", "EU.csv", "JP.csv"];
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div class="clay-card" style="background:linear-gradient(145deg,#2A1418,#1B0D10);border:3px solid ${!mapped ? "#FF6B57" : "rgba(255,107,87,0.35)"};padding:20px 26px;color:#fff;opacity:${mapped ? "0.6" : "1"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:23px;font-weight:900;">${esc(data.bad_title || "✕ Static Loop: 1 Task Processes All Files")}</span>
+            <span style="font-size:16px;font-weight:900;background:#FF5A4E;padding:5px 12px;border-radius:999px;">${esc(data.bad_time || "40 min")}</span>
+          </div>
+          <div style="font-size:18px;font-weight:800;color:#FECACA;margin-top:8px;">${esc(data.bad_note || "If file #3 fails → rerun ALL files from scratch!")}</div>
+        </div>
+        <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#0F3D35);border:3px solid #5CE6BC;padding:22px 26px;color:#fff;transform:scale(${mapped ? "1.02" : "0.98"});">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:23px;font-weight:900;">${esc(data.good_title || "✓ .expand(file=files) Dynamic Mapping")}</span>
+            <span style="font-size:16px;font-weight:900;background:#5CE6BC;color:#092B20;padding:5px 12px;border-radius:999px;">${esc(data.good_time || "10 min (4×)")}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(${files.length},1fr);gap:12px;">
+            ${files.map((f, i) => `<div style="padding:14px 10px;border-radius:14px;text-align:center;font-weight:900;background:rgba(92,230,188,0.18);border:2px solid #5CE6BC;">
+              <div style="font-size:14px;color:#A7F3D0;">Task [${i}]</div>
+              <div style="font-size:19px;margin-top:4px;">${esc(f)}</div>
+            </div>`).join("")}
+          </div>
+        </div>
+      </div>`;
+  }
+
   /* ---- MILESTONE 100-6: RATE LIMIT TOKEN BUCKET ---- */
   function renderRateLimitBucketSim(data, p) {
     const empty = p >= 0.55;
@@ -3308,6 +3457,7 @@
     "cohort_retention_sim", "ab_test_split_sim", "double_entry_ledger_sim", "serverless_event_sim", "async_vs_sync_sim",
     "cte_vs_subquery_sim", "star_vs_snowflake_sim", "tls_handshake_sim", "snowpipe_ingest_sim",
     "sharding_vs_replication_sim", "oauth_jwt_flow_sim", "python_gil_vs_mp_sim", "airflow_sensor_vs_defer_sim", "sql_normalization_sim", "rate_limit_bucket_sim",
+    "partition_vs_cluster_sim", "cap_theorem_sim", "python_generator_vs_list_sim", "zero_trust_mesh_sim", "airflow_dynamic_mapping_sim",
   ]);
 
   function renderBeat(beat, idx, p) {
@@ -3404,6 +3554,11 @@
       case "airflow_sensor_vs_defer_sim": canvas.innerHTML = renderAirflowSensorVsDeferSim(d, p); break;
       case "sql_normalization_sim": canvas.innerHTML = renderSqlNormalizationSim(d, p); break;
       case "rate_limit_bucket_sim": canvas.innerHTML = renderRateLimitBucketSim(d, p); break;
+      case "partition_vs_cluster_sim": canvas.innerHTML = renderPartitionVsClusterSim(d, p); break;
+      case "cap_theorem_sim": canvas.innerHTML = renderCapTheoremSim(d, p); break;
+      case "python_generator_vs_list_sim": canvas.innerHTML = renderPythonGeneratorVsListSim(d, p); break;
+      case "zero_trust_mesh_sim": canvas.innerHTML = renderZeroTrustMeshSim(d, p); break;
+      case "airflow_dynamic_mapping_sim": canvas.innerHTML = renderAirflowDynamicMappingSim(d, p); break;
       case "zero_downtime_deploy": canvas.innerHTML = renderZeroDowntimeDeploy(d, p); break;
       case "mcp_architecture": canvas.innerHTML = renderMcpArchitecture(d, p); break;
       case "vector_search": canvas.innerHTML = renderVectorSearch(d, p); break;

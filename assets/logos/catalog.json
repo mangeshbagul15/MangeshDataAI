@@ -2669,5 +2669,125 @@
       "compute"
     ],
     "tint": "#EFF6FF"
+  },
+  "milvus": {
+    "label": "Milvus",
+    "file": "milvus.svg",
+    "aliases": [
+      "milvus",
+      "vector",
+      "vectordb",
+      "rag",
+      "embeddings"
+    ],
+    "tint": "#EFF6FF"
+  },
+  "weaviate": {
+    "label": "Weaviate",
+    "file": "weaviate.svg",
+    "aliases": [
+      "weaviate",
+      "vector",
+      "vectordb",
+      "semantic",
+      "rag"
+    ],
+    "tint": "#ECFDF5"
+  },
+  "presto": {
+    "label": "Presto",
+    "file": "presto.svg",
+    "aliases": [
+      "presto",
+      "prestodb",
+      "sql",
+      "query",
+      "lakehouse"
+    ],
+    "tint": "#EFF6FF"
+  },
+  "wandb": {
+    "label": "Weights & Biases",
+    "file": "wandb.svg",
+    "aliases": [
+      "wandb",
+      "weights",
+      "biases",
+      "mlops",
+      "experiments"
+    ],
+    "tint": "#FFFBEB"
+  },
+  "ollama": {
+    "label": "Ollama",
+    "file": "ollama.svg",
+    "aliases": [
+      "ollama",
+      "llm",
+      "local-llm",
+      "ai",
+      "models"
+    ],
+    "tint": "#F8FAFC"
+  },
+  "jenkins": {
+    "label": "Jenkins",
+    "file": "jenkins.svg",
+    "aliases": [
+      "jenkins",
+      "cicd",
+      "devops",
+      "pipeline",
+      "build"
+    ],
+    "tint": "#FEF2F2"
+  },
+  "tableau": {
+    "label": "Tableau",
+    "file": "tableau.svg",
+    "aliases": [
+      "tableau",
+      "bi",
+      "dashboard",
+      "analytics",
+      "viz"
+    ],
+    "tint": "#EFF6FF"
+  },
+  "powerbi": {
+    "label": "Power BI",
+    "file": "powerbi.svg",
+    "aliases": [
+      "powerbi",
+      "bi",
+      "microsoft",
+      "dashboard",
+      "analytics"
+    ],
+    "tint": "#FFFBEB"
+  },
+  "looker": {
+    "label": "Looker",
+    "file": "looker.svg",
+    "aliases": [
+      "looker",
+      "bi",
+      "gcp",
+      "analytics",
+      "dashboard"
+    ],
+    "tint": "#EEF2FF"
+  },
+  "metabase": {
+    "label": "Metabase",
+    "file": "metabase.svg",
+    "aliases": [
+      "metabase",
+      "bi",
+      "sql",
+      "dashboard",
+      "analytics"
+    ],
+    "tint": "#EFF6FF"
   }
 }
