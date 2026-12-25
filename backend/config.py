@@ -88,6 +88,42 @@ MOOD_PALETTES = {
         "highlight": "#FFD84D",
         "highlight_text": "#231D08",
     },
+    "royal_indigo": {
+        "name": "Royal Indigo",
+        "bg": "linear-gradient(165deg, #161942 0%, #2C3688 50%, #5E60CE 100%)",
+        "accent": "#90E0EF",
+        "accent_text": "#0C2136",
+        "sub_text": "#CDE8FF",
+        "highlight": "#FFD84D",
+        "highlight_text": "#231D08",
+    },
+    "emerald_dusk": {
+        "name": "Emerald Dusk",
+        "bg": "linear-gradient(165deg, #0B2524 0%, #14544E 50%, #2A9D8F 100%)",
+        "accent": "#A8F9E2",
+        "accent_text": "#082924",
+        "sub_text": "#C8F7EB",
+        "highlight": "#FFD84D",
+        "highlight_text": "#231D08",
+    },
+    "warm_espresso": {
+        "name": "Warm Espresso",
+        "bg": "linear-gradient(165deg, #281B18 0%, #5C3A2E 50%, #C47B48 100%)",
+        "accent": "#FFD6A5",
+        "accent_text": "#2E1A10",
+        "sub_text": "#FFE8CC",
+        "highlight": "#7CF5D0",
+        "highlight_text": "#0A2D22",
+    },
+    "arctic_sky": {
+        "name": "Arctic Sky",
+        "bg": "linear-gradient(165deg, #0E2942 0%, #1F5B8C 50%, #3CA0D9 100%)",
+        "accent": "#A8E6FF",
+        "accent_text": "#0A273D",
+        "sub_text": "#D4F2FF",
+        "highlight": "#FFD84D",
+        "highlight_text": "#231D08",
+    },
 }
 
 DEFAULT_VOICE = "hi-IN-MadhurNeural"
@@ -96,6 +132,8 @@ AVAILABLE_VOICES = [
     {"id": "hi-IN-SwaraNeural", "label": "hi-IN-SwaraNeural (Hindi F)"},
     {"id": "en-IN-PrabhatNeural", "label": "en-IN-PrabhatNeural (Indian EN M)"},
     {"id": "en-IN-NeerjaNeural", "label": "en-IN-NeerjaNeural (Indian EN F)"},
+    {"id": "en-IN-NeerjaExpressiveNeural", "label": "en-IN-NeerjaExpressiveNeural (Expressive)"},
+    {"id": "en-US-AndrewMultilingualNeural", "label": "en-US-AndrewMultilingualNeural (Global)"},
 ]
 
 FLOW_LAYOUTS = ["fork_join", "s_curve", "vertical_stack"]

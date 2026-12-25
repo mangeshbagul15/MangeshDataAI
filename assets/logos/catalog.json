@@ -403,5 +403,176 @@
       "rest"
     ],
     "tint": "#FFF3EE"
+  },
+  "cassandra": {
+    "label": "Cassandra",
+    "file": "cassandra.svg",
+    "aliases": [
+      "cassandra",
+      "nosql",
+      "wide"
+    ],
+    "tint": "#EEF6FC"
+  },
+  "neo4j": {
+    "label": "Neo4j",
+    "file": "neo4j.svg",
+    "aliases": [
+      "neo4j",
+      "graph",
+      "cypher"
+    ],
+    "tint": "#EDF6FF"
+  },
+  "rabbitmq": {
+    "label": "RabbitMQ",
+    "file": "rabbitmq.svg",
+    "aliases": [
+      "rabbitmq",
+      "amqp",
+      "queue"
+    ],
+    "tint": "#FFF3EB"
+  },
+  "sqlite": {
+    "label": "SQLite",
+    "file": "sqlite.svg",
+    "aliases": [
+      "sqlite",
+      "embedded"
+    ],
+    "tint": "#EEF5FC"
+  },
+  "mariadb": {
+    "label": "MariaDB",
+    "file": "mariadb.svg",
+    "aliases": [
+      "mariadb",
+      "sql"
+    ],
+    "tint": "#EDF4F8"
+  },
+  "pytest": {
+    "label": "pytest",
+    "file": "pytest.svg",
+    "aliases": [
+      "pytest",
+      "testing",
+      "unit"
+    ],
+    "tint": "#EDF8FF"
+  },
+  "git": {
+    "label": "Git",
+    "file": "git.svg",
+    "aliases": [
+      "git",
+      "vcs",
+      "branch"
+    ],
+    "tint": "#FFF1EE"
+  },
+  "bash": {
+    "label": "Bash",
+    "file": "bash.svg",
+    "aliases": [
+      "bash",
+      "shell",
+      "cli"
+    ],
+    "tint": "#F2F4F2"
+  },
+  "powershell": {
+    "label": "PowerShell",
+    "file": "powershell.svg",
+    "aliases": [
+      "powershell",
+      "ps1"
+    ],
+    "tint": "#EDF4FF"
+  },
+  "vscode": {
+    "label": "VS Code",
+    "file": "vscode.svg",
+    "aliases": [
+      "vscode",
+      "editor"
+    ],
+    "tint": "#EDF6FF"
+  },
+  "swagger": {
+    "label": "Swagger",
+    "file": "swagger.svg",
+    "aliases": [
+      "swagger",
+      "openapi"
+    ],
+    "tint": "#EFFAF0"
+  },
+  "graphql": {
+    "label": "GraphQL",
+    "file": "graphql.svg",
+    "aliases": [
+      "graphql",
+      "gql"
+    ],
+    "tint": "#FFF0F7"
+  },
+  "grpc": {
+    "label": "gRPC",
+    "file": "grpc.svg",
+    "aliases": [
+      "grpc",
+      "rpc",
+      "proto"
+    ],
+    "tint": "#EEF8FA"
+  },
+  "streamlit": {
+    "label": "Streamlit",
+    "file": "streamlit.svg",
+    "aliases": [
+      "streamlit",
+      "app",
+      "ui"
+    ],
+    "tint": "#FFF0F0"
+  },
+  "sqlalchemy": {
+    "label": "SQLAlchemy",
+    "file": "sqlalchemy.svg",
+    "aliases": [
+      "sqlalchemy",
+      "orm"
+    ],
+    "tint": "#FFF1EE"
+  },
+  "mlflow": {
+    "label": "MLflow",
+    "file": "mlflow.svg",
+    "aliases": [
+      "mlflow",
+      "mlops"
+    ],
+    "tint": "#EDF6FF"
+  },
+  "pydantic": {
+    "label": "Pydantic",
+    "file": "pydantic.svg",
+    "aliases": [
+      "pydantic",
+      "schema"
+    ],
+    "tint": "#FFF0F5"
+  },
+  "celery": {
+    "label": "Celery",
+    "file": "celery.svg",
+    "aliases": [
+      "celery",
+      "worker",
+      "async"
+    ],
+    "tint": "#F2FAEC"
   }
 }

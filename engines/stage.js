@@ -80,7 +80,13 @@
     let activeIdx = Math.floor(((t - (beat.start || 0)) / Math.max((beat.end || totalDur) - (beat.start || 0), 0.2)) * words.length);
     activeIdx = Math.max(0, Math.min(words.length - 1, activeIdx));
 
-    const cls = karaokeStyle === "bounce" ? "k-bounce-active" : (karaokeStyle === "glow" ? "k-glow-active" : "k-pill-active");
+    const cls = karaokeStyle === "bounce"
+      ? "k-bounce-active"
+      : (karaokeStyle === "glow"
+        ? "k-glow-active"
+        : (karaokeStyle === "underline"
+          ? "k-underline-active"
+          : (karaokeStyle === "gradient" ? "k-gradient-active" : "k-pill-active")));
     container.innerHTML = words
       .map((w, i) => `<span class="k-word ${i === activeIdx ? cls : ""}">${esc(w)}</span>`)
       .join("");
@@ -977,6 +983,159 @@
       </div>`;
   }
 
+  /* ---- ENGINE: CACHE MISS -> DB -> POPULATE ---- */
+  function renderCacheMiss(data, p) {
+    const steps = [
+      { title: "1. Cache MISS", sub: "Key not in Redis", bg: "linear-gradient(145deg,#FF7E66,#D63826)", fg: "#fff", brand: "redis" },
+      { title: "2. Query DB", sub: "Fetch row (180ms)", bg: "linear-gradient(145deg,#FFFFFF,#E4ECF5)", fg: "#1C2438", brand: "postgresql" },
+      { title: "3. Save to Cache", sub: "SET ttl=300s (4ms next!)", bg: "linear-gradient(145deg,#5CE6BC,#24A982)", fg: "#092B20", brand: "redis" },
+    ];
+    const active = Math.min(2, Math.floor(p * 3 * 0.999));
+    return `
+      <div style="width:880px;display:flex;flex-direction:column;gap:28px;">
+        ${steps.map((s, i) => `
+          <div class="clay-card" style="padding:32px 38px;background:${s.bg};color:${s.fg};display:flex;align-items:center;gap:24px;${popStyle(p, i * 0.1, 0.28)}${i === active ? "transform:scale(1.04);box-shadow:0 0 46px rgba(255,216,77,0.5);" : ""}">
+            ${logoTile(s.brand, 86)}
+            <div>
+              <div style="font-size:36px;font-weight:900;">${esc(s.title)}</div>
+              <div style="font-size:24px;font-weight:700;opacity:0.84;margin-top:4px;">${esc(s.sub)}</div>
+            </div>
+          </div>
+          ${i < 2 ? `<div style="text-align:center;font-size:36px;font-weight:900;color:#FFD84D;">↓</div>` : ""}
+        `).join("")}
+      </div>`;
+  }
+
+  /* ---- ENGINE: KAFKA PARTITIONS (PRODUCER -> 3 PARTITIONS -> CONSUMERS) ---- */
+  function renderKafkaPartitions(data, p) {
+    const activeP = Math.floor(p * 3 * 0.999);
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:28px;">
+        <div class="clay-card clay-white" style="width:680px;padding:28px 34px;display:flex;align-items:center;gap:22px;${popStyle(p, 0, 0.25)}">
+          ${logoTile("kafka", 84)}
+          <div><div style="font-size:34px;font-weight:900;">Topic: orders</div><div style="font-size:22px;opacity:0.75;">Key hashed across 3 partitions</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px;width:100%;">
+          ${[0, 1, 2].map((i) => `
+            <div class="clay-card ${i === activeP ? "clay-gold" : "clay-sky"}" style="padding:32px 18px;text-align:center;${popStyle(p, 0.1 + i * 0.08, 0.25)}">
+              <div style="font-size:24px;font-weight:900;">P-${i}</div>
+              <div style="font-family:Consolas,monospace;font-size:20px;font-weight:800;margin-top:10px;">off: ${140 + i * 37}</div>
+              <div style="font-size:20px;font-weight:800;margin-top:12px;">${i === activeP ? "● WRITING" : "READY"}</div>
+            </div>`).join("")}
+        </div>
+        <div class="clay-card clay-mint" style="width:760px;padding:28px 34px;text-align:center;font-size:32px;font-weight:900;${popStyle(p, 0.35, 0.25)}">
+          ✓ Consumer Group Reads in Parallel!
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: SCD TYPE 2 (HISTORY TRACKING) ---- */
+  function renderScdType2(data, p) {
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;gap:26px;font-family:Consolas,monospace;">
+        <div style="text-align:center;font-family:'Inter',Arial,sans-serif;font-size:34px;font-weight:900;color:#FFD84D;">
+          SCD Type 2 • Keep Full History
+        </div>
+        <div class="clay-card" style="background:rgba(255,255,255,0.16);border:2px solid rgba(255,255,255,0.35);padding:28px 32px;color:#E8E4F2;${popStyle(p, 0.05, 0.28)}">
+          <div style="font-size:22px;font-weight:900;color:#FF9E8A;margin-bottom:10px;">OLD ROW (EXPIRED)</div>
+          <div style="font-size:25px;font-weight:700;">user: Amit | city: Pune</div>
+          <div style="font-size:23px;opacity:0.85;margin-top:6px;">valid_to: 2026-12-24 • is_current: false</div>
+        </div>
+        <div style="text-align:center;font-size:36px;font-weight:900;color:#7CF5D0;">↓ City Updated → Insert New Row</div>
+        <div class="clay-card clay-mint" style="padding:30px 32px;${popStyle(p, 0.25, 0.28)}">
+          <div style="font-size:22px;font-weight:900;margin-bottom:10px;">NEW ROW (CURRENT ✓)</div>
+          <div style="font-size:26px;font-weight:900;">user: Amit | city: Mumbai</div>
+          <div style="font-size:23px;font-weight:800;margin-top:6px;">valid_to: 9999-12-31 • is_current: true</div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: SQL WINDOW FUNCTION (SLIDING WINDOW) ---- */
+  function renderWindowFunc(data, p) {
+    const rows = [
+      { id: 1, dt: "Mon", amt: 100, rn: 1 },
+      { id: 2, dt: "Tue", amt: 250, rn: 2 },
+      { id: 3, dt: "Wed", amt: 180, rn: 3 },
+      { id: 4, dt: "Thu", amt: 400, rn: 4 },
+    ];
+    const active = Math.min(rows.length - 1, Math.floor(p * rows.length * 0.999));
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;gap:22px;">
+        <div class="code-card" style="width:100%;padding:22px 28px;">
+          <div style="font-size:27px;font-weight:900;color:#FFD84D;">ROW_NUMBER() OVER (ORDER BY dt)</div>
+        </div>
+        <div class="dtable" style="width:100%;">
+          <div class="dtable-row" style="grid-template-columns:repeat(3,1fr);background:rgba(255,255,255,0.14);color:#BFD4FF;">
+            <span>Day</span><span>Amount</span><span>ROW_NUM</span>
+          </div>
+          ${rows.map((r, i) => `
+            <div class="dtable-row ${i === active ? "row-good" : ""}" style="grid-template-columns:repeat(3,1fr);${i === active ? "transform:scale(1.03);" : ""}">
+              <span>${r.dt}</span><span>₹${r.amt}</span><span style="font-weight:900;color:${i === active ? "#FFD84D" : "#fff"};">#${r.rn}</span>
+            </div>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: B-TREE INDEX LOOKUP ---- */
+  function renderBtreeIndex(data, p) {
+    const step = Math.min(2, Math.floor(p * 3 * 0.999));
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:26px;">
+        <div class="clay-card ${step === 0 ? "clay-gold" : "clay-white"}" style="width:480px;padding:28px;text-align:center;font-size:32px;font-weight:900;${popStyle(p, 0, 0.25)}">
+          Root: [ 100 | 500 ]
+        </div>
+        <div style="font-size:34px;font-weight:900;color:#FFD84D;">↙ &nbsp;&nbsp;&nbsp;&nbsp; ↘</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;width:100%;">
+          <div class="clay-card ${step === 1 ? "clay-gold" : "clay-white"}" style="padding:28px;text-align:center;font-size:28px;font-weight:900;">
+            Branch [ 200 | 350 ]
+          </div>
+          <div class="clay-card clay-dim" style="padding:28px;text-align:center;font-size:26px;font-weight:700;">
+            Skipped [ 600 | 900 ]
+          </div>
+        </div>
+        <div style="font-size:34px;font-weight:900;color:#7CF5D0;">↓ Found in O(log n)!</div>
+        <div class="clay-card ${step === 2 ? "clay-mint" : "clay-white"}" style="width:620px;padding:30px;text-align:center;font-size:34px;font-weight:900;">
+          ✓ Leaf Row id = 342 (0.2ms!)
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: DNS LOOKUP FLOW ---- */
+  function renderDnsLookup(data, p) {
+    const hops = ["Browser Cache", "ISP Resolver", "Root Server (.)", "Authoritative NS → IP"];
+    const active = Math.min(3, Math.floor(p * 4 * 0.999));
+    return `
+      <div style="width:880px;display:flex;flex-direction:column;gap:22px;">
+        ${hops.map((h, i) => `
+          <div class="clay-card ${i === active ? "clay-gold" : (i < active ? "clay-mint" : "clay-white")}" style="padding:30px 36px;display:flex;justify-content:space-between;align-items:center;${popStyle(p, i * 0.08, 0.25)}">
+            <span style="font-size:32px;font-weight:900;">${i + 1}. ${h}</span>
+            <span style="font-size:22px;font-weight:900;padding:8px 20px;border-radius:999px;background:rgba(0,0,0,0.14);">${i < active ? "✓" : (i === active ? "LOOKUP" : "WAIT")}</span>
+          </div>`).join("")}
+      </div>`;
+  }
+
+  /* ---- ENGINE: RAG PIPELINE (DOCS -> EMBED -> VECTOR -> LLM) ---- */
+  function renderRagPipeline(data, p) {
+    const stages = [
+      { ico: "📄", t: "1. Docs & Chunks", d: "Split PDFs into passages" },
+      { ico: "🧬", t: "2. Embeddings", d: "Convert text → vectors" },
+      { ico: "🧭", t: "3. Vector Search", d: "Fetch Top-3 relevant hits" },
+      { ico: "✨", t: "4. Grounded LLM Answer", d: "Zero hallucination ✓" },
+    ];
+    const active = Math.min(3, Math.floor(p * 4 * 0.999));
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;gap:22px;">
+        ${stages.map((s, i) => `
+          <div class="clay-card ${i === active ? "clay-gold" : (i < active ? "clay-mint" : "clay-white")}" style="padding:28px 34px;display:flex;align-items:center;gap:24px;${popStyle(p, i * 0.08, 0.25)}">
+            <div style="font-size:48px;">${s.ico}</div>
+            <div>
+              <div style="font-size:33px;font-weight:900;">${s.t}</div>
+              <div style="font-size:23px;font-weight:700;opacity:0.8;">${s.d}</div>
+            </div>
+          </div>`).join("")}
+      </div>`;
+  }
+
   function renderBeat(beat, idx, p) {
     document.getElementById("topTag").textContent = `● ${(beat.data?.tag || beat.engine || "REEL").toUpperCase().replace(/_/g, " ")}`;
     document.getElementById("topStep").textContent = `STEP ${idx + 1} / ${beats.length || 1}`;
@@ -1018,6 +1177,13 @@
       case "lineage_map": canvas.innerHTML = renderLineageMap(d, p); break;
       case "vpc_network": canvas.innerHTML = renderVpcNetwork(d, p); break;
       case "agent_loop": canvas.innerHTML = renderAgentLoop(d, p); break;
+      case "cache_miss": canvas.innerHTML = renderCacheMiss(d, p); break;
+      case "kafka_partitions": canvas.innerHTML = renderKafkaPartitions(d, p); break;
+      case "scd_type2": canvas.innerHTML = renderScdType2(d, p); break;
+      case "window_func": canvas.innerHTML = renderWindowFunc(d, p); break;
+      case "btree_index": canvas.innerHTML = renderBtreeIndex(d, p); break;
+      case "dns_lookup": canvas.innerHTML = renderDnsLookup(d, p); break;
+      case "rag_pipeline": canvas.innerHTML = renderRagPipeline(d, p); break;
       default: canvas.innerHTML = renderVerticalStack(d, p); break;
     }
   }

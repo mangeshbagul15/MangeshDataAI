@@ -23,5 +23,15 @@
   "network": { "label": "Network", "emoji": "🌐", "tags": ["http", "dns", "cdn", "proxy", "routing", "mesh"] },
   "fire": { "label": "Hot / Spike", "emoji": "🔥", "tags": ["spike", "hot", "traffic", "overload", "trending", "viral"] },
   "target": { "label": "Target / Goal", "emoji": "🎯", "tags": ["goal", "kpi", "accuracy", "precision", "result", "exact"] },
-  "trophy": { "label": "Trophy / Win", "emoji": "🏆", "tags": ["win", "best", "benchmark", "winner", "faster", "record"] }
+  "trophy": { "label": "Trophy / Win", "emoji": "🏆", "tags": ["win", "best", "benchmark", "winner", "faster", "record"] },
+  "layers": { "label": "Layers", "emoji": "🥞", "tags": ["stack", "layer", "tier", "medallion", "abstraction"] },
+  "branch": { "label": "Branch / Git", "emoji": "🌿", "tags": ["git", "branch", "merge", "pr", "commit", "fork"] },
+  "magnet": { "label": "Magnet / Pull", "emoji": "🧲", "tags": ["pull", "ingest", "collect", "scrape", "attract"] },
+  "cube": { "label": "Cube / Block", "emoji": "🧊", "tags": ["olap", "cube", "iceberg", "block", "container", "shard"] },
+  "gauge": { "label": "Speed Gauge", "emoji": "📈", "tags": ["throughput", "qps", "tps", "growth", "scale", "perf"] },
+  "radar": { "label": "Radar / Monitor", "emoji": "📡", "tags": ["monitor", "observe", "trace", "alert", "telemetry"] },
+  "wrench": { "label": "Tool / Fix", "emoji": "🔧", "tags": ["tool", "fix", "tune", "config", "patch", "agent"] },
+  "box": { "label": "Package / Bundle", "emoji": "📦", "tags": ["package", "docker", "artifact", "payload", "batch"] },
+  "eye": { "label": "Inspect / Audit", "emoji": "👁️", "tags": ["audit", "inspect", "lineage", "observe", "review"] },
+  "bell": { "label": "Notify / Hook", "emoji": "🔔", "tags": ["notify", "slack", "webhook", "event", "trigger", "alert"] }
 }
