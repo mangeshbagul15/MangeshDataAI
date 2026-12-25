@@ -317,8 +317,15 @@ st.markdown(
 )
 
 
+def _logos_disk_sig() -> tuple[float, int]:
+    cat_path = LOGOS_DIR / "catalog.json"
+    mtime = cat_path.stat().st_mtime if cat_path.exists() else 0.0
+    svg_n = sum(1 for _ in LOGOS_DIR.glob("*.svg")) if LOGOS_DIR.exists() else 0
+    return (round(mtime, 2), svg_n)
+
+
 @st.cache_data
-def load_inline_logos() -> dict[str, dict[str, str]]:
+def _load_inline_logos_cached(sig: tuple[float, int]) -> dict[str, dict[str, str]]:
     cat_path = LOGOS_DIR / "catalog.json"
     if not cat_path.exists():
         return {}
@@ -333,6 +340,10 @@ def load_inline_logos() -> dict[str, dict[str, str]]:
                 "label": m.get("label", k.title()),
             }
     return out
+
+
+def load_inline_logos() -> dict[str, dict[str, str]]:
+    return _load_inline_logos_cached(_logos_disk_sig())
 
 
 @st.cache_data
@@ -527,7 +538,7 @@ with col_left:
     with st.container(border=True):
         st.markdown(
             f'<div class="panel-head"><span class="panel-title">Clay Asset Library</span>'
-            f'<span class="panel-badge">{len(logos)} cached</span></div>',
+            f'<span class="panel-badge">{len(logos):,} live</span></div>',
             unsafe_allow_html=True,
         )
         asset_q = st.text_input(
