@@ -90,6 +90,7 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15) -> Path:
 
     audio_path = proj_dir / "audio.mp3"
     bg_music_path = ASSETS_DIR / "audio" / "tech_lofi_bed.mp3"
+    whoosh_path = ASSETS_DIR / "audio" / "soft_whoosh.wav"
     out_mp4 = OUTPUTS_DIR / f"{project_id}.mp4"
     cover_png = OUTPUTS_DIR / f"{project_id}_cover.png"
     out_srt = OUTPUTS_DIR / f"{project_id}.srt"
@@ -132,12 +133,23 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15) -> Path:
 
     frame_pattern = str(frames_dir / "frame_%05d.png")
     cmd = ["ffmpeg", "-y", "-framerate", str(fps), "-i", frame_pattern]
-    if audio_path.exists() and bg_music_path.exists():
-        # Mix voiceover (100%) with soft auto-ducked ambient tech bed (18%)
+    if audio_path.exists() and bg_music_path.exists() and whoosh_path.exists():
+        # Mix VO (100%) + auto-ducked ambient bed (16%) + beat-transition whoosh SFX
+        cmd += ["-i", str(audio_path), "-stream_loop", "-1", "-i", str(bg_music_path), "-i", str(whoosh_path)]
+        beat_delays = [max(0, int(float(b.get("start", 0)) * 1000)) for b in project.get("beats", [])[1:4]]
+        filter_parts = ["[1:a]volume=1.0[vo]", "[2:a]volume=0.16[bg]"]
+        mix_inputs = ["[vo]", "[bg]"]
+        for idx, d_ms in enumerate(beat_delays):
+            lbl = f"w{idx}"
+            filter_parts.append(f"[3:a]adelay={d_ms}|{d_ms},volume=0.45[{lbl}]")
+            mix_inputs.append(f"[{lbl}]")
+        filter_parts.append(f"{''.join(mix_inputs)}amix=inputs={len(mix_inputs)}:duration=first:dropout_transition=2[aout]")
+        cmd += ["-filter_complex", ";".join(filter_parts), "-map", "0:v:0", "-map", "[aout]", "-c:a", "aac", "-b:a", "192k", "-shortest"]
+    elif audio_path.exists() and bg_music_path.exists():
         cmd += [
             "-i", str(audio_path),
             "-stream_loop", "-1", "-i", str(bg_music_path),
-            "-filter_complex", "[1:a]volume=1.0[vo];[2:a]volume=0.18[bg];[vo][bg]amix=inputs=2:duration=first:dropout_transition=2[aout]",
+            "-filter_complex", "[1:a]volume=1.0[vo];[2:a]volume=0.16[bg];[vo][bg]amix=inputs=2:duration=first:dropout_transition=2[aout]",
             "-map", "0:v:0", "-map", "[aout]",
             "-c:a", "aac", "-b:a", "192k", "-shortest",
         ]

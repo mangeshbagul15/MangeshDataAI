@@ -80,13 +80,16 @@
     let activeIdx = Math.floor(((t - (beat.start || 0)) / Math.max((beat.end || totalDur) - (beat.start || 0), 0.2)) * words.length);
     activeIdx = Math.max(0, Math.min(words.length - 1, activeIdx));
 
-    const cls = karaokeStyle === "bounce"
-      ? "k-bounce-active"
-      : (karaokeStyle === "glow"
-        ? "k-glow-active"
-        : (karaokeStyle === "underline"
-          ? "k-underline-active"
-          : (karaokeStyle === "gradient" ? "k-gradient-active" : "k-pill-active")));
+    const kMap = {
+      bounce: "k-bounce-active",
+      glow: "k-glow-active",
+      underline: "k-underline-active",
+      gradient: "k-gradient-active",
+      neon: "k-neon-active",
+      mint: "k-mint-active",
+      sticker: "k-sticker-active",
+    };
+    const cls = kMap[karaokeStyle] || "k-pill-active";
     container.innerHTML = words
       .map((w, i) => `<span class="k-word ${i === activeIdx ? cls : ""}">${esc(w)}</span>`)
       .join("");
@@ -1542,24 +1545,39 @@
     const clamped = Math.max(0, Math.min(totalDur, Number(t) || 0));
     const pct = (clamped / totalDur) * 100;
     document.getElementById("progressFill").style.width = pct.toFixed(2) + "%";
+
+    // Drift ambient bokeh orbs smoothly for subtle 5x cinema depth
+    const oA = document.getElementById("orbA");
+    const oB = document.getElementById("orbB");
+    const oC = document.getElementById("orbC");
+    if (oA) oA.style.transform = `translate(${Math.round(Math.sin(clamped * 0.5) * 36)}px, ${Math.round(Math.cos(clamped * 0.4) * 26)}px)`;
+    if (oB) oB.style.transform = `translate(${Math.round(Math.cos(clamped * 0.45) * 40)}px, ${Math.round(Math.sin(clamped * 0.35) * 30)}px)`;
+    if (oC) oC.style.transform = `translate(${Math.round(Math.sin(clamped * 0.6) * 28)}px, ${Math.round(Math.cos(clamped * 0.5) * 28)}px)`;
+
     const { beat, index, progress } = getBeatAt(clamped);
-    // Smooth beat transition variety (zoom_punch / slide_left / slide_up / pop_bounce)
+    // 8 Smooth Beat Transitions rotating cleanly per beat
     const canvas = document.getElementById("canvas");
     const tr = easeOutCubic(progress / 0.24);
-    const transMode = ["zoom_punch", "slide_left", "slide_up", "pop_bounce"][index % 4];
+    const transMode = ["zoom_punch", "slide_left", "slide_up", "pop_bounce", "slide_right", "zoom_out", "tilt_in", "fade_glow"][index % 8];
     const driftY = Math.round(Math.sin(clamped * 1.4) * 5);
     if (transMode === "slide_left") {
       canvas.style.transform = `translateX(${Math.round((1 - tr) * 110)}px) translateY(${driftY}px)`;
+    } else if (transMode === "slide_right") {
+      canvas.style.transform = `translateX(${Math.round((1 - tr) * -110)}px) translateY(${driftY}px)`;
     } else if (transMode === "slide_up") {
       canvas.style.transform = `translateY(${Math.round((1 - tr) * 90) + driftY}px)`;
     } else if (transMode === "pop_bounce") {
-      const sc = (0.9 + 0.1 * tr).toFixed(4);
-      canvas.style.transform = `translateY(${driftY}px) scale(${sc})`;
+      canvas.style.transform = `translateY(${driftY}px) scale(${(0.88 + 0.12 * tr).toFixed(4)})`;
+    } else if (transMode === "zoom_out") {
+      canvas.style.transform = `translateY(${driftY}px) scale(${(1.1 - 0.1 * tr).toFixed(4)})`;
+    } else if (transMode === "tilt_in") {
+      canvas.style.transform = `translateY(${driftY}px) rotate(${((1 - tr) * -3.5).toFixed(2)}deg) scale(${(0.94 + 0.06 * tr).toFixed(4)})`;
+    } else if (transMode === "fade_glow") {
+      canvas.style.transform = `translateY(${driftY}px)`;
     } else {
-      const sc = (1.06 - 0.06 * tr).toFixed(4);
-      canvas.style.transform = `translateY(${driftY}px) scale(${sc})`;
+      canvas.style.transform = `translateY(${driftY}px) scale(${(1.06 - 0.06 * tr).toFixed(4)})`;
     }
-    canvas.style.opacity = Math.min(1, 0.35 + tr * 0.65).toFixed(3);
+    canvas.style.opacity = Math.min(1, 0.3 + tr * 0.7).toFixed(3);
     renderBeat(beat, index, progress);
     renderKaraoke(clamped, beat);
   };

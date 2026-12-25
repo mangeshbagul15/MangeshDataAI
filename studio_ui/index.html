@@ -125,9 +125,14 @@
           <span id="timeLabel" class="text-[11px] font-mono font-bold text-[#CFC9E2] shrink-0">0.0 / 42.0s</span>
         </div>
 
-        <div id="videoResult" class="hidden w-full max-w-[330px] d-inset p-2.5 flex items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-[#56E0B5]">✓ MP4 Rendered!</span>
-          <a id="downloadLink" href="#" target="_blank" class="tap btn-mint px-3 py-1.5 rounded-xl font-extrabold">⬇ Download MP4</a>
+        <div id="videoResult" class="hidden w-full max-w-[330px] d-inset p-2.5 space-y-2 text-xs">
+          <div class="font-bold text-[#56E0B5] text-center">✓ 4-File Pro Pack Ready!</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <a id="downloadLink" href="#" target="_blank" class="tap btn-mint px-2.5 py-1.5 rounded-xl font-extrabold text-center">⬇ MP4</a>
+            <a id="coverLink" href="#" target="_blank" class="tap btn-lav px-2.5 py-1.5 rounded-xl font-extrabold text-center">🖼 Cover</a>
+            <a id="srtLink" href="#" target="_blank" class="tap btn-sky px-2.5 py-1.5 rounded-xl font-extrabold text-center">💬 SRT</a>
+            <a id="metaLink" href="#" target="_blank" class="tap btn-coral px-2.5 py-1.5 rounded-xl font-extrabold text-center">📋 YT/IG</a>
+          </div>
         </div>
       </main>
 
@@ -209,6 +214,9 @@
             <button data-k="glow" onclick="setKaraoke('glow',this)" class="k-btn tap px-2 py-1 rounded-lg bg-[#2D293A] text-[#C8C3D9]">Glow</button>
             <button data-k="underline" onclick="setKaraoke('underline',this)" class="k-btn tap px-2 py-1 rounded-lg bg-[#2D293A] text-[#C8C3D9]">Line</button>
             <button data-k="gradient" onclick="setKaraoke('gradient',this)" class="k-btn tap px-2 py-1 rounded-lg bg-[#2D293A] text-[#C8C3D9]">Grad</button>
+            <button data-k="neon" onclick="setKaraoke('neon',this)" class="k-btn tap px-2 py-1 rounded-lg bg-[#2D293A] text-[#C8C3D9]">Neon</button>
+            <button data-k="mint" onclick="setKaraoke('mint',this)" class="k-btn tap px-2 py-1 rounded-lg bg-[#2D293A] text-[#C8C3D9]">Mint</button>
+            <button data-k="sticker" onclick="setKaraoke('sticker',this)" class="k-btn tap px-2 py-1 rounded-lg bg-[#2D293A] text-[#C8C3D9]">Stick</button>
           </div>
         </div>
 
@@ -576,6 +584,9 @@
       currentProject = data.project;
       document.getElementById("videoResult").classList.remove("hidden");
       document.getElementById("downloadLink").href = "/api/outputs/" + data.output_url.split("/").pop();
+      if (data.cover_url) document.getElementById("coverLink").href = data.cover_url;
+      if (data.srt_url) document.getElementById("srtLink").href = data.srt_url;
+      if (data.meta_url) document.getElementById("metaLink").href = data.meta_url;
       setStatus("✓ MP4 Ready: " + data.output_url, "#56E0B5");
     }
 
