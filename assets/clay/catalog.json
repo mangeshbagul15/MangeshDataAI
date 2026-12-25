@@ -1,0 +1,12 @@
+{
+  "vault": { "label": "Safe Vault", "emoji": "🔐", "tags": ["security", "iam", "lock", "auth", "encrypt", "governance"] },
+  "clock": { "label": "Clock / SLA", "emoji": "⏰", "tags": ["latency", "sla", "slow", "fast", "time", "batch", "delay"] },
+  "calendar": { "label": "Calendar", "emoji": "📅", "tags": ["schedule", "daily", "partition", "date", "cron", "monthly"] },
+  "atm": { "label": "ATM / Cost", "emoji": "💸", "tags": ["cost", "bill", "price", "money", "save", "budget", "rupee"] },
+  "scale": { "label": "Scale / Balance", "emoji": "⚖️", "tags": ["compare", "balance", "skew", "load", "versus", "tradeoff"] },
+  "alert": { "label": "Alert / Error", "emoji": "🚨", "tags": ["error", "fail", "bug", "oom", "null", "dup", "warning"] },
+  "bolt": { "label": "Lightning", "emoji": "⚡", "tags": ["fast", "speed", "spark", "realtime", "stream", "boost"] },
+  "chart": { "label": "Dashboard", "emoji": "📊", "tags": ["bi", "dashboard", "report", "metric", "analytics", "chart"] },
+  "database": { "label": "Database", "emoji": "🗄️", "tags": ["db", "database", "sql", "table", "oltp", "rows"] },
+  "warehouse": { "label": "Warehouse", "emoji": "🏛️", "tags": ["warehouse", "dwh", "olap", "mart", "gold", "snowflake"] }
+}

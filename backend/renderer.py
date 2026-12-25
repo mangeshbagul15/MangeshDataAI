@@ -1,0 +1,123 @@
+"""Playwright seekToFrame(t) 1080x1920 capture + FFmpeg MP4 merge."""
+from __future__ import annotations
+
+import base64
+import json
+import subprocess
+from pathlib import Path
+from typing import Any
+
+from playwright.sync_api import sync_playwright
+
+from .config import CAPTURES_DIR, ENGINES_DIR, LOGOS_DIR, MOOD_PALETTES, OUTPUTS_DIR, PROJECTS_DIR
+
+
+def _load_inline_logos() -> dict[str, dict[str, str]]:
+    catalog_path = LOGOS_DIR / "catalog.json"
+    if not catalog_path.exists():
+        return {}
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    out: dict[str, dict[str, str]] = {}
+    for key, meta in catalog.items():
+        svg_file = LOGOS_DIR / meta["file"]
+        if svg_file.exists():
+            out[key] = {
+                "svg": svg_file.read_text(encoding="utf-8", errors="ignore"),
+                "tint": meta.get("tint", "#FFFFFF"),
+                "label": meta.get("label", key.title()),
+            }
+    return out
+
+
+def _inline_capture_data_urls(project: dict[str, Any]) -> None:
+    for beat in project.get("beats", []):
+        data = beat.get("data", {})
+        img_name = data.get("image_file")
+        if img_name:
+            img_path = CAPTURES_DIR / Path(img_name).name
+            if img_path.exists():
+                ext = img_path.suffix.lower().lstrip(".") or "png"
+                mime = "jpeg" if ext in ("jpg", "jpeg") else ext
+                b64 = base64.b64encode(img_path.read_bytes()).decode("ascii")
+                data["image_data_url"] = f"data:image/{mime};base64,{b64}"
+
+
+def render_project_mp4(project: dict[str, Any], fps: int = 15) -> Path:
+    project_id = project["id"]
+    proj_dir = PROJECTS_DIR / project_id
+    frames_dir = proj_dir / "frames"
+    frames_dir.mkdir(parents=True, exist_ok=True)
+    # Clean previous frames
+    for old in frames_dir.glob("frame_*.png"):
+        old.unlink(missing_ok=True)
+
+    audio_path = proj_dir / "audio.mp3"
+    out_mp4 = OUTPUTS_DIR / f"{project_id}.mp4"
+
+    render_payload = json.loads(json.dumps(project))
+    render_payload["palette_tokens"] = MOOD_PALETTES.get(
+        project.get("palette", "ocean_teal"), MOOD_PALETTES["ocean_teal"]
+    )
+    render_payload["logos"] = _load_inline_logos()
+    _inline_capture_data_urls(render_payload)
+
+    duration = max(float(project.get("target_duration", 10.0)), 2.0)
+    total_frames = max(1, int(round(duration * fps)))
+
+    stage_html = (ENGINES_DIR / "stage.html").read_text(encoding="utf-8")
+    stage_js = (ENGINES_DIR / "stage.js").read_text(encoding="utf-8")
+    injected = stage_html.replace(
+        "<!--__STAGE_SCRIPT__-->",
+        f"<script>window.__PROJECT__ = {json.dumps(render_payload, ensure_ascii=False)};</script>\n<script>{stage_js}</script>",
+    )
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=1)
+        page.set_content(injected, wait_until="load")
+        page.wait_for_timeout(200)
+
+        for i in range(total_frames):
+            t = i / fps
+            page.evaluate(f"window.seekToFrame({t:.4f})")
+            page.screenshot(path=str(frames_dir / f"frame_{i:05d}.png"))
+
+        browser.close()
+
+    frame_pattern = str(frames_dir / "frame_%05d.png")
+    cmd = ["ffmpeg", "-y", "-framerate", str(fps), "-i", frame_pattern]
+    if audio_path.exists():
+        cmd += ["-i", str(audio_path), "-c:a", "aac", "-b:a", "192k", "-shortest"]
+    cmd += [
+        "-c:v", "libx264",
+        "-pix_fmt", "yuv420p",
+        "-movflags", "+faststart",
+        str(out_mp4),
+    ]
+    subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    return out_mp4
+
+
+def capture_public_portal(url: str, out_name: str | None = None) -> dict[str, Any]:
+    """Capture a crisp 2x screenshot of a public official URL (no login/CAPTCHA bypass)."""
+    safe_name = out_name or f"portal_{abs(hash(url)) % 100000}.png"
+    if not safe_name.endswith(".png"):
+        safe_name += ".png"
+    out_path = CAPTURES_DIR / safe_name
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 430, "height": 760}, device_scale_factor=2)
+        page.goto(url, wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(2000)
+        final_url = page.url
+        title = page.title()
+        page.screenshot(path=str(out_path))
+        browser.close()
+
+    return {
+        "file": safe_name,
+        "url": f"/assets/captures/{safe_name}",
+        "final_url": final_url,
+        "title": title,
+    }

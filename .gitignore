@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Generated artifacts & caches
+outputs/*.mp4
+projects/*/frames/
+projects/*/audio.mp3
+projects/*/render.log
+assets/captures/*.mp4
+assets/captures/*.png
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

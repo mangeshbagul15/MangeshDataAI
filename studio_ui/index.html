@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MangeshDataAI — Dark Clay Director's Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: #1B1924;
+      color: #F2EFF9;
+      font-family: "Inter", "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    .d-shell {
+      background: #24212E;
+      border-radius: 28px;
+      box-shadow: 18px 22px 48px rgba(0,0,0,0.48), -8px -8px 22px rgba(60,55,78,0.22), inset 1px 2px 3px rgba(255,255,255,0.08);
+    }
+    .d-card {
+      background: #2D293A;
+      border-radius: 22px;
+      box-shadow: 8px 10px 22px rgba(0,0,0,0.34), -4px -4px 12px rgba(68,62,90,0.18), inset 1px 1px 3px rgba(255,255,255,0.07);
+    }
+    .d-inset {
+      background: #1F1C28;
+      border-radius: 15px;
+      box-shadow: inset 4px 4px 9px rgba(0,0,0,0.45), inset -2px -2px 6px rgba(70,64,92,0.14);
+    }
+    .btn-coral { background: linear-gradient(145deg,#FF8E72,#F26341); color:#fff; box-shadow: 0 8px 18px rgba(242,99,65,0.32), inset 2px 2px 4px rgba(255,224,214,0.5); }
+    .btn-mint  { background: linear-gradient(145deg,#56E0B5,#28B488); color:#092B20; box-shadow: 0 8px 18px rgba(40,180,136,0.3), inset 2px 2px 4px rgba(215,255,242,0.5); }
+    .btn-lav   { background: linear-gradient(145deg,#A494FF,#7662EC); color:#fff; box-shadow: 0 8px 18px rgba(118,98,236,0.3), inset 2px 2px 4px rgba(236,232,255,0.5); }
+    .btn-sky   { background: linear-gradient(145deg,#74BAFF,#4690EA); color:#fff; box-shadow: 0 8px 18px rgba(70,144,234,0.3), inset 2px 2px 4px rgba(220,238,255,0.5); }
+    .tap { transition: transform .13s ease; cursor: pointer; }
+    .tap:hover { transform: translateY(-1px); }
+    .tap:active { transform: translateY(1px) scale(.985); }
+
+    .phone-frame {
+      background: linear-gradient(155deg,#3A354A,#211E2C);
+      border-radius: 30px;
+      padding: 8px;
+      box-shadow: 16px 22px 38px rgba(0,0,0,0.54), -5px -5px 14px rgba(80,72,108,0.22), inset 1px 1px 3px rgba(255,255,255,0.12);
+    }
+    .preview-viewport {
+      width: 270px;
+      height: 480px;
+      overflow: hidden;
+      border-radius: 23px;
+      position: relative;
+      background: #14121D;
+    }
+    #stageFrame {
+      width: 1080px;
+      height: 1920px;
+      border: 0;
+      transform: scale(0.25);
+      transform-origin: top left;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5">
+  <div class="max-w-[1440px] mx-auto d-shell p-4 sm:p-5 space-y-4">
+
+    <!-- Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 px-1">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl btn-coral flex items-center justify-center font-black text-lg">▶</div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg font-extrabold text-white">MangeshDataAI — Dark Clay Director's Studio</h1>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#1C3E34] text-[#56E0B5]">Local • 1080×1920</span>
+          </div>
+          <p class="text-xs text-[#9E98B3]">Playwright + CSS-3D Clay + Edge-TTS (hi-IN-MadhurNeural) + FFmpeg</p>
+        </div>
+      </div>
+      <div id="statusBadge" class="d-inset px-3.5 py-2 text-xs font-bold text-[#CFC9E2]">Ready</div>
+    </header>
+
+    <!-- Main 3-Column Studio -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+      <!-- LEFT: Searchable Official Brand Logos + Clay Assets + Engines -->
+      <aside class="lg:col-span-3 d-card p-3.5 space-y-3 flex flex-col">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-white">Asset Library</h2>
+          <span id="logoCount" class="text-[11px] font-bold text-[#56E0B5]">Loading...</span>
+        </div>
+        <input id="assetSearch" type="text" oninput="filterLogos()" placeholder="🔍 Search brand (kafka, spark...)"
+               class="d-inset w-full px-3 py-2 text-xs text-white placeholder-[#8D87A3] focus:outline-none" />
+        <div id="logoGrid" class="grid grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-1"></div>
+
+        <div class="pt-2 border-t border-white/10 space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#B6B0C9]">Real Portal Capture</h3>
+          <div class="flex gap-1.5">
+            <input id="portalUrl" type="text" placeholder="https://gemini.google/about/"
+                   class="d-inset flex-1 px-2.5 py-1.5 text-[11px] text-white placeholder-[#7F7996] focus:outline-none" />
+            <button onclick="capturePortal()" class="tap btn-sky px-2.5 py-1.5 rounded-xl text-[11px] font-bold">Capture</button>
+          </div>
+          <label class="tap d-inset w-full py-2 px-3 text-[11px] font-bold text-center text-[#CFC9E2] block">
+            📤 Upload Screenshot (.png/.jpg)
+            <input type="file" accept="image/*" class="hidden" onchange="uploadCapture(this.files[0])" />
+          </label>
+          <div id="captureList" class="flex flex-wrap gap-1.5 text-[10px] text-[#9E98B3]"></div>
+        </div>
+      </aside>
+
+      <!-- CENTER: Live 9:16 Stage Preview -->
+      <main class="lg:col-span-5 d-card p-4 flex flex-col items-center justify-between space-y-3">
+        <div class="flex items-center justify-between w-full text-xs">
+          <span class="font-extrabold text-[#A494FF]">Live 9:16 Stage</span>
+          <span id="paletteLabel" class="px-2.5 py-0.5 rounded-full bg-[#3A3350] text-[#FFD84D] font-bold">Ocean Teal</span>
+        </div>
+
+        <div class="phone-frame">
+          <div class="preview-viewport">
+            <iframe id="stageFrame" src="/engines/stage.html"></iframe>
+          </div>
+        </div>
+
+        <div class="w-full max-w-[330px] d-inset p-2.5 flex items-center gap-2.5">
+          <button id="playBtn" onclick="togglePlay()" class="tap btn-coral w-8 h-8 rounded-full text-xs font-black shrink-0">▶</button>
+          <input id="scrubber" type="range" min="0" max="42" step="0.1" value="0" oninput="scrub(this.value)" class="flex-1 accent-[#FF7A59]" />
+          <span id="timeLabel" class="text-[11px] font-mono font-bold text-[#CFC9E2] shrink-0">0.0 / 42.0s</span>
+        </div>
+
+        <div id="videoResult" class="hidden w-full max-w-[330px] d-inset p-2.5 flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-[#56E0B5]">✓ MP4 Rendered!</span>
+          <a id="downloadLink" href="#" target="_blank" class="tap btn-mint px-3 py-1.5 rounded-xl font-extrabold">⬇ Download MP4</a>
+        </div>
+      </main>
+
+      <!-- RIGHT: Inspector & Controls -->
+      <section class="lg:col-span-4 d-card p-3.5 space-y-3">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-white">Inspector & Controls</h2>
+
+        <div class="space-y-1.5">
+          <label class="text-[11px] font-bold text-[#9E98B3]">Topic / Scenario</label>
+          <textarea id="topicInput" rows="2" class="d-inset w-full p-2.5 text-xs text-white placeholder-[#7F7996] focus:outline-none resize-none"
+            placeholder="e.g. SQL Partition Pruning 100GB to 2GB or Kafka Spark Snowflake Pipeline">SQL Full Table Scan vs Partition Pruning 100GB to 2GB</textarea>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="text-[11px] font-bold text-[#9E98B3]">Pre-written Script (Optional — 0 LLM calls)</label>
+          <textarea id="scriptInput" rows="2" class="d-inset w-full p-2.5 text-xs text-white placeholder-[#7F7996] focus:outline-none resize-none"
+            placeholder="Leave empty for auto storyboard..."></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="d-inset p-2.5 space-y-1.5">
+            <div class="text-[10px] font-bold text-[#9E98B3]">Duration Mode</div>
+            <div class="grid grid-cols-2 gap-1 text-[10px] font-bold">
+              <button id="durManual" onclick="setDurationMode('manual')" class="tap py-1 rounded-lg bg-[#2C2839] text-[#AAA4BD]">Manual</button>
+              <button id="durAI" onclick="setDurationMode('ai_decide')" class="tap py-1 rounded-lg btn-coral">AI Decide</button>
+            </div>
+            <div id="manualSliderWrap" class="hidden pt-1">
+              <input id="durSlider" type="range" min="15" max="90" value="42" oninput="document.getElementById('durVal').textContent=this.value+'s'" class="w-full accent-[#FF7A59]" />
+              <div class="text-[10px] text-right font-bold text-[#FF9E8A]" id="durVal">42s</div>
+            </div>
+          </div>
+
+          <div class="d-inset p-2.5 space-y-1.5">
+            <div class="text-[10px] font-bold text-[#9E98B3]">Mood Palette</div>
+            <select id="paletteSelect" class="w-full bg-[#2B2738] text-white text-[11px] font-bold rounded-lg p-1.5 focus:outline-none">
+              <option value="">✨ Auto (No Repeat)</option>
+              <option value="ocean_teal">Ocean Teal</option>
+              <option value="cyber_lavender">Cyber Lavender</option>
+              <option value="sunset_coral">Sunset Coral</option>
+              <option value="amber_slate">Amber Slate</option>
+              <option value="forest_mint">Forest Mint</option>
+              <option value="midnight_berry">Midnight Berry</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2 d-inset px-2.5 py-1.5">
+            <div class="text-[10px] text-[#9E98B3] font-bold">Edge-TTS Voice</div>
+            <select id="voiceSelect" class="w-full bg-transparent text-[11px] font-bold text-white focus:outline-none">
+              <option value="hi-IN-MadhurNeural">hi-IN-MadhurNeural (Hindi)</option>
+              <option value="hi-IN-SwaraNeural">hi-IN-SwaraNeural (Hindi F)</option>
+              <option value="en-IN-PrabhatNeural">en-IN-PrabhatNeural (IN EN)</option>
+            </select>
+          </div>
+          <div class="d-inset px-2.5 py-1.5">
+            <div class="text-[10px] text-[#9E98B3] font-bold">Speed</div>
+            <select id="speedSelect" class="w-full bg-transparent text-[11px] font-bold text-white focus:outline-none">
+              <option value="0.9">0.9x</option>
+              <option value="1.0" selected>1.0x</option>
+              <option value="1.1">1.1x</option>
+              <option value="1.2">1.2x</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="d-inset p-2.5 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-bold text-[#9E98B3]">Karaoke Style</span>
+          <div class="flex gap-1 text-[10px] font-bold">
+            <button data-k="pill" onclick="setKaraoke('pill',this)" class="k-btn tap px-2.5 py-1 rounded-lg btn-coral">Pill</button>
+            <button data-k="bounce" onclick="setKaraoke('bounce',this)" class="k-btn tap px-2.5 py-1 rounded-lg bg-[#2D293A] text-[#C8C3D9]">Bounce</button>
+            <button data-k="glow" onclick="setKaraoke('glow',this)" class="k-btn tap px-2.5 py-1 rounded-lg bg-[#2D293A] text-[#C8C3D9]">Glow</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="generatePlan(false)" class="tap btn-lav py-2.5 rounded-2xl text-xs font-extrabold">✨ Generate Plan</button>
+          <button onclick="generateVoice()" class="tap btn-sky py-2.5 rounded-2xl text-xs font-extrabold">🔊 Generate TTS</button>
+        </div>
+        <audio id="ttsAudio" controls class="w-full h-8 hidden"></audio>
+
+        <button onclick="renderMP4()" class="tap btn-mint w-full py-3 rounded-2xl text-xs font-black tracking-wide">
+          🎬 Render & Export 1080×1920 MP4
+        </button>
+      </section>
+    </div>
+
+    <!-- BOTTOM: Multi-Track Synced Timeline -->
+    <section class="d-card p-3.5 space-y-2.5 overflow-x-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-white">Multi-Track Beat Timeline</h2>
+        <span class="text-[11px] text-[#9E98B3]">Click any beat to preview or swap its Clay engine</span>
+      </div>
+      <div id="timelineBeats" class="grid grid-cols-2 md:grid-cols-4 gap-2.5 min-w-[560px]">
+        <div class="d-inset p-3 text-xs text-[#9E98B3]">Click <b>Generate Plan</b> to build progressive beats...</div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    let allLogos = {};
+    let meta = {};
+    let currentProject = null;
+    let durationMode = "ai_decide";
+    let karaokeStyle = "pill";
+    let isPlaying = false;
+    let playTimer = null;
+    let currentTime = 0;
+
+    function setStatus(txt, color = "#CFC9E2") {
+      const el = document.getElementById("statusBadge");
+      el.textContent = txt;
+      el.style.color = color;
+    }
+
+    async function init() {
+      meta = await fetch("/api/meta").then(r => r.json());
+      const assets = await fetch("/api/assets").then(r => r.json());
+      allLogos = assets.logos || {};
+      document.getElementById("logoCount").textContent = Object.keys(allLogos).length + " SVGs";
+      renderLogos(allLogos);
+      renderCaptures(assets.captures || []);
+    }
+
+    function renderLogos(map) {
+      const grid = document.getElementById("logoGrid");
+      grid.innerHTML = Object.entries(map).map(([k, v]) => `
+        <div class="d-inset p-2 rounded-xl flex flex-col items-center gap-1 text-center" title="${v.label}">
+          <div class="w-8 h-8 rounded-lg bg-white p-1 flex items-center justify-center">
+            <img src="/assets/logos/${v.file}" class="w-full h-full object-contain" />
+          </div>
+          <span class="text-[10px] font-bold text-[#CFC9E2] truncate w-full">${k}</span>
+        </div>
+      `).join("");
+    }
+
+    function filterLogos() {
+      const q = document.getElementById("assetSearch").value.toLowerCase();
+      const filtered = {};
+      for (const [k, v] of Object.entries(allLogos)) {
+        if (k.includes(q) || (v.label || "").toLowerCase().includes(q) || (v.aliases || []).some(a => a.includes(q))) {
+          filtered[k] = v;
+        }
+      }
+      renderLogos(filtered);
+    }
+
+    function renderCaptures(list) {
+      const el = document.getElementById("captureList");
+      el.innerHTML = list.map(name =>
+        `<button onclick="useCaptureInBeat('${name}')" class="tap px-2 py-0.5 rounded-lg bg-[#3A344D] text-[#7CF5D0] font-bold">+ ${name}</button>`
+      ).join("");
+    }
+
+    function setDurationMode(mode) {
+      durationMode = mode;
+      document.getElementById("durManual").className = mode === "manual" ? "tap py-1 rounded-lg btn-coral" : "tap py-1 rounded-lg bg-[#2C2839] text-[#AAA4BD]";
+      document.getElementById("durAI").className = mode === "ai_decide" ? "tap py-1 rounded-lg btn-coral" : "tap py-1 rounded-lg bg-[#2C2839] text-[#AAA4BD]";
+      document.getElementById("manualSliderWrap").classList.toggle("hidden", mode !== "manual");
+    }
+
+    function setKaraoke(style, btn) {
+      karaokeStyle = style;
+      document.querySelectorAll(".k-btn").forEach(b => b.className = "k-btn tap px-2.5 py-1 rounded-lg bg-[#2D293A] text-[#C8C3D9]");
+      btn.className = "k-btn tap px-2.5 py-1 rounded-lg btn-coral";
+      if (currentProject) {
+        currentProject.karaoke_style = style;
+        pushProjectToStage();
+      }
+    }
+
+    async function generatePlan(useAi) {
+      setStatus("Building storyboard...", "#FFD84D");
+      const payload = {
+        topic: document.getElementById("topicInput").value.trim(),
+        prewritten_script: document.getElementById("scriptInput").value.trim(),
+        duration_mode: durationMode,
+        manual_duration: Number(document.getElementById("durSlider").value),
+        voice: document.getElementById("voiceSelect").value,
+        speed: Number(document.getElementById("speedSelect").value),
+        karaoke_style: karaokeStyle,
+        palette: document.getElementById("paletteSelect").value || null,
+        use_ai: useAi,
+      };
+      const res = await fetch("/api/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        setStatus("Plan error", "#FF6B52");
+        return;
+      }
+      currentProject = await res.json();
+      document.getElementById("paletteLabel").textContent = meta.palettes?.[currentProject.palette]?.name || currentProject.palette;
+      document.getElementById("scrubber").max = currentProject.target_duration;
+      renderTimeline();
+      await pushProjectToStage();
+      setStatus(`Plan Ready (${currentProject.flow_layout} • ${currentProject.target_duration}s)`, "#56E0B5");
+    }
+
+    function renderTimeline() {
+      const wrap = document.getElementById("timelineBeats");
+      if (!currentProject) return;
+      wrap.innerHTML = currentProject.beats.map((b, i) => `
+        <div onclick="jumpToBeat(${i})" class="tap d-inset p-3 space-y-1.5 border border-white/10 hover:border-[#FFD84D]">
+          <div class="flex justify-between items-center text-[11px] font-extrabold">
+            <span class="text-[#FFD84D]">${b.label}</span>
+            <span class="font-mono text-[#9E98B3]">${b.start}–${b.end}s</span>
+          </div>
+          <div class="text-[11px] text-[#CFC9E2] truncate">${b.spoken_text}</div>
+          <div class="flex justify-between items-center pt-1">
+            <select onclick="event.stopPropagation()" onchange="swapEngine(${i}, this.value)"
+                    class="bg-[#2B2738] text-[10px] font-bold text-[#7CF5D0] rounded px-1.5 py-0.5">
+              ${(meta.engines || []).map(e => `<option value="${e}" ${e === b.engine ? "selected" : ""}>${e}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function swapEngine(idx, newEngine) {
+      currentProject.beats[idx].engine = newEngine;
+      await pushProjectToStage();
+      scrub(currentProject.beats[idx].start + 0.1);
+    }
+
+    async function useCaptureInBeat(fileName) {
+      if (!currentProject) await generatePlan(false);
+      const b = currentProject.beats[1] || currentProject.beats[0];
+      b.engine = "portal_walkthrough";
+      b.data = { ...b.data, image_file: fileName, url_label: fileName, show_guide: true };
+      renderTimeline();
+      await pushProjectToStage();
+      scrub(b.start + 0.1);
+      setStatus(`Attached ${fileName} to ${b.label}`, "#56E0B5");
+    }
+
+    async function capturePortal() {
+      const url = document.getElementById("portalUrl").value.trim();
+      if (!url) return;
+      setStatus("Capturing real site...", "#FFD84D");
+      const res = await fetch("/api/capture-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus("Capture failed: " + (data.detail || ""), "#FF6B52");
+        return;
+      }
+      const assets = await fetch("/api/assets").then(r => r.json());
+      renderCaptures(assets.captures || []);
+      await useCaptureInBeat(data.file);
+    }
+
+    async function uploadCapture(file) {
+      if (!file) return;
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/upload-capture", { method: "POST", body: fd });
+      const data = await res.json();
+      const assets = await fetch("/api/assets").then(r => r.json());
+      renderCaptures(assets.captures || []);
+      await useCaptureInBeat(data.file);
+    }
+
+    async function pushProjectToStage() {
+      if (!currentProject) return;
+      const frame = document.getElementById("stageFrame");
+      const stageHtml = await fetch("/engines/stage.html").then(r => r.text());
+      const stageJs = await fetch("/engines/stage.js").then(r => r.text());
+      const inlineLogos = {};
+      for (const [k, v] of Object.entries(allLogos)) {
+        inlineLogos[k] = {
+          tint: v.tint || "#fff",
+          label: v.label || k,
+          svg: `<img src="/assets/logos/${v.file}" style="width:100%;height:100%;object-fit:contain;" />`,
+        };
+      }
+      const payload = {
+        ...currentProject,
+        palette_tokens: meta.palettes?.[currentProject.palette],
+        logos: inlineLogos,
+      };
+      frame.srcdoc = stageHtml.replace(
+        "<!--__STAGE_SCRIPT__-->",
+        `<script>window.__PROJECT__ = ${JSON.stringify(payload)};<\/script><script>${stageJs}<\/script>`
+      );
+      setTimeout(() => scrub(currentTime), 180);
+    }
+
+    function jumpToBeat(idx) {
+      if (!currentProject) return;
+      scrub(currentProject.beats[idx].start + 0.05);
+    }
+
+    function scrub(t) {
+      currentTime = Number(t) || 0;
+      const dur = currentProject?.target_duration || 42;
+      document.getElementById("scrubber").value = currentTime;
+      document.getElementById("timeLabel").textContent = `${currentTime.toFixed(1)} / ${Number(dur).toFixed(1)}s`;
+      const frame = document.getElementById("stageFrame");
+      if (frame.contentWindow && typeof frame.contentWindow.seekToFrame === "function") {
+        frame.contentWindow.seekToFrame(currentTime);
+      }
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      document.getElementById("playBtn").textContent = isPlaying ? "⏸" : "▶";
+      if (isPlaying) {
+        playTimer = setInterval(() => {
+          const dur = currentProject?.target_duration || 42;
+          currentTime = currentTime + 0.2 > dur ? 0 : currentTime + 0.2;
+          scrub(currentTime);
+        }, 200);
+      } else {
+        clearInterval(playTimer);
+      }
+    }
+
+    async function generateVoice() {
+      if (!currentProject) await generatePlan(false);
+      setStatus("Generating Edge-TTS audio...", "#FFD84D");
+      const res = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          project_id: currentProject.id,
+          text: currentProject.full_script,
+          voice: document.getElementById("voiceSelect").value,
+          speed: Number(document.getElementById("speedSelect").value),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus("TTS error", "#FF6B52");
+        return;
+      }
+      if (data.project) currentProject = data.project;
+      const aud = document.getElementById("ttsAudio");
+      aud.src = data.audio_url + "?t=" + Date.now();
+      aud.classList.remove("hidden");
+      document.getElementById("scrubber").max = currentProject.target_duration;
+      renderTimeline();
+      await pushProjectToStage();
+      setStatus(`TTS Ready (${data.duration.toFixed(1)}s)`, "#56E0B5");
+    }
+
+    async function renderMP4() {
+      if (!currentProject) await generatePlan(false);
+      setStatus("Rendering 1080×1920 MP4 (Playwright + FFmpeg)...", "#FFD84D");
+      const res = await fetch("/api/render", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ project: currentProject, fps: 15 }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus("Render error: " + (data.detail || ""), "#FF6B52");
+        return;
+      }
+      currentProject = data.project;
+      document.getElementById("videoResult").classList.remove("hidden");
+      document.getElementById("downloadLink").href = "/api/outputs/" + data.output_url.split("/").pop();
+      setStatus("✓ MP4 Ready: " + data.output_url, "#56E0B5");
+    }
+
+    init();
+  </script>
+</body>
+</html>

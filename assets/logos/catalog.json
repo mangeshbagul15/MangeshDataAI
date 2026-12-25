@@ -1,0 +1,192 @@
+{
+  "postgresql": {
+    "label": "PostgreSQL",
+    "file": "postgresql.svg",
+    "aliases": [
+      "postgres",
+      "pg",
+      "oltp",
+      "rdbms"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "kafka": {
+    "label": "Apache Kafka",
+    "file": "kafka.svg",
+    "aliases": [
+      "kafka",
+      "streaming",
+      "event",
+      "cdc",
+      "broker"
+    ],
+    "tint": "#F7F5F2"
+  },
+  "spark": {
+    "label": "Apache Spark",
+    "file": "spark.svg",
+    "aliases": [
+      "spark",
+      "pyspark",
+      "etl",
+      "batch"
+    ],
+    "tint": "#FFF6EA"
+  },
+  "snowflake": {
+    "label": "Snowflake",
+    "file": "snowflake.svg",
+    "aliases": [
+      "snowflake",
+      "dwh",
+      "warehouse",
+      "olap"
+    ],
+    "tint": "#EBF8FF"
+  },
+  "redis": {
+    "label": "Redis",
+    "file": "redis.svg",
+    "aliases": [
+      "redis",
+      "cache",
+      "in-memory"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "airflow": {
+    "label": "Apache Airflow",
+    "file": "airflow.svg",
+    "aliases": [
+      "airflow",
+      "dag",
+      "orchestrator",
+      "scheduler"
+    ],
+    "tint": "#EEFCFF"
+  },
+  "databricks": {
+    "label": "Databricks",
+    "file": "databricks.svg",
+    "aliases": [
+      "databricks",
+      "delta",
+      "lakehouse",
+      "unity"
+    ],
+    "tint": "#FFF1EE"
+  },
+  "python": {
+    "label": "Python",
+    "file": "python.svg",
+    "aliases": [
+      "python",
+      "py",
+      "pandas",
+      "script"
+    ],
+    "tint": "#EEF6FF"
+  },
+  "duckdb": {
+    "label": "DuckDB",
+    "file": "duckdb.svg",
+    "aliases": [
+      "duckdb",
+      "parquet",
+      "local"
+    ],
+    "tint": "#FFFBE6"
+  },
+  "clickhouse": {
+    "label": "ClickHouse",
+    "file": "clickhouse.svg",
+    "aliases": [
+      "clickhouse",
+      "analytics"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "mongodb": {
+    "label": "MongoDB",
+    "file": "mongodb.svg",
+    "aliases": [
+      "mongodb",
+      "mongo",
+      "nosql",
+      "json"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "docker": {
+    "label": "Docker",
+    "file": "docker.svg",
+    "aliases": [
+      "docker",
+      "container"
+    ],
+    "tint": "#EDF6FF"
+  },
+  "kubernetes": {
+    "label": "Kubernetes",
+    "file": "kubernetes.svg",
+    "aliases": [
+      "kubernetes",
+      "k8s",
+      "cluster"
+    ],
+    "tint": "#EDF3FF"
+  },
+  "gcp": {
+    "label": "Google Cloud",
+    "file": "gcp.svg",
+    "aliases": [
+      "gcp",
+      "bigquery",
+      "cloud",
+      "gcs"
+    ],
+    "tint": "#EDF5FF"
+  },
+  "gemini": {
+    "label": "Google Gemini",
+    "file": "gemini.svg",
+    "aliases": [
+      "gemini",
+      "ai",
+      "llm",
+      "aistudio"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "github": {
+    "label": "GitHub",
+    "file": "github.svg",
+    "aliases": [
+      "github",
+      "git",
+      "cicd",
+      "actions"
+    ],
+    "tint": "#F4F3F6"
+  },
+  "flink": {
+    "label": "Apache Flink",
+    "file": "flink.svg",
+    "aliases": [
+      "flink",
+      "stream"
+    ],
+    "tint": "#FFF0F4"
+  },
+  "mysql": {
+    "label": "MySQL",
+    "file": "mysql.svg",
+    "aliases": [
+      "mysql",
+      "sql",
+      "database",
+      "table"
+    ],
+    "tint": "#EEF6FC"
+  }
+}
