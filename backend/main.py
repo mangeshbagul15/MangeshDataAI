@@ -34,7 +34,7 @@ from .director_chat import run_director_chat
 from .engine_registry import ALL_ENGINES
 from .planner import create_project_plan, load_json, save_json
 from .renderer import capture_public_portal, render_project_mp4
-from .tts import generate_tts
+from .tts import align_beats_to_words, generate_tts
 
 app = FastAPI(title="MangeshDataAI — ClayReel Studio")
 
@@ -156,16 +156,7 @@ def api_tts(req: TTSRequest):
         proj["words"] = result["words"]
         proj["audio_url"] = f"/projects/{pid}/audio.mp3"
         proj["target_duration"] = result["duration"]
-        # Re-scale beat boundaries proportionally to real audio duration
-        beats = proj.get("beats", [])
-        old_total = sum(float(b.get("duration", 1)) for b in beats) or 1.0
-        cursor = 0.0
-        for b in beats:
-            ratio = float(b.get("duration", 1)) / old_total
-            dur = result["duration"] * ratio
-            b["start"] = round(cursor, 2)
-            b["end"] = round(cursor + dur, 2)
-            cursor += dur
+        align_beats_to_words(proj)
         save_json(proj_file, proj)
         result["project"] = proj
 

@@ -36,7 +36,7 @@ from backend.config import (
 from backend.director_chat import run_director_chat
 from backend.engine_registry import ALL_ENGINES
 from backend.planner import create_project_plan, save_json
-from backend.tts import generate_tts
+from backend.tts import align_beats_to_words, generate_tts
 
 st.set_page_config(
     page_title="MangeshDataAI — Dark Clay Director's Studio",
@@ -706,6 +706,10 @@ with col_right:
                         out_mp3 = PROJECTS_DIR / proj["id"] / "audio.mp3"
                         out_mp3.parent.mkdir(parents=True, exist_ok=True)
                         res = generate_tts(proj["full_script"], out_mp3, voice=voice, speed=speed)
+                        proj["words"] = res["words"]
+                        proj["target_duration"] = res["duration"]
+                        align_beats_to_words(proj)
+                        st.session_state["project"] = proj
                         st.audio(str(out_mp3), format="audio/mp3")
                         st.success(f"TTS Ready: {res['voice']} ({res['duration']:.1f}s)")
                     except Exception as e:
@@ -727,6 +731,7 @@ with col_right:
                                 tts_res = generate_tts(proj["full_script"], audio_mp3, voice=voice, speed=speed)
                                 proj["words"] = tts_res["words"]
                                 proj["target_duration"] = tts_res["duration"]
+                                align_beats_to_words(proj)
                             save_json(pdir / "project.json", proj)
 
                             mp4 = render_project_mp4(proj, fps=fps, resolution=res_key)

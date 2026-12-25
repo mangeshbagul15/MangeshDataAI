@@ -100,3 +100,46 @@ def generate_tts(
     speed: float = 1.0,
 ) -> dict[str, Any]:
     return asyncio.run(generate_tts_async(text, out_mp3, voice, speed))
+
+
+def align_beats_to_words(project: dict[str, Any]) -> dict[str, Any]:
+    """Align every beat's start/end/duration to the EXACT Edge-TTS WordBoundary timestamps.
+
+    Fixes audio-visual drift caused by proportional duration scaling.
+    Contiguous beats guarantee zero gaps and beat-accurate transition whoosh SFX.
+    """
+    beats = project.get("beats") or []
+    words = project.get("words") or []
+    if not beats or not words:
+        return project
+
+    counts = [max(1, len([w for w in (b.get("spoken_text") or "").split() if w.strip()])) for b in beats]
+    total_text_words = sum(counts)
+    total_tts_words = len(words)
+    total_dur = max(float(project.get("target_duration") or 0), float(words[-1].get("end", 0)) + 0.25)
+
+    # Map cumulative beat word counts proportionally onto Edge-TTS word indices
+    # (exact 1:1 when counts match, smooth fallback if TTS splits/merges tokens)
+    cum = 0
+    boundaries: list[float] = [0.0]
+    for i, c in enumerate(counts[:-1]):
+        cum += c
+        if total_text_words == total_tts_words:
+            idx = min(cum, total_tts_words - 1)
+        else:
+            idx = min(max(1, int(round(cum * total_tts_words / max(1, total_text_words)))), total_tts_words - 1)
+        # Switch visual right at the start of the NEXT beat's first spoken word
+        next_start = float(words[idx].get("start", boundaries[-1] + 0.5))
+        prev_end = float(words[max(0, idx - 1)].get("end", next_start))
+        # Midpoint inside the natural pause between sentences (ultra-crisp on beat!)
+        cut = round((prev_end + next_start) / 2.0, 3) if next_start >= prev_end else round(next_start, 3)
+        boundaries.append(max(boundaries[-1] + 0.4, min(cut, total_dur - 0.4)))
+    boundaries.append(round(total_dur, 3))
+
+    for i, b in enumerate(beats):
+        b["start"] = round(boundaries[i], 2)
+        b["end"] = round(boundaries[i + 1], 2)
+        b["duration"] = round(max(0.4, b["end"] - b["start"]), 2)
+
+    project["target_duration"] = round(total_dur, 2)
+    return project

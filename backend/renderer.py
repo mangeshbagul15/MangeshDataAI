@@ -10,6 +10,7 @@ from typing import Any
 
 from playwright.sync_api import sync_playwright
 
+from .tts import align_beats_to_words
 from .config import (
     ASSETS_DIR,
     CAPTURES_DIR,
@@ -125,13 +126,14 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15, resolution: str =
     out_meta = OUTPUTS_DIR / f"{project_id}_meta.json"
 
     render_payload = json.loads(json.dumps(project))
+    align_beats_to_words(render_payload)
     render_payload["palette_tokens"] = MOOD_PALETTES.get(
-        project.get("palette", "ocean_teal"), MOOD_PALETTES["ocean_teal"]
+        render_payload.get("palette", "ocean_teal"), MOOD_PALETTES["ocean_teal"]
     )
     render_payload["logos"] = _load_inline_logos()
     _inline_capture_data_urls(render_payload)
 
-    duration = max(float(project.get("target_duration", 10.0)), 2.0)
+    duration = max(float(render_payload.get("target_duration", 10.0)), 2.0)
     total_frames = max(1, int(round(duration * fps)))
 
     stage_html = (ENGINES_DIR / "stage.html").read_text(encoding="utf-8")
@@ -167,7 +169,7 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15, resolution: str =
     if audio_path.exists() and bg_music_path.exists() and whoosh_path.exists():
         # Mix VO (100%) + auto-ducked ambient bed (16%) + beat-transition whoosh SFX
         cmd += ["-i", str(audio_path), "-stream_loop", "-1", "-i", str(bg_music_path), "-i", str(whoosh_path)]
-        beat_delays = [max(0, int(float(b.get("start", 0)) * 1000)) for b in project.get("beats", [])[1:4]]
+        beat_delays = [max(0, int(float(b.get("start", 0)) * 1000)) for b in render_payload.get("beats", [])[1:]]
         filter_parts = ["[1:a]volume=1.0[vo]", "[2:a]volume=0.16[bg]"]
         mix_inputs = ["[vo]", "[bg]"]
         for idx, d_ms in enumerate(beat_delays):
