@@ -132,6 +132,7 @@
 
     bigo_curve: function (d, p, { esc }) {
       const k = Math.max(0.15, Math.min(1, p * 1.15));
+      const labels = Array.isArray(d.labels) && d.labels.length >= 4 ? d.labels : ["O(1) Hash", "O(log N)", "O(N) Scan", "O(N²) Loop ✕"];
       return `<div style="width:940px;display:flex;flex-direction:column;gap:18px;">
         <div class="clay-card" style="padding:18px 24px;background:#0B1120;border:2.5px solid #22D3EE;color:#fff;text-align:center;font-size:26px;font-weight:900;">${esc(d.title || "Big-O Complexity Scale")}</div>
         <div class="clay-card" style="padding:26px;background:#0B1120;border:2px solid rgba(255,255,255,0.16);">
@@ -142,10 +143,10 @@
             <path d="M60 310 Q 320 265, ${60 + 740 * k} 230" fill="none" stroke="#38BDF8" stroke-width="7" stroke-linecap="round"/>
             <path d="M60 310 L${60 + 740 * k} ${310 - 170 * k}" fill="none" stroke="#FBBF24" stroke-width="7" stroke-linecap="round"/>
             <path d="M60 310 Q 420 290, ${60 + 500 * k} ${310 - 275 * k}" fill="none" stroke="#FF5A4E" stroke-width="8" stroke-linecap="round"/>
-            <text x="720" y="275" fill="#5CE6BC" font-size="22" font-weight="900">O(1) Hash</text>
-            <text x="690" y="218" fill="#38BDF8" font-size="22" font-weight="900">O(log N)</text>
-            <text x="690" y="130" fill="#FBBF24" font-size="22" font-weight="900">O(N) Scan</text>
-            <text x="455" y="45" fill="#FF5A4E" font-size="24" font-weight="900">O(N²) Loop ✕</text>
+            <text x="720" y="275" fill="#5CE6BC" font-size="22" font-weight="900">${esc(labels[0])}</text>
+            <text x="690" y="218" fill="#38BDF8" font-size="22" font-weight="900">${esc(labels[1])}</text>
+            <text x="690" y="130" fill="#FBBF24" font-size="22" font-weight="900">${esc(labels[2])}</text>
+            <text x="455" y="45" fill="#FF5A4E" font-size="24" font-weight="900">${esc(labels[3])}</text>
           </svg>
         </div>
       </div>`;
@@ -207,17 +208,23 @@
     },
 
     live_telemetry: function (d, p, { esc }) {
-      const tps = Math.round(38000 + Math.sin(p * 6) * 7000).toLocaleString();
-      const lat = (6 + Math.abs(Math.cos(p * 5)) * 4).toFixed(1);
+      const baseTps = Number(d.base_tps) > 0 ? Number(d.base_tps) : 38000;
+      const tps = Math.round(baseTps + Math.sin(p * 6) * (baseTps * 0.18)).toLocaleString();
+      const baseLat = Number(d.base_latency) > 0 ? Number(d.base_latency) : 6;
+      const lat = (baseLat + Math.abs(Math.cos(p * 5)) * 4).toFixed(1);
+      const loss = d.loss || "0.0%";
+      const k1 = d.kpi1_label || "THROUGHPUT";
+      const k2 = d.kpi2_label || "P99 LATENCY";
+      const k3 = d.kpi3_label || "PACKET LOSS";
       return `<div style="width:940px;display:flex;flex-direction:column;gap:18px;">
         <div class="clay-card" style="padding:16px 24px;background:#0B1120;border:2.5px solid #22D3EE;color:#fff;display:flex;justify-content:space-between;align-items:center;">
           <span style="font-size:25px;font-weight:900;">${esc(d.title || "Live Telemetry Dashboard")}</span>
           <span style="font-size:14px;font-weight:900;background:#5CE6BC;color:#092B20;padding:5px 14px;border-radius:999px;">● LIVE</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
-          <div class="clay-card" style="padding:22px;background:#111827;border:3px solid #38BDF8;text-align:center;color:#fff;"><div style="font-size:14px;color:#94A3B8;font-weight:800;">THROUGHPUT</div><div style="font-size:34px;font-weight:900;color:#38BDF8;">${tps}/s</div></div>
-          <div class="clay-card" style="padding:22px;background:#111827;border:3px solid #FBBF24;text-align:center;color:#fff;"><div style="font-size:14px;color:#94A3B8;font-weight:800;">P99 LATENCY</div><div style="font-size:34px;font-weight:900;color:#FBBF24;">${lat}ms</div></div>
-          <div class="clay-card" style="padding:22px;background:#111827;border:3px solid #5CE6BC;text-align:center;color:#fff;"><div style="font-size:14px;color:#94A3B8;font-weight:800;">PACKET LOSS</div><div style="font-size:34px;font-weight:900;color:#5CE6BC;">0.0%</div></div>
+          <div class="clay-card" style="padding:22px;background:#111827;border:3px solid #38BDF8;text-align:center;color:#fff;"><div style="font-size:14px;color:#94A3B8;font-weight:800;">${esc(k1)}</div><div style="font-size:34px;font-weight:900;color:#38BDF8;">${tps}/s</div></div>
+          <div class="clay-card" style="padding:22px;background:#111827;border:3px solid #FBBF24;text-align:center;color:#fff;"><div style="font-size:14px;color:#94A3B8;font-weight:800;">${esc(k2)}</div><div style="font-size:34px;font-weight:900;color:#FBBF24;">${lat}ms</div></div>
+          <div class="clay-card" style="padding:22px;background:#111827;border:3px solid #5CE6BC;text-align:center;color:#fff;"><div style="font-size:14px;color:#94A3B8;font-weight:800;">${esc(k3)}</div><div style="font-size:34px;font-weight:900;color:#5CE6BC;">${esc(loss)}</div></div>
         </div>
         <div class="clay-card" style="padding:20px;background:#0B1120;border:2px solid rgba(255,255,255,0.16);">
           <svg viewBox="0 0 860 150" style="width:100%;height:150px;">
@@ -230,16 +237,20 @@
 
     dlq_magnet_routing: function (d, p, { esc }) {
       const pull = p >= 0.4;
+      const okTitle = d.ok_title || "✓ Main Kafka Topic";
+      const okSub = d.ok_sub || "Valid JSON → Processed 0 lag";
+      const dlqTitle = d.dlq_title || "🧲 Dead Letter Queue";
+      const dlqSub = d.dlq_sub || "Corrupt Event Isolated → Retry Later";
       return `<div style="width:940px;display:flex;flex-direction:column;gap:20px;">
         <div class="clay-card" style="padding:18px 24px;background:#0B1120;border:2.5px solid #FF5A4E;color:#fff;text-align:center;font-size:26px;font-weight:900;">${esc(d.title || "Dead Letter Queue (DLQ) Routing")}</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;">
           <div class="clay-card" style="padding:28px 22px;background:#064E3B;border:3px solid #5CE6BC;color:#fff;text-align:center;">
-            <div style="font-size:22px;font-weight:900;margin-bottom:10px;">✓ Main Kafka Topic</div>
-            <div style="font-size:19px;font-weight:800;color:#A7F3D0;">Valid JSON → Processed 0 lag</div>
+            <div style="font-size:22px;font-weight:900;margin-bottom:10px;">${esc(okTitle)}</div>
+            <div style="font-size:19px;font-weight:800;color:#A7F3D0;">${esc(okSub)}</div>
           </div>
           <div class="clay-card" style="padding:28px 22px;background:${pull ? "#7F1D1D" : "#1E293B"};border:3px solid ${pull ? "#FF5A4E" : "rgba(255,255,255,0.2)"};color:#fff;text-align:center;transform:scale(${pull ? "1.05" : "0.97"});box-shadow:${pull ? "0 0 36px rgba(255,90,78,0.48)" : "none"};">
-            <div style="font-size:22px;font-weight:900;margin-bottom:10px;">🧲 Dead Letter Queue</div>
-            <div style="font-size:19px;font-weight:800;color:#FECACA;">Corrupt Event Isolated → Retry Later</div>
+            <div style="font-size:22px;font-weight:900;margin-bottom:10px;">${esc(dlqTitle)}</div>
+            <div style="font-size:19px;font-weight:800;color:#FECACA;">${esc(dlqSub)}</div>
           </div>
         </div>
         <div class="clay-card" style="padding:16px 24px;border-radius:999px;text-align:center;font-size:21px;font-weight:900;background:#FDE047;color:#1E293B;">
