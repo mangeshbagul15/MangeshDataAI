@@ -3708,8 +3708,8 @@
       xcom_vs_s3_sim: ["#FBBF24", "S3"],
       airflow_dynamic_mapping_sim: ["#5CE6BC", "DAG"],
     };
-    if (AUTO_PACKET_ENGINES[engine]) {
-      const [railColor, railLabel] = AUTO_PACKET_ENGINES[engine];
+    if (AUTO_PACKET_ENGINES[effectiveEngine]) {
+      const [railColor, railLabel] = AUTO_PACKET_ENGINES[effectiveEngine];
       canvas.insertAdjacentHTML(
         "beforeend",
         `<div style="width:940px;margin-top:14px;padding:0 10px;">${flowPacketSVG(p, railColor, railLabel)}</div>`
