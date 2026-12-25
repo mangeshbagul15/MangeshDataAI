@@ -2789,5 +2789,2944 @@
       "analytics"
     ],
     "tint": "#EFF6FF"
+  },
+  "clay_network": {
+    "label": "Network",
+    "file": "clay_network.svg",
+    "aliases": [
+      "clay_network",
+      "network"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_router": {
+    "label": "Router",
+    "file": "clay_router.svg",
+    "aliases": [
+      "clay_router",
+      "network",
+      "router"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_switch": {
+    "label": "Net Switch",
+    "file": "clay_switch.svg",
+    "aliases": [
+      "clay_switch",
+      "net switch",
+      "network",
+      "switch"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_load_balancer": {
+    "label": "Load Balancer",
+    "file": "clay_load_balancer.svg",
+    "aliases": [
+      "balancer",
+      "clay_load_balancer",
+      "load",
+      "load balancer",
+      "network"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_cdn": {
+    "label": "CDN Edge",
+    "file": "clay_cdn.svg",
+    "aliases": [
+      "cdn",
+      "cdn edge",
+      "clay_cdn",
+      "network"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_dns": {
+    "label": "DNS Server",
+    "file": "clay_dns.svg",
+    "aliases": [
+      "clay_dns",
+      "dns",
+      "dns server",
+      "network"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_vpn": {
+    "label": "VPN Tunnel",
+    "file": "clay_vpn.svg",
+    "aliases": [
+      "clay_vpn",
+      "network",
+      "vpn",
+      "vpn tunnel"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_proxy": {
+    "label": "Reverse Proxy",
+    "file": "clay_proxy.svg",
+    "aliases": [
+      "clay_proxy",
+      "network",
+      "proxy",
+      "reverse proxy"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_vpc": {
+    "label": "Private VPC",
+    "file": "clay_vpc.svg",
+    "aliases": [
+      "clay_vpc",
+      "network",
+      "private vpc",
+      "vpc"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_subnet": {
+    "label": "Subnet",
+    "file": "clay_subnet.svg",
+    "aliases": [
+      "clay_subnet",
+      "network",
+      "subnet"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_nat_gateway": {
+    "label": "NAT Gateway",
+    "file": "clay_nat_gateway.svg",
+    "aliases": [
+      "clay_nat_gateway",
+      "gateway",
+      "nat",
+      "nat gateway",
+      "network"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_privatelink": {
+    "label": "PrivateLink",
+    "file": "clay_privatelink.svg",
+    "aliases": [
+      "clay_privatelink",
+      "network",
+      "privatelink"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_packet": {
+    "label": "Data Packet",
+    "file": "clay_packet.svg",
+    "aliases": [
+      "clay_packet",
+      "data packet",
+      "network",
+      "packet"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_wifi": {
+    "label": "WiFi Signal",
+    "file": "clay_wifi.svg",
+    "aliases": [
+      "clay_wifi",
+      "network",
+      "wifi",
+      "wifi signal"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_5g_tower": {
+    "label": "5G Tower",
+    "file": "clay_5g_tower.svg",
+    "aliases": [
+      "5g",
+      "5g tower",
+      "clay_5g_tower",
+      "network",
+      "tower"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_satellite": {
+    "label": "Satellite",
+    "file": "clay_satellite.svg",
+    "aliases": [
+      "clay_satellite",
+      "network",
+      "satellite"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_fiber_optic": {
+    "label": "Fiber Optic",
+    "file": "clay_fiber_optic.svg",
+    "aliases": [
+      "clay_fiber_optic",
+      "fiber",
+      "fiber optic",
+      "network",
+      "optic"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_bluetooth": {
+    "label": "Bluetooth",
+    "file": "clay_bluetooth.svg",
+    "aliases": [
+      "bluetooth",
+      "clay_bluetooth",
+      "network"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_bgp": {
+    "label": "BGP Route",
+    "file": "clay_bgp.svg",
+    "aliases": [
+      "bgp",
+      "bgp route",
+      "clay_bgp",
+      "network"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_http": {
+    "label": "HTTP Req",
+    "file": "clay_http.svg",
+    "aliases": [
+      "clay_http",
+      "http",
+      "http req",
+      "network"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_https": {
+    "label": "HTTPS TLS",
+    "file": "clay_https.svg",
+    "aliases": [
+      "clay_https",
+      "https",
+      "https tls",
+      "network"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_grpc": {
+    "label": "gRPC Stream",
+    "file": "clay_grpc.svg",
+    "aliases": [
+      "clay_grpc",
+      "grpc",
+      "grpc stream",
+      "network"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_websocket": {
+    "label": "WebSocket",
+    "file": "clay_websocket.svg",
+    "aliases": [
+      "clay_websocket",
+      "network",
+      "websocket"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_tcp_ip": {
+    "label": "TCP/IP",
+    "file": "clay_tcp_ip.svg",
+    "aliases": [
+      "clay_tcp_ip",
+      "ip",
+      "network",
+      "tcp",
+      "tcp ip",
+      "tcp/ip"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_udp": {
+    "label": "UDP Fast",
+    "file": "clay_udp.svg",
+    "aliases": [
+      "clay_udp",
+      "network",
+      "udp",
+      "udp fast"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_ingress": {
+    "label": "Ingress",
+    "file": "clay_ingress.svg",
+    "aliases": [
+      "clay_ingress",
+      "ingress",
+      "network"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_egress": {
+    "label": "Egress",
+    "file": "clay_egress.svg",
+    "aliases": [
+      "clay_egress",
+      "egress",
+      "network"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_service_mesh": {
+    "label": "Service Mesh",
+    "file": "clay_service_mesh.svg",
+    "aliases": [
+      "clay_service_mesh",
+      "mesh",
+      "network",
+      "service",
+      "service mesh"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_bandwidth": {
+    "label": "Bandwidth",
+    "file": "clay_bandwidth.svg",
+    "aliases": [
+      "bandwidth",
+      "clay_bandwidth",
+      "network"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_latency": {
+    "label": "Latency",
+    "file": "clay_latency.svg",
+    "aliases": [
+      "clay_latency",
+      "latency",
+      "network"
+    ],
+    "tint": "#E0F2FE",
+    "category": "network"
+  },
+  "clay_server_rack": {
+    "label": "Server Rack",
+    "file": "clay_server_rack.svg",
+    "aliases": [
+      "clay_server_rack",
+      "rack",
+      "server",
+      "server rack"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_webserver": {
+    "label": "Web Server",
+    "file": "clay_webserver.svg",
+    "aliases": [
+      "clay_webserver",
+      "server",
+      "web server",
+      "webserver"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_app_server": {
+    "label": "App Server",
+    "file": "clay_app_server.svg",
+    "aliases": [
+      "app",
+      "app server",
+      "clay_app_server",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_cluster": {
+    "label": "Cluster",
+    "file": "clay_cluster.svg",
+    "aliases": [
+      "clay_cluster",
+      "cluster",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_container": {
+    "label": "Container",
+    "file": "clay_container.svg",
+    "aliases": [
+      "clay_container",
+      "container",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_k8s_pod": {
+    "label": "K8s Pod",
+    "file": "clay_k8s_pod.svg",
+    "aliases": [
+      "clay_k8s_pod",
+      "k8s",
+      "k8s pod",
+      "pod",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_vm_node": {
+    "label": "Virtual Machine",
+    "file": "clay_vm_node.svg",
+    "aliases": [
+      "clay_vm_node",
+      "node",
+      "server",
+      "virtual machine",
+      "vm",
+      "vm node"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_edge_node": {
+    "label": "Edge Node",
+    "file": "clay_edge_node.svg",
+    "aliases": [
+      "clay_edge_node",
+      "edge",
+      "edge node",
+      "node",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_data_center": {
+    "label": "Data Center",
+    "file": "clay_data_center.svg",
+    "aliases": [
+      "center",
+      "clay_data_center",
+      "data",
+      "data center",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_cpu": {
+    "label": "CPU Core",
+    "file": "clay_cpu.svg",
+    "aliases": [
+      "clay_cpu",
+      "cpu",
+      "cpu core",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_gpu": {
+    "label": "GPU Card",
+    "file": "clay_gpu.svg",
+    "aliases": [
+      "clay_gpu",
+      "gpu",
+      "gpu card",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_tpu": {
+    "label": "TPU AI Chip",
+    "file": "clay_tpu.svg",
+    "aliases": [
+      "clay_tpu",
+      "server",
+      "tpu",
+      "tpu ai chip"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_ram": {
+    "label": "RAM Memory",
+    "file": "clay_ram.svg",
+    "aliases": [
+      "clay_ram",
+      "ram",
+      "ram memory",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_ssd": {
+    "label": "SSD Drive",
+    "file": "clay_ssd.svg",
+    "aliases": [
+      "clay_ssd",
+      "server",
+      "ssd",
+      "ssd drive"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_nvme": {
+    "label": "NVMe Fast",
+    "file": "clay_nvme.svg",
+    "aliases": [
+      "clay_nvme",
+      "nvme",
+      "nvme fast",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_cache_server": {
+    "label": "Cache Node",
+    "file": "clay_cache_server.svg",
+    "aliases": [
+      "cache",
+      "cache node",
+      "cache server",
+      "clay_cache_server",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_worker_node": {
+    "label": "Worker Node",
+    "file": "clay_worker_node.svg",
+    "aliases": [
+      "clay_worker_node",
+      "node",
+      "server",
+      "worker",
+      "worker node"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_broker": {
+    "label": "Msg Broker",
+    "file": "clay_broker.svg",
+    "aliases": [
+      "broker",
+      "clay_broker",
+      "msg broker",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_serverless": {
+    "label": "Serverless",
+    "file": "clay_serverless.svg",
+    "aliases": [
+      "clay_serverless",
+      "server",
+      "serverless"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_autoscaler": {
+    "label": "Auto Scaler",
+    "file": "clay_autoscaler.svg",
+    "aliases": [
+      "auto scaler",
+      "autoscaler",
+      "clay_autoscaler",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_bare_metal": {
+    "label": "Bare Metal",
+    "file": "clay_bare_metal.svg",
+    "aliases": [
+      "bare",
+      "bare metal",
+      "clay_bare_metal",
+      "metal",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_mainframe": {
+    "label": "Mainframe",
+    "file": "clay_mainframe.svg",
+    "aliases": [
+      "clay_mainframe",
+      "mainframe",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_ups_power": {
+    "label": "UPS Power",
+    "file": "clay_ups_power.svg",
+    "aliases": [
+      "clay_ups_power",
+      "power",
+      "server",
+      "ups",
+      "ups power"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_cloud_region": {
+    "label": "Cloud Region",
+    "file": "clay_cloud_region.svg",
+    "aliases": [
+      "clay_cloud_region",
+      "cloud",
+      "cloud region",
+      "region",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_avail_zone": {
+    "label": "Avail Zone",
+    "file": "clay_avail_zone.svg",
+    "aliases": [
+      "avail",
+      "avail zone",
+      "clay_avail_zone",
+      "server",
+      "zone"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_replica_node": {
+    "label": "Replica Node",
+    "file": "clay_replica_node.svg",
+    "aliases": [
+      "clay_replica_node",
+      "node",
+      "replica",
+      "replica node",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_failover": {
+    "label": "Failover",
+    "file": "clay_failover.svg",
+    "aliases": [
+      "clay_failover",
+      "failover",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_heartbeat": {
+    "label": "Heartbeat",
+    "file": "clay_heartbeat.svg",
+    "aliases": [
+      "clay_heartbeat",
+      "heartbeat",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_cron_job": {
+    "label": "Cron Job",
+    "file": "clay_cron_job.svg",
+    "aliases": [
+      "clay_cron_job",
+      "cron",
+      "cron job",
+      "job",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_daemon": {
+    "label": "Daemon Svc",
+    "file": "clay_daemon.svg",
+    "aliases": [
+      "clay_daemon",
+      "daemon",
+      "daemon svc",
+      "server"
+    ],
+    "tint": "#E0E7FF",
+    "category": "server"
+  },
+  "clay_database": {
+    "label": "Database",
+    "file": "clay_database.svg",
+    "aliases": [
+      "clay_database",
+      "data",
+      "database"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_sql_db": {
+    "label": "SQL DB",
+    "file": "clay_sql_db.svg",
+    "aliases": [
+      "clay_sql_db",
+      "data",
+      "db",
+      "sql",
+      "sql db"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_nosql_db": {
+    "label": "NoSQL DB",
+    "file": "clay_nosql_db.svg",
+    "aliases": [
+      "clay_nosql_db",
+      "data",
+      "db",
+      "nosql",
+      "nosql db"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_vector_db": {
+    "label": "Vector DB",
+    "file": "clay_vector_db.svg",
+    "aliases": [
+      "clay_vector_db",
+      "data",
+      "db",
+      "vector",
+      "vector db"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_graph_db": {
+    "label": "Graph DB",
+    "file": "clay_graph_db.svg",
+    "aliases": [
+      "clay_graph_db",
+      "data",
+      "db",
+      "graph",
+      "graph db"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_timeseries_db": {
+    "label": "Time-Series DB",
+    "file": "clay_timeseries_db.svg",
+    "aliases": [
+      "clay_timeseries_db",
+      "data",
+      "db",
+      "time-series db",
+      "timeseries",
+      "timeseries db"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_data_warehouse": {
+    "label": "Data Warehouse",
+    "file": "clay_data_warehouse.svg",
+    "aliases": [
+      "clay_data_warehouse",
+      "data",
+      "data warehouse",
+      "warehouse"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_data_lake": {
+    "label": "Data Lake",
+    "file": "clay_data_lake.svg",
+    "aliases": [
+      "clay_data_lake",
+      "data",
+      "data lake",
+      "lake"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_lakehouse": {
+    "label": "Lakehouse",
+    "file": "clay_lakehouse.svg",
+    "aliases": [
+      "clay_lakehouse",
+      "data",
+      "lakehouse"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_data_pipeline": {
+    "label": "Data Pipeline",
+    "file": "clay_data_pipeline.svg",
+    "aliases": [
+      "clay_data_pipeline",
+      "data",
+      "data pipeline",
+      "pipeline"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_etl": {
+    "label": "ETL Flow",
+    "file": "clay_etl.svg",
+    "aliases": [
+      "clay_etl",
+      "data",
+      "etl",
+      "etl flow"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_elt": {
+    "label": "ELT Flow",
+    "file": "clay_elt.svg",
+    "aliases": [
+      "clay_elt",
+      "data",
+      "elt",
+      "elt flow"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_stream_pipe": {
+    "label": "Stream Pipe",
+    "file": "clay_stream_pipe.svg",
+    "aliases": [
+      "clay_stream_pipe",
+      "data",
+      "pipe",
+      "stream",
+      "stream pipe"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_batch_job": {
+    "label": "Batch Job",
+    "file": "clay_batch_job.svg",
+    "aliases": [
+      "batch",
+      "batch job",
+      "clay_batch_job",
+      "data",
+      "job"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_kafka_topic": {
+    "label": "Kafka Topic",
+    "file": "clay_kafka_topic.svg",
+    "aliases": [
+      "clay_kafka_topic",
+      "data",
+      "kafka",
+      "kafka topic",
+      "topic"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_queue": {
+    "label": "Msg Queue",
+    "file": "clay_queue.svg",
+    "aliases": [
+      "clay_queue",
+      "data",
+      "msg queue",
+      "queue"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_partition": {
+    "label": "Partition",
+    "file": "clay_partition.svg",
+    "aliases": [
+      "clay_partition",
+      "data",
+      "partition"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_shard": {
+    "label": "DB Shard",
+    "file": "clay_shard.svg",
+    "aliases": [
+      "clay_shard",
+      "data",
+      "db shard",
+      "shard"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_snapshot": {
+    "label": "Snapshot",
+    "file": "clay_snapshot.svg",
+    "aliases": [
+      "clay_snapshot",
+      "data",
+      "snapshot"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_backup": {
+    "label": "Backup Vault",
+    "file": "clay_backup.svg",
+    "aliases": [
+      "backup",
+      "backup vault",
+      "clay_backup",
+      "data"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_schema": {
+    "label": "Data Schema",
+    "file": "clay_schema.svg",
+    "aliases": [
+      "clay_schema",
+      "data",
+      "data schema",
+      "schema"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_parquet": {
+    "label": "Parquet File",
+    "file": "clay_parquet.svg",
+    "aliases": [
+      "clay_parquet",
+      "data",
+      "parquet",
+      "parquet file"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_csv_file": {
+    "label": "CSV File",
+    "file": "clay_csv_file.svg",
+    "aliases": [
+      "clay_csv_file",
+      "csv",
+      "csv file",
+      "data",
+      "file"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_json_file": {
+    "label": "JSON File",
+    "file": "clay_json_file.svg",
+    "aliases": [
+      "clay_json_file",
+      "data",
+      "file",
+      "json",
+      "json file"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_avro_file": {
+    "label": "Avro File",
+    "file": "clay_avro_file.svg",
+    "aliases": [
+      "avro",
+      "avro file",
+      "clay_avro_file",
+      "data",
+      "file"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_cdc_log": {
+    "label": "CDC Log",
+    "file": "clay_cdc_log.svg",
+    "aliases": [
+      "cdc",
+      "cdc log",
+      "clay_cdc_log",
+      "data",
+      "log"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_lineage": {
+    "label": "Data Lineage",
+    "file": "clay_lineage.svg",
+    "aliases": [
+      "clay_lineage",
+      "data",
+      "data lineage",
+      "lineage"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_catalog": {
+    "label": "Data Catalog",
+    "file": "clay_catalog.svg",
+    "aliases": [
+      "catalog",
+      "clay_catalog",
+      "data",
+      "data catalog"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_dashboard": {
+    "label": "BI Dashboard",
+    "file": "clay_dashboard.svg",
+    "aliases": [
+      "bi dashboard",
+      "clay_dashboard",
+      "dashboard",
+      "data"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_metrics": {
+    "label": "KPI Metrics",
+    "file": "clay_metrics.svg",
+    "aliases": [
+      "clay_metrics",
+      "data",
+      "kpi metrics",
+      "metrics"
+    ],
+    "tint": "#D1FAE5",
+    "category": "data"
+  },
+  "clay_hacker": {
+    "label": "Hacker",
+    "file": "clay_hacker.svg",
+    "aliases": [
+      "clay_hacker",
+      "hacker",
+      "security"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_firewall": {
+    "label": "Firewall",
+    "file": "clay_firewall.svg",
+    "aliases": [
+      "clay_firewall",
+      "firewall",
+      "security"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_shield": {
+    "label": "Cyber Shield",
+    "file": "clay_shield.svg",
+    "aliases": [
+      "clay_shield",
+      "cyber shield",
+      "security",
+      "shield"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_padlock": {
+    "label": "Security Lock",
+    "file": "clay_padlock.svg",
+    "aliases": [
+      "clay_padlock",
+      "padlock",
+      "security",
+      "security lock"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_ssh_key": {
+    "label": "SSH Key",
+    "file": "clay_ssh_key.svg",
+    "aliases": [
+      "clay_ssh_key",
+      "key",
+      "security",
+      "ssh",
+      "ssh key"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_api_key": {
+    "label": "API Key",
+    "file": "clay_api_key.svg",
+    "aliases": [
+      "api",
+      "api key",
+      "clay_api_key",
+      "key",
+      "security"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_jwt_token": {
+    "label": "JWT Token",
+    "file": "clay_jwt_token.svg",
+    "aliases": [
+      "clay_jwt_token",
+      "jwt",
+      "jwt token",
+      "security",
+      "token"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_oauth": {
+    "label": "OAuth2",
+    "file": "clay_oauth.svg",
+    "aliases": [
+      "clay_oauth",
+      "oauth",
+      "oauth2",
+      "security"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_mtls": {
+    "label": "mTLS Cert",
+    "file": "clay_mtls.svg",
+    "aliases": [
+      "clay_mtls",
+      "mtls",
+      "mtls cert",
+      "security"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_zero_trust": {
+    "label": "Zero Trust",
+    "file": "clay_zero_trust.svg",
+    "aliases": [
+      "clay_zero_trust",
+      "security",
+      "trust",
+      "zero",
+      "zero trust"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_waf": {
+    "label": "WAF Guard",
+    "file": "clay_waf.svg",
+    "aliases": [
+      "clay_waf",
+      "security",
+      "waf",
+      "waf guard"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_ddos_shield": {
+    "label": "DDoS Shield",
+    "file": "clay_ddos_shield.svg",
+    "aliases": [
+      "clay_ddos_shield",
+      "ddos",
+      "ddos shield",
+      "security",
+      "shield"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_phishing": {
+    "label": "Phishing",
+    "file": "clay_phishing.svg",
+    "aliases": [
+      "clay_phishing",
+      "phishing",
+      "security"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_malware": {
+    "label": "Malware",
+    "file": "clay_malware.svg",
+    "aliases": [
+      "clay_malware",
+      "malware",
+      "security"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_ransomware": {
+    "label": "Ransomware",
+    "file": "clay_ransomware.svg",
+    "aliases": [
+      "clay_ransomware",
+      "ransomware",
+      "security"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_sql_injection": {
+    "label": "SQL Injection",
+    "file": "clay_sql_injection.svg",
+    "aliases": [
+      "clay_sql_injection",
+      "injection",
+      "security",
+      "sql",
+      "sql injection"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_xss_attack": {
+    "label": "XSS Attack",
+    "file": "clay_xss_attack.svg",
+    "aliases": [
+      "attack",
+      "clay_xss_attack",
+      "security",
+      "xss",
+      "xss attack"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_csrf": {
+    "label": "CSRF Guard",
+    "file": "clay_csrf.svg",
+    "aliases": [
+      "clay_csrf",
+      "csrf",
+      "csrf guard",
+      "security"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_mfa": {
+    "label": "MFA 2FA",
+    "file": "clay_mfa.svg",
+    "aliases": [
+      "clay_mfa",
+      "mfa",
+      "mfa 2fa",
+      "security"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_biometric": {
+    "label": "Biometric",
+    "file": "clay_biometric.svg",
+    "aliases": [
+      "biometric",
+      "clay_biometric",
+      "security"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_encryption": {
+    "label": "AES-256",
+    "file": "clay_encryption.svg",
+    "aliases": [
+      "aes-256",
+      "clay_encryption",
+      "encryption",
+      "security"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_kms_vault": {
+    "label": "KMS Vault",
+    "file": "clay_kms_vault.svg",
+    "aliases": [
+      "clay_kms_vault",
+      "kms",
+      "kms vault",
+      "security",
+      "vault"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_iam_role": {
+    "label": "IAM Policy",
+    "file": "clay_iam_role.svg",
+    "aliases": [
+      "clay_iam_role",
+      "iam",
+      "iam policy",
+      "iam role",
+      "role",
+      "security"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_rbac": {
+    "label": "RBAC Access",
+    "file": "clay_rbac.svg",
+    "aliases": [
+      "clay_rbac",
+      "rbac",
+      "rbac access",
+      "security"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_audit_log": {
+    "label": "Audit Log",
+    "file": "clay_audit_log.svg",
+    "aliases": [
+      "audit",
+      "audit log",
+      "clay_audit_log",
+      "log",
+      "security"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_siem": {
+    "label": "SIEM Radar",
+    "file": "clay_siem.svg",
+    "aliases": [
+      "clay_siem",
+      "security",
+      "siem",
+      "siem radar"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_pii_mask": {
+    "label": "PII Masking",
+    "file": "clay_pii_mask.svg",
+    "aliases": [
+      "clay_pii_mask",
+      "mask",
+      "pii",
+      "pii mask",
+      "pii masking",
+      "security"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_dlp": {
+    "label": "DLP Guard",
+    "file": "clay_dlp.svg",
+    "aliases": [
+      "clay_dlp",
+      "dlp",
+      "dlp guard",
+      "security"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_threat_alert": {
+    "label": "Threat Alert",
+    "file": "clay_threat_alert.svg",
+    "aliases": [
+      "alert",
+      "clay_threat_alert",
+      "security",
+      "threat",
+      "threat alert"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_honeypot": {
+    "label": "Honeypot",
+    "file": "clay_honeypot.svg",
+    "aliases": [
+      "clay_honeypot",
+      "honeypot",
+      "security"
+    ],
+    "tint": "#FEE2E2",
+    "category": "security"
+  },
+  "clay_mobile": {
+    "label": "Mobile Phone",
+    "file": "clay_mobile.svg",
+    "aliases": [
+      "clay_mobile",
+      "device",
+      "mobile",
+      "mobile phone"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_smartphone": {
+    "label": "Smartphone",
+    "file": "clay_smartphone.svg",
+    "aliases": [
+      "clay_smartphone",
+      "device",
+      "smartphone"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_tablet": {
+    "label": "Tablet iPad",
+    "file": "clay_tablet.svg",
+    "aliases": [
+      "clay_tablet",
+      "device",
+      "tablet",
+      "tablet ipad"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_laptop": {
+    "label": "Laptop",
+    "file": "clay_laptop.svg",
+    "aliases": [
+      "clay_laptop",
+      "device",
+      "laptop"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_desktop": {
+    "label": "Desktop PC",
+    "file": "clay_desktop.svg",
+    "aliases": [
+      "clay_desktop",
+      "desktop",
+      "desktop pc",
+      "device"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_workstation": {
+    "label": "Workstation",
+    "file": "clay_workstation.svg",
+    "aliases": [
+      "clay_workstation",
+      "device",
+      "workstation"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_monitor": {
+    "label": "Monitor",
+    "file": "clay_monitor.svg",
+    "aliases": [
+      "clay_monitor",
+      "device",
+      "monitor"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_dual_screen": {
+    "label": "Dual Monitor",
+    "file": "clay_dual_screen.svg",
+    "aliases": [
+      "clay_dual_screen",
+      "device",
+      "dual",
+      "dual monitor",
+      "dual screen",
+      "screen"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_smartwatch": {
+    "label": "Smartwatch",
+    "file": "clay_smartwatch.svg",
+    "aliases": [
+      "clay_smartwatch",
+      "device",
+      "smartwatch"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_smart_tv": {
+    "label": "Smart TV",
+    "file": "clay_smart_tv.svg",
+    "aliases": [
+      "clay_smart_tv",
+      "device",
+      "smart",
+      "smart tv",
+      "tv"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_iot_sensor": {
+    "label": "IoT Sensor",
+    "file": "clay_iot_sensor.svg",
+    "aliases": [
+      "clay_iot_sensor",
+      "device",
+      "iot",
+      "iot sensor",
+      "sensor"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_camera": {
+    "label": "IP Camera",
+    "file": "clay_camera.svg",
+    "aliases": [
+      "camera",
+      "clay_camera",
+      "device",
+      "ip camera"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_microphone": {
+    "label": "Microphone",
+    "file": "clay_microphone.svg",
+    "aliases": [
+      "clay_microphone",
+      "device",
+      "microphone"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_speaker": {
+    "label": "Smart Speaker",
+    "file": "clay_speaker.svg",
+    "aliases": [
+      "clay_speaker",
+      "device",
+      "smart speaker",
+      "speaker"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_usb_drive": {
+    "label": "USB Drive",
+    "file": "clay_usb_drive.svg",
+    "aliases": [
+      "clay_usb_drive",
+      "device",
+      "drive",
+      "usb",
+      "usb drive"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_keyboard": {
+    "label": "Keyboard",
+    "file": "clay_keyboard.svg",
+    "aliases": [
+      "clay_keyboard",
+      "device",
+      "keyboard"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_mouse": {
+    "label": "Mouse",
+    "file": "clay_mouse.svg",
+    "aliases": [
+      "clay_mouse",
+      "device",
+      "mouse"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_barcode": {
+    "label": "QR Scanner",
+    "file": "clay_barcode.svg",
+    "aliases": [
+      "barcode",
+      "clay_barcode",
+      "device",
+      "qr scanner"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_pos_device": {
+    "label": "POS Terminal",
+    "file": "clay_pos_device.svg",
+    "aliases": [
+      "clay_pos_device",
+      "device",
+      "pos",
+      "pos device",
+      "pos terminal"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_atm_machine": {
+    "label": "ATM Machine",
+    "file": "clay_atm_machine.svg",
+    "aliases": [
+      "atm",
+      "atm machine",
+      "clay_atm_machine",
+      "device",
+      "machine"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_router_box": {
+    "label": "Home Router",
+    "file": "clay_router_box.svg",
+    "aliases": [
+      "box",
+      "clay_router_box",
+      "device",
+      "home router",
+      "router",
+      "router box"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_drone": {
+    "label": "Drone IoT",
+    "file": "clay_drone.svg",
+    "aliases": [
+      "clay_drone",
+      "device",
+      "drone",
+      "drone iot"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_car_iot": {
+    "label": "Connected Car",
+    "file": "clay_car_iot.svg",
+    "aliases": [
+      "car",
+      "car iot",
+      "clay_car_iot",
+      "connected car",
+      "device",
+      "iot"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_wearable": {
+    "label": "Wearable",
+    "file": "clay_wearable.svg",
+    "aliases": [
+      "clay_wearable",
+      "device",
+      "wearable"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_terminal_pc": {
+    "label": "Terminal Box",
+    "file": "clay_terminal_pc.svg",
+    "aliases": [
+      "clay_terminal_pc",
+      "device",
+      "pc",
+      "terminal",
+      "terminal box",
+      "terminal pc"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_motherboard": {
+    "label": "Motherboard",
+    "file": "clay_motherboard.svg",
+    "aliases": [
+      "clay_motherboard",
+      "device",
+      "motherboard"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_hard_disk": {
+    "label": "Hard Disk",
+    "file": "clay_hard_disk.svg",
+    "aliases": [
+      "clay_hard_disk",
+      "device",
+      "disk",
+      "hard",
+      "hard disk"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_printer": {
+    "label": "Cloud Printer",
+    "file": "clay_printer.svg",
+    "aliases": [
+      "clay_printer",
+      "cloud printer",
+      "device",
+      "printer"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_headset": {
+    "label": "VR Headset",
+    "file": "clay_headset.svg",
+    "aliases": [
+      "clay_headset",
+      "device",
+      "headset",
+      "vr headset"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_smart_home": {
+    "label": "Smart Home",
+    "file": "clay_smart_home.svg",
+    "aliases": [
+      "clay_smart_home",
+      "device",
+      "home",
+      "smart",
+      "smart home"
+    ],
+    "tint": "#EDE9FE",
+    "category": "device"
+  },
+  "clay_api_gateway": {
+    "label": "API Gateway",
+    "file": "clay_api_gateway.svg",
+    "aliases": [
+      "api",
+      "api gateway",
+      "clay_api_gateway",
+      "gateway",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_rest_api": {
+    "label": "REST API",
+    "file": "clay_rest_api.svg",
+    "aliases": [
+      "api",
+      "clay_rest_api",
+      "rest",
+      "rest api",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_graphql_api": {
+    "label": "GraphQL API",
+    "file": "clay_graphql_api.svg",
+    "aliases": [
+      "api",
+      "clay_graphql_api",
+      "graphql",
+      "graphql api",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_webhook": {
+    "label": "Webhook",
+    "file": "clay_webhook.svg",
+    "aliases": [
+      "clay_webhook",
+      "software",
+      "webhook"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_microservice": {
+    "label": "Microservice",
+    "file": "clay_microservice.svg",
+    "aliases": [
+      "clay_microservice",
+      "microservice",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_monolith": {
+    "label": "Monolith",
+    "file": "clay_monolith.svg",
+    "aliases": [
+      "clay_monolith",
+      "monolith",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_browser": {
+    "label": "Web Browser",
+    "file": "clay_browser.svg",
+    "aliases": [
+      "browser",
+      "clay_browser",
+      "software",
+      "web browser"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_app_window": {
+    "label": "App Window",
+    "file": "clay_app_window.svg",
+    "aliases": [
+      "app",
+      "app window",
+      "clay_app_window",
+      "software",
+      "window"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_code_editor": {
+    "label": "Code Editor",
+    "file": "clay_code_editor.svg",
+    "aliases": [
+      "clay_code_editor",
+      "code",
+      "code editor",
+      "editor",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_terminal": {
+    "label": "CLI Terminal",
+    "file": "clay_terminal.svg",
+    "aliases": [
+      "clay_terminal",
+      "cli terminal",
+      "software",
+      "terminal"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_git_branch": {
+    "label": "Git Branch",
+    "file": "clay_git_branch.svg",
+    "aliases": [
+      "branch",
+      "clay_git_branch",
+      "git",
+      "git branch",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_pull_request": {
+    "label": "Pull Request",
+    "file": "clay_pull_request.svg",
+    "aliases": [
+      "clay_pull_request",
+      "pull",
+      "pull request",
+      "request",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_cicd": {
+    "label": "CI/CD Pipe",
+    "file": "clay_cicd.svg",
+    "aliases": [
+      "ci/cd pipe",
+      "cicd",
+      "clay_cicd",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_deploy": {
+    "label": "Deploy Box",
+    "file": "clay_deploy.svg",
+    "aliases": [
+      "clay_deploy",
+      "deploy",
+      "deploy box",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_notification": {
+    "label": "Notification",
+    "file": "clay_notification.svg",
+    "aliases": [
+      "clay_notification",
+      "notification",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_push_alert": {
+    "label": "Push Alert",
+    "file": "clay_push_alert.svg",
+    "aliases": [
+      "alert",
+      "clay_push_alert",
+      "push",
+      "push alert",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_email": {
+    "label": "Email Msg",
+    "file": "clay_email.svg",
+    "aliases": [
+      "clay_email",
+      "email",
+      "email msg",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_sms": {
+    "label": "SMS Alert",
+    "file": "clay_sms.svg",
+    "aliases": [
+      "clay_sms",
+      "sms",
+      "sms alert",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_chat_bubble": {
+    "label": "Chat Bubble",
+    "file": "clay_chat_bubble.svg",
+    "aliases": [
+      "bubble",
+      "chat",
+      "chat bubble",
+      "clay_chat_bubble",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_toast_msg": {
+    "label": "Toast Alert",
+    "file": "clay_toast_msg.svg",
+    "aliases": [
+      "clay_toast_msg",
+      "msg",
+      "software",
+      "toast",
+      "toast alert",
+      "toast msg"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_otp_alert": {
+    "label": "OTP Alert",
+    "file": "clay_otp_alert.svg",
+    "aliases": [
+      "alert",
+      "clay_otp_alert",
+      "otp",
+      "otp alert",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_bug_report": {
+    "label": "Bug Report",
+    "file": "clay_bug_report.svg",
+    "aliases": [
+      "bug",
+      "bug report",
+      "clay_bug_report",
+      "report",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_log_viewer": {
+    "label": "Log Viewer",
+    "file": "clay_log_viewer.svg",
+    "aliases": [
+      "clay_log_viewer",
+      "log",
+      "log viewer",
+      "software",
+      "viewer"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_tracer": {
+    "label": "Trace Span",
+    "file": "clay_tracer.svg",
+    "aliases": [
+      "clay_tracer",
+      "software",
+      "trace span",
+      "tracer"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_feature_flag": {
+    "label": "Feature Flag",
+    "file": "clay_feature_flag.svg",
+    "aliases": [
+      "clay_feature_flag",
+      "feature",
+      "feature flag",
+      "flag",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_sdk_box": {
+    "label": "SDK Library",
+    "file": "clay_sdk_box.svg",
+    "aliases": [
+      "box",
+      "clay_sdk_box",
+      "sdk",
+      "sdk box",
+      "sdk library",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_package": {
+    "label": "Package Box",
+    "file": "clay_package.svg",
+    "aliases": [
+      "clay_package",
+      "package",
+      "package box",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_scheduler": {
+    "label": "Scheduler",
+    "file": "clay_scheduler.svg",
+    "aliases": [
+      "clay_scheduler",
+      "scheduler",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_retry_queue": {
+    "label": "Retry Queue",
+    "file": "clay_retry_queue.svg",
+    "aliases": [
+      "clay_retry_queue",
+      "queue",
+      "retry",
+      "retry queue",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_rate_limit": {
+    "label": "Rate Limiter",
+    "file": "clay_rate_limit.svg",
+    "aliases": [
+      "clay_rate_limit",
+      "limit",
+      "rate",
+      "rate limit",
+      "rate limiter",
+      "software"
+    ],
+    "tint": "#FEF3C7",
+    "category": "software"
+  },
+  "clay_ai": {
+    "label": "AI Core",
+    "file": "clay_ai.svg",
+    "aliases": [
+      "ai",
+      "ai core",
+      "clay_ai"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_ai_agent": {
+    "label": "AI Agent",
+    "file": "clay_ai_agent.svg",
+    "aliases": [
+      "agent",
+      "ai",
+      "ai agent",
+      "clay_ai_agent"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_agentic_ai": {
+    "label": "Agentic AI",
+    "file": "clay_agentic_ai.svg",
+    "aliases": [
+      "agentic",
+      "agentic ai",
+      "ai",
+      "clay_agentic_ai"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_multi_agent": {
+    "label": "Multi-Agent",
+    "file": "clay_multi_agent.svg",
+    "aliases": [
+      "agent",
+      "ai",
+      "clay_multi_agent",
+      "multi",
+      "multi agent",
+      "multi-agent"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_llm": {
+    "label": "LLM Model",
+    "file": "clay_llm.svg",
+    "aliases": [
+      "ai",
+      "clay_llm",
+      "llm",
+      "llm model"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_neural_net": {
+    "label": "Neural Net",
+    "file": "clay_neural_net.svg",
+    "aliases": [
+      "ai",
+      "clay_neural_net",
+      "net",
+      "neural",
+      "neural net"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_transformer": {
+    "label": "Transformer",
+    "file": "clay_transformer.svg",
+    "aliases": [
+      "ai",
+      "clay_transformer",
+      "transformer"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_prompt": {
+    "label": "Prompt Box",
+    "file": "clay_prompt.svg",
+    "aliases": [
+      "ai",
+      "clay_prompt",
+      "prompt",
+      "prompt box"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_token": {
+    "label": "AI Token",
+    "file": "clay_token.svg",
+    "aliases": [
+      "ai",
+      "ai token",
+      "clay_token",
+      "token"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_embedding": {
+    "label": "Embeddings",
+    "file": "clay_embedding.svg",
+    "aliases": [
+      "ai",
+      "clay_embedding",
+      "embedding",
+      "embeddings"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_rag": {
+    "label": "RAG Pipeline",
+    "file": "clay_rag.svg",
+    "aliases": [
+      "ai",
+      "clay_rag",
+      "rag",
+      "rag pipeline"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_vector_search": {
+    "label": "Vector Search",
+    "file": "clay_vector_search.svg",
+    "aliases": [
+      "ai",
+      "clay_vector_search",
+      "search",
+      "vector",
+      "vector search"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_tool_call": {
+    "label": "Tool Calling",
+    "file": "clay_tool_call.svg",
+    "aliases": [
+      "ai",
+      "call",
+      "clay_tool_call",
+      "tool",
+      "tool call",
+      "tool calling"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_agent_memory": {
+    "label": "Agent Memory",
+    "file": "clay_agent_memory.svg",
+    "aliases": [
+      "agent",
+      "agent memory",
+      "ai",
+      "clay_agent_memory",
+      "memory"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_planner_ai": {
+    "label": "Planner Agent",
+    "file": "clay_planner_ai.svg",
+    "aliases": [
+      "ai",
+      "clay_planner_ai",
+      "planner",
+      "planner agent",
+      "planner ai"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_critic_ai": {
+    "label": "Critic Agent",
+    "file": "clay_critic_ai.svg",
+    "aliases": [
+      "ai",
+      "clay_critic_ai",
+      "critic",
+      "critic agent",
+      "critic ai"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_router_ai": {
+    "label": "Router Agent",
+    "file": "clay_router_ai.svg",
+    "aliases": [
+      "ai",
+      "clay_router_ai",
+      "router",
+      "router agent",
+      "router ai"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_coder_ai": {
+    "label": "Coder Agent",
+    "file": "clay_coder_ai.svg",
+    "aliases": [
+      "ai",
+      "clay_coder_ai",
+      "coder",
+      "coder agent",
+      "coder ai"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_chatbot": {
+    "label": "AI Chatbot",
+    "file": "clay_chatbot.svg",
+    "aliases": [
+      "ai",
+      "ai chatbot",
+      "chatbot",
+      "clay_chatbot"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_copilot": {
+    "label": "AI Copilot",
+    "file": "clay_copilot.svg",
+    "aliases": [
+      "ai",
+      "ai copilot",
+      "clay_copilot",
+      "copilot"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_voice_ai": {
+    "label": "Voice AI",
+    "file": "clay_voice_ai.svg",
+    "aliases": [
+      "ai",
+      "clay_voice_ai",
+      "voice",
+      "voice ai"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_vision_ai": {
+    "label": "Vision AI",
+    "file": "clay_vision_ai.svg",
+    "aliases": [
+      "ai",
+      "clay_vision_ai",
+      "vision",
+      "vision ai"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_guardrail": {
+    "label": "AI Guardrail",
+    "file": "clay_guardrail.svg",
+    "aliases": [
+      "ai",
+      "ai guardrail",
+      "clay_guardrail",
+      "guardrail"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_eval_ai": {
+    "label": "AI Eval",
+    "file": "clay_eval_ai.svg",
+    "aliases": [
+      "ai",
+      "ai eval",
+      "clay_eval_ai",
+      "eval",
+      "eval ai"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_fine_tune": {
+    "label": "Fine-Tuning",
+    "file": "clay_fine_tune.svg",
+    "aliases": [
+      "ai",
+      "clay_fine_tune",
+      "fine",
+      "fine tune",
+      "fine-tuning",
+      "tune"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_lora": {
+    "label": "LoRA Adapter",
+    "file": "clay_lora.svg",
+    "aliases": [
+      "ai",
+      "clay_lora",
+      "lora",
+      "lora adapter"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_gpu_cluster": {
+    "label": "GPU Cluster",
+    "file": "clay_gpu_cluster.svg",
+    "aliases": [
+      "ai",
+      "clay_gpu_cluster",
+      "cluster",
+      "gpu",
+      "gpu cluster"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_mcp_hub": {
+    "label": "MCP Hub",
+    "file": "clay_mcp_hub.svg",
+    "aliases": [
+      "ai",
+      "clay_mcp_hub",
+      "hub",
+      "mcp",
+      "mcp hub"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_knowledge_graph": {
+    "label": "Knowledge Graph",
+    "file": "clay_knowledge_graph.svg",
+    "aliases": [
+      "ai",
+      "clay_knowledge_graph",
+      "graph",
+      "knowledge",
+      "knowledge graph"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_ai_alert": {
+    "label": "Hallucination",
+    "file": "clay_ai_alert.svg",
+    "aliases": [
+      "ai",
+      "ai alert",
+      "alert",
+      "clay_ai_alert",
+      "hallucination"
+    ],
+    "tint": "#FCE7F3",
+    "category": "ai"
+  },
+  "clay_bank": {
+    "label": "Bank Building",
+    "file": "clay_bank.svg",
+    "aliases": [
+      "bank",
+      "bank building",
+      "clay_bank",
+      "fintech"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_upi": {
+    "label": "UPI Payment",
+    "file": "clay_upi.svg",
+    "aliases": [
+      "clay_upi",
+      "fintech",
+      "upi",
+      "upi payment"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_qr_pay": {
+    "label": "QR Code Pay",
+    "file": "clay_qr_pay.svg",
+    "aliases": [
+      "clay_qr_pay",
+      "fintech",
+      "pay",
+      "qr",
+      "qr code pay",
+      "qr pay"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_credit_card": {
+    "label": "Credit Card",
+    "file": "clay_credit_card.svg",
+    "aliases": [
+      "card",
+      "clay_credit_card",
+      "credit",
+      "credit card",
+      "fintech"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_debit_card": {
+    "label": "Debit Card",
+    "file": "clay_debit_card.svg",
+    "aliases": [
+      "card",
+      "clay_debit_card",
+      "debit",
+      "debit card",
+      "fintech"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_wallet": {
+    "label": "Digital Wallet",
+    "file": "clay_wallet.svg",
+    "aliases": [
+      "clay_wallet",
+      "digital wallet",
+      "fintech",
+      "wallet"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_ledger": {
+    "label": "Double Ledger",
+    "file": "clay_ledger.svg",
+    "aliases": [
+      "clay_ledger",
+      "double ledger",
+      "fintech",
+      "ledger"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_invoice": {
+    "label": "Invoice",
+    "file": "clay_invoice.svg",
+    "aliases": [
+      "clay_invoice",
+      "fintech",
+      "invoice"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_receipt": {
+    "label": "Receipt",
+    "file": "clay_receipt.svg",
+    "aliases": [
+      "clay_receipt",
+      "fintech",
+      "receipt"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_kyc": {
+    "label": "KYC Verify",
+    "file": "clay_kyc.svg",
+    "aliases": [
+      "clay_kyc",
+      "fintech",
+      "kyc",
+      "kyc verify"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_aml": {
+    "label": "AML Radar",
+    "file": "clay_aml.svg",
+    "aliases": [
+      "aml",
+      "aml radar",
+      "clay_aml",
+      "fintech"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_fraud_alert": {
+    "label": "Fraud Alert",
+    "file": "clay_fraud_alert.svg",
+    "aliases": [
+      "alert",
+      "clay_fraud_alert",
+      "fintech",
+      "fraud",
+      "fraud alert"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_idempotency": {
+    "label": "Idempotency",
+    "file": "clay_idempotency.svg",
+    "aliases": [
+      "clay_idempotency",
+      "fintech",
+      "idempotency"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_recon_gate": {
+    "label": "Recon Gate",
+    "file": "clay_recon_gate.svg",
+    "aliases": [
+      "clay_recon_gate",
+      "fintech",
+      "gate",
+      "recon",
+      "recon gate"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_settlement": {
+    "label": "Settlement",
+    "file": "clay_settlement.svg",
+    "aliases": [
+      "clay_settlement",
+      "fintech",
+      "settlement"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_neft": {
+    "label": "NEFT Transfer",
+    "file": "clay_neft.svg",
+    "aliases": [
+      "clay_neft",
+      "fintech",
+      "neft",
+      "neft transfer"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_rtgs": {
+    "label": "RTGS Fast",
+    "file": "clay_rtgs.svg",
+    "aliases": [
+      "clay_rtgs",
+      "fintech",
+      "rtgs",
+      "rtgs fast"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_imps": {
+    "label": "IMPS Instant",
+    "file": "clay_imps.svg",
+    "aliases": [
+      "clay_imps",
+      "fintech",
+      "imps",
+      "imps instant"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_swift": {
+    "label": "SWIFT Global",
+    "file": "clay_swift.svg",
+    "aliases": [
+      "clay_swift",
+      "fintech",
+      "swift",
+      "swift global"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_atm_cash": {
+    "label": "ATM Cash",
+    "file": "clay_atm_cash.svg",
+    "aliases": [
+      "atm",
+      "atm cash",
+      "cash",
+      "clay_atm_cash",
+      "fintech"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_revenue": {
+    "label": "Revenue Chart",
+    "file": "clay_revenue.svg",
+    "aliases": [
+      "clay_revenue",
+      "fintech",
+      "revenue",
+      "revenue chart"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_profit": {
+    "label": "Profit KPI",
+    "file": "clay_profit.svg",
+    "aliases": [
+      "clay_profit",
+      "fintech",
+      "profit",
+      "profit kpi"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_cost_alert": {
+    "label": "Cost Spike",
+    "file": "clay_cost_alert.svg",
+    "aliases": [
+      "alert",
+      "clay_cost_alert",
+      "cost",
+      "cost alert",
+      "cost spike",
+      "fintech"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_savings": {
+    "label": "Cost Saved",
+    "file": "clay_savings.svg",
+    "aliases": [
+      "clay_savings",
+      "cost saved",
+      "fintech",
+      "savings"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_contract": {
+    "label": "Smart Contract",
+    "file": "clay_contract.svg",
+    "aliases": [
+      "clay_contract",
+      "contract",
+      "fintech",
+      "smart contract"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_compliance": {
+    "label": "Compliance",
+    "file": "clay_compliance.svg",
+    "aliases": [
+      "clay_compliance",
+      "compliance",
+      "fintech"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_risk_score": {
+    "label": "Risk Score",
+    "file": "clay_risk_score.svg",
+    "aliases": [
+      "clay_risk_score",
+      "fintech",
+      "risk",
+      "risk score",
+      "score"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_merchant": {
+    "label": "Merchant POS",
+    "file": "clay_merchant.svg",
+    "aliases": [
+      "clay_merchant",
+      "fintech",
+      "merchant",
+      "merchant pos"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_refund": {
+    "label": "Refund Loop",
+    "file": "clay_refund.svg",
+    "aliases": [
+      "clay_refund",
+      "fintech",
+      "refund",
+      "refund loop"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
+  },
+  "clay_checkout": {
+    "label": "Checkout Flow",
+    "file": "clay_checkout.svg",
+    "aliases": [
+      "checkout",
+      "checkout flow",
+      "clay_checkout",
+      "fintech"
+    ],
+    "tint": "#CCFBF1",
+    "category": "fintech"
   }
 }
