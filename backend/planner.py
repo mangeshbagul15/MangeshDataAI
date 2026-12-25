@@ -687,6 +687,50 @@ def _build_local_plan(
             ],
         }
 
+    # Scenario 0N: OLTP vs OLAP (VS Comparison)
+    if ("oltp" in low and "olap" in low):
+        return {
+            "title": "OLTP vs OLAP Explained",
+            "subtitle": "Transactional vs Analytical DB",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. VS Hook", "engine": "metric_duel", "duration": b1,
+                    "spoken_text": "OLTP aur OLAP mein asli farak kya hai? Ek fast daily transactions chalata hai, doosra crore rows pe analytics!",
+                    "highlight_word": "OLTP aur OLAP", "visual_goal": "OLTP vs OLAP head-to-head duel",
+                    "data": {
+                        "tag": "VS COMPARISON",
+                        "left_label": "OLTP (App DB)", "left_val": "Row-Based", "left_sub": "Fast Writes • 1ms",
+                        "right_label": "OLAP (DWH)", "right_val": "Columnar", "right_sub": "Heavy Scans • TB",
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. Key Differences", "engine": "comparison_matrix", "duration": b2,
+                    "spoken_text": "OLTP PostgreSQL ya MySQL jaise normalized 3NF tables rakhta hai; OLAP Snowflake ya BigQuery mein star schema pe aggregate queries udaata hai!",
+                    "highlight_word": "normalized", "visual_goal": "OLTP vs OLAP comparison matrix",
+                    "data": {
+                        "cols": ["Feature", "OLTP", "OLAP"],
+                        "rows": [
+                            ["Purpose", "App CRUD Writes", "BI & Analytics"],
+                            ["Storage", "Row-oriented", "Columnar Parquet ✓"],
+                            ["Schema", "3NF Normalized", "Star / Snowflake"],
+                            ["Examples", "Postgres, MySQL", "Snowflake, BigQuery"],
+                        ],
+                    },
+                },
+                {
+                    "id": "b3", "label": "03. Real Example", "engine": "sql_table_sim", "duration": b3,
+                    "spoken_text": "UPI payment insert OLTP mein hota hai, aur shaam ki monthly revenue report OLAP warehouse se nikalti hai!",
+                    "highlight_word": "revenue report", "visual_goal": "Live SQL workload example", "data": {},
+                },
+                {
+                    "id": "b4", "label": "04. Rule of Thumb", "engine": "cta_outro", "duration": b4,
+                    "spoken_text": "App chalane ke liye OLTP, insights nikalne ke liye OLAP — kabhi mix mat karo! Follow MangeshDataAI.",
+                    "highlight_word": "mix mat karo", "visual_goal": "Clean rule-of-thumb CTA",
+                    "data": {"heading": "Never Mix Both!", "subheading": "OLTP for Apps • OLAP for Analytics", "cta": "Follow @MangeshDataAI"},
+                },
+            ],
+        }
+
     # Scenario 0K: Tech Interview & Quiz Prep (uses interview_pack_12.js!)
     if any(k in low for k in ["quiz", "mcq", "interview", "mock test", "odd one out", "two truths"]):
         return {

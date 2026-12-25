@@ -664,13 +664,18 @@ with col_right:
             gen_local = a1.button("Plan (Local)", use_container_width=True)
             gen_ai = a2.button("✨ AI Plan", use_container_width=True)
 
-            # Build / Refresh Project Plan
+            # Build / Refresh Project Plan automatically whenever Topic changes (prevents stale template renders!)
+            clean_topic = topic.strip() or "Modern Data Pipeline"
+            cur_proj = st.session_state.get("project")
+            topic_changed = bool(cur_proj) and (str(cur_proj.get("topic", "")).strip() != clean_topic)
+            if topic_changed and not any(t_prompt == clean_topic for _, t_prompt in QUICK_TEMPLATES):
+                st.session_state["active_tpl"] = ""
             force_replan = st.session_state.pop("force_replan", False)
-            if gen_local or gen_ai or force_replan or "project" not in st.session_state:
+            if gen_local or gen_ai or force_replan or topic_changed or "project" not in st.session_state:
                 st.session_state.pop("last_export", None)
                 with st.spinner("Directing storyboard..."):
                     st.session_state["project"] = create_project_plan(
-                        topic=topic.strip() or "Modern Data Pipeline",
+                        topic=clean_topic,
                         prewritten_script=prewritten.strip(),
                         duration_mode=dur_mode,
                         manual_duration=manual_dur,
