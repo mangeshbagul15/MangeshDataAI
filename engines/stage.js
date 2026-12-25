@@ -77,7 +77,7 @@
       const pipe = i < nodes.length - 1
         ? `<div style="position:relative;height:76px;display:flex;align-items:center;justify-content:center;">
              <div style="width:14px;height:100%;border-radius:99px;background:${i < active ? "linear-gradient(#7CF5D0,#FFE066)" : "rgba(255,255,255,0.26)"};"></div>
-             ${i === Math.max(0, active - 1) ? `<div style="position:absolute;background:#fff;color:#152D47;font-family:Consolas,monospace;font-size:21px;font-weight:900;padding:8px 20px;border-radius:999px;box-shadow:0 10px 22px rgba(0,0,0,0.34);">${esc(pkt)}</div>` : ""}
+            ${i === Math.max(0, active - 1) ? `<div style="position:absolute;background:#fff;color:#152D47;font-family:Consolas,monospace;font-size:21px;font-weight:900;padding:8px 22px;border-radius:999px;white-space:nowrap;box-shadow:0 10px 22px rgba(0,0,0,0.34);">${esc(pkt)}</div>` : ""}
            </div>`
         : "";
       return `
