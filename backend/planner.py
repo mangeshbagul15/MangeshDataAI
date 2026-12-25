@@ -138,7 +138,7 @@ Create 4 beats whose durations sum to ~{target_duration} seconds.
             try:
                 if name == "gemini":
                     r = client.post(
-                        f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={key}",
+                        f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={key}",
                         json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json"}},
                     )
                     r.raise_for_status()
@@ -147,7 +147,7 @@ Create 4 beats whose durations sum to ~{target_duration} seconds.
                     r = client.post(
                         "https://api.groq.com/openai/v1/chat/completions",
                         headers={"Authorization": f"Bearer {key}"},
-                        json={"model": "llama-3.3-70b-versatile", "messages": [{"role": "user", "content": prompt}], "response_format": {"type": "json_object"}},
+                        json={"model": "openai/gpt-oss-120b", "messages": [{"role": "user", "content": prompt}], "response_format": {"type": "json_object"}},
                     )
                     r.raise_for_status()
                     raw = r.json()["choices"][0]["message"]["content"]
@@ -155,7 +155,7 @@ Create 4 beats whose durations sum to ~{target_duration} seconds.
                     r = client.post(
                         "https://openrouter.ai/api/v1/chat/completions",
                         headers={"Authorization": f"Bearer {key}"},
-                        json={"model": "google/gemini-2.5-flash", "messages": [{"role": "user", "content": prompt}]},
+                        json={"model": "google/gemini-helium", "messages": [{"role": "user", "content": prompt}]},
                     )
                     r.raise_for_status()
                     raw = r.json()["choices"][0]["message"]["content"]
