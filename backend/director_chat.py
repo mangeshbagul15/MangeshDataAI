@@ -13,23 +13,11 @@ from typing import Any
 import httpx
 
 from .config import AVAILABLE_VOICES, MOOD_PALETTES
-from .engine_registry import ALL_ENGINES
+from .engine_registry import ALL_ENGINES, CORE_ENGINES
 
 VALID_KARAOKE = {"pill", "bounce", "glow", "underline", "gradient", "neon", "mint", "sticker"}
 VALID_VOICES = {v["id"] for v in AVAILABLE_VOICES}
-CORE_ENGINES_SAMPLE = [
-    "viral_hook", "cta_outro", "vertical_stack", "fork_join", "s_curve", "fan_out",
-    "swimlane", "horizontal_pan", "sql_table_sim", "code_sql", "code_python", "data_table",
-    "json_tree", "diff_compare", "terminal_error", "medallion_stack", "dag_graph", "er_schema",
-    "query_plan", "cluster_shards", "recon_gate", "lineage_map", "kafka_partitions", "scd_type2",
-    "window_func", "sequence", "state_machine", "load_balancer", "rate_limiter", "vpc_network",
-    "cdc_log", "cache_miss", "btree_index", "dns_lookup", "cqrs_pattern", "circuit_breaker",
-    "consistent_hashing", "bloom_filter", "iceberg_snapshot", "zero_downtime_deploy",
-    "agent_loop", "rag_pipeline", "mcp_architecture", "vector_search", "multi_agent_crew",
-    "flowchart", "git_flow", "timeline_race", "metric_duel", "saga_pattern", "checklist_rules",
-    "radial_hub", "comparison_matrix", "funnel_chart", "pyramid_tier", "kanban_board",
-    "kpi_quad", "venn_overlap", "heatmap_grid", "step_stepper", "quote_myth",
-]
+CORE_ENGINES_SAMPLE = CORE_ENGINES
 
 
 def _call_llm_json(prompt: str) -> tuple[dict[str, Any] | None, str]:
@@ -229,8 +217,27 @@ def _offline_fallback(project: dict[str, Any], message: str) -> dict[str, Any]:
     updated = copy.deepcopy(project)
     changes: list[str] = []
 
-    if any(k in low for k in ["summary", "sumary", "explain", "kay kelay", "काय केलं"]):
+    if any(k in low for k in ["summary", "sumary", "explain", "kay kelay", "काय केलं", "mahiti", "माहिती"]):
         beats = project.get("beats", [])
+        bm = re.search(r"beat\s*(\d)", low)
+        if bm and beats:
+            idx = max(0, min(len(beats) - 1, int(bm.group(1)) - 1))
+            b = beats[idx]
+            return {
+                "reply": (
+                    f"🎬 **Beat {idx+1}: {b.get('label')}**\n"
+                    f"• **Engine**: `{b.get('engine')}`\n"
+                    f"• **Time**: `{b.get('start', 0)}s – {b.get('end', 0)}s` (`{b.get('duration', 0)}s`)\n"
+                    f"• **Voice**: {b.get('spoken_text', '')}\n"
+                    f"• **Visual Goal**: {b.get('visual_goal') or 'Dynamic animated stage'}"
+                ),
+                "action": "none",
+                "changes": [],
+                "suggestions": _smart_suggestions(project, message),
+                "project": project,
+                "audio_invalidated": False,
+                "provider": "local_director",
+            }
         lines = [
             f"📌 **{project.get('title', 'Reel')}** ({project.get('target_duration', 0):.0f}s • `{project.get('palette')}` • `{project.get('karaoke_style')}` karaoke)",
             f"• एकूण **{len(beats)} beats** आहेत:",
@@ -247,21 +254,107 @@ def _offline_fallback(project: dict[str, Any], message: str) -> dict[str, Any]:
             "provider": "local_director",
         }
 
-    # Quick style edits
-    if "dark" in low or "oled" in low or "black" in low:
-        dark_keys = [k for k, v in MOOD_PALETTES.items() if v.get("mode") == "dark"]
-        new_pal = "oled_obsidian" if project.get("palette") != "oled_obsidian" else (dark_keys[1] if len(dark_keys) > 1 else "midnight_carbon")
-        updated["palette"] = new_pal
-        changes.append(f"Palette → `{new_pal}` (OLED Dark)")
-    elif "color" in low or "colour" in low or "bright" in low:
-        updated["palette"] = "ocean_teal" if project.get("palette") != "ocean_teal" else "cyber_lavender"
-        changes.append(f"Palette → `{updated['palette']}`")
+    # Critique / Suggestions (actual analysis of current storyboard!)
+    if any(k in low for k in ["sudharna", "सुधारणा", "suggest", "improve", "review", "critique", "kay kami"]):
+        beats = project.get("beats", [])
+        slide_engines = {"checklist_rules", "comparison_matrix", "json_tree", "quote_myth"}
+        tips: list[str] = []
+        for i, b in enumerate(beats):
+            if b.get("engine") in slide_engines:
+                tips.append(f"• **Beat {i+1}** मध्ये `{b.get('engine')}` (static slide) आहे — याऐवजी animated visual simulator वापरा.")
+        if float(project.get("target_duration", 30)) > 40:
+            tips.append("• व्हिडिओ 40s पेक्षा मोठा आहे — Reels/Shorts retention साठी `30s` करा.")
+        if project.get("karaoke_style") == "pill":
+            tips.append("• जास्त energy साठी `karaoke neon` किंवा `karaoke glow` try करा.")
+        if not tips:
+            tips.append("• Storyboard छान balanced आहे! Visual punch वाढवण्यासाठी Beat 1 hook अजून crisp किंवा `OLED dark` palette try करू शकता.")
+        return {
+            "reply": "🔍 **AI Director Review:**\n" + "\n".join(tips),
+            "action": "none",
+            "changes": [],
+            "suggestions": _smart_suggestions(project, message),
+            "project": project,
+            "audio_invalidated": False,
+            "provider": "local_director",
+        }
+
+    # Exact palette match by key/name first, then dark/color shortcuts
+    pal_changed = False
+    for pk, pv in MOOD_PALETTES.items():
+        if pk in low or pv.get("name", "").lower() in low:
+            updated["palette"] = pk
+            changes.append(f"Palette → `{pk}`")
+            pal_changed = True
+            break
+    if not pal_changed:
+        if "dark" in low or "oled" in low or "black" in low:
+            dark_keys = [k for k, v in MOOD_PALETTES.items() if v.get("mode") == "dark"]
+            new_pal = "oled_obsidian" if project.get("palette") != "oled_obsidian" else (dark_keys[1] if len(dark_keys) > 1 else "midnight_carbon")
+            updated["palette"] = new_pal
+            changes.append(f"Palette → `{new_pal}` (OLED Dark)")
+        elif "color" in low or "colour" in low or "bright" in low:
+            updated["palette"] = "ocean_teal" if project.get("palette") != "ocean_teal" else "cyber_lavender"
+            changes.append(f"Palette → `{updated['palette']}`")
 
     for ks in VALID_KARAOKE:
         if ks in low:
             updated["karaoke_style"] = ks
             changes.append(f"Karaoke style → `{ks}`")
             break
+
+    # Voice & speed controls
+    for v_kw, v_id in [("madhur", "hi-IN-MadhurNeural"), ("swara", "hi-IN-SwaraNeural"), ("prabhat", "en-IN-PrabhatNeural"), ("neerja", "en-IN-NeerjaNeural")]:
+        if v_kw in low:
+            updated["voice"] = v_id
+            changes.append(f"Voice → `{v_id}`")
+            break
+    spd_m = re.search(r"(0\.9|1\.0|1\.1|1\.2|1\.3)", low)
+    if spd_m:
+        updated["speed"] = float(spd_m.group(1))
+        changes.append(f"Voice speed → `{updated['speed']}×`")
+    elif "fast" in low and "duration" not in low:
+        updated["speed"] = min(1.2, round(float(updated.get("speed", 1.0)) + 0.1, 1))
+        changes.append(f"Voice speed → `{updated['speed']}×` (faster)")
+    elif "slow" in low:
+        updated["speed"] = max(0.9, round(float(updated.get("speed", 1.0)) - 0.1, 1))
+        changes.append(f"Voice speed → `{updated['speed']}×` (slower)")
+
+    # Title / subtitle edits
+    t_m = re.search(r"title\s*[:=\-]?\s*[\"']([^\"']+)[\"']", message, re.IGNORECASE)
+    if t_m:
+        updated["title"] = t_m.group(1).strip()
+        changes.append(f"Title → `{updated['title']}`")
+
+    # Punchier Beat 1 hook (handles built-in suggestion chip!)
+    if "hook" in low and any(k in low for k in ["punchy", "catchy", "strong", "better", "improve", "viral", "kar"]):
+        beats = updated.get("beats", [])
+        if beats:
+            topic_name = updated.get("title") or updated.get("topic") or "this concept"
+            beats[0]["spoken_text"] = f"Ruko! 90 percent engineers {topic_name} mein yeh ek galti karte hain — dekho live!"
+            beats[0]["highlight_word"] = "90 percent"
+            changes.append(f"Beat 1 hook rewritten punchier for `{topic_name}`")
+
+    # Delete a beat
+    del_m = re.search(r"(?:delete|remove|hatao|काढ)\s*beat\s*(\d)|beat\s*(\d)\s*(?:delete|remove|hatao|काढ)", low)
+    if del_m and len(updated.get("beats", [])) > 1:
+        b_num = int(del_m.group(1) or del_m.group(2))
+        if 1 <= b_num <= len(updated["beats"]):
+            removed = updated["beats"].pop(b_num - 1)
+            changes.append(f"Deleted Beat {b_num} (`{removed.get('label')}`)")
+
+    # Add a beat
+    if any(k in low for k in ["add beat", "new beat", "naya beat", "ajun ek beat", "नवीन beat"]):
+        beats = updated.setdefault("beats", [])
+        n = len(beats) + 1
+        beats.append({
+            "id": f"b{n}", "label": f"0{n}. Key Takeaway", "engine": "bank_safety_shield",
+            "duration": 6.0,
+            "spoken_text": f"Yeh 3 golden rules yaad rakho aur {updated.get('title', 'is concept')} ko production mein safe use karo!",
+            "highlight_word": "3 golden rules",
+            "visual_goal": "3-layer visual recap cards",
+            "data": {"tag": "KEY TAKEAWAY", "start_label": updated.get("title", "Quick Recap")},
+        })
+        changes.append(f"Added Beat {n} (`Key Takeaway`)")
 
     dur_m = re.search(r"(\d{2})\s*(s|sec|second)", low)
     if dur_m:
@@ -272,8 +365,8 @@ def _offline_fallback(project: dict[str, Any], message: str) -> dict[str, Any]:
             b["duration"] = round(float(b.get("duration", 1)) * (target / old_total), 2)
         changes.append(f"Total duration → `{target}s` (all beats re-synced)")
 
-    # Direct engine swap if user mentions an exact engine name
-    for eng in CORE_ENGINES_SAMPLE:
+    # Direct engine swap if user mentions ANY of our 90 core engines
+    for eng in CORE_ENGINES:
         if eng in low:
             beat_m = re.search(r"beat\s*(\d)", low)
             idx = max(0, min(len(updated.get("beats", [])) - 1, int(beat_m.group(1)) - 1)) if beat_m else 0

@@ -807,9 +807,14 @@ with col_right:
                 reply_txt = res["reply"]
                 if res.get("action") == "update" and res.get("project"):
                     st.session_state["undo_stack"].append(json.loads(json.dumps(st.session_state["project"])))
-                    st.session_state["project"] = res["project"]
+                    updated_p = res["project"]
+                    st.session_state["project"] = updated_p
+                    # Keep Inspector controls synced so rerun does NOT overwrite AI Chat edits!
+                    if updated_p.get("karaoke_style"):
+                        st.session_state["karaoke_style"] = updated_p["karaoke_style"]
+                    st.session_state.pop("last_export", None)
                     if res.get("audio_invalidated"):
-                        (PROJECTS_DIR / res["project"]["id"] / "audio.mp3").unlink(missing_ok=True)
+                        (PROJECTS_DIR / updated_p["id"] / "audio.mp3").unlink(missing_ok=True)
                         reply_txt += f"\n\n*(Updated via `{res['provider']}` • Audio will refresh on next Render)*"
                     else:
                         reply_txt += f"\n\n*(Updated via `{res['provider']}`)*"
