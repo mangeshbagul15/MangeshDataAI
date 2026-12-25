@@ -1477,16 +1477,199 @@
       </div>`;
   }
 
+  /* ---- CORE 53: RADIAL HUB (1 CENTER + 6 SATELLITES) ---- */
+  function renderRadialHub(data, p) {
+    const center = data.center || "CORE HUB";
+    const sats = (data.satellites || ["Auth", "Cache", "Queue", "DB", "Logs", "AI"]).slice(0, 6);
+    const coords = [
+      [50, 12], [84, 31], [84, 69],
+      [50, 88], [16, 69], [16, 31],
+    ];
+    return `
+      <div style="position:relative;width:900px;height:760px;">
+        <svg viewBox="0 0 900 760" style="position:absolute;inset:0;width:900px;height:760px;">
+          ${coords.map(([x, y]) => `<line x1="450" y1="380" x2="${x * 9}" y2="${y * 7.6}" stroke="rgba(255,216,77,0.5)" stroke-width="6" stroke-dasharray="14 10"/>`).join("")}
+        </svg>
+        <div class="clay-card clay-gold" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:260px;height:260px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;font-weight:900;box-shadow:0 0 60px rgba(255,216,77,0.65);">
+          ${esc(center)}
+        </div>
+        ${sats.map((s, i) => `
+          <div class="clay-card ${i % 2 === 0 ? "clay-white" : "clay-mint"}" style="position:absolute;left:${coords[i][0]}%;top:${coords[i][1]}%;transform:translate(-50%,-50%);padding:20px 32px;border-radius:999px;font-size:26px;font-weight:900;white-space:nowrap;${popStyle(p, i * 0.05, 0.2)}">
+            ${esc(s)}
+          </div>`).join("")}
+      </div>`;
+  }
+
+  /* ---- CORE 54: COMPARISON MATRIX ---- */
+  function renderComparisonMatrix(data, p) {
+    const cols = data.cols || ["Feature", "Tool A", "Tool B"];
+    const rows = data.rows || [
+      ["Throughput", "1M/s ✓", "50K/s"],
+      ["Replay Log", "Yes ✓", "No ✕"],
+      ["Latency", "5ms", "1ms ✓"],
+      ["Setup", "Hard", "Easy ✓"],
+    ];
+    return `
+      <div class="dtable" style="width:920px;">
+        <div class="dtable-row" style="grid-template-columns:1.3fr 1fr 1fr;background:rgba(255,255,255,0.16);color:#FFD84D;font-size:28px;">
+          ${cols.map(c => `<span>${esc(c)}</span>`).join("")}
+        </div>
+        ${rows.map((r, i) => `
+          <div class="dtable-row" style="grid-template-columns:1.3fr 1fr 1fr;font-size:27px;${popStyle(p, i * 0.06, 0.2)}">
+            <span style="color:#CFD8FF;">${esc(r[0])}</span>
+            <span style="color:${String(r[1]).includes("✓") ? "#7CF5D0" : "#fff"};font-weight:900;">${esc(r[1])}</span>
+            <span style="color:${String(r[2]).includes("✓") ? "#7CF5D0" : "#FF9E8A"};font-weight:900;">${esc(r[2])}</span>
+          </div>`).join("")}
+      </div>`;
+  }
+
+  /* ---- CORE 55: FUNNEL CHART ---- */
+  function renderFunnelChart(data, p) {
+    const stages = data.stages || [
+      { label: "Raw Events", val: "10M", w: 98, bg: "linear-gradient(145deg,#87C5FF,#4A94EE)", fg: "#0B2542" },
+      { label: "Valid Schema", val: "6.4M", w: 80, bg: "linear-gradient(145deg,#A494FF,#7662EC)", fg: "#fff" },
+      { label: "Deduplicated", val: "4.1M", w: 64, bg: "linear-gradient(145deg,#FFE472,#F5B824)", fg: "#241D06" },
+      { label: "Gold Mart", val: "1.2M ✓", w: 48, bg: "linear-gradient(145deg,#5CE6BC,#24A982)", fg: "#092B20" },
+    ];
+    return `
+      <div style="width:920px;display:flex;flex-direction:column;align-items:center;gap:22px;">
+        ${stages.map((s, i) => `
+          <div class="clay-card" style="width:${s.w}%;padding:32px 34px;background:${s.bg};color:${s.fg};display:flex;justify-content:space-between;align-items:center;${popStyle(p, i * 0.08, 0.22)}">
+            <span style="font-size:31px;font-weight:900;">${esc(s.label)}</span>
+            <span style="font-family:Consolas,monospace;font-size:30px;font-weight:900;">${esc(s.val)}</span>
+          </div>`).join("")}
+      </div>`;
+  }
+
+  /* ---- CORE 56: PYRAMID TIER ---- */
+  function renderPyramidTier(data, p) {
+    const tiers = data.tiers || [
+      { label: "E2E Tests (10%)", w: 42, bg: "linear-gradient(145deg,#FF8E72,#E04836)", fg: "#fff" },
+      { label: "Integration (20%)", w: 60, bg: "linear-gradient(145deg,#FFE472,#F5B824)", fg: "#241D06" },
+      { label: "Contract (20%)", w: 78, bg: "linear-gradient(145deg,#87C5FF,#4A94EE)", fg: "#0B2542" },
+      { label: "Unit Tests (50%)", w: 96, bg: "linear-gradient(145deg,#5CE6BC,#24A982)", fg: "#092B20" },
+    ];
+    return `
+      <div style="width:920px;display:flex;flex-direction:column;align-items:center;gap:22px;">
+        ${tiers.map((t, i) => `
+          <div class="clay-card" style="width:${t.w}%;padding:32px 24px;text-align:center;background:${t.bg};color:${t.fg};font-size:31px;font-weight:900;${popStyle(p, (3 - i) * 0.07, 0.22)}">
+            ${esc(t.label)}
+          </div>`).join("")}
+      </div>`;
+  }
+
+  /* ---- CORE 57: KANBAN BOARD ---- */
+  function renderKanbanBoard(data, p) {
+    const cols = data.columns || [
+      { title: "QUEUED", items: ["Ingest", "Validate"], bg: "rgba(255,255,255,0.16)" },
+      { title: "RUNNING", items: ["Spark Job"], bg: "rgba(255,216,77,0.28)" },
+      { title: "DONE ✓", items: ["Bronze", "Silver"], bg: "rgba(92,230,188,0.28)" },
+    ];
+    return `
+      <div style="width:930px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;">
+        ${cols.map((c, i) => `
+          <div style="background:${c.bg};border-radius:30px;padding:24px 18px;display:flex;flex-direction:column;gap:18px;border:2px solid rgba(255,255,255,0.18);${popStyle(p, i * 0.08, 0.22)}">
+            <div style="text-align:center;font-size:24px;font-weight:900;color:#FFD84D;">${esc(c.title)}</div>
+            ${c.items.map(it => `<div class="clay-card clay-white" style="padding:26px 14px;text-align:center;font-size:26px;font-weight:900;color:#1D2436;">${esc(it)}</div>`).join("")}
+          </div>`).join("")}
+      </div>`;
+  }
+
+  /* ---- CORE 58: KPI QUAD DASHBOARD ---- */
+  function renderKpiQuad(data, p) {
+    const kpis = data.kpis || [
+      { label: "QPS", val: "120K", sub: "+42% ↑", cls: "clay-gold" },
+      { label: "P99 LATENCY", val: "18ms", sub: "-70% ↓", cls: "clay-mint" },
+      { label: "UPTIME SLA", val: "99.99%", sub: "0 errors", cls: "clay-white" },
+      { label: "COST / TB", val: "$1.20", sub: "saved 65%", cls: "clay-sky" },
+    ];
+    return `
+      <div style="width:900px;display:grid;grid-template-columns:1fr 1fr;gap:28px;">
+        ${kpis.map((k, i) => `
+          <div class="clay-card ${k.cls}" style="padding:46px 32px;text-align:center;display:flex;flex-direction:column;gap:12px;${popStyle(p, i * 0.07, 0.2)}">
+            <div style="font-size:22px;font-weight:900;opacity:0.72;">${esc(k.label)}</div>
+            <div style="font-size:62px;font-weight:900;line-height:1;">${esc(k.val)}</div>
+            <div style="font-size:24px;font-weight:800;opacity:0.84;">${esc(k.sub)}</div>
+          </div>`).join("")}
+      </div>`;
+  }
+
+  /* ---- CORE 59: VENN OVERLAP (CAP THEOREM / TRIAD) ---- */
+  function renderVennOverlap(data, p) {
+    const labels = data.labels || ["Consistency", "Availability", "Partition Tol."];
+    return `
+      <div style="position:relative;width:820px;height:700px;">
+        <div style="position:absolute;left:50%;top:28%;transform:translate(-50%,-50%);width:360px;height:360px;border-radius:50%;background:rgba(255,216,77,0.42);border:5px solid #FFD84D;display:flex;align-items:flex-start;justify-content:center;padding-top:66px;font-size:30px;font-weight:900;${popStyle(p, 0, 0.2)}">${esc(labels[0])}</div>
+        <div style="position:absolute;left:32%;top:62%;transform:translate(-50%,-50%);width:360px;height:360px;border-radius:50%;background:rgba(92,230,188,0.42);border:5px solid #5CE6BC;display:flex;align-items:flex-end;justify-content:center;padding-bottom:76px;font-size:28px;font-weight:900;${popStyle(p, 0.1, 0.2)}">${esc(labels[1])}</div>
+        <div style="position:absolute;left:68%;top:62%;transform:translate(-50%,-50%);width:360px;height:360px;border-radius:50%;background:rgba(135,197,255,0.42);border:5px solid #87C5FF;display:flex;align-items:flex-end;justify-content:center;padding-bottom:76px;font-size:28px;font-weight:900;${popStyle(p, 0.2, 0.2)}">${esc(labels[2])}</div>
+        <div class="clay-card clay-white" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 26px;border-radius:999px;font-size:24px;font-weight:900;color:#1D2436;">${esc(data.center || "PICK 2!")}</div>
+      </div>`;
+  }
+
+  /* ---- CORE 60: HEATMAP GRID ---- */
+  function renderHeatmapGrid(data, p) {
+    const vals = data.values || [20, 35, 78, 95, 40, 15, 62, 88, 52, 25, 30, 48, 92, 66, 18, 22, 55, 74, 41, 12];
+    const colorOf = (v) => v > 80 ? "#E04836" : (v > 60 ? "#F5A623" : (v > 35 ? "#FFD84D" : "#24A982"));
+    return `
+      <div style="width:900px;background:rgba(18,16,32,0.78);border-radius:36px;padding:34px;border:2px solid rgba(255,255,255,0.16);display:flex;flex-direction:column;gap:24px;">
+        <div style="display:flex;justify-content:space-between;font-size:28px;font-weight:900;color:#FFD84D;">
+          <span>${esc(data.heading || "Latency / Skew Heatmap")}</span>
+          <span>HOTSPOT 🔥</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;">
+          ${vals.map((v, i) => `
+            <div class="clay-card" style="padding:32px 0;text-align:center;font-size:28px;font-weight:900;background:${colorOf(v)};color:${v > 35 && v <= 60 ? "#231D08" : "#fff"};border-radius:20px;${popStyle(p, i * 0.015, 0.2)}">
+              ${v}%
+            </div>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- CORE 61: HORIZONTAL STEPPER ---- */
+  function renderStepStepper(data, p) {
+    const steps = data.steps || ["Plan", "Build", "Test", "Ship"];
+    const active = Math.min(steps.length - 1, Math.floor(p * steps.length * 0.999));
+    return `
+      <div style="width:920px;display:flex;flex-direction:column;gap:42px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;">
+          ${steps.map((s, i) => `
+            <div class="clay-card ${i === active ? "clay-gold" : (i < active ? "clay-mint" : "clay-dim")}" style="flex:1;padding:28px 10px;text-align:center;border-radius:28px;font-size:28px;font-weight:900;${i === active ? "transform:scale(1.08);" : ""}">
+              ${i < active ? "✓" : i + 1}. ${esc(s)}
+            </div>`).join("")}
+        </div>
+        <div class="clay-card clay-white" style="padding:46px 40px;text-align:center;color:#1D2436;">
+          <div style="font-size:24px;font-weight:900;color:#5B47C7;">ACTIVE STAGE 0${active + 1}</div>
+          <div style="font-size:48px;font-weight:900;margin-top:12px;">${esc(steps[active])}</div>
+          <div style="font-size:26px;font-weight:600;color:#525970;margin-top:10px;">${esc(data.note || "Automated progressive workflow!")}</div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- CORE 62: MYTH vs REALITY ---- */
+  function renderQuoteMyth(data, p) {
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;gap:34px;">
+        <div class="clay-card" style="background:linear-gradient(145deg,#FF7E66,#C93828);color:#fff;padding:42px 44px;${popStyle(p, 0, 0.22)}">
+          <div style="font-size:24px;font-weight:900;opacity:0.88;">❌ MYTH</div>
+          <div style="font-size:38px;font-weight:900;margin-top:10px;line-height:1.28;">${esc(data.myth || "NoSQL is always faster than SQL.")}</div>
+        </div>
+        <div class="clay-card clay-mint" style="padding:42px 44px;${popStyle(p, 0.16, 0.22)}">
+          <div style="font-size:24px;font-weight:900;opacity:0.82;">✅ REALITY</div>
+          <div style="font-size:38px;font-weight:900;margin-top:10px;line-height:1.28;">${esc(data.reality || "Indexed SQL crushes joins & analytics!")}</div>
+        </div>
+      </div>`;
+  }
+
   const presets = window.__PRESETS_200__ || {};
 
   function renderBeat(beat, idx, p) {
     const preset = presets[beat.engine];
     const effectiveEngine = preset ? preset.base : beat.engine;
-    const d = beat.data || {};
+    const d = { ...(preset?.data || {}), ...(beat.data || {}) };
     document.getElementById("topTag").textContent = `● ${(d.tag || preset?.tag || beat.engine || "REEL").toUpperCase().replace(/_/g, " ")}`;
     document.getElementById("topStep").textContent = `STEP ${idx + 1} / ${beats.length || 1}`;
     document.getElementById("headTitle").textContent = preset?.title || project.title || "ClayReel Studio";
-    document.getElementById("headSub").textContent = beat.label || project.subtitle || "";
+    document.getElementById("headSub").textContent = preset?.sub || beat.label || project.subtitle || "";
 
     const canvas = document.getElementById("canvas");
     switch (effectiveEngine) {
@@ -1541,6 +1724,16 @@
       case "multi_agent_crew": canvas.innerHTML = renderMultiAgentCrew(d, p); break;
       case "viral_hook": canvas.innerHTML = renderViralHook(d, p); break;
       case "cta_outro": canvas.innerHTML = renderCtaOutro(d, p); break;
+      case "radial_hub": canvas.innerHTML = renderRadialHub(d, p); break;
+      case "comparison_matrix": canvas.innerHTML = renderComparisonMatrix(d, p); break;
+      case "funnel_chart": canvas.innerHTML = renderFunnelChart(d, p); break;
+      case "pyramid_tier": canvas.innerHTML = renderPyramidTier(d, p); break;
+      case "kanban_board": canvas.innerHTML = renderKanbanBoard(d, p); break;
+      case "kpi_quad": canvas.innerHTML = renderKpiQuad(d, p); break;
+      case "venn_overlap": canvas.innerHTML = renderVennOverlap(d, p); break;
+      case "heatmap_grid": canvas.innerHTML = renderHeatmapGrid(d, p); break;
+      case "step_stepper": canvas.innerHTML = renderStepStepper(d, p); break;
+      case "quote_myth": canvas.innerHTML = renderQuoteMyth(d, p); break;
       default: canvas.innerHTML = renderVerticalStack(d, p); break;
     }
   }

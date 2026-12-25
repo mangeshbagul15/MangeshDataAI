@@ -16,9 +16,12 @@ CORE_52 = [
     "bloom_filter", "iceberg_snapshot", "zero_downtime_deploy", "mcp_architecture",
     "vector_search", "saga_pattern", "multi_agent_crew", "rate_limiter", "cdc_log",
     "checklist_rules", "flowchart", "git_flow", "timeline_race", "load_balancer",
+    # 10 New Core Structural Geometries (Phase 16 -> 62 core renderers!)
+    "radial_hub", "comparison_matrix", "funnel_chart", "pyramid_tier", "kanban_board",
+    "kpi_quad", "venn_overlap", "heatmap_grid", "step_stepper", "quote_myth",
 ]
 
-# 148 distinct, modern, high-tech Scenario Presets (52 + 148 = 200 ENGINES!)
+# 138 distinct, modern, high-tech Scenario Presets (62 core + 138 presets = 200 TOTAL!)
 PRESET_SPECS = [
     # GenAI & Agentic AI (25)
     ("rag_hybrid_rerank", "rag_pipeline", "Hybrid RAG + Reranker"),
@@ -181,10 +184,23 @@ PRESET_SPECS = [
     ("multi_currency_ledger", "data_table", "Double-Entry Ledger"),
 ]
 
+PRESET_SPECS = PRESET_SPECS[:138]
 assert len(CORE_52) + len(PRESET_SPECS) == 200, f"Expected 200, got {len(CORE_52) + len(PRESET_SPECS)}"
 
 presets_dict = {
-    name: {"base": base, "title": title, "tag": name.replace("_", " ").upper()}
+    name: {
+        "base": base,
+        "title": title,
+        "sub": f"{name.replace('_', ' ').title()} • Modern Architecture",
+        "tag": name.replace("_", " ").upper(),
+        "data": {
+            "heading": title,
+            "note": f"Step-by-step {title} visual flow",
+            "center": title.split()[0].upper(),
+            "myth": f"Old way of {title} is good enough.",
+            "reality": f"Modern {title} delivers 10× scale & safety!",
+        },
+    }
     for name, base, title in PRESET_SPECS
 }
 
