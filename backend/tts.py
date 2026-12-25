@@ -342,6 +342,7 @@ _TECH_PHRASE_MAP: list[tuple[str, str]] = [
     (r"\bLangGraph\b", "lang graph"),
     (r"\bCrewAI\b", "crew A I"),
     (r"\bOpenAI\b", "open A I"),
+    # System Design, Networking, Python, Banking & Data Modeling Batch (+48)
 ]
 
 

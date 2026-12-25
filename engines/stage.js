@@ -20,10 +20,56 @@
       .replace(/>/g, "&gt;");
   }
 
-  /* Subtle living motion helpers */
+  /* Subtle living motion & 3D VFX helpers */
   function easeOutCubic(x) {
     const t = Math.max(0, Math.min(1, x));
     return 1 - Math.pow(1 - t, 3);
+  }
+  function easeOutBack(x) {
+    const t = Math.max(0, Math.min(1, x));
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+  function detectSemanticMood(beat, progress) {
+    const blob = `${beat?.title || ""} ${beat?.spoken_text || ""} ${JSON.stringify(beat?.data || {})}`.toLowerCase();
+    const errHits = /(oom|429|500|502|503|blocked|fraud|crash|deadlock|error|fail|timeout|denied|breach|stale|leak|spaghetti)/i.test(blob);
+    const okHits = /(200 ok|pass|commit|safe|pruned|clean|fast|verified|success|zero copy|o\(1\)|saved)/i.test(blob);
+    if (errHits && progress >= 0.42 && progress <= 0.78) return "error";
+    if (okHits && progress >= 0.55) return "success";
+    return "flow";
+  }
+  function flowPacketSVG(p, color = "#5CE6BC", label = "") {
+    const pct = Math.max(0, Math.min(1, p));
+    const x = (pct * 100).toFixed(2);
+    const dashOffset = ((1 - pct) * 260).toFixed(1);
+    return `
+      <svg viewBox="0 0 940 34" style="width:100%;height:34px;overflow:visible;display:block;">
+        <defs>
+          <filter id="fxGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="4" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <line x1="20" y1="17" x2="920" y2="17" stroke="rgba(255,255,255,0.16)" stroke-width="5" stroke-linecap="round"/>
+        <line x1="20" y1="17" x2="920" y2="17" stroke="${color}" stroke-width="5" stroke-linecap="round"
+              stroke-dasharray="20 18" stroke-dashoffset="${dashOffset}" opacity="0.72"/>
+        <circle cx="${(20 + pct * 900).toFixed(1)}" cy="17" r="10" fill="${color}" filter="url(#fxGlow)"/>
+        <circle cx="${(20 + pct * 900).toFixed(1)}" cy="17" r="4.5" fill="#FFFFFF"/>
+        ${label ? `<text x="${(20 + pct * 900).toFixed(1)}" y="5" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800" font-family="Inter,sans-serif">${esc(label)}</text>` : ""}
+      </svg>`;
+  }
+  function ensureVfxLayer() {
+    let layer = document.getElementById("mangeshVfxLayer");
+    if (!layer) {
+      layer = document.createElement("div");
+      layer.id = "mangeshVfxLayer";
+      layer.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;transition:box-shadow 120ms linear;";
+      layer.innerHTML = `<div id="vfxGrid" style="position:absolute;inset:-40px;opacity:0.09;background-image:linear-gradient(rgba(255,255,255,0.35) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.35) 1px,transparent 1px);background-size:64px 64px;transform:perspective(900px) rotateX(28deg);"></div>
+        <div id="vfxScanner" style="position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#5CE6BC,transparent);opacity:0.45;filter:blur(0.6px);"></div>`;
+      document.body.prepend(layer);
+    }
+    return layer;
   }
   function popStyle(p, delay = 0, span = 0.28) {
     const local = easeOutCubic((p - delay) / Math.max(span, 0.05));
@@ -1458,6 +1504,48 @@
             <div style="font-size:20px;font-weight:900;margin-bottom:8px;">${esc(data.t2_title || "orders (FK: cust_id)")}</div>
             <div style="font-size:18px;font-weight:800;line-height:1.5;">${esc(data.t2_rows || "#1→101  •  #2→101  •  #3→101")}</div>
           </div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- 3D MOTION VFX SHOWCASE: LIVE PACKET PIPELINE ---- */
+  function renderLivePacketPipelineSim(data, p) {
+    const nodes = Array.isArray(data.nodes) && data.nodes.length >= 3 ? data.nodes.slice(0, 4) : [
+      { name: "Postgres DB", role: "Source", icon: "🗄️" },
+      { name: "Kafka Bus", role: "Stream", icon: "⚡" },
+      { name: "Spark ETL", role: "Transform", icon: "🔥" },
+      { name: "Snowflake", role: "Warehouse", icon: "❄️" },
+    ];
+    const hasErr = Boolean(data.simulate_error !== false) && p >= 0.56 && p <= 0.78;
+    const pktColor = hasErr ? "#FF5A4E" : p >= 0.8 ? "#5CE6BC" : "#38BDF8";
+    const statusText = hasErr
+      ? (data.error_msg || "⚠ PACKET DROP / RETRYING (Backoff 200ms)")
+      : p >= 0.8
+        ? (data.ok_msg || "✓ ALL PACKETS COMMITTED — 0 LOSS")
+        : (data.flow_msg || "● STREAMING JSON PACKETS (12.4k msg/s)");
+    const activeIdx = Math.min(nodes.length - 1, Math.floor(p * nodes.length));
+    const shakeX = hasErr ? Math.round(Math.sin(p * 120) * 6) : 0;
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;transform:perspective(1200px) rotateX(4deg);">
+        <div class="clay-card" style="background:linear-gradient(145deg,#0B1120,#111827);border:3px solid ${pktColor};padding:22px 26px;color:#fff;text-align:center;box-shadow:0 0 ${hasErr ? "42px rgba(255,90,78,0.42)" : "30px rgba(56,189,248,0.28)"};">
+          <div style="font-size:26px;font-weight:900;">${esc(data.title || "Real-Time Data Packet Flow (3D Stage)")}</div>
+          <div style="font-size:17px;font-weight:800;color:${pktColor};margin-top:6px;">${esc(statusText)}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(${nodes.length},1fr);gap:16px;transform:translateX(${shakeX}px);">
+          ${nodes.map((n, i) => {
+            const isNow = i === activeIdx;
+            const isDone = i < activeIdx;
+            const borderCol = hasErr && isNow ? "#FF5A4E" : isNow ? pktColor : isDone ? "#5CE6BC" : "rgba(255,255,255,0.18)";
+            return `<div class="clay-card" style="padding:22px 14px;text-align:center;color:#fff;background:${isNow ? "linear-gradient(145deg,#172554,#0F172A)" : "#111827"};border:3px solid ${borderCol};transform:translateY(${isNow ? "-8px" : "0"}) scale(${isNow ? "1.06" : "0.97"});box-shadow:${isNow ? `0 18px 36px rgba(0,0,0,0.45), 0 0 26px ${borderCol}66` : "0 10px 20px rgba(0,0,0,0.3)"};">
+              <div style="font-size:34px;margin-bottom:8px;">${esc(n.icon || "📦")}</div>
+              <div style="font-size:20px;font-weight:900;">${esc(n.name)}</div>
+              <div style="font-size:14px;font-weight:800;opacity:0.78;margin-top:4px;">${esc(n.role || "Node")}</div>
+              <div style="font-size:13px;font-weight:900;margin-top:10px;padding:4px 10px;border-radius:999px;display:inline-block;background:${isDone || (isNow && !hasErr) ? "#5CE6BC;color:#092B20;" : hasErr && isNow ? "#FF5A4E;color:#fff;" : "rgba(255,255,255,0.12);color:#CBD5E1;"}">${hasErr && isNow ? "ERROR ✕" : isDone ? "SENT ✓" : isNow ? "ACTIVE ●" : "WAIT"}</div>
+            </div>`;
+          }).join("")}
+        </div>
+        <div class="clay-card" style="background:#0B1120;border:2px solid rgba(255,255,255,0.14);padding:14px 20px;">
+          ${flowPacketSVG(p, pktColor, data.packet_label || (hasErr ? "RETRY" : "PKT"))}
         </div>
       </div>`;
   }
@@ -3457,7 +3545,7 @@
     "cohort_retention_sim", "ab_test_split_sim", "double_entry_ledger_sim", "serverless_event_sim", "async_vs_sync_sim",
     "cte_vs_subquery_sim", "star_vs_snowflake_sim", "tls_handshake_sim", "snowpipe_ingest_sim",
     "sharding_vs_replication_sim", "oauth_jwt_flow_sim", "python_gil_vs_mp_sim", "airflow_sensor_vs_defer_sim", "sql_normalization_sim", "rate_limit_bucket_sim",
-    "partition_vs_cluster_sim", "cap_theorem_sim", "python_generator_vs_list_sim", "zero_trust_mesh_sim", "airflow_dynamic_mapping_sim",
+    "partition_vs_cluster_sim", "cap_theorem_sim", "python_generator_vs_list_sim", "zero_trust_mesh_sim", "airflow_dynamic_mapping_sim", "live_packet_pipeline_sim",
   ]);
 
   function renderBeat(beat, idx, p) {
@@ -3559,6 +3647,7 @@
       case "python_generator_vs_list_sim": canvas.innerHTML = renderPythonGeneratorVsListSim(d, p); break;
       case "zero_trust_mesh_sim": canvas.innerHTML = renderZeroTrustMeshSim(d, p); break;
       case "airflow_dynamic_mapping_sim": canvas.innerHTML = renderAirflowDynamicMappingSim(d, p); break;
+      case "live_packet_pipeline_sim": canvas.innerHTML = renderLivePacketPipelineSim(d, p); break;
       case "zero_downtime_deploy": canvas.innerHTML = renderZeroDowntimeDeploy(d, p); break;
       case "mcp_architecture": canvas.innerHTML = renderMcpArchitecture(d, p); break;
       case "vector_search": canvas.innerHTML = renderVectorSearch(d, p); break;
@@ -3597,29 +3686,59 @@
     if (oC) oC.style.transform = `translate(${Math.round(Math.sin(clamped * 0.6) * 28)}px, ${Math.round(Math.cos(clamped * 0.5) * 28)}px)`;
 
     const { beat, index, progress } = getBeatAt(clamped);
-    // 8 Smooth Beat Transitions rotating cleanly per beat
+    // Global 3D Motion VFX layer (subtle parallax grid + scanner + mood glow)
+    const vfx = ensureVfxLayer();
+    const grid = document.getElementById("vfxGrid");
+    const scan = document.getElementById("vfxScanner");
+    const mood = detectSemanticMood(beat, progress);
+    if (grid) {
+      grid.style.backgroundPosition = `${Math.round(clamped * 18)}px ${Math.round(clamped * 24)}px`;
+    }
+    if (scan) {
+      const scanY = Math.round(((progress * 1.15) % 1) * 100);
+      scan.style.top = `${scanY}%`;
+      scan.style.background = mood === "error"
+        ? "linear-gradient(90deg,transparent,#FF5A4E,transparent)"
+        : mood === "success"
+          ? "linear-gradient(90deg,transparent,#5CE6BC,transparent)"
+          : "linear-gradient(90deg,transparent,#38BDF8,transparent)";
+      scan.style.opacity = mood === "error" ? "0.62" : "0.35";
+    }
+    if (vfx) {
+      vfx.style.boxShadow = mood === "error"
+        ? "inset 0 0 110px rgba(255,90,78,0.34)"
+        : mood === "success"
+          ? "inset 0 0 90px rgba(92,230,188,0.20)"
+          : "none";
+    }
+
+    // 8 Smooth Beat Transitions + Virtual 3D Camera (perspective + tilt + micro-shake on errors)
     const canvas = document.getElementById("canvas");
-    const tr = easeOutCubic(progress / 0.24);
+    const tr = easeOutBack(progress / 0.28);
     const transMode = ["zoom_punch", "slide_left", "slide_up", "pop_bounce", "slide_right", "zoom_out", "tilt_in", "fade_glow"][index % 8];
     const driftY = Math.round(Math.sin(clamped * 1.4) * 5);
+    const camRotY = (Math.sin(clamped * 0.7 + index) * 2.4).toFixed(2);
+    const camRotX = (Math.cos(clamped * 0.55 + index) * 1.6).toFixed(2);
+    const errShake = mood === "error" ? Math.round(Math.sin(clamped * 54) * 5) : 0;
+    const camPrefix = `perspective(1400px) rotateX(${camRotX}deg) rotateY(${camRotY}deg) `;
     if (transMode === "slide_left") {
-      canvas.style.transform = `translateX(${Math.round((1 - tr) * 110)}px) translateY(${driftY}px)`;
+      canvas.style.transform = `${camPrefix}translateX(${Math.round((1 - tr) * 110) + errShake}px) translateY(${driftY}px)`;
     } else if (transMode === "slide_right") {
-      canvas.style.transform = `translateX(${Math.round((1 - tr) * -110)}px) translateY(${driftY}px)`;
+      canvas.style.transform = `${camPrefix}translateX(${Math.round((1 - tr) * -110) + errShake}px) translateY(${driftY}px)`;
     } else if (transMode === "slide_up") {
-      canvas.style.transform = `translateY(${Math.round((1 - tr) * 90) + driftY}px)`;
+      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${Math.round((1 - tr) * 90) + driftY}px)`;
     } else if (transMode === "pop_bounce") {
-      canvas.style.transform = `translateY(${driftY}px) scale(${(0.88 + 0.12 * tr).toFixed(4)})`;
+      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px) scale(${(0.88 + 0.12 * tr).toFixed(4)})`;
     } else if (transMode === "zoom_out") {
-      canvas.style.transform = `translateY(${driftY}px) scale(${(1.1 - 0.1 * tr).toFixed(4)})`;
+      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px) scale(${(1.1 - 0.1 * tr).toFixed(4)})`;
     } else if (transMode === "tilt_in") {
-      canvas.style.transform = `translateY(${driftY}px) rotate(${((1 - tr) * -3.5).toFixed(2)}deg) scale(${(0.94 + 0.06 * tr).toFixed(4)})`;
+      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px) rotate(${((1 - tr) * -3.5).toFixed(2)}deg) scale(${(0.94 + 0.06 * tr).toFixed(4)})`;
     } else if (transMode === "fade_glow") {
-      canvas.style.transform = `translateY(${driftY}px)`;
+      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px)`;
     } else {
-      canvas.style.transform = `translateY(${driftY}px) scale(${(1.06 - 0.06 * tr).toFixed(4)})`;
+      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px) scale(${(1.06 - 0.06 * tr).toFixed(4)})`;
     }
-    canvas.style.opacity = Math.min(1, 0.3 + tr * 0.7).toFixed(3);
+    canvas.style.opacity = Math.min(1, 0.32 + Math.min(1, tr) * 0.68).toFixed(3);
     renderBeat(beat, index, progress);
     renderKaraoke(clamped, beat);
   };
