@@ -4052,7 +4052,13 @@
       case "heatmap_grid": canvas.innerHTML = renderHeatmapGrid(d, p); break;
       case "step_stepper": canvas.innerHTML = renderStepStepper(d, p); break;
       case "quote_myth": canvas.innerHTML = renderQuoteMyth(d, p); break;
-      default: canvas.innerHTML = renderVerticalStack(d, p); break;
+      default:
+        if (window.__CLAY_CORE_184__ && typeof window.__CLAY_CORE_184__[effectiveEngine] === "function") {
+          canvas.innerHTML = window.__CLAY_CORE_184__[effectiveEngine](d, p, { esc, logoTile });
+        } else {
+          canvas.innerHTML = renderVerticalStack(d, p);
+        }
+        break;
     }
 
     // Auto Packet Flow Rail overlay for 8+ core pipeline/networking engines
