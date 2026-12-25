@@ -3688,6 +3688,25 @@
       case "quote_myth": canvas.innerHTML = renderQuoteMyth(d, p); break;
       default: canvas.innerHTML = renderVerticalStack(d, p); break;
     }
+
+    // Auto Packet Flow Rail overlay for 8+ core pipeline/networking engines
+    const AUTO_PACKET_ENGINES = {
+      elt_pipeline_sim: ["#38BDF8", "ELT"],
+      snowpipe_ingest_sim: ["#38BDF8", "PIPE"],
+      oauth_jwt_flow_sim: ["#A78BFA", "JWT"],
+      tls_handshake_sim: ["#5CE6BC", "TLS"],
+      privatelink_vs_nat_sim: ["#5CE6BC", "VPC"],
+      batch_vs_stream_sim: ["#38BDF8", "STRM"],
+      xcom_vs_s3_sim: ["#FBBF24", "S3"],
+      airflow_dynamic_mapping_sim: ["#5CE6BC", "DAG"],
+    };
+    if (AUTO_PACKET_ENGINES[engine]) {
+      const [railColor, railLabel] = AUTO_PACKET_ENGINES[engine];
+      canvas.insertAdjacentHTML(
+        "beforeend",
+        `<div style="width:940px;margin-top:14px;padding:0 10px;">${flowPacketSVG(p, railColor, railLabel)}</div>`
+      );
+    }
   }
 
   window.seekToFrame = function (t) {
@@ -3707,13 +3726,19 @@
     if (oC) oC.style.transform = `translate(${Math.round(Math.sin(clamped * 0.6) * 28)}px, ${Math.round(Math.cos(clamped * 0.5) * 28)}px)`;
 
     const { beat, index, progress } = getBeatAt(clamped);
-    // Global 3D Motion VFX layer (subtle parallax grid + scanner + mood glow)
+    // Global 3D Motion VFX layer (3-layer Z-parallax grid + scanner + mood glow)
     const vfx = ensureVfxLayer();
     const grid = document.getElementById("vfxGrid");
     const scan = document.getElementById("vfxScanner");
+    const karaokeEl = document.getElementById("karaoke");
     const mood = detectSemanticMood(beat, progress);
+    const parX = Math.sin(clamped * 0.55) * 18;
+    const parY = Math.cos(clamped * 0.45) * 12;
     if (grid) {
-      grid.style.backgroundPosition = `${Math.round(clamped * 18)}px ${Math.round(clamped * 24)}px`;
+      grid.style.backgroundPosition = `${Math.round(clamped * 18 + parX * 0.3)}px ${Math.round(clamped * 24 + parY * 0.3)}px`;
+    }
+    if (karaokeEl) {
+      karaokeEl.style.transform = `translate3d(${(parX * -0.25).toFixed(1)}px, ${(parY * -0.2).toFixed(1)}px, 0)`;
     }
     if (scan) {
       const scanY = Math.round(((progress * 1.15) % 1) * 100);
@@ -3733,31 +3758,32 @@
           : "none";
     }
 
-    // 8 Smooth Beat Transitions + Virtual 3D Camera (perspective + tilt + micro-shake on errors)
+    // 8 Smooth Beat Transitions + Virtual 3D Camera (perspective + tilt + dynamic focus zoom + micro-shake)
     const canvas = document.getElementById("canvas");
     const tr = easeOutBack(progress / 0.28);
     const transMode = ["zoom_punch", "slide_left", "slide_up", "pop_bounce", "slide_right", "zoom_out", "tilt_in", "fade_glow"][index % 8];
     const driftY = Math.round(Math.sin(clamped * 1.4) * 5);
+    const focusZoom = 1 + Math.sin(progress * Math.PI) * 0.036;
     const camRotY = (Math.sin(clamped * 0.7 + index) * 2.4).toFixed(2);
     const camRotX = (Math.cos(clamped * 0.55 + index) * 1.6).toFixed(2);
     const errShake = mood === "error" ? Math.round(Math.sin(clamped * 54) * 5) : 0;
     const camPrefix = `perspective(1400px) rotateX(${camRotX}deg) rotateY(${camRotY}deg) `;
     if (transMode === "slide_left") {
-      canvas.style.transform = `${camPrefix}translateX(${Math.round((1 - tr) * 110) + errShake}px) translateY(${driftY}px)`;
+      canvas.style.transform = `${camPrefix}translateX(${Math.round((1 - tr) * 110) + errShake}px) translateY(${driftY}px) scale(${focusZoom.toFixed(4)})`;
     } else if (transMode === "slide_right") {
-      canvas.style.transform = `${camPrefix}translateX(${Math.round((1 - tr) * -110) + errShake}px) translateY(${driftY}px)`;
+      canvas.style.transform = `${camPrefix}translateX(${Math.round((1 - tr) * -110) + errShake}px) translateY(${driftY}px) scale(${focusZoom.toFixed(4)})`;
     } else if (transMode === "slide_up") {
-      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${Math.round((1 - tr) * 90) + driftY}px)`;
+      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${Math.round((1 - tr) * 90) + driftY}px) scale(${focusZoom.toFixed(4)})`;
     } else if (transMode === "pop_bounce") {
-      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px) scale(${(0.88 + 0.12 * tr).toFixed(4)})`;
+      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px) scale(${((0.88 + 0.12 * tr) * focusZoom).toFixed(4)})`;
     } else if (transMode === "zoom_out") {
-      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px) scale(${(1.1 - 0.1 * tr).toFixed(4)})`;
+      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px) scale(${((1.1 - 0.1 * tr) * focusZoom).toFixed(4)})`;
     } else if (transMode === "tilt_in") {
-      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px) rotate(${((1 - tr) * -3.5).toFixed(2)}deg) scale(${(0.94 + 0.06 * tr).toFixed(4)})`;
+      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px) rotate(${((1 - tr) * -3.5).toFixed(2)}deg) scale(${((0.94 + 0.06 * tr) * focusZoom).toFixed(4)})`;
     } else if (transMode === "fade_glow") {
-      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px)`;
+      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px) scale(${focusZoom.toFixed(4)})`;
     } else {
-      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px) scale(${(1.06 - 0.06 * tr).toFixed(4)})`;
+      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px) scale(${((1.06 - 0.06 * tr) * focusZoom).toFixed(4)})`;
     }
     canvas.style.opacity = Math.min(1, 0.32 + Math.min(1, tr) * 0.68).toFixed(3);
     renderBeat(beat, index, progress);

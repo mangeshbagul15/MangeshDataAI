@@ -167,14 +167,66 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15, resolution: str =
     frame_pattern = str(frames_dir / "frame_%05d.png")
     cmd = ["ffmpeg", "-y", "-framerate", str(fps), "-i", frame_pattern]
     if audio_path.exists() and bg_music_path.exists() and whoosh_path.exists():
-        # Mix VO (100%) + auto-ducked ambient bed (16%) + beat-transition whoosh SFX
-        cmd += ["-i", str(audio_path), "-stream_loop", "-1", "-i", str(bg_music_path), "-i", str(whoosh_path)]
-        beat_delays = [max(0, int(float(b.get("start", 0)) * 1000)) for b in render_payload.get("beats", [])[1:]]
+        # Smart Semantic Micro-SFX Engine: VO (100%) + auto-ducked ambient bed (16%) + mood-synced SFX
+        audio_dir = whoosh_path.parent
+        sfx_specs: list[tuple[Path, int, float]] = []
+        beats_list = render_payload.get("beats", [])
+        for idx, b in enumerate(beats_list):
+            b_start_ms = max(0, int(float(b.get("start", 0)) * 1000))
+            b_end_ms = max(b_start_ms + 500, int(float(b.get("end", b.get("start", 0) + 2.0)) * 1000))
+            b_dur_ms = b_end_ms - b_start_ms
+            eng = str(b.get("engine", "")).lower()
+            blob = f"{b.get('title', '')} {b.get('spoken_text', '')} {b.get('data', '')}".lower()
+
+            # Beat transition SFX (beats after index 0)
+            if idx == 1 and (audio_dir / "rise_swish.wav").exists():
+                sfx_specs.append((audio_dir / "rise_swish.wav", b_start_ms, 0.42))
+            elif idx > 0:
+                if any(k in eng for k in ("_vs_", "diff_compare", "metric_duel", "comparison_matrix")) and (audio_dir / "soft_shutter.wav").exists():
+                    sfx_specs.append((audio_dir / "soft_shutter.wav", b_start_ms, 0.40))
+                elif any(k in eng for k in ("step_stepper", "checklist_rules", "kanban_board")) and (audio_dir / "tick_click.wav").exists():
+                    sfx_specs.append((audio_dir / "tick_click.wav", b_start_ms, 0.36))
+                else:
+                    sfx_specs.append((whoosh_path, b_start_ms, 0.42))
+
+            # Hook / CTA pop
+            if eng in ("viral_hook", "cta_outro") and (audio_dir / "clay_pop.wav").exists():
+                sfx_specs.append((audio_dir / "clay_pop.wav", b_start_ms + 120, 0.38))
+
+            # Error / Fraud / OOM / Packet drop SFX
+            if any(k in blob for k in ("oom", "429", "500", "502", "503", "blocked", "fraud", "crash", "deadlock", "error", "packet drop", "timeout")):
+                err_ms = b_start_ms + int(b_dur_ms * 0.46)
+                if any(k in blob for k in ("packet drop", "network split", "timeout", "glitch", "deadlock")) and (audio_dir / "glitch_zap.wav").exists():
+                    sfx_specs.append((audio_dir / "glitch_zap.wav", err_ms, 0.34))
+                elif (audio_dir / "alert_buzz.wav").exists():
+                    sfx_specs.append((audio_dir / "alert_buzz.wav", err_ms, 0.30))
+
+            # Success / Commit / 200 OK / Safe chime
+            if any(k in blob for k in ("200 ok", "committed", "verified", "success", "pruned", "zero copy", "0 loss", "safe", "clean")) and (audio_dir / "success_chime.wav").exists():
+                ok_ms = b_start_ms + int(b_dur_ms * 0.72)
+                sfx_specs.append((audio_dir / "success_chime.wav", ok_ms, 0.28))
+
+        # Deduplicate unique SFX files to keep FFmpeg command compact & fast
+        unique_files: list[Path] = []
+        file_idx_map: dict[Path, int] = {}
+        for p_sfx, _, _ in sfx_specs:
+            if p_sfx.exists() and p_sfx not in file_idx_map:
+                file_idx_map[p_sfx] = 3 + len(unique_files)
+                unique_files.append(p_sfx)
+
+        cmd += ["-i", str(audio_path), "-stream_loop", "-1", "-i", str(bg_music_path)]
+        for p_sfx in unique_files:
+            cmd += ["-i", str(p_sfx)]
+
         filter_parts = ["[1:a]volume=1.0[vo]", "[2:a]volume=0.16[bg]"]
         mix_inputs = ["[vo]", "[bg]"]
-        for idx, d_ms in enumerate(beat_delays):
-            lbl = f"w{idx}"
-            filter_parts.append(f"[3:a]adelay={d_ms}|{d_ms},volume=0.45[{lbl}]")
+        # Cap total SFX nodes at 18 for ultra-fast FFmpeg mixing on Cloud CPUs
+        for sfx_i, (p_sfx, d_ms, vol) in enumerate(sfx_specs[:18]):
+            in_idx = file_idx_map.get(p_sfx)
+            if in_idx is None:
+                continue
+            lbl = f"sfx{sfx_i}"
+            filter_parts.append(f"[{in_idx}:a]adelay={d_ms}|{d_ms},volume={vol:.2f}[{lbl}]")
             mix_inputs.append(f"[{lbl}]")
         filter_parts.append(f"{''.join(mix_inputs)}amix=inputs={len(mix_inputs)}:duration=first:dropout_transition=2[aout]")
         cmd += ["-filter_complex", ";".join(filter_parts), "-map", "0:v:0", "-map", "[aout]", "-c:a", "aac", "-b:a", "192k", "-shortest"]
