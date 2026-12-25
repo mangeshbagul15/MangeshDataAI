@@ -12650,5 +12650,8495 @@
     "tint": "#ECFEFF",
     "style": "clay_glass",
     "category": "3d_clay_glass"
+  },
+  "uiw_toggle_etl_ok": {
+    "label": "ETL OK 99% (Toggle)",
+    "file": "uiw_toggle_etl_ok.svg",
+    "aliases": [
+      "clay",
+      "etl ok",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_etl_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_sql_fast": {
+    "label": "SQL 0.2ms (Toggle)",
+    "file": "uiw_toggle_sql_fast.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "sql",
+      "sql fast",
+      "toggle",
+      "ui",
+      "uiw_toggle_sql_fast",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_api_200": {
+    "label": "200 OK LIVE (Toggle)",
+    "file": "uiw_toggle_api_200.svg",
+    "aliases": [
+      "200 ok",
+      "api 200",
+      "clay",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_api_200",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_err_429": {
+    "label": "429 BLOCK (Toggle)",
+    "file": "uiw_toggle_err_429.svg",
+    "aliases": [
+      "429",
+      "clay",
+      "err 429",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_err_429",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_oom_fix": {
+    "label": "RAM 1.2MB (Toggle)",
+    "file": "uiw_toggle_oom_fix.svg",
+    "aliases": [
+      "clay",
+      "oom fix",
+      "open",
+      "ram",
+      "toggle",
+      "ui",
+      "uiw_toggle_oom_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_cost_cut": {
+    "label": "COST -84% (Toggle)",
+    "file": "uiw_toggle_cost_cut.svg",
+    "aliases": [
+      "clay",
+      "cost",
+      "cost cut",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_cost_cut",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_cpu_load": {
+    "label": "CPU 42% (Toggle)",
+    "file": "uiw_toggle_cpu_load.svg",
+    "aliases": [
+      "clay",
+      "cpu",
+      "cpu load",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_cpu_load",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_gpu_util": {
+    "label": "GPU 91% (Toggle)",
+    "file": "uiw_toggle_gpu_util.svg",
+    "aliases": [
+      "clay",
+      "gpu",
+      "gpu util",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_gpu_util",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_cache_hit": {
+    "label": "CACHE 97% (Toggle)",
+    "file": "uiw_toggle_cache_hit.svg",
+    "aliases": [
+      "cache",
+      "cache hit",
+      "clay",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_cache_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_sla_pass": {
+    "label": "SLA PASS (Toggle)",
+    "file": "uiw_toggle_sla_pass.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "sla",
+      "sla pass",
+      "toggle",
+      "ui",
+      "uiw_toggle_sla_pass",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_upi_safe": {
+    "label": "UPI SAFE (Toggle)",
+    "file": "uiw_toggle_upi_safe.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_upi_safe",
+      "upi",
+      "upi safe",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_fraud_94": {
+    "label": "RISK 94 (Toggle)",
+    "file": "uiw_toggle_fraud_94.svg",
+    "aliases": [
+      "clay",
+      "fraud 94",
+      "open",
+      "risk",
+      "toggle",
+      "ui",
+      "uiw_toggle_fraud_94",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_recon_ok": {
+    "label": "RECON 100% (Toggle)",
+    "file": "uiw_toggle_recon_ok.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "recon",
+      "recon ok",
+      "toggle",
+      "ui",
+      "uiw_toggle_recon_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_kyc_done": {
+    "label": "KYC OK (Toggle)",
+    "file": "uiw_toggle_kyc_done.svg",
+    "aliases": [
+      "clay",
+      "kyc",
+      "kyc done",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_kyc_done",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_aml_chk": {
+    "label": "AML PASS (Toggle)",
+    "file": "uiw_toggle_aml_chk.svg",
+    "aliases": [
+      "aml",
+      "aml chk",
+      "clay",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_aml_chk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_tx_tps": {
+    "label": "TPS 12K (Toggle)",
+    "file": "uiw_toggle_tx_tps.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "toggle",
+      "tps",
+      "tx tps",
+      "ui",
+      "uiw_toggle_tx_tps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_mtls_on": {
+    "label": "mTLS ON (Toggle)",
+    "file": "uiw_toggle_mtls_on.svg",
+    "aliases": [
+      "clay",
+      "mtls",
+      "mtls on",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_mtls_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_waf_blk": {
+    "label": "WAF DENY (Toggle)",
+    "file": "uiw_toggle_waf_blk.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_waf_blk",
+      "waf",
+      "waf blk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_jwt_ok": {
+    "label": "JWT VALID (Toggle)",
+    "file": "uiw_toggle_jwt_ok.svg",
+    "aliases": [
+      "clay",
+      "jwt",
+      "jwt ok",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_jwt_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_pii_msk": {
+    "label": "PII MASK (Toggle)",
+    "file": "uiw_toggle_pii_msk.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "pii",
+      "pii msk",
+      "toggle",
+      "ui",
+      "uiw_toggle_pii_msk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_ddos_ok": {
+    "label": "DDOS 0 DROP (Toggle)",
+    "file": "uiw_toggle_ddos_ok.svg",
+    "aliases": [
+      "clay",
+      "ddos",
+      "ddos ok",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_ddos_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_iam_pol": {
+    "label": "IAM LOCK (Toggle)",
+    "file": "uiw_toggle_iam_pol.svg",
+    "aliases": [
+      "clay",
+      "iam",
+      "iam pol",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_iam_pol",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_s3_sync": {
+    "label": "S3 SYNC (Toggle)",
+    "file": "uiw_toggle_s3_sync.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "s3",
+      "s3 sync",
+      "toggle",
+      "ui",
+      "uiw_toggle_s3_sync",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_k8s_hpa": {
+    "label": "PODS 8x (Toggle)",
+    "file": "uiw_toggle_k8s_hpa.svg",
+    "aliases": [
+      "clay",
+      "k8s hpa",
+      "open",
+      "pods",
+      "toggle",
+      "ui",
+      "uiw_toggle_k8s_hpa",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_cdn_hit": {
+    "label": "CDN 98% (Toggle)",
+    "file": "uiw_toggle_cdn_hit.svg",
+    "aliases": [
+      "cdn",
+      "cdn hit",
+      "clay",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_cdn_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_dns_low": {
+    "label": "DNS 4ms (Toggle)",
+    "file": "uiw_toggle_dns_low.svg",
+    "aliases": [
+      "clay",
+      "dns",
+      "dns low",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_dns_low",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_vpc_pri": {
+    "label": "VPC PRIV (Toggle)",
+    "file": "uiw_toggle_vpc_pri.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_vpc_pri",
+      "vpc",
+      "vpc pri",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_lambda_ok": {
+    "label": "FN READY (Toggle)",
+    "file": "uiw_toggle_lambda_ok.svg",
+    "aliases": [
+      "clay",
+      "fn",
+      "lambda ok",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_lambda_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_sf_auto": {
+    "label": "WH 0 cr (Toggle)",
+    "file": "uiw_toggle_sf_auto.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "sf auto",
+      "toggle",
+      "ui",
+      "uiw_toggle_sf_auto",
+      "wh",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_pipe_on": {
+    "label": "PIPE RUN (Toggle)",
+    "file": "uiw_toggle_pipe_on.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "pipe",
+      "pipe on",
+      "toggle",
+      "ui",
+      "uiw_toggle_pipe_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_clone_0": {
+    "label": "CLONE 0-CPY (Toggle)",
+    "file": "uiw_toggle_clone_0.svg",
+    "aliases": [
+      "clay",
+      "clone",
+      "clone 0",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_clone_0",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_prune_84": {
+    "label": "PRUNE 2/12 (Toggle)",
+    "file": "uiw_toggle_prune_84.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prune",
+      "prune 84",
+      "toggle",
+      "ui",
+      "uiw_toggle_prune_84",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_dag_run": {
+    "label": "DAG GREEN (Toggle)",
+    "file": "uiw_toggle_dag_run.svg",
+    "aliases": [
+      "clay",
+      "dag",
+      "dag run",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_dag_run",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_xcom_s3": {
+    "label": "XCOM URI (Toggle)",
+    "file": "uiw_toggle_xcom_s3.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_xcom_s3",
+      "widget",
+      "xcom",
+      "xcom s3"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_defer_ok": {
+    "label": "DEFER FREE (Toggle)",
+    "file": "uiw_toggle_defer_ok.svg",
+    "aliases": [
+      "clay",
+      "defer",
+      "defer ok",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_defer_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_retry_ok": {
+    "label": "RETRY 3x (Toggle)",
+    "file": "uiw_toggle_retry_ok.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "retry",
+      "retry ok",
+      "toggle",
+      "ui",
+      "uiw_toggle_retry_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_cdc_lag": {
+    "label": "LAG 120ms (Toggle)",
+    "file": "uiw_toggle_cdc_lag.svg",
+    "aliases": [
+      "cdc lag",
+      "clay",
+      "lag",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_cdc_lag",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_dlq_zero": {
+    "label": "DLQ 0 ERR (Toggle)",
+    "file": "uiw_toggle_dlq_zero.svg",
+    "aliases": [
+      "clay",
+      "dlq",
+      "dlq zero",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_dlq_zero",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_skew_fix": {
+    "label": "SKEW EVEN (Toggle)",
+    "file": "uiw_toggle_skew_fix.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "skew",
+      "skew fix",
+      "toggle",
+      "ui",
+      "uiw_toggle_skew_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_comp_ok": {
+    "label": "COMP DONE (Toggle)",
+    "file": "uiw_toggle_comp_ok.svg",
+    "aliases": [
+      "clay",
+      "comp",
+      "comp ok",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_comp_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_rag_hit": {
+    "label": "RAG 0.94 (Toggle)",
+    "file": "uiw_toggle_rag_hit.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "rag",
+      "rag hit",
+      "toggle",
+      "ui",
+      "uiw_toggle_rag_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_llm_tok": {
+    "label": "TOK 45/s (Toggle)",
+    "file": "uiw_toggle_llm_tok.svg",
+    "aliases": [
+      "clay",
+      "llm tok",
+      "open",
+      "toggle",
+      "tok",
+      "ui",
+      "uiw_toggle_llm_tok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_eval_ai": {
+    "label": "EVAL 96% (Toggle)",
+    "file": "uiw_toggle_eval_ai.svg",
+    "aliases": [
+      "clay",
+      "eval",
+      "eval ai",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_eval_ai",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_agent_ok": {
+    "label": "AGENT LOOP (Toggle)",
+    "file": "uiw_toggle_agent_ok.svg",
+    "aliases": [
+      "agent",
+      "agent ok",
+      "clay",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_agent_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_vec_qps": {
+    "label": "VEC 8K (Toggle)",
+    "file": "uiw_toggle_vec_qps.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_vec_qps",
+      "vec",
+      "vec qps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_guard_on": {
+    "label": "GUARD SAFE (Toggle)",
+    "file": "uiw_toggle_guard_on.svg",
+    "aliases": [
+      "clay",
+      "guard",
+      "guard on",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_guard_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_kpi_mrr": {
+    "label": "MRR +28% (Toggle)",
+    "file": "uiw_toggle_kpi_mrr.svg",
+    "aliases": [
+      "clay",
+      "kpi mrr",
+      "mrr",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_kpi_mrr",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_churn_lo": {
+    "label": "CHURN 1.4% (Toggle)",
+    "file": "uiw_toggle_churn_lo.svg",
+    "aliases": [
+      "churn",
+      "churn lo",
+      "clay",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_churn_lo",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_ab_lift": {
+    "label": "A/B +19% (Toggle)",
+    "file": "uiw_toggle_ab_lift.svg",
+    "aliases": [
+      "a/b",
+      "ab lift",
+      "clay",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_ab_lift",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_toggle_nps_hi": {
+    "label": "NPS 68 (Toggle)",
+    "file": "uiw_toggle_nps_hi.svg",
+    "aliases": [
+      "clay",
+      "nps",
+      "nps hi",
+      "open",
+      "toggle",
+      "ui",
+      "uiw_toggle_nps_hi",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toggle"
+  },
+  "uiw_donut_etl_ok": {
+    "label": "ETL OK 99% (Donut)",
+    "file": "uiw_donut_etl_ok.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "etl ok",
+      "open",
+      "ui",
+      "uiw_donut_etl_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_sql_fast": {
+    "label": "SQL 0.2ms (Donut)",
+    "file": "uiw_donut_sql_fast.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "open",
+      "sql",
+      "sql fast",
+      "ui",
+      "uiw_donut_sql_fast",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_api_200": {
+    "label": "200 OK LIVE (Donut)",
+    "file": "uiw_donut_api_200.svg",
+    "aliases": [
+      "200 ok",
+      "api 200",
+      "clay",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_api_200",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_err_429": {
+    "label": "429 BLOCK (Donut)",
+    "file": "uiw_donut_err_429.svg",
+    "aliases": [
+      "429",
+      "clay",
+      "donut",
+      "err 429",
+      "open",
+      "ui",
+      "uiw_donut_err_429",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_oom_fix": {
+    "label": "RAM 1.2MB (Donut)",
+    "file": "uiw_donut_oom_fix.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "oom fix",
+      "open",
+      "ram",
+      "ui",
+      "uiw_donut_oom_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_cost_cut": {
+    "label": "COST -84% (Donut)",
+    "file": "uiw_donut_cost_cut.svg",
+    "aliases": [
+      "clay",
+      "cost",
+      "cost cut",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_cost_cut",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_cpu_load": {
+    "label": "CPU 42% (Donut)",
+    "file": "uiw_donut_cpu_load.svg",
+    "aliases": [
+      "clay",
+      "cpu",
+      "cpu load",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_cpu_load",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_gpu_util": {
+    "label": "GPU 91% (Donut)",
+    "file": "uiw_donut_gpu_util.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "gpu",
+      "gpu util",
+      "open",
+      "ui",
+      "uiw_donut_gpu_util",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_cache_hit": {
+    "label": "CACHE 97% (Donut)",
+    "file": "uiw_donut_cache_hit.svg",
+    "aliases": [
+      "cache",
+      "cache hit",
+      "clay",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_cache_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_sla_pass": {
+    "label": "SLA PASS (Donut)",
+    "file": "uiw_donut_sla_pass.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "open",
+      "sla",
+      "sla pass",
+      "ui",
+      "uiw_donut_sla_pass",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_upi_safe": {
+    "label": "UPI SAFE (Donut)",
+    "file": "uiw_donut_upi_safe.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_upi_safe",
+      "upi",
+      "upi safe",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_fraud_94": {
+    "label": "RISK 94 (Donut)",
+    "file": "uiw_donut_fraud_94.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "fraud 94",
+      "open",
+      "risk",
+      "ui",
+      "uiw_donut_fraud_94",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_recon_ok": {
+    "label": "RECON 100% (Donut)",
+    "file": "uiw_donut_recon_ok.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "open",
+      "recon",
+      "recon ok",
+      "ui",
+      "uiw_donut_recon_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_kyc_done": {
+    "label": "KYC OK (Donut)",
+    "file": "uiw_donut_kyc_done.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "kyc",
+      "kyc done",
+      "open",
+      "ui",
+      "uiw_donut_kyc_done",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_aml_chk": {
+    "label": "AML PASS (Donut)",
+    "file": "uiw_donut_aml_chk.svg",
+    "aliases": [
+      "aml",
+      "aml chk",
+      "clay",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_aml_chk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_tx_tps": {
+    "label": "TPS 12K (Donut)",
+    "file": "uiw_donut_tx_tps.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "open",
+      "tps",
+      "tx tps",
+      "ui",
+      "uiw_donut_tx_tps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_mtls_on": {
+    "label": "mTLS ON (Donut)",
+    "file": "uiw_donut_mtls_on.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "mtls",
+      "mtls on",
+      "open",
+      "ui",
+      "uiw_donut_mtls_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_waf_blk": {
+    "label": "WAF DENY (Donut)",
+    "file": "uiw_donut_waf_blk.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_waf_blk",
+      "waf",
+      "waf blk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_jwt_ok": {
+    "label": "JWT VALID (Donut)",
+    "file": "uiw_donut_jwt_ok.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "jwt",
+      "jwt ok",
+      "open",
+      "ui",
+      "uiw_donut_jwt_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_pii_msk": {
+    "label": "PII MASK (Donut)",
+    "file": "uiw_donut_pii_msk.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "open",
+      "pii",
+      "pii msk",
+      "ui",
+      "uiw_donut_pii_msk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_ddos_ok": {
+    "label": "DDOS 0 DROP (Donut)",
+    "file": "uiw_donut_ddos_ok.svg",
+    "aliases": [
+      "clay",
+      "ddos",
+      "ddos ok",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_ddos_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_iam_pol": {
+    "label": "IAM LOCK (Donut)",
+    "file": "uiw_donut_iam_pol.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "iam",
+      "iam pol",
+      "open",
+      "ui",
+      "uiw_donut_iam_pol",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_s3_sync": {
+    "label": "S3 SYNC (Donut)",
+    "file": "uiw_donut_s3_sync.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "open",
+      "s3",
+      "s3 sync",
+      "ui",
+      "uiw_donut_s3_sync",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_k8s_hpa": {
+    "label": "PODS 8x (Donut)",
+    "file": "uiw_donut_k8s_hpa.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "k8s hpa",
+      "open",
+      "pods",
+      "ui",
+      "uiw_donut_k8s_hpa",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_cdn_hit": {
+    "label": "CDN 98% (Donut)",
+    "file": "uiw_donut_cdn_hit.svg",
+    "aliases": [
+      "cdn",
+      "cdn hit",
+      "clay",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_cdn_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_dns_low": {
+    "label": "DNS 4ms (Donut)",
+    "file": "uiw_donut_dns_low.svg",
+    "aliases": [
+      "clay",
+      "dns",
+      "dns low",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_dns_low",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_vpc_pri": {
+    "label": "VPC PRIV (Donut)",
+    "file": "uiw_donut_vpc_pri.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_vpc_pri",
+      "vpc",
+      "vpc pri",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_lambda_ok": {
+    "label": "FN READY (Donut)",
+    "file": "uiw_donut_lambda_ok.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "fn",
+      "lambda ok",
+      "open",
+      "ui",
+      "uiw_donut_lambda_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_sf_auto": {
+    "label": "WH 0 cr (Donut)",
+    "file": "uiw_donut_sf_auto.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "open",
+      "sf auto",
+      "ui",
+      "uiw_donut_sf_auto",
+      "wh",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_pipe_on": {
+    "label": "PIPE RUN (Donut)",
+    "file": "uiw_donut_pipe_on.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "open",
+      "pipe",
+      "pipe on",
+      "ui",
+      "uiw_donut_pipe_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_clone_0": {
+    "label": "CLONE 0-CPY (Donut)",
+    "file": "uiw_donut_clone_0.svg",
+    "aliases": [
+      "clay",
+      "clone",
+      "clone 0",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_clone_0",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_prune_84": {
+    "label": "PRUNE 2/12 (Donut)",
+    "file": "uiw_donut_prune_84.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "open",
+      "prune",
+      "prune 84",
+      "ui",
+      "uiw_donut_prune_84",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_dag_run": {
+    "label": "DAG GREEN (Donut)",
+    "file": "uiw_donut_dag_run.svg",
+    "aliases": [
+      "clay",
+      "dag",
+      "dag run",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_dag_run",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_xcom_s3": {
+    "label": "XCOM URI (Donut)",
+    "file": "uiw_donut_xcom_s3.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_xcom_s3",
+      "widget",
+      "xcom",
+      "xcom s3"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_defer_ok": {
+    "label": "DEFER FREE (Donut)",
+    "file": "uiw_donut_defer_ok.svg",
+    "aliases": [
+      "clay",
+      "defer",
+      "defer ok",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_defer_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_retry_ok": {
+    "label": "RETRY 3x (Donut)",
+    "file": "uiw_donut_retry_ok.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "open",
+      "retry",
+      "retry ok",
+      "ui",
+      "uiw_donut_retry_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_cdc_lag": {
+    "label": "LAG 120ms (Donut)",
+    "file": "uiw_donut_cdc_lag.svg",
+    "aliases": [
+      "cdc lag",
+      "clay",
+      "donut",
+      "lag",
+      "open",
+      "ui",
+      "uiw_donut_cdc_lag",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_dlq_zero": {
+    "label": "DLQ 0 ERR (Donut)",
+    "file": "uiw_donut_dlq_zero.svg",
+    "aliases": [
+      "clay",
+      "dlq",
+      "dlq zero",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_dlq_zero",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_skew_fix": {
+    "label": "SKEW EVEN (Donut)",
+    "file": "uiw_donut_skew_fix.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "open",
+      "skew",
+      "skew fix",
+      "ui",
+      "uiw_donut_skew_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_comp_ok": {
+    "label": "COMP DONE (Donut)",
+    "file": "uiw_donut_comp_ok.svg",
+    "aliases": [
+      "clay",
+      "comp",
+      "comp ok",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_comp_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_rag_hit": {
+    "label": "RAG 0.94 (Donut)",
+    "file": "uiw_donut_rag_hit.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "open",
+      "rag",
+      "rag hit",
+      "ui",
+      "uiw_donut_rag_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_llm_tok": {
+    "label": "TOK 45/s (Donut)",
+    "file": "uiw_donut_llm_tok.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "llm tok",
+      "open",
+      "tok",
+      "ui",
+      "uiw_donut_llm_tok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_eval_ai": {
+    "label": "EVAL 96% (Donut)",
+    "file": "uiw_donut_eval_ai.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "eval",
+      "eval ai",
+      "open",
+      "ui",
+      "uiw_donut_eval_ai",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_agent_ok": {
+    "label": "AGENT LOOP (Donut)",
+    "file": "uiw_donut_agent_ok.svg",
+    "aliases": [
+      "agent",
+      "agent ok",
+      "clay",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_agent_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_vec_qps": {
+    "label": "VEC 8K (Donut)",
+    "file": "uiw_donut_vec_qps.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_vec_qps",
+      "vec",
+      "vec qps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_guard_on": {
+    "label": "GUARD SAFE (Donut)",
+    "file": "uiw_donut_guard_on.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "guard",
+      "guard on",
+      "open",
+      "ui",
+      "uiw_donut_guard_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_kpi_mrr": {
+    "label": "MRR +28% (Donut)",
+    "file": "uiw_donut_kpi_mrr.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "kpi mrr",
+      "mrr",
+      "open",
+      "ui",
+      "uiw_donut_kpi_mrr",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_churn_lo": {
+    "label": "CHURN 1.4% (Donut)",
+    "file": "uiw_donut_churn_lo.svg",
+    "aliases": [
+      "churn",
+      "churn lo",
+      "clay",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_churn_lo",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_ab_lift": {
+    "label": "A/B +19% (Donut)",
+    "file": "uiw_donut_ab_lift.svg",
+    "aliases": [
+      "a/b",
+      "ab lift",
+      "clay",
+      "donut",
+      "open",
+      "ui",
+      "uiw_donut_ab_lift",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_donut_nps_hi": {
+    "label": "NPS 68 (Donut)",
+    "file": "uiw_donut_nps_hi.svg",
+    "aliases": [
+      "clay",
+      "donut",
+      "nps",
+      "nps hi",
+      "open",
+      "ui",
+      "uiw_donut_nps_hi",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_donut"
+  },
+  "uiw_gauge_etl_ok": {
+    "label": "ETL OK 99% (Gauge)",
+    "file": "uiw_gauge_etl_ok.svg",
+    "aliases": [
+      "clay",
+      "etl ok",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_etl_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_sql_fast": {
+    "label": "SQL 0.2ms (Gauge)",
+    "file": "uiw_gauge_sql_fast.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "open",
+      "sql",
+      "sql fast",
+      "ui",
+      "uiw_gauge_sql_fast",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_api_200": {
+    "label": "200 OK LIVE (Gauge)",
+    "file": "uiw_gauge_api_200.svg",
+    "aliases": [
+      "200 ok",
+      "api 200",
+      "clay",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_api_200",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_err_429": {
+    "label": "429 BLOCK (Gauge)",
+    "file": "uiw_gauge_err_429.svg",
+    "aliases": [
+      "429",
+      "clay",
+      "err 429",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_err_429",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_oom_fix": {
+    "label": "RAM 1.2MB (Gauge)",
+    "file": "uiw_gauge_oom_fix.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "oom fix",
+      "open",
+      "ram",
+      "ui",
+      "uiw_gauge_oom_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_cost_cut": {
+    "label": "COST -84% (Gauge)",
+    "file": "uiw_gauge_cost_cut.svg",
+    "aliases": [
+      "clay",
+      "cost",
+      "cost cut",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_cost_cut",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_cpu_load": {
+    "label": "CPU 42% (Gauge)",
+    "file": "uiw_gauge_cpu_load.svg",
+    "aliases": [
+      "clay",
+      "cpu",
+      "cpu load",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_cpu_load",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_gpu_util": {
+    "label": "GPU 91% (Gauge)",
+    "file": "uiw_gauge_gpu_util.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "gpu",
+      "gpu util",
+      "open",
+      "ui",
+      "uiw_gauge_gpu_util",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_cache_hit": {
+    "label": "CACHE 97% (Gauge)",
+    "file": "uiw_gauge_cache_hit.svg",
+    "aliases": [
+      "cache",
+      "cache hit",
+      "clay",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_cache_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_sla_pass": {
+    "label": "SLA PASS (Gauge)",
+    "file": "uiw_gauge_sla_pass.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "open",
+      "sla",
+      "sla pass",
+      "ui",
+      "uiw_gauge_sla_pass",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_upi_safe": {
+    "label": "UPI SAFE (Gauge)",
+    "file": "uiw_gauge_upi_safe.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_upi_safe",
+      "upi",
+      "upi safe",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_fraud_94": {
+    "label": "RISK 94 (Gauge)",
+    "file": "uiw_gauge_fraud_94.svg",
+    "aliases": [
+      "clay",
+      "fraud 94",
+      "gauge",
+      "open",
+      "risk",
+      "ui",
+      "uiw_gauge_fraud_94",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_recon_ok": {
+    "label": "RECON 100% (Gauge)",
+    "file": "uiw_gauge_recon_ok.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "open",
+      "recon",
+      "recon ok",
+      "ui",
+      "uiw_gauge_recon_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_kyc_done": {
+    "label": "KYC OK (Gauge)",
+    "file": "uiw_gauge_kyc_done.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "kyc",
+      "kyc done",
+      "open",
+      "ui",
+      "uiw_gauge_kyc_done",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_aml_chk": {
+    "label": "AML PASS (Gauge)",
+    "file": "uiw_gauge_aml_chk.svg",
+    "aliases": [
+      "aml",
+      "aml chk",
+      "clay",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_aml_chk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_tx_tps": {
+    "label": "TPS 12K (Gauge)",
+    "file": "uiw_gauge_tx_tps.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "open",
+      "tps",
+      "tx tps",
+      "ui",
+      "uiw_gauge_tx_tps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_mtls_on": {
+    "label": "mTLS ON (Gauge)",
+    "file": "uiw_gauge_mtls_on.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "mtls",
+      "mtls on",
+      "open",
+      "ui",
+      "uiw_gauge_mtls_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_waf_blk": {
+    "label": "WAF DENY (Gauge)",
+    "file": "uiw_gauge_waf_blk.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_waf_blk",
+      "waf",
+      "waf blk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_jwt_ok": {
+    "label": "JWT VALID (Gauge)",
+    "file": "uiw_gauge_jwt_ok.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "jwt",
+      "jwt ok",
+      "open",
+      "ui",
+      "uiw_gauge_jwt_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_pii_msk": {
+    "label": "PII MASK (Gauge)",
+    "file": "uiw_gauge_pii_msk.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "open",
+      "pii",
+      "pii msk",
+      "ui",
+      "uiw_gauge_pii_msk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_ddos_ok": {
+    "label": "DDOS 0 DROP (Gauge)",
+    "file": "uiw_gauge_ddos_ok.svg",
+    "aliases": [
+      "clay",
+      "ddos",
+      "ddos ok",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_ddos_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_iam_pol": {
+    "label": "IAM LOCK (Gauge)",
+    "file": "uiw_gauge_iam_pol.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "iam",
+      "iam pol",
+      "open",
+      "ui",
+      "uiw_gauge_iam_pol",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_s3_sync": {
+    "label": "S3 SYNC (Gauge)",
+    "file": "uiw_gauge_s3_sync.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "open",
+      "s3",
+      "s3 sync",
+      "ui",
+      "uiw_gauge_s3_sync",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_k8s_hpa": {
+    "label": "PODS 8x (Gauge)",
+    "file": "uiw_gauge_k8s_hpa.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "k8s hpa",
+      "open",
+      "pods",
+      "ui",
+      "uiw_gauge_k8s_hpa",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_cdn_hit": {
+    "label": "CDN 98% (Gauge)",
+    "file": "uiw_gauge_cdn_hit.svg",
+    "aliases": [
+      "cdn",
+      "cdn hit",
+      "clay",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_cdn_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_dns_low": {
+    "label": "DNS 4ms (Gauge)",
+    "file": "uiw_gauge_dns_low.svg",
+    "aliases": [
+      "clay",
+      "dns",
+      "dns low",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_dns_low",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_vpc_pri": {
+    "label": "VPC PRIV (Gauge)",
+    "file": "uiw_gauge_vpc_pri.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_vpc_pri",
+      "vpc",
+      "vpc pri",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_lambda_ok": {
+    "label": "FN READY (Gauge)",
+    "file": "uiw_gauge_lambda_ok.svg",
+    "aliases": [
+      "clay",
+      "fn",
+      "gauge",
+      "lambda ok",
+      "open",
+      "ui",
+      "uiw_gauge_lambda_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_sf_auto": {
+    "label": "WH 0 cr (Gauge)",
+    "file": "uiw_gauge_sf_auto.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "open",
+      "sf auto",
+      "ui",
+      "uiw_gauge_sf_auto",
+      "wh",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_pipe_on": {
+    "label": "PIPE RUN (Gauge)",
+    "file": "uiw_gauge_pipe_on.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "open",
+      "pipe",
+      "pipe on",
+      "ui",
+      "uiw_gauge_pipe_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_clone_0": {
+    "label": "CLONE 0-CPY (Gauge)",
+    "file": "uiw_gauge_clone_0.svg",
+    "aliases": [
+      "clay",
+      "clone",
+      "clone 0",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_clone_0",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_prune_84": {
+    "label": "PRUNE 2/12 (Gauge)",
+    "file": "uiw_gauge_prune_84.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "open",
+      "prune",
+      "prune 84",
+      "ui",
+      "uiw_gauge_prune_84",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_dag_run": {
+    "label": "DAG GREEN (Gauge)",
+    "file": "uiw_gauge_dag_run.svg",
+    "aliases": [
+      "clay",
+      "dag",
+      "dag run",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_dag_run",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_xcom_s3": {
+    "label": "XCOM URI (Gauge)",
+    "file": "uiw_gauge_xcom_s3.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_xcom_s3",
+      "widget",
+      "xcom",
+      "xcom s3"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_defer_ok": {
+    "label": "DEFER FREE (Gauge)",
+    "file": "uiw_gauge_defer_ok.svg",
+    "aliases": [
+      "clay",
+      "defer",
+      "defer ok",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_defer_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_retry_ok": {
+    "label": "RETRY 3x (Gauge)",
+    "file": "uiw_gauge_retry_ok.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "open",
+      "retry",
+      "retry ok",
+      "ui",
+      "uiw_gauge_retry_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_cdc_lag": {
+    "label": "LAG 120ms (Gauge)",
+    "file": "uiw_gauge_cdc_lag.svg",
+    "aliases": [
+      "cdc lag",
+      "clay",
+      "gauge",
+      "lag",
+      "open",
+      "ui",
+      "uiw_gauge_cdc_lag",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_dlq_zero": {
+    "label": "DLQ 0 ERR (Gauge)",
+    "file": "uiw_gauge_dlq_zero.svg",
+    "aliases": [
+      "clay",
+      "dlq",
+      "dlq zero",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_dlq_zero",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_skew_fix": {
+    "label": "SKEW EVEN (Gauge)",
+    "file": "uiw_gauge_skew_fix.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "open",
+      "skew",
+      "skew fix",
+      "ui",
+      "uiw_gauge_skew_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_comp_ok": {
+    "label": "COMP DONE (Gauge)",
+    "file": "uiw_gauge_comp_ok.svg",
+    "aliases": [
+      "clay",
+      "comp",
+      "comp ok",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_comp_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_rag_hit": {
+    "label": "RAG 0.94 (Gauge)",
+    "file": "uiw_gauge_rag_hit.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "open",
+      "rag",
+      "rag hit",
+      "ui",
+      "uiw_gauge_rag_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_llm_tok": {
+    "label": "TOK 45/s (Gauge)",
+    "file": "uiw_gauge_llm_tok.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "llm tok",
+      "open",
+      "tok",
+      "ui",
+      "uiw_gauge_llm_tok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_eval_ai": {
+    "label": "EVAL 96% (Gauge)",
+    "file": "uiw_gauge_eval_ai.svg",
+    "aliases": [
+      "clay",
+      "eval",
+      "eval ai",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_eval_ai",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_agent_ok": {
+    "label": "AGENT LOOP (Gauge)",
+    "file": "uiw_gauge_agent_ok.svg",
+    "aliases": [
+      "agent",
+      "agent ok",
+      "clay",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_agent_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_vec_qps": {
+    "label": "VEC 8K (Gauge)",
+    "file": "uiw_gauge_vec_qps.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_vec_qps",
+      "vec",
+      "vec qps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_guard_on": {
+    "label": "GUARD SAFE (Gauge)",
+    "file": "uiw_gauge_guard_on.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "guard",
+      "guard on",
+      "open",
+      "ui",
+      "uiw_gauge_guard_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_kpi_mrr": {
+    "label": "MRR +28% (Gauge)",
+    "file": "uiw_gauge_kpi_mrr.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "kpi mrr",
+      "mrr",
+      "open",
+      "ui",
+      "uiw_gauge_kpi_mrr",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_churn_lo": {
+    "label": "CHURN 1.4% (Gauge)",
+    "file": "uiw_gauge_churn_lo.svg",
+    "aliases": [
+      "churn",
+      "churn lo",
+      "clay",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_churn_lo",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_ab_lift": {
+    "label": "A/B +19% (Gauge)",
+    "file": "uiw_gauge_ab_lift.svg",
+    "aliases": [
+      "a/b",
+      "ab lift",
+      "clay",
+      "gauge",
+      "open",
+      "ui",
+      "uiw_gauge_ab_lift",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_gauge_nps_hi": {
+    "label": "NPS 68 (Gauge)",
+    "file": "uiw_gauge_nps_hi.svg",
+    "aliases": [
+      "clay",
+      "gauge",
+      "nps",
+      "nps hi",
+      "open",
+      "ui",
+      "uiw_gauge_nps_hi",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_gauge"
+  },
+  "uiw_toast_etl_ok": {
+    "label": "ETL OK 99% (Toast)",
+    "file": "uiw_toast_etl_ok.svg",
+    "aliases": [
+      "clay",
+      "etl ok",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_etl_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_sql_fast": {
+    "label": "SQL 0.2ms (Toast)",
+    "file": "uiw_toast_sql_fast.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "sql",
+      "sql fast",
+      "toast",
+      "ui",
+      "uiw_toast_sql_fast",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_api_200": {
+    "label": "200 OK LIVE (Toast)",
+    "file": "uiw_toast_api_200.svg",
+    "aliases": [
+      "200 ok",
+      "api 200",
+      "clay",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_api_200",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_err_429": {
+    "label": "429 BLOCK (Toast)",
+    "file": "uiw_toast_err_429.svg",
+    "aliases": [
+      "429",
+      "clay",
+      "err 429",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_err_429",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_oom_fix": {
+    "label": "RAM 1.2MB (Toast)",
+    "file": "uiw_toast_oom_fix.svg",
+    "aliases": [
+      "clay",
+      "oom fix",
+      "open",
+      "ram",
+      "toast",
+      "ui",
+      "uiw_toast_oom_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_cost_cut": {
+    "label": "COST -84% (Toast)",
+    "file": "uiw_toast_cost_cut.svg",
+    "aliases": [
+      "clay",
+      "cost",
+      "cost cut",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_cost_cut",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_cpu_load": {
+    "label": "CPU 42% (Toast)",
+    "file": "uiw_toast_cpu_load.svg",
+    "aliases": [
+      "clay",
+      "cpu",
+      "cpu load",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_cpu_load",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_gpu_util": {
+    "label": "GPU 91% (Toast)",
+    "file": "uiw_toast_gpu_util.svg",
+    "aliases": [
+      "clay",
+      "gpu",
+      "gpu util",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_gpu_util",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_cache_hit": {
+    "label": "CACHE 97% (Toast)",
+    "file": "uiw_toast_cache_hit.svg",
+    "aliases": [
+      "cache",
+      "cache hit",
+      "clay",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_cache_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_sla_pass": {
+    "label": "SLA PASS (Toast)",
+    "file": "uiw_toast_sla_pass.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "sla",
+      "sla pass",
+      "toast",
+      "ui",
+      "uiw_toast_sla_pass",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_upi_safe": {
+    "label": "UPI SAFE (Toast)",
+    "file": "uiw_toast_upi_safe.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_upi_safe",
+      "upi",
+      "upi safe",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_fraud_94": {
+    "label": "RISK 94 (Toast)",
+    "file": "uiw_toast_fraud_94.svg",
+    "aliases": [
+      "clay",
+      "fraud 94",
+      "open",
+      "risk",
+      "toast",
+      "ui",
+      "uiw_toast_fraud_94",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_recon_ok": {
+    "label": "RECON 100% (Toast)",
+    "file": "uiw_toast_recon_ok.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "recon",
+      "recon ok",
+      "toast",
+      "ui",
+      "uiw_toast_recon_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_kyc_done": {
+    "label": "KYC OK (Toast)",
+    "file": "uiw_toast_kyc_done.svg",
+    "aliases": [
+      "clay",
+      "kyc",
+      "kyc done",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_kyc_done",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_aml_chk": {
+    "label": "AML PASS (Toast)",
+    "file": "uiw_toast_aml_chk.svg",
+    "aliases": [
+      "aml",
+      "aml chk",
+      "clay",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_aml_chk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_tx_tps": {
+    "label": "TPS 12K (Toast)",
+    "file": "uiw_toast_tx_tps.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "toast",
+      "tps",
+      "tx tps",
+      "ui",
+      "uiw_toast_tx_tps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_mtls_on": {
+    "label": "mTLS ON (Toast)",
+    "file": "uiw_toast_mtls_on.svg",
+    "aliases": [
+      "clay",
+      "mtls",
+      "mtls on",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_mtls_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_waf_blk": {
+    "label": "WAF DENY (Toast)",
+    "file": "uiw_toast_waf_blk.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_waf_blk",
+      "waf",
+      "waf blk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_jwt_ok": {
+    "label": "JWT VALID (Toast)",
+    "file": "uiw_toast_jwt_ok.svg",
+    "aliases": [
+      "clay",
+      "jwt",
+      "jwt ok",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_jwt_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_pii_msk": {
+    "label": "PII MASK (Toast)",
+    "file": "uiw_toast_pii_msk.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "pii",
+      "pii msk",
+      "toast",
+      "ui",
+      "uiw_toast_pii_msk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_ddos_ok": {
+    "label": "DDOS 0 DROP (Toast)",
+    "file": "uiw_toast_ddos_ok.svg",
+    "aliases": [
+      "clay",
+      "ddos",
+      "ddos ok",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_ddos_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_iam_pol": {
+    "label": "IAM LOCK (Toast)",
+    "file": "uiw_toast_iam_pol.svg",
+    "aliases": [
+      "clay",
+      "iam",
+      "iam pol",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_iam_pol",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_s3_sync": {
+    "label": "S3 SYNC (Toast)",
+    "file": "uiw_toast_s3_sync.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "s3",
+      "s3 sync",
+      "toast",
+      "ui",
+      "uiw_toast_s3_sync",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_k8s_hpa": {
+    "label": "PODS 8x (Toast)",
+    "file": "uiw_toast_k8s_hpa.svg",
+    "aliases": [
+      "clay",
+      "k8s hpa",
+      "open",
+      "pods",
+      "toast",
+      "ui",
+      "uiw_toast_k8s_hpa",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_cdn_hit": {
+    "label": "CDN 98% (Toast)",
+    "file": "uiw_toast_cdn_hit.svg",
+    "aliases": [
+      "cdn",
+      "cdn hit",
+      "clay",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_cdn_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_dns_low": {
+    "label": "DNS 4ms (Toast)",
+    "file": "uiw_toast_dns_low.svg",
+    "aliases": [
+      "clay",
+      "dns",
+      "dns low",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_dns_low",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_vpc_pri": {
+    "label": "VPC PRIV (Toast)",
+    "file": "uiw_toast_vpc_pri.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_vpc_pri",
+      "vpc",
+      "vpc pri",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_lambda_ok": {
+    "label": "FN READY (Toast)",
+    "file": "uiw_toast_lambda_ok.svg",
+    "aliases": [
+      "clay",
+      "fn",
+      "lambda ok",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_lambda_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_sf_auto": {
+    "label": "WH 0 cr (Toast)",
+    "file": "uiw_toast_sf_auto.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "sf auto",
+      "toast",
+      "ui",
+      "uiw_toast_sf_auto",
+      "wh",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_pipe_on": {
+    "label": "PIPE RUN (Toast)",
+    "file": "uiw_toast_pipe_on.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "pipe",
+      "pipe on",
+      "toast",
+      "ui",
+      "uiw_toast_pipe_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_clone_0": {
+    "label": "CLONE 0-CPY (Toast)",
+    "file": "uiw_toast_clone_0.svg",
+    "aliases": [
+      "clay",
+      "clone",
+      "clone 0",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_clone_0",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_prune_84": {
+    "label": "PRUNE 2/12 (Toast)",
+    "file": "uiw_toast_prune_84.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prune",
+      "prune 84",
+      "toast",
+      "ui",
+      "uiw_toast_prune_84",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_dag_run": {
+    "label": "DAG GREEN (Toast)",
+    "file": "uiw_toast_dag_run.svg",
+    "aliases": [
+      "clay",
+      "dag",
+      "dag run",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_dag_run",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_xcom_s3": {
+    "label": "XCOM URI (Toast)",
+    "file": "uiw_toast_xcom_s3.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_xcom_s3",
+      "widget",
+      "xcom",
+      "xcom s3"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_defer_ok": {
+    "label": "DEFER FREE (Toast)",
+    "file": "uiw_toast_defer_ok.svg",
+    "aliases": [
+      "clay",
+      "defer",
+      "defer ok",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_defer_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_retry_ok": {
+    "label": "RETRY 3x (Toast)",
+    "file": "uiw_toast_retry_ok.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "retry",
+      "retry ok",
+      "toast",
+      "ui",
+      "uiw_toast_retry_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_cdc_lag": {
+    "label": "LAG 120ms (Toast)",
+    "file": "uiw_toast_cdc_lag.svg",
+    "aliases": [
+      "cdc lag",
+      "clay",
+      "lag",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_cdc_lag",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_dlq_zero": {
+    "label": "DLQ 0 ERR (Toast)",
+    "file": "uiw_toast_dlq_zero.svg",
+    "aliases": [
+      "clay",
+      "dlq",
+      "dlq zero",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_dlq_zero",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_skew_fix": {
+    "label": "SKEW EVEN (Toast)",
+    "file": "uiw_toast_skew_fix.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "skew",
+      "skew fix",
+      "toast",
+      "ui",
+      "uiw_toast_skew_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_comp_ok": {
+    "label": "COMP DONE (Toast)",
+    "file": "uiw_toast_comp_ok.svg",
+    "aliases": [
+      "clay",
+      "comp",
+      "comp ok",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_comp_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_rag_hit": {
+    "label": "RAG 0.94 (Toast)",
+    "file": "uiw_toast_rag_hit.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "rag",
+      "rag hit",
+      "toast",
+      "ui",
+      "uiw_toast_rag_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_llm_tok": {
+    "label": "TOK 45/s (Toast)",
+    "file": "uiw_toast_llm_tok.svg",
+    "aliases": [
+      "clay",
+      "llm tok",
+      "open",
+      "toast",
+      "tok",
+      "ui",
+      "uiw_toast_llm_tok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_eval_ai": {
+    "label": "EVAL 96% (Toast)",
+    "file": "uiw_toast_eval_ai.svg",
+    "aliases": [
+      "clay",
+      "eval",
+      "eval ai",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_eval_ai",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_agent_ok": {
+    "label": "AGENT LOOP (Toast)",
+    "file": "uiw_toast_agent_ok.svg",
+    "aliases": [
+      "agent",
+      "agent ok",
+      "clay",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_agent_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_vec_qps": {
+    "label": "VEC 8K (Toast)",
+    "file": "uiw_toast_vec_qps.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_vec_qps",
+      "vec",
+      "vec qps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_guard_on": {
+    "label": "GUARD SAFE (Toast)",
+    "file": "uiw_toast_guard_on.svg",
+    "aliases": [
+      "clay",
+      "guard",
+      "guard on",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_guard_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_kpi_mrr": {
+    "label": "MRR +28% (Toast)",
+    "file": "uiw_toast_kpi_mrr.svg",
+    "aliases": [
+      "clay",
+      "kpi mrr",
+      "mrr",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_kpi_mrr",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_churn_lo": {
+    "label": "CHURN 1.4% (Toast)",
+    "file": "uiw_toast_churn_lo.svg",
+    "aliases": [
+      "churn",
+      "churn lo",
+      "clay",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_churn_lo",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_ab_lift": {
+    "label": "A/B +19% (Toast)",
+    "file": "uiw_toast_ab_lift.svg",
+    "aliases": [
+      "a/b",
+      "ab lift",
+      "clay",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_ab_lift",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_toast_nps_hi": {
+    "label": "NPS 68 (Toast)",
+    "file": "uiw_toast_nps_hi.svg",
+    "aliases": [
+      "clay",
+      "nps",
+      "nps hi",
+      "open",
+      "toast",
+      "ui",
+      "uiw_toast_nps_hi",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_toast"
+  },
+  "uiw_slider_etl_ok": {
+    "label": "ETL OK 99% (Slider)",
+    "file": "uiw_slider_etl_ok.svg",
+    "aliases": [
+      "clay",
+      "etl ok",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_etl_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_sql_fast": {
+    "label": "SQL 0.2ms (Slider)",
+    "file": "uiw_slider_sql_fast.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "slider",
+      "sql",
+      "sql fast",
+      "ui",
+      "uiw_slider_sql_fast",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_api_200": {
+    "label": "200 OK LIVE (Slider)",
+    "file": "uiw_slider_api_200.svg",
+    "aliases": [
+      "200 ok",
+      "api 200",
+      "clay",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_api_200",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_err_429": {
+    "label": "429 BLOCK (Slider)",
+    "file": "uiw_slider_err_429.svg",
+    "aliases": [
+      "429",
+      "clay",
+      "err 429",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_err_429",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_oom_fix": {
+    "label": "RAM 1.2MB (Slider)",
+    "file": "uiw_slider_oom_fix.svg",
+    "aliases": [
+      "clay",
+      "oom fix",
+      "open",
+      "ram",
+      "slider",
+      "ui",
+      "uiw_slider_oom_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_cost_cut": {
+    "label": "COST -84% (Slider)",
+    "file": "uiw_slider_cost_cut.svg",
+    "aliases": [
+      "clay",
+      "cost",
+      "cost cut",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_cost_cut",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_cpu_load": {
+    "label": "CPU 42% (Slider)",
+    "file": "uiw_slider_cpu_load.svg",
+    "aliases": [
+      "clay",
+      "cpu",
+      "cpu load",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_cpu_load",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_gpu_util": {
+    "label": "GPU 91% (Slider)",
+    "file": "uiw_slider_gpu_util.svg",
+    "aliases": [
+      "clay",
+      "gpu",
+      "gpu util",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_gpu_util",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_cache_hit": {
+    "label": "CACHE 97% (Slider)",
+    "file": "uiw_slider_cache_hit.svg",
+    "aliases": [
+      "cache",
+      "cache hit",
+      "clay",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_cache_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_sla_pass": {
+    "label": "SLA PASS (Slider)",
+    "file": "uiw_slider_sla_pass.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "sla",
+      "sla pass",
+      "slider",
+      "ui",
+      "uiw_slider_sla_pass",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_upi_safe": {
+    "label": "UPI SAFE (Slider)",
+    "file": "uiw_slider_upi_safe.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_upi_safe",
+      "upi",
+      "upi safe",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_fraud_94": {
+    "label": "RISK 94 (Slider)",
+    "file": "uiw_slider_fraud_94.svg",
+    "aliases": [
+      "clay",
+      "fraud 94",
+      "open",
+      "risk",
+      "slider",
+      "ui",
+      "uiw_slider_fraud_94",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_recon_ok": {
+    "label": "RECON 100% (Slider)",
+    "file": "uiw_slider_recon_ok.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "recon",
+      "recon ok",
+      "slider",
+      "ui",
+      "uiw_slider_recon_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_kyc_done": {
+    "label": "KYC OK (Slider)",
+    "file": "uiw_slider_kyc_done.svg",
+    "aliases": [
+      "clay",
+      "kyc",
+      "kyc done",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_kyc_done",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_aml_chk": {
+    "label": "AML PASS (Slider)",
+    "file": "uiw_slider_aml_chk.svg",
+    "aliases": [
+      "aml",
+      "aml chk",
+      "clay",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_aml_chk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_tx_tps": {
+    "label": "TPS 12K (Slider)",
+    "file": "uiw_slider_tx_tps.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "slider",
+      "tps",
+      "tx tps",
+      "ui",
+      "uiw_slider_tx_tps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_mtls_on": {
+    "label": "mTLS ON (Slider)",
+    "file": "uiw_slider_mtls_on.svg",
+    "aliases": [
+      "clay",
+      "mtls",
+      "mtls on",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_mtls_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_waf_blk": {
+    "label": "WAF DENY (Slider)",
+    "file": "uiw_slider_waf_blk.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_waf_blk",
+      "waf",
+      "waf blk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_jwt_ok": {
+    "label": "JWT VALID (Slider)",
+    "file": "uiw_slider_jwt_ok.svg",
+    "aliases": [
+      "clay",
+      "jwt",
+      "jwt ok",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_jwt_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_pii_msk": {
+    "label": "PII MASK (Slider)",
+    "file": "uiw_slider_pii_msk.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "pii",
+      "pii msk",
+      "slider",
+      "ui",
+      "uiw_slider_pii_msk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_ddos_ok": {
+    "label": "DDOS 0 DROP (Slider)",
+    "file": "uiw_slider_ddos_ok.svg",
+    "aliases": [
+      "clay",
+      "ddos",
+      "ddos ok",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_ddos_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_iam_pol": {
+    "label": "IAM LOCK (Slider)",
+    "file": "uiw_slider_iam_pol.svg",
+    "aliases": [
+      "clay",
+      "iam",
+      "iam pol",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_iam_pol",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_s3_sync": {
+    "label": "S3 SYNC (Slider)",
+    "file": "uiw_slider_s3_sync.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "s3",
+      "s3 sync",
+      "slider",
+      "ui",
+      "uiw_slider_s3_sync",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_k8s_hpa": {
+    "label": "PODS 8x (Slider)",
+    "file": "uiw_slider_k8s_hpa.svg",
+    "aliases": [
+      "clay",
+      "k8s hpa",
+      "open",
+      "pods",
+      "slider",
+      "ui",
+      "uiw_slider_k8s_hpa",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_cdn_hit": {
+    "label": "CDN 98% (Slider)",
+    "file": "uiw_slider_cdn_hit.svg",
+    "aliases": [
+      "cdn",
+      "cdn hit",
+      "clay",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_cdn_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_dns_low": {
+    "label": "DNS 4ms (Slider)",
+    "file": "uiw_slider_dns_low.svg",
+    "aliases": [
+      "clay",
+      "dns",
+      "dns low",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_dns_low",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_vpc_pri": {
+    "label": "VPC PRIV (Slider)",
+    "file": "uiw_slider_vpc_pri.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_vpc_pri",
+      "vpc",
+      "vpc pri",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_lambda_ok": {
+    "label": "FN READY (Slider)",
+    "file": "uiw_slider_lambda_ok.svg",
+    "aliases": [
+      "clay",
+      "fn",
+      "lambda ok",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_lambda_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_sf_auto": {
+    "label": "WH 0 cr (Slider)",
+    "file": "uiw_slider_sf_auto.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "sf auto",
+      "slider",
+      "ui",
+      "uiw_slider_sf_auto",
+      "wh",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_pipe_on": {
+    "label": "PIPE RUN (Slider)",
+    "file": "uiw_slider_pipe_on.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "pipe",
+      "pipe on",
+      "slider",
+      "ui",
+      "uiw_slider_pipe_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_clone_0": {
+    "label": "CLONE 0-CPY (Slider)",
+    "file": "uiw_slider_clone_0.svg",
+    "aliases": [
+      "clay",
+      "clone",
+      "clone 0",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_clone_0",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_prune_84": {
+    "label": "PRUNE 2/12 (Slider)",
+    "file": "uiw_slider_prune_84.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prune",
+      "prune 84",
+      "slider",
+      "ui",
+      "uiw_slider_prune_84",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_dag_run": {
+    "label": "DAG GREEN (Slider)",
+    "file": "uiw_slider_dag_run.svg",
+    "aliases": [
+      "clay",
+      "dag",
+      "dag run",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_dag_run",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_xcom_s3": {
+    "label": "XCOM URI (Slider)",
+    "file": "uiw_slider_xcom_s3.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_xcom_s3",
+      "widget",
+      "xcom",
+      "xcom s3"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_defer_ok": {
+    "label": "DEFER FREE (Slider)",
+    "file": "uiw_slider_defer_ok.svg",
+    "aliases": [
+      "clay",
+      "defer",
+      "defer ok",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_defer_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_retry_ok": {
+    "label": "RETRY 3x (Slider)",
+    "file": "uiw_slider_retry_ok.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "retry",
+      "retry ok",
+      "slider",
+      "ui",
+      "uiw_slider_retry_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_cdc_lag": {
+    "label": "LAG 120ms (Slider)",
+    "file": "uiw_slider_cdc_lag.svg",
+    "aliases": [
+      "cdc lag",
+      "clay",
+      "lag",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_cdc_lag",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_dlq_zero": {
+    "label": "DLQ 0 ERR (Slider)",
+    "file": "uiw_slider_dlq_zero.svg",
+    "aliases": [
+      "clay",
+      "dlq",
+      "dlq zero",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_dlq_zero",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_skew_fix": {
+    "label": "SKEW EVEN (Slider)",
+    "file": "uiw_slider_skew_fix.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "skew",
+      "skew fix",
+      "slider",
+      "ui",
+      "uiw_slider_skew_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_comp_ok": {
+    "label": "COMP DONE (Slider)",
+    "file": "uiw_slider_comp_ok.svg",
+    "aliases": [
+      "clay",
+      "comp",
+      "comp ok",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_comp_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_rag_hit": {
+    "label": "RAG 0.94 (Slider)",
+    "file": "uiw_slider_rag_hit.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "rag",
+      "rag hit",
+      "slider",
+      "ui",
+      "uiw_slider_rag_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_llm_tok": {
+    "label": "TOK 45/s (Slider)",
+    "file": "uiw_slider_llm_tok.svg",
+    "aliases": [
+      "clay",
+      "llm tok",
+      "open",
+      "slider",
+      "tok",
+      "ui",
+      "uiw_slider_llm_tok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_eval_ai": {
+    "label": "EVAL 96% (Slider)",
+    "file": "uiw_slider_eval_ai.svg",
+    "aliases": [
+      "clay",
+      "eval",
+      "eval ai",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_eval_ai",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_agent_ok": {
+    "label": "AGENT LOOP (Slider)",
+    "file": "uiw_slider_agent_ok.svg",
+    "aliases": [
+      "agent",
+      "agent ok",
+      "clay",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_agent_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_vec_qps": {
+    "label": "VEC 8K (Slider)",
+    "file": "uiw_slider_vec_qps.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_vec_qps",
+      "vec",
+      "vec qps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_guard_on": {
+    "label": "GUARD SAFE (Slider)",
+    "file": "uiw_slider_guard_on.svg",
+    "aliases": [
+      "clay",
+      "guard",
+      "guard on",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_guard_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_kpi_mrr": {
+    "label": "MRR +28% (Slider)",
+    "file": "uiw_slider_kpi_mrr.svg",
+    "aliases": [
+      "clay",
+      "kpi mrr",
+      "mrr",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_kpi_mrr",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_churn_lo": {
+    "label": "CHURN 1.4% (Slider)",
+    "file": "uiw_slider_churn_lo.svg",
+    "aliases": [
+      "churn",
+      "churn lo",
+      "clay",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_churn_lo",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_ab_lift": {
+    "label": "A/B +19% (Slider)",
+    "file": "uiw_slider_ab_lift.svg",
+    "aliases": [
+      "a/b",
+      "ab lift",
+      "clay",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_ab_lift",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_slider_nps_hi": {
+    "label": "NPS 68 (Slider)",
+    "file": "uiw_slider_nps_hi.svg",
+    "aliases": [
+      "clay",
+      "nps",
+      "nps hi",
+      "open",
+      "slider",
+      "ui",
+      "uiw_slider_nps_hi",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_slider"
+  },
+  "uiw_bars_etl_ok": {
+    "label": "ETL OK 99% (Bars)",
+    "file": "uiw_bars_etl_ok.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "etl ok",
+      "open",
+      "ui",
+      "uiw_bars_etl_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_sql_fast": {
+    "label": "SQL 0.2ms (Bars)",
+    "file": "uiw_bars_sql_fast.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "open",
+      "sql",
+      "sql fast",
+      "ui",
+      "uiw_bars_sql_fast",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_api_200": {
+    "label": "200 OK LIVE (Bars)",
+    "file": "uiw_bars_api_200.svg",
+    "aliases": [
+      "200 ok",
+      "api 200",
+      "bars",
+      "clay",
+      "open",
+      "ui",
+      "uiw_bars_api_200",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_err_429": {
+    "label": "429 BLOCK (Bars)",
+    "file": "uiw_bars_err_429.svg",
+    "aliases": [
+      "429",
+      "bars",
+      "clay",
+      "err 429",
+      "open",
+      "ui",
+      "uiw_bars_err_429",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_oom_fix": {
+    "label": "RAM 1.2MB (Bars)",
+    "file": "uiw_bars_oom_fix.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "oom fix",
+      "open",
+      "ram",
+      "ui",
+      "uiw_bars_oom_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_cost_cut": {
+    "label": "COST -84% (Bars)",
+    "file": "uiw_bars_cost_cut.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "cost",
+      "cost cut",
+      "open",
+      "ui",
+      "uiw_bars_cost_cut",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_cpu_load": {
+    "label": "CPU 42% (Bars)",
+    "file": "uiw_bars_cpu_load.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "cpu",
+      "cpu load",
+      "open",
+      "ui",
+      "uiw_bars_cpu_load",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_gpu_util": {
+    "label": "GPU 91% (Bars)",
+    "file": "uiw_bars_gpu_util.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "gpu",
+      "gpu util",
+      "open",
+      "ui",
+      "uiw_bars_gpu_util",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_cache_hit": {
+    "label": "CACHE 97% (Bars)",
+    "file": "uiw_bars_cache_hit.svg",
+    "aliases": [
+      "bars",
+      "cache",
+      "cache hit",
+      "clay",
+      "open",
+      "ui",
+      "uiw_bars_cache_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_sla_pass": {
+    "label": "SLA PASS (Bars)",
+    "file": "uiw_bars_sla_pass.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "open",
+      "sla",
+      "sla pass",
+      "ui",
+      "uiw_bars_sla_pass",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_upi_safe": {
+    "label": "UPI SAFE (Bars)",
+    "file": "uiw_bars_upi_safe.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "open",
+      "ui",
+      "uiw_bars_upi_safe",
+      "upi",
+      "upi safe",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_fraud_94": {
+    "label": "RISK 94 (Bars)",
+    "file": "uiw_bars_fraud_94.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "fraud 94",
+      "open",
+      "risk",
+      "ui",
+      "uiw_bars_fraud_94",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_recon_ok": {
+    "label": "RECON 100% (Bars)",
+    "file": "uiw_bars_recon_ok.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "open",
+      "recon",
+      "recon ok",
+      "ui",
+      "uiw_bars_recon_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_kyc_done": {
+    "label": "KYC OK (Bars)",
+    "file": "uiw_bars_kyc_done.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "kyc",
+      "kyc done",
+      "open",
+      "ui",
+      "uiw_bars_kyc_done",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_aml_chk": {
+    "label": "AML PASS (Bars)",
+    "file": "uiw_bars_aml_chk.svg",
+    "aliases": [
+      "aml",
+      "aml chk",
+      "bars",
+      "clay",
+      "open",
+      "ui",
+      "uiw_bars_aml_chk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_tx_tps": {
+    "label": "TPS 12K (Bars)",
+    "file": "uiw_bars_tx_tps.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "open",
+      "tps",
+      "tx tps",
+      "ui",
+      "uiw_bars_tx_tps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_mtls_on": {
+    "label": "mTLS ON (Bars)",
+    "file": "uiw_bars_mtls_on.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "mtls",
+      "mtls on",
+      "open",
+      "ui",
+      "uiw_bars_mtls_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_waf_blk": {
+    "label": "WAF DENY (Bars)",
+    "file": "uiw_bars_waf_blk.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "open",
+      "ui",
+      "uiw_bars_waf_blk",
+      "waf",
+      "waf blk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_jwt_ok": {
+    "label": "JWT VALID (Bars)",
+    "file": "uiw_bars_jwt_ok.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "jwt",
+      "jwt ok",
+      "open",
+      "ui",
+      "uiw_bars_jwt_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_pii_msk": {
+    "label": "PII MASK (Bars)",
+    "file": "uiw_bars_pii_msk.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "open",
+      "pii",
+      "pii msk",
+      "ui",
+      "uiw_bars_pii_msk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_ddos_ok": {
+    "label": "DDOS 0 DROP (Bars)",
+    "file": "uiw_bars_ddos_ok.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "ddos",
+      "ddos ok",
+      "open",
+      "ui",
+      "uiw_bars_ddos_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_iam_pol": {
+    "label": "IAM LOCK (Bars)",
+    "file": "uiw_bars_iam_pol.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "iam",
+      "iam pol",
+      "open",
+      "ui",
+      "uiw_bars_iam_pol",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_s3_sync": {
+    "label": "S3 SYNC (Bars)",
+    "file": "uiw_bars_s3_sync.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "open",
+      "s3",
+      "s3 sync",
+      "ui",
+      "uiw_bars_s3_sync",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_k8s_hpa": {
+    "label": "PODS 8x (Bars)",
+    "file": "uiw_bars_k8s_hpa.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "k8s hpa",
+      "open",
+      "pods",
+      "ui",
+      "uiw_bars_k8s_hpa",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_cdn_hit": {
+    "label": "CDN 98% (Bars)",
+    "file": "uiw_bars_cdn_hit.svg",
+    "aliases": [
+      "bars",
+      "cdn",
+      "cdn hit",
+      "clay",
+      "open",
+      "ui",
+      "uiw_bars_cdn_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_dns_low": {
+    "label": "DNS 4ms (Bars)",
+    "file": "uiw_bars_dns_low.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "dns",
+      "dns low",
+      "open",
+      "ui",
+      "uiw_bars_dns_low",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_vpc_pri": {
+    "label": "VPC PRIV (Bars)",
+    "file": "uiw_bars_vpc_pri.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "open",
+      "ui",
+      "uiw_bars_vpc_pri",
+      "vpc",
+      "vpc pri",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_lambda_ok": {
+    "label": "FN READY (Bars)",
+    "file": "uiw_bars_lambda_ok.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "fn",
+      "lambda ok",
+      "open",
+      "ui",
+      "uiw_bars_lambda_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_sf_auto": {
+    "label": "WH 0 cr (Bars)",
+    "file": "uiw_bars_sf_auto.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "open",
+      "sf auto",
+      "ui",
+      "uiw_bars_sf_auto",
+      "wh",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_pipe_on": {
+    "label": "PIPE RUN (Bars)",
+    "file": "uiw_bars_pipe_on.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "open",
+      "pipe",
+      "pipe on",
+      "ui",
+      "uiw_bars_pipe_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_clone_0": {
+    "label": "CLONE 0-CPY (Bars)",
+    "file": "uiw_bars_clone_0.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "clone",
+      "clone 0",
+      "open",
+      "ui",
+      "uiw_bars_clone_0",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_prune_84": {
+    "label": "PRUNE 2/12 (Bars)",
+    "file": "uiw_bars_prune_84.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "open",
+      "prune",
+      "prune 84",
+      "ui",
+      "uiw_bars_prune_84",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_dag_run": {
+    "label": "DAG GREEN (Bars)",
+    "file": "uiw_bars_dag_run.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "dag",
+      "dag run",
+      "open",
+      "ui",
+      "uiw_bars_dag_run",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_xcom_s3": {
+    "label": "XCOM URI (Bars)",
+    "file": "uiw_bars_xcom_s3.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "open",
+      "ui",
+      "uiw_bars_xcom_s3",
+      "widget",
+      "xcom",
+      "xcom s3"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_defer_ok": {
+    "label": "DEFER FREE (Bars)",
+    "file": "uiw_bars_defer_ok.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "defer",
+      "defer ok",
+      "open",
+      "ui",
+      "uiw_bars_defer_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_retry_ok": {
+    "label": "RETRY 3x (Bars)",
+    "file": "uiw_bars_retry_ok.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "open",
+      "retry",
+      "retry ok",
+      "ui",
+      "uiw_bars_retry_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_cdc_lag": {
+    "label": "LAG 120ms (Bars)",
+    "file": "uiw_bars_cdc_lag.svg",
+    "aliases": [
+      "bars",
+      "cdc lag",
+      "clay",
+      "lag",
+      "open",
+      "ui",
+      "uiw_bars_cdc_lag",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_dlq_zero": {
+    "label": "DLQ 0 ERR (Bars)",
+    "file": "uiw_bars_dlq_zero.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "dlq",
+      "dlq zero",
+      "open",
+      "ui",
+      "uiw_bars_dlq_zero",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_skew_fix": {
+    "label": "SKEW EVEN (Bars)",
+    "file": "uiw_bars_skew_fix.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "open",
+      "skew",
+      "skew fix",
+      "ui",
+      "uiw_bars_skew_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_comp_ok": {
+    "label": "COMP DONE (Bars)",
+    "file": "uiw_bars_comp_ok.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "comp",
+      "comp ok",
+      "open",
+      "ui",
+      "uiw_bars_comp_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_rag_hit": {
+    "label": "RAG 0.94 (Bars)",
+    "file": "uiw_bars_rag_hit.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "open",
+      "rag",
+      "rag hit",
+      "ui",
+      "uiw_bars_rag_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_llm_tok": {
+    "label": "TOK 45/s (Bars)",
+    "file": "uiw_bars_llm_tok.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "llm tok",
+      "open",
+      "tok",
+      "ui",
+      "uiw_bars_llm_tok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_eval_ai": {
+    "label": "EVAL 96% (Bars)",
+    "file": "uiw_bars_eval_ai.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "eval",
+      "eval ai",
+      "open",
+      "ui",
+      "uiw_bars_eval_ai",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_agent_ok": {
+    "label": "AGENT LOOP (Bars)",
+    "file": "uiw_bars_agent_ok.svg",
+    "aliases": [
+      "agent",
+      "agent ok",
+      "bars",
+      "clay",
+      "open",
+      "ui",
+      "uiw_bars_agent_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_vec_qps": {
+    "label": "VEC 8K (Bars)",
+    "file": "uiw_bars_vec_qps.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "open",
+      "ui",
+      "uiw_bars_vec_qps",
+      "vec",
+      "vec qps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_guard_on": {
+    "label": "GUARD SAFE (Bars)",
+    "file": "uiw_bars_guard_on.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "guard",
+      "guard on",
+      "open",
+      "ui",
+      "uiw_bars_guard_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_kpi_mrr": {
+    "label": "MRR +28% (Bars)",
+    "file": "uiw_bars_kpi_mrr.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "kpi mrr",
+      "mrr",
+      "open",
+      "ui",
+      "uiw_bars_kpi_mrr",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_churn_lo": {
+    "label": "CHURN 1.4% (Bars)",
+    "file": "uiw_bars_churn_lo.svg",
+    "aliases": [
+      "bars",
+      "churn",
+      "churn lo",
+      "clay",
+      "open",
+      "ui",
+      "uiw_bars_churn_lo",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_ab_lift": {
+    "label": "A/B +19% (Bars)",
+    "file": "uiw_bars_ab_lift.svg",
+    "aliases": [
+      "a/b",
+      "ab lift",
+      "bars",
+      "clay",
+      "open",
+      "ui",
+      "uiw_bars_ab_lift",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_bars_nps_hi": {
+    "label": "NPS 68 (Bars)",
+    "file": "uiw_bars_nps_hi.svg",
+    "aliases": [
+      "bars",
+      "clay",
+      "nps",
+      "nps hi",
+      "open",
+      "ui",
+      "uiw_bars_nps_hi",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_bars"
+  },
+  "uiw_hex_etl_ok": {
+    "label": "ETL OK 99% (HexBadge)",
+    "file": "uiw_hex_etl_ok.svg",
+    "aliases": [
+      "clay",
+      "etl ok",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_etl_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_sql_fast": {
+    "label": "SQL 0.2ms (HexBadge)",
+    "file": "uiw_hex_sql_fast.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "open",
+      "sql",
+      "sql fast",
+      "ui",
+      "uiw_hex_sql_fast",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_api_200": {
+    "label": "200 OK LIVE (HexBadge)",
+    "file": "uiw_hex_api_200.svg",
+    "aliases": [
+      "200 ok",
+      "api 200",
+      "clay",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_api_200",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_err_429": {
+    "label": "429 BLOCK (HexBadge)",
+    "file": "uiw_hex_err_429.svg",
+    "aliases": [
+      "429",
+      "clay",
+      "err 429",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_err_429",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_oom_fix": {
+    "label": "RAM 1.2MB (HexBadge)",
+    "file": "uiw_hex_oom_fix.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "oom fix",
+      "open",
+      "ram",
+      "ui",
+      "uiw_hex_oom_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_cost_cut": {
+    "label": "COST -84% (HexBadge)",
+    "file": "uiw_hex_cost_cut.svg",
+    "aliases": [
+      "clay",
+      "cost",
+      "cost cut",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_cost_cut",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_cpu_load": {
+    "label": "CPU 42% (HexBadge)",
+    "file": "uiw_hex_cpu_load.svg",
+    "aliases": [
+      "clay",
+      "cpu",
+      "cpu load",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_cpu_load",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_gpu_util": {
+    "label": "GPU 91% (HexBadge)",
+    "file": "uiw_hex_gpu_util.svg",
+    "aliases": [
+      "clay",
+      "gpu",
+      "gpu util",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_gpu_util",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_cache_hit": {
+    "label": "CACHE 97% (HexBadge)",
+    "file": "uiw_hex_cache_hit.svg",
+    "aliases": [
+      "cache",
+      "cache hit",
+      "clay",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_cache_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_sla_pass": {
+    "label": "SLA PASS (HexBadge)",
+    "file": "uiw_hex_sla_pass.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "open",
+      "sla",
+      "sla pass",
+      "ui",
+      "uiw_hex_sla_pass",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_upi_safe": {
+    "label": "UPI SAFE (HexBadge)",
+    "file": "uiw_hex_upi_safe.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_upi_safe",
+      "upi",
+      "upi safe",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_fraud_94": {
+    "label": "RISK 94 (HexBadge)",
+    "file": "uiw_hex_fraud_94.svg",
+    "aliases": [
+      "clay",
+      "fraud 94",
+      "hex",
+      "open",
+      "risk",
+      "ui",
+      "uiw_hex_fraud_94",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_recon_ok": {
+    "label": "RECON 100% (HexBadge)",
+    "file": "uiw_hex_recon_ok.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "open",
+      "recon",
+      "recon ok",
+      "ui",
+      "uiw_hex_recon_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_kyc_done": {
+    "label": "KYC OK (HexBadge)",
+    "file": "uiw_hex_kyc_done.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "kyc",
+      "kyc done",
+      "open",
+      "ui",
+      "uiw_hex_kyc_done",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_aml_chk": {
+    "label": "AML PASS (HexBadge)",
+    "file": "uiw_hex_aml_chk.svg",
+    "aliases": [
+      "aml",
+      "aml chk",
+      "clay",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_aml_chk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_tx_tps": {
+    "label": "TPS 12K (HexBadge)",
+    "file": "uiw_hex_tx_tps.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "open",
+      "tps",
+      "tx tps",
+      "ui",
+      "uiw_hex_tx_tps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_mtls_on": {
+    "label": "mTLS ON (HexBadge)",
+    "file": "uiw_hex_mtls_on.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "mtls",
+      "mtls on",
+      "open",
+      "ui",
+      "uiw_hex_mtls_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_waf_blk": {
+    "label": "WAF DENY (HexBadge)",
+    "file": "uiw_hex_waf_blk.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_waf_blk",
+      "waf",
+      "waf blk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_jwt_ok": {
+    "label": "JWT VALID (HexBadge)",
+    "file": "uiw_hex_jwt_ok.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "jwt",
+      "jwt ok",
+      "open",
+      "ui",
+      "uiw_hex_jwt_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_pii_msk": {
+    "label": "PII MASK (HexBadge)",
+    "file": "uiw_hex_pii_msk.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "open",
+      "pii",
+      "pii msk",
+      "ui",
+      "uiw_hex_pii_msk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_ddos_ok": {
+    "label": "DDOS 0 DROP (HexBadge)",
+    "file": "uiw_hex_ddos_ok.svg",
+    "aliases": [
+      "clay",
+      "ddos",
+      "ddos ok",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_ddos_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_iam_pol": {
+    "label": "IAM LOCK (HexBadge)",
+    "file": "uiw_hex_iam_pol.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "iam",
+      "iam pol",
+      "open",
+      "ui",
+      "uiw_hex_iam_pol",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_s3_sync": {
+    "label": "S3 SYNC (HexBadge)",
+    "file": "uiw_hex_s3_sync.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "open",
+      "s3",
+      "s3 sync",
+      "ui",
+      "uiw_hex_s3_sync",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_k8s_hpa": {
+    "label": "PODS 8x (HexBadge)",
+    "file": "uiw_hex_k8s_hpa.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "k8s hpa",
+      "open",
+      "pods",
+      "ui",
+      "uiw_hex_k8s_hpa",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_cdn_hit": {
+    "label": "CDN 98% (HexBadge)",
+    "file": "uiw_hex_cdn_hit.svg",
+    "aliases": [
+      "cdn",
+      "cdn hit",
+      "clay",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_cdn_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_dns_low": {
+    "label": "DNS 4ms (HexBadge)",
+    "file": "uiw_hex_dns_low.svg",
+    "aliases": [
+      "clay",
+      "dns",
+      "dns low",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_dns_low",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_vpc_pri": {
+    "label": "VPC PRIV (HexBadge)",
+    "file": "uiw_hex_vpc_pri.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_vpc_pri",
+      "vpc",
+      "vpc pri",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_lambda_ok": {
+    "label": "FN READY (HexBadge)",
+    "file": "uiw_hex_lambda_ok.svg",
+    "aliases": [
+      "clay",
+      "fn",
+      "hex",
+      "lambda ok",
+      "open",
+      "ui",
+      "uiw_hex_lambda_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_sf_auto": {
+    "label": "WH 0 cr (HexBadge)",
+    "file": "uiw_hex_sf_auto.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "open",
+      "sf auto",
+      "ui",
+      "uiw_hex_sf_auto",
+      "wh",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_pipe_on": {
+    "label": "PIPE RUN (HexBadge)",
+    "file": "uiw_hex_pipe_on.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "open",
+      "pipe",
+      "pipe on",
+      "ui",
+      "uiw_hex_pipe_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_clone_0": {
+    "label": "CLONE 0-CPY (HexBadge)",
+    "file": "uiw_hex_clone_0.svg",
+    "aliases": [
+      "clay",
+      "clone",
+      "clone 0",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_clone_0",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_prune_84": {
+    "label": "PRUNE 2/12 (HexBadge)",
+    "file": "uiw_hex_prune_84.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "open",
+      "prune",
+      "prune 84",
+      "ui",
+      "uiw_hex_prune_84",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_dag_run": {
+    "label": "DAG GREEN (HexBadge)",
+    "file": "uiw_hex_dag_run.svg",
+    "aliases": [
+      "clay",
+      "dag",
+      "dag run",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_dag_run",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_xcom_s3": {
+    "label": "XCOM URI (HexBadge)",
+    "file": "uiw_hex_xcom_s3.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_xcom_s3",
+      "widget",
+      "xcom",
+      "xcom s3"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_defer_ok": {
+    "label": "DEFER FREE (HexBadge)",
+    "file": "uiw_hex_defer_ok.svg",
+    "aliases": [
+      "clay",
+      "defer",
+      "defer ok",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_defer_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_retry_ok": {
+    "label": "RETRY 3x (HexBadge)",
+    "file": "uiw_hex_retry_ok.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "open",
+      "retry",
+      "retry ok",
+      "ui",
+      "uiw_hex_retry_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_cdc_lag": {
+    "label": "LAG 120ms (HexBadge)",
+    "file": "uiw_hex_cdc_lag.svg",
+    "aliases": [
+      "cdc lag",
+      "clay",
+      "hex",
+      "lag",
+      "open",
+      "ui",
+      "uiw_hex_cdc_lag",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_dlq_zero": {
+    "label": "DLQ 0 ERR (HexBadge)",
+    "file": "uiw_hex_dlq_zero.svg",
+    "aliases": [
+      "clay",
+      "dlq",
+      "dlq zero",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_dlq_zero",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_skew_fix": {
+    "label": "SKEW EVEN (HexBadge)",
+    "file": "uiw_hex_skew_fix.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "open",
+      "skew",
+      "skew fix",
+      "ui",
+      "uiw_hex_skew_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_comp_ok": {
+    "label": "COMP DONE (HexBadge)",
+    "file": "uiw_hex_comp_ok.svg",
+    "aliases": [
+      "clay",
+      "comp",
+      "comp ok",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_comp_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_rag_hit": {
+    "label": "RAG 0.94 (HexBadge)",
+    "file": "uiw_hex_rag_hit.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "open",
+      "rag",
+      "rag hit",
+      "ui",
+      "uiw_hex_rag_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_llm_tok": {
+    "label": "TOK 45/s (HexBadge)",
+    "file": "uiw_hex_llm_tok.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "llm tok",
+      "open",
+      "tok",
+      "ui",
+      "uiw_hex_llm_tok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_eval_ai": {
+    "label": "EVAL 96% (HexBadge)",
+    "file": "uiw_hex_eval_ai.svg",
+    "aliases": [
+      "clay",
+      "eval",
+      "eval ai",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_eval_ai",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_agent_ok": {
+    "label": "AGENT LOOP (HexBadge)",
+    "file": "uiw_hex_agent_ok.svg",
+    "aliases": [
+      "agent",
+      "agent ok",
+      "clay",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_agent_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_vec_qps": {
+    "label": "VEC 8K (HexBadge)",
+    "file": "uiw_hex_vec_qps.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_vec_qps",
+      "vec",
+      "vec qps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_guard_on": {
+    "label": "GUARD SAFE (HexBadge)",
+    "file": "uiw_hex_guard_on.svg",
+    "aliases": [
+      "clay",
+      "guard",
+      "guard on",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_guard_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_kpi_mrr": {
+    "label": "MRR +28% (HexBadge)",
+    "file": "uiw_hex_kpi_mrr.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "kpi mrr",
+      "mrr",
+      "open",
+      "ui",
+      "uiw_hex_kpi_mrr",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_churn_lo": {
+    "label": "CHURN 1.4% (HexBadge)",
+    "file": "uiw_hex_churn_lo.svg",
+    "aliases": [
+      "churn",
+      "churn lo",
+      "clay",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_churn_lo",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_ab_lift": {
+    "label": "A/B +19% (HexBadge)",
+    "file": "uiw_hex_ab_lift.svg",
+    "aliases": [
+      "a/b",
+      "ab lift",
+      "clay",
+      "hex",
+      "open",
+      "ui",
+      "uiw_hex_ab_lift",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_hex_nps_hi": {
+    "label": "NPS 68 (HexBadge)",
+    "file": "uiw_hex_nps_hi.svg",
+    "aliases": [
+      "clay",
+      "hex",
+      "nps",
+      "nps hi",
+      "open",
+      "ui",
+      "uiw_hex_nps_hi",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_hex"
+  },
+  "uiw_ribbon_etl_ok": {
+    "label": "ETL OK 99% (Button)",
+    "file": "uiw_ribbon_etl_ok.svg",
+    "aliases": [
+      "clay",
+      "etl ok",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_etl_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_sql_fast": {
+    "label": "SQL 0.2ms (Button)",
+    "file": "uiw_ribbon_sql_fast.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "ribbon",
+      "sql",
+      "sql fast",
+      "ui",
+      "uiw_ribbon_sql_fast",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_api_200": {
+    "label": "200 OK LIVE (Button)",
+    "file": "uiw_ribbon_api_200.svg",
+    "aliases": [
+      "200 ok",
+      "api 200",
+      "clay",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_api_200",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_err_429": {
+    "label": "429 BLOCK (Button)",
+    "file": "uiw_ribbon_err_429.svg",
+    "aliases": [
+      "429",
+      "clay",
+      "err 429",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_err_429",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_oom_fix": {
+    "label": "RAM 1.2MB (Button)",
+    "file": "uiw_ribbon_oom_fix.svg",
+    "aliases": [
+      "clay",
+      "oom fix",
+      "open",
+      "ram",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_oom_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_cost_cut": {
+    "label": "COST -84% (Button)",
+    "file": "uiw_ribbon_cost_cut.svg",
+    "aliases": [
+      "clay",
+      "cost",
+      "cost cut",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_cost_cut",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_cpu_load": {
+    "label": "CPU 42% (Button)",
+    "file": "uiw_ribbon_cpu_load.svg",
+    "aliases": [
+      "clay",
+      "cpu",
+      "cpu load",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_cpu_load",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_gpu_util": {
+    "label": "GPU 91% (Button)",
+    "file": "uiw_ribbon_gpu_util.svg",
+    "aliases": [
+      "clay",
+      "gpu",
+      "gpu util",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_gpu_util",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_cache_hit": {
+    "label": "CACHE 97% (Button)",
+    "file": "uiw_ribbon_cache_hit.svg",
+    "aliases": [
+      "cache",
+      "cache hit",
+      "clay",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_cache_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_sla_pass": {
+    "label": "SLA PASS (Button)",
+    "file": "uiw_ribbon_sla_pass.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "ribbon",
+      "sla",
+      "sla pass",
+      "ui",
+      "uiw_ribbon_sla_pass",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_upi_safe": {
+    "label": "UPI SAFE (Button)",
+    "file": "uiw_ribbon_upi_safe.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_upi_safe",
+      "upi",
+      "upi safe",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_fraud_94": {
+    "label": "RISK 94 (Button)",
+    "file": "uiw_ribbon_fraud_94.svg",
+    "aliases": [
+      "clay",
+      "fraud 94",
+      "open",
+      "ribbon",
+      "risk",
+      "ui",
+      "uiw_ribbon_fraud_94",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_recon_ok": {
+    "label": "RECON 100% (Button)",
+    "file": "uiw_ribbon_recon_ok.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "recon",
+      "recon ok",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_recon_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_kyc_done": {
+    "label": "KYC OK (Button)",
+    "file": "uiw_ribbon_kyc_done.svg",
+    "aliases": [
+      "clay",
+      "kyc",
+      "kyc done",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_kyc_done",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_aml_chk": {
+    "label": "AML PASS (Button)",
+    "file": "uiw_ribbon_aml_chk.svg",
+    "aliases": [
+      "aml",
+      "aml chk",
+      "clay",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_aml_chk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_tx_tps": {
+    "label": "TPS 12K (Button)",
+    "file": "uiw_ribbon_tx_tps.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "ribbon",
+      "tps",
+      "tx tps",
+      "ui",
+      "uiw_ribbon_tx_tps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_mtls_on": {
+    "label": "mTLS ON (Button)",
+    "file": "uiw_ribbon_mtls_on.svg",
+    "aliases": [
+      "clay",
+      "mtls",
+      "mtls on",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_mtls_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_waf_blk": {
+    "label": "WAF DENY (Button)",
+    "file": "uiw_ribbon_waf_blk.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_waf_blk",
+      "waf",
+      "waf blk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_jwt_ok": {
+    "label": "JWT VALID (Button)",
+    "file": "uiw_ribbon_jwt_ok.svg",
+    "aliases": [
+      "clay",
+      "jwt",
+      "jwt ok",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_jwt_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_pii_msk": {
+    "label": "PII MASK (Button)",
+    "file": "uiw_ribbon_pii_msk.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "pii",
+      "pii msk",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_pii_msk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_ddos_ok": {
+    "label": "DDOS 0 DROP (Button)",
+    "file": "uiw_ribbon_ddos_ok.svg",
+    "aliases": [
+      "clay",
+      "ddos",
+      "ddos ok",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_ddos_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_iam_pol": {
+    "label": "IAM LOCK (Button)",
+    "file": "uiw_ribbon_iam_pol.svg",
+    "aliases": [
+      "clay",
+      "iam",
+      "iam pol",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_iam_pol",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_s3_sync": {
+    "label": "S3 SYNC (Button)",
+    "file": "uiw_ribbon_s3_sync.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "ribbon",
+      "s3",
+      "s3 sync",
+      "ui",
+      "uiw_ribbon_s3_sync",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_k8s_hpa": {
+    "label": "PODS 8x (Button)",
+    "file": "uiw_ribbon_k8s_hpa.svg",
+    "aliases": [
+      "clay",
+      "k8s hpa",
+      "open",
+      "pods",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_k8s_hpa",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_cdn_hit": {
+    "label": "CDN 98% (Button)",
+    "file": "uiw_ribbon_cdn_hit.svg",
+    "aliases": [
+      "cdn",
+      "cdn hit",
+      "clay",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_cdn_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_dns_low": {
+    "label": "DNS 4ms (Button)",
+    "file": "uiw_ribbon_dns_low.svg",
+    "aliases": [
+      "clay",
+      "dns",
+      "dns low",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_dns_low",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_vpc_pri": {
+    "label": "VPC PRIV (Button)",
+    "file": "uiw_ribbon_vpc_pri.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_vpc_pri",
+      "vpc",
+      "vpc pri",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_lambda_ok": {
+    "label": "FN READY (Button)",
+    "file": "uiw_ribbon_lambda_ok.svg",
+    "aliases": [
+      "clay",
+      "fn",
+      "lambda ok",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_lambda_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_sf_auto": {
+    "label": "WH 0 cr (Button)",
+    "file": "uiw_ribbon_sf_auto.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "ribbon",
+      "sf auto",
+      "ui",
+      "uiw_ribbon_sf_auto",
+      "wh",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_pipe_on": {
+    "label": "PIPE RUN (Button)",
+    "file": "uiw_ribbon_pipe_on.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "pipe",
+      "pipe on",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_pipe_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_clone_0": {
+    "label": "CLONE 0-CPY (Button)",
+    "file": "uiw_ribbon_clone_0.svg",
+    "aliases": [
+      "clay",
+      "clone",
+      "clone 0",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_clone_0",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_prune_84": {
+    "label": "PRUNE 2/12 (Button)",
+    "file": "uiw_ribbon_prune_84.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prune",
+      "prune 84",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_prune_84",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_dag_run": {
+    "label": "DAG GREEN (Button)",
+    "file": "uiw_ribbon_dag_run.svg",
+    "aliases": [
+      "clay",
+      "dag",
+      "dag run",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_dag_run",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_xcom_s3": {
+    "label": "XCOM URI (Button)",
+    "file": "uiw_ribbon_xcom_s3.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_xcom_s3",
+      "widget",
+      "xcom",
+      "xcom s3"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_defer_ok": {
+    "label": "DEFER FREE (Button)",
+    "file": "uiw_ribbon_defer_ok.svg",
+    "aliases": [
+      "clay",
+      "defer",
+      "defer ok",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_defer_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_retry_ok": {
+    "label": "RETRY 3x (Button)",
+    "file": "uiw_ribbon_retry_ok.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "retry",
+      "retry ok",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_retry_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_cdc_lag": {
+    "label": "LAG 120ms (Button)",
+    "file": "uiw_ribbon_cdc_lag.svg",
+    "aliases": [
+      "cdc lag",
+      "clay",
+      "lag",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_cdc_lag",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_dlq_zero": {
+    "label": "DLQ 0 ERR (Button)",
+    "file": "uiw_ribbon_dlq_zero.svg",
+    "aliases": [
+      "clay",
+      "dlq",
+      "dlq zero",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_dlq_zero",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_skew_fix": {
+    "label": "SKEW EVEN (Button)",
+    "file": "uiw_ribbon_skew_fix.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "ribbon",
+      "skew",
+      "skew fix",
+      "ui",
+      "uiw_ribbon_skew_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_comp_ok": {
+    "label": "COMP DONE (Button)",
+    "file": "uiw_ribbon_comp_ok.svg",
+    "aliases": [
+      "clay",
+      "comp",
+      "comp ok",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_comp_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_rag_hit": {
+    "label": "RAG 0.94 (Button)",
+    "file": "uiw_ribbon_rag_hit.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "rag",
+      "rag hit",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_rag_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_llm_tok": {
+    "label": "TOK 45/s (Button)",
+    "file": "uiw_ribbon_llm_tok.svg",
+    "aliases": [
+      "clay",
+      "llm tok",
+      "open",
+      "ribbon",
+      "tok",
+      "ui",
+      "uiw_ribbon_llm_tok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_eval_ai": {
+    "label": "EVAL 96% (Button)",
+    "file": "uiw_ribbon_eval_ai.svg",
+    "aliases": [
+      "clay",
+      "eval",
+      "eval ai",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_eval_ai",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_agent_ok": {
+    "label": "AGENT LOOP (Button)",
+    "file": "uiw_ribbon_agent_ok.svg",
+    "aliases": [
+      "agent",
+      "agent ok",
+      "clay",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_agent_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_vec_qps": {
+    "label": "VEC 8K (Button)",
+    "file": "uiw_ribbon_vec_qps.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_vec_qps",
+      "vec",
+      "vec qps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_guard_on": {
+    "label": "GUARD SAFE (Button)",
+    "file": "uiw_ribbon_guard_on.svg",
+    "aliases": [
+      "clay",
+      "guard",
+      "guard on",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_guard_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_kpi_mrr": {
+    "label": "MRR +28% (Button)",
+    "file": "uiw_ribbon_kpi_mrr.svg",
+    "aliases": [
+      "clay",
+      "kpi mrr",
+      "mrr",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_kpi_mrr",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_churn_lo": {
+    "label": "CHURN 1.4% (Button)",
+    "file": "uiw_ribbon_churn_lo.svg",
+    "aliases": [
+      "churn",
+      "churn lo",
+      "clay",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_churn_lo",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_ab_lift": {
+    "label": "A/B +19% (Button)",
+    "file": "uiw_ribbon_ab_lift.svg",
+    "aliases": [
+      "a/b",
+      "ab lift",
+      "clay",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_ab_lift",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_ribbon_nps_hi": {
+    "label": "NPS 68 (Button)",
+    "file": "uiw_ribbon_nps_hi.svg",
+    "aliases": [
+      "clay",
+      "nps",
+      "nps hi",
+      "open",
+      "ribbon",
+      "ui",
+      "uiw_ribbon_nps_hi",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_ribbon"
+  },
+  "uiw_spark_etl_ok": {
+    "label": "ETL OK 99% (Spark)",
+    "file": "uiw_spark_etl_ok.svg",
+    "aliases": [
+      "clay",
+      "etl ok",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_etl_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_sql_fast": {
+    "label": "SQL 0.2ms (Spark)",
+    "file": "uiw_spark_sql_fast.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "spark",
+      "sql",
+      "sql fast",
+      "ui",
+      "uiw_spark_sql_fast",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_api_200": {
+    "label": "200 OK LIVE (Spark)",
+    "file": "uiw_spark_api_200.svg",
+    "aliases": [
+      "200 ok",
+      "api 200",
+      "clay",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_api_200",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_err_429": {
+    "label": "429 BLOCK (Spark)",
+    "file": "uiw_spark_err_429.svg",
+    "aliases": [
+      "429",
+      "clay",
+      "err 429",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_err_429",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_oom_fix": {
+    "label": "RAM 1.2MB (Spark)",
+    "file": "uiw_spark_oom_fix.svg",
+    "aliases": [
+      "clay",
+      "oom fix",
+      "open",
+      "ram",
+      "spark",
+      "ui",
+      "uiw_spark_oom_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_cost_cut": {
+    "label": "COST -84% (Spark)",
+    "file": "uiw_spark_cost_cut.svg",
+    "aliases": [
+      "clay",
+      "cost",
+      "cost cut",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_cost_cut",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_cpu_load": {
+    "label": "CPU 42% (Spark)",
+    "file": "uiw_spark_cpu_load.svg",
+    "aliases": [
+      "clay",
+      "cpu",
+      "cpu load",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_cpu_load",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_gpu_util": {
+    "label": "GPU 91% (Spark)",
+    "file": "uiw_spark_gpu_util.svg",
+    "aliases": [
+      "clay",
+      "gpu",
+      "gpu util",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_gpu_util",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_cache_hit": {
+    "label": "CACHE 97% (Spark)",
+    "file": "uiw_spark_cache_hit.svg",
+    "aliases": [
+      "cache",
+      "cache hit",
+      "clay",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_cache_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_sla_pass": {
+    "label": "SLA PASS (Spark)",
+    "file": "uiw_spark_sla_pass.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "sla",
+      "sla pass",
+      "spark",
+      "ui",
+      "uiw_spark_sla_pass",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_upi_safe": {
+    "label": "UPI SAFE (Spark)",
+    "file": "uiw_spark_upi_safe.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_upi_safe",
+      "upi",
+      "upi safe",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_fraud_94": {
+    "label": "RISK 94 (Spark)",
+    "file": "uiw_spark_fraud_94.svg",
+    "aliases": [
+      "clay",
+      "fraud 94",
+      "open",
+      "risk",
+      "spark",
+      "ui",
+      "uiw_spark_fraud_94",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_recon_ok": {
+    "label": "RECON 100% (Spark)",
+    "file": "uiw_spark_recon_ok.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "recon",
+      "recon ok",
+      "spark",
+      "ui",
+      "uiw_spark_recon_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_kyc_done": {
+    "label": "KYC OK (Spark)",
+    "file": "uiw_spark_kyc_done.svg",
+    "aliases": [
+      "clay",
+      "kyc",
+      "kyc done",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_kyc_done",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_aml_chk": {
+    "label": "AML PASS (Spark)",
+    "file": "uiw_spark_aml_chk.svg",
+    "aliases": [
+      "aml",
+      "aml chk",
+      "clay",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_aml_chk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_tx_tps": {
+    "label": "TPS 12K (Spark)",
+    "file": "uiw_spark_tx_tps.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "spark",
+      "tps",
+      "tx tps",
+      "ui",
+      "uiw_spark_tx_tps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_mtls_on": {
+    "label": "mTLS ON (Spark)",
+    "file": "uiw_spark_mtls_on.svg",
+    "aliases": [
+      "clay",
+      "mtls",
+      "mtls on",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_mtls_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_waf_blk": {
+    "label": "WAF DENY (Spark)",
+    "file": "uiw_spark_waf_blk.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_waf_blk",
+      "waf",
+      "waf blk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_jwt_ok": {
+    "label": "JWT VALID (Spark)",
+    "file": "uiw_spark_jwt_ok.svg",
+    "aliases": [
+      "clay",
+      "jwt",
+      "jwt ok",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_jwt_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_pii_msk": {
+    "label": "PII MASK (Spark)",
+    "file": "uiw_spark_pii_msk.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "pii",
+      "pii msk",
+      "spark",
+      "ui",
+      "uiw_spark_pii_msk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_ddos_ok": {
+    "label": "DDOS 0 DROP (Spark)",
+    "file": "uiw_spark_ddos_ok.svg",
+    "aliases": [
+      "clay",
+      "ddos",
+      "ddos ok",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_ddos_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_iam_pol": {
+    "label": "IAM LOCK (Spark)",
+    "file": "uiw_spark_iam_pol.svg",
+    "aliases": [
+      "clay",
+      "iam",
+      "iam pol",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_iam_pol",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_s3_sync": {
+    "label": "S3 SYNC (Spark)",
+    "file": "uiw_spark_s3_sync.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "s3",
+      "s3 sync",
+      "spark",
+      "ui",
+      "uiw_spark_s3_sync",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_k8s_hpa": {
+    "label": "PODS 8x (Spark)",
+    "file": "uiw_spark_k8s_hpa.svg",
+    "aliases": [
+      "clay",
+      "k8s hpa",
+      "open",
+      "pods",
+      "spark",
+      "ui",
+      "uiw_spark_k8s_hpa",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_cdn_hit": {
+    "label": "CDN 98% (Spark)",
+    "file": "uiw_spark_cdn_hit.svg",
+    "aliases": [
+      "cdn",
+      "cdn hit",
+      "clay",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_cdn_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_dns_low": {
+    "label": "DNS 4ms (Spark)",
+    "file": "uiw_spark_dns_low.svg",
+    "aliases": [
+      "clay",
+      "dns",
+      "dns low",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_dns_low",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_vpc_pri": {
+    "label": "VPC PRIV (Spark)",
+    "file": "uiw_spark_vpc_pri.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_vpc_pri",
+      "vpc",
+      "vpc pri",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_lambda_ok": {
+    "label": "FN READY (Spark)",
+    "file": "uiw_spark_lambda_ok.svg",
+    "aliases": [
+      "clay",
+      "fn",
+      "lambda ok",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_lambda_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_sf_auto": {
+    "label": "WH 0 cr (Spark)",
+    "file": "uiw_spark_sf_auto.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "sf auto",
+      "spark",
+      "ui",
+      "uiw_spark_sf_auto",
+      "wh",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_pipe_on": {
+    "label": "PIPE RUN (Spark)",
+    "file": "uiw_spark_pipe_on.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "pipe",
+      "pipe on",
+      "spark",
+      "ui",
+      "uiw_spark_pipe_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_clone_0": {
+    "label": "CLONE 0-CPY (Spark)",
+    "file": "uiw_spark_clone_0.svg",
+    "aliases": [
+      "clay",
+      "clone",
+      "clone 0",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_clone_0",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_prune_84": {
+    "label": "PRUNE 2/12 (Spark)",
+    "file": "uiw_spark_prune_84.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prune",
+      "prune 84",
+      "spark",
+      "ui",
+      "uiw_spark_prune_84",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_dag_run": {
+    "label": "DAG GREEN (Spark)",
+    "file": "uiw_spark_dag_run.svg",
+    "aliases": [
+      "clay",
+      "dag",
+      "dag run",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_dag_run",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_xcom_s3": {
+    "label": "XCOM URI (Spark)",
+    "file": "uiw_spark_xcom_s3.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_xcom_s3",
+      "widget",
+      "xcom",
+      "xcom s3"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_defer_ok": {
+    "label": "DEFER FREE (Spark)",
+    "file": "uiw_spark_defer_ok.svg",
+    "aliases": [
+      "clay",
+      "defer",
+      "defer ok",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_defer_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_retry_ok": {
+    "label": "RETRY 3x (Spark)",
+    "file": "uiw_spark_retry_ok.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "retry",
+      "retry ok",
+      "spark",
+      "ui",
+      "uiw_spark_retry_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_cdc_lag": {
+    "label": "LAG 120ms (Spark)",
+    "file": "uiw_spark_cdc_lag.svg",
+    "aliases": [
+      "cdc lag",
+      "clay",
+      "lag",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_cdc_lag",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_dlq_zero": {
+    "label": "DLQ 0 ERR (Spark)",
+    "file": "uiw_spark_dlq_zero.svg",
+    "aliases": [
+      "clay",
+      "dlq",
+      "dlq zero",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_dlq_zero",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_skew_fix": {
+    "label": "SKEW EVEN (Spark)",
+    "file": "uiw_spark_skew_fix.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "skew",
+      "skew fix",
+      "spark",
+      "ui",
+      "uiw_spark_skew_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_comp_ok": {
+    "label": "COMP DONE (Spark)",
+    "file": "uiw_spark_comp_ok.svg",
+    "aliases": [
+      "clay",
+      "comp",
+      "comp ok",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_comp_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_rag_hit": {
+    "label": "RAG 0.94 (Spark)",
+    "file": "uiw_spark_rag_hit.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "rag",
+      "rag hit",
+      "spark",
+      "ui",
+      "uiw_spark_rag_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_llm_tok": {
+    "label": "TOK 45/s (Spark)",
+    "file": "uiw_spark_llm_tok.svg",
+    "aliases": [
+      "clay",
+      "llm tok",
+      "open",
+      "spark",
+      "tok",
+      "ui",
+      "uiw_spark_llm_tok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_eval_ai": {
+    "label": "EVAL 96% (Spark)",
+    "file": "uiw_spark_eval_ai.svg",
+    "aliases": [
+      "clay",
+      "eval",
+      "eval ai",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_eval_ai",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_agent_ok": {
+    "label": "AGENT LOOP (Spark)",
+    "file": "uiw_spark_agent_ok.svg",
+    "aliases": [
+      "agent",
+      "agent ok",
+      "clay",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_agent_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_vec_qps": {
+    "label": "VEC 8K (Spark)",
+    "file": "uiw_spark_vec_qps.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_vec_qps",
+      "vec",
+      "vec qps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_guard_on": {
+    "label": "GUARD SAFE (Spark)",
+    "file": "uiw_spark_guard_on.svg",
+    "aliases": [
+      "clay",
+      "guard",
+      "guard on",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_guard_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_kpi_mrr": {
+    "label": "MRR +28% (Spark)",
+    "file": "uiw_spark_kpi_mrr.svg",
+    "aliases": [
+      "clay",
+      "kpi mrr",
+      "mrr",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_kpi_mrr",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_churn_lo": {
+    "label": "CHURN 1.4% (Spark)",
+    "file": "uiw_spark_churn_lo.svg",
+    "aliases": [
+      "churn",
+      "churn lo",
+      "clay",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_churn_lo",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_ab_lift": {
+    "label": "A/B +19% (Spark)",
+    "file": "uiw_spark_ab_lift.svg",
+    "aliases": [
+      "a/b",
+      "ab lift",
+      "clay",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_ab_lift",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_spark_nps_hi": {
+    "label": "NPS 68 (Spark)",
+    "file": "uiw_spark_nps_hi.svg",
+    "aliases": [
+      "clay",
+      "nps",
+      "nps hi",
+      "open",
+      "spark",
+      "ui",
+      "uiw_spark_nps_hi",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_spark"
+  },
+  "uiw_prog_etl_ok": {
+    "label": "ETL OK 99% (Progress)",
+    "file": "uiw_prog_etl_ok.svg",
+    "aliases": [
+      "clay",
+      "etl ok",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_etl_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_sql_fast": {
+    "label": "SQL 0.2ms (Progress)",
+    "file": "uiw_prog_sql_fast.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prog",
+      "sql",
+      "sql fast",
+      "ui",
+      "uiw_prog_sql_fast",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_api_200": {
+    "label": "200 OK LIVE (Progress)",
+    "file": "uiw_prog_api_200.svg",
+    "aliases": [
+      "200 ok",
+      "api 200",
+      "clay",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_api_200",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_err_429": {
+    "label": "429 BLOCK (Progress)",
+    "file": "uiw_prog_err_429.svg",
+    "aliases": [
+      "429",
+      "clay",
+      "err 429",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_err_429",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_oom_fix": {
+    "label": "RAM 1.2MB (Progress)",
+    "file": "uiw_prog_oom_fix.svg",
+    "aliases": [
+      "clay",
+      "oom fix",
+      "open",
+      "prog",
+      "ram",
+      "ui",
+      "uiw_prog_oom_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_cost_cut": {
+    "label": "COST -84% (Progress)",
+    "file": "uiw_prog_cost_cut.svg",
+    "aliases": [
+      "clay",
+      "cost",
+      "cost cut",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_cost_cut",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_cpu_load": {
+    "label": "CPU 42% (Progress)",
+    "file": "uiw_prog_cpu_load.svg",
+    "aliases": [
+      "clay",
+      "cpu",
+      "cpu load",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_cpu_load",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_gpu_util": {
+    "label": "GPU 91% (Progress)",
+    "file": "uiw_prog_gpu_util.svg",
+    "aliases": [
+      "clay",
+      "gpu",
+      "gpu util",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_gpu_util",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_cache_hit": {
+    "label": "CACHE 97% (Progress)",
+    "file": "uiw_prog_cache_hit.svg",
+    "aliases": [
+      "cache",
+      "cache hit",
+      "clay",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_cache_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_sla_pass": {
+    "label": "SLA PASS (Progress)",
+    "file": "uiw_prog_sla_pass.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prog",
+      "sla",
+      "sla pass",
+      "ui",
+      "uiw_prog_sla_pass",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_upi_safe": {
+    "label": "UPI SAFE (Progress)",
+    "file": "uiw_prog_upi_safe.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_upi_safe",
+      "upi",
+      "upi safe",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_fraud_94": {
+    "label": "RISK 94 (Progress)",
+    "file": "uiw_prog_fraud_94.svg",
+    "aliases": [
+      "clay",
+      "fraud 94",
+      "open",
+      "prog",
+      "risk",
+      "ui",
+      "uiw_prog_fraud_94",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_recon_ok": {
+    "label": "RECON 100% (Progress)",
+    "file": "uiw_prog_recon_ok.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prog",
+      "recon",
+      "recon ok",
+      "ui",
+      "uiw_prog_recon_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_kyc_done": {
+    "label": "KYC OK (Progress)",
+    "file": "uiw_prog_kyc_done.svg",
+    "aliases": [
+      "clay",
+      "kyc",
+      "kyc done",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_kyc_done",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_aml_chk": {
+    "label": "AML PASS (Progress)",
+    "file": "uiw_prog_aml_chk.svg",
+    "aliases": [
+      "aml",
+      "aml chk",
+      "clay",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_aml_chk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_tx_tps": {
+    "label": "TPS 12K (Progress)",
+    "file": "uiw_prog_tx_tps.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prog",
+      "tps",
+      "tx tps",
+      "ui",
+      "uiw_prog_tx_tps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_mtls_on": {
+    "label": "mTLS ON (Progress)",
+    "file": "uiw_prog_mtls_on.svg",
+    "aliases": [
+      "clay",
+      "mtls",
+      "mtls on",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_mtls_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_waf_blk": {
+    "label": "WAF DENY (Progress)",
+    "file": "uiw_prog_waf_blk.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_waf_blk",
+      "waf",
+      "waf blk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_jwt_ok": {
+    "label": "JWT VALID (Progress)",
+    "file": "uiw_prog_jwt_ok.svg",
+    "aliases": [
+      "clay",
+      "jwt",
+      "jwt ok",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_jwt_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_pii_msk": {
+    "label": "PII MASK (Progress)",
+    "file": "uiw_prog_pii_msk.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "pii",
+      "pii msk",
+      "prog",
+      "ui",
+      "uiw_prog_pii_msk",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_ddos_ok": {
+    "label": "DDOS 0 DROP (Progress)",
+    "file": "uiw_prog_ddos_ok.svg",
+    "aliases": [
+      "clay",
+      "ddos",
+      "ddos ok",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_ddos_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_iam_pol": {
+    "label": "IAM LOCK (Progress)",
+    "file": "uiw_prog_iam_pol.svg",
+    "aliases": [
+      "clay",
+      "iam",
+      "iam pol",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_iam_pol",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_s3_sync": {
+    "label": "S3 SYNC (Progress)",
+    "file": "uiw_prog_s3_sync.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prog",
+      "s3",
+      "s3 sync",
+      "ui",
+      "uiw_prog_s3_sync",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_k8s_hpa": {
+    "label": "PODS 8x (Progress)",
+    "file": "uiw_prog_k8s_hpa.svg",
+    "aliases": [
+      "clay",
+      "k8s hpa",
+      "open",
+      "pods",
+      "prog",
+      "ui",
+      "uiw_prog_k8s_hpa",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_cdn_hit": {
+    "label": "CDN 98% (Progress)",
+    "file": "uiw_prog_cdn_hit.svg",
+    "aliases": [
+      "cdn",
+      "cdn hit",
+      "clay",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_cdn_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_dns_low": {
+    "label": "DNS 4ms (Progress)",
+    "file": "uiw_prog_dns_low.svg",
+    "aliases": [
+      "clay",
+      "dns",
+      "dns low",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_dns_low",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_vpc_pri": {
+    "label": "VPC PRIV (Progress)",
+    "file": "uiw_prog_vpc_pri.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_vpc_pri",
+      "vpc",
+      "vpc pri",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_lambda_ok": {
+    "label": "FN READY (Progress)",
+    "file": "uiw_prog_lambda_ok.svg",
+    "aliases": [
+      "clay",
+      "fn",
+      "lambda ok",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_lambda_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_sf_auto": {
+    "label": "WH 0 cr (Progress)",
+    "file": "uiw_prog_sf_auto.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prog",
+      "sf auto",
+      "ui",
+      "uiw_prog_sf_auto",
+      "wh",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_pipe_on": {
+    "label": "PIPE RUN (Progress)",
+    "file": "uiw_prog_pipe_on.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "pipe",
+      "pipe on",
+      "prog",
+      "ui",
+      "uiw_prog_pipe_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_clone_0": {
+    "label": "CLONE 0-CPY (Progress)",
+    "file": "uiw_prog_clone_0.svg",
+    "aliases": [
+      "clay",
+      "clone",
+      "clone 0",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_clone_0",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_prune_84": {
+    "label": "PRUNE 2/12 (Progress)",
+    "file": "uiw_prog_prune_84.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prog",
+      "prune",
+      "prune 84",
+      "ui",
+      "uiw_prog_prune_84",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_dag_run": {
+    "label": "DAG GREEN (Progress)",
+    "file": "uiw_prog_dag_run.svg",
+    "aliases": [
+      "clay",
+      "dag",
+      "dag run",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_dag_run",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_xcom_s3": {
+    "label": "XCOM URI (Progress)",
+    "file": "uiw_prog_xcom_s3.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_xcom_s3",
+      "widget",
+      "xcom",
+      "xcom s3"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_defer_ok": {
+    "label": "DEFER FREE (Progress)",
+    "file": "uiw_prog_defer_ok.svg",
+    "aliases": [
+      "clay",
+      "defer",
+      "defer ok",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_defer_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_retry_ok": {
+    "label": "RETRY 3x (Progress)",
+    "file": "uiw_prog_retry_ok.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prog",
+      "retry",
+      "retry ok",
+      "ui",
+      "uiw_prog_retry_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_cdc_lag": {
+    "label": "LAG 120ms (Progress)",
+    "file": "uiw_prog_cdc_lag.svg",
+    "aliases": [
+      "cdc lag",
+      "clay",
+      "lag",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_cdc_lag",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_dlq_zero": {
+    "label": "DLQ 0 ERR (Progress)",
+    "file": "uiw_prog_dlq_zero.svg",
+    "aliases": [
+      "clay",
+      "dlq",
+      "dlq zero",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_dlq_zero",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_skew_fix": {
+    "label": "SKEW EVEN (Progress)",
+    "file": "uiw_prog_skew_fix.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prog",
+      "skew",
+      "skew fix",
+      "ui",
+      "uiw_prog_skew_fix",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_comp_ok": {
+    "label": "COMP DONE (Progress)",
+    "file": "uiw_prog_comp_ok.svg",
+    "aliases": [
+      "clay",
+      "comp",
+      "comp ok",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_comp_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_rag_hit": {
+    "label": "RAG 0.94 (Progress)",
+    "file": "uiw_prog_rag_hit.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prog",
+      "rag",
+      "rag hit",
+      "ui",
+      "uiw_prog_rag_hit",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_llm_tok": {
+    "label": "TOK 45/s (Progress)",
+    "file": "uiw_prog_llm_tok.svg",
+    "aliases": [
+      "clay",
+      "llm tok",
+      "open",
+      "prog",
+      "tok",
+      "ui",
+      "uiw_prog_llm_tok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_eval_ai": {
+    "label": "EVAL 96% (Progress)",
+    "file": "uiw_prog_eval_ai.svg",
+    "aliases": [
+      "clay",
+      "eval",
+      "eval ai",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_eval_ai",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_agent_ok": {
+    "label": "AGENT LOOP (Progress)",
+    "file": "uiw_prog_agent_ok.svg",
+    "aliases": [
+      "agent",
+      "agent ok",
+      "clay",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_agent_ok",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_vec_qps": {
+    "label": "VEC 8K (Progress)",
+    "file": "uiw_prog_vec_qps.svg",
+    "aliases": [
+      "clay",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_vec_qps",
+      "vec",
+      "vec qps",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_guard_on": {
+    "label": "GUARD SAFE (Progress)",
+    "file": "uiw_prog_guard_on.svg",
+    "aliases": [
+      "clay",
+      "guard",
+      "guard on",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_guard_on",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_kpi_mrr": {
+    "label": "MRR +28% (Progress)",
+    "file": "uiw_prog_kpi_mrr.svg",
+    "aliases": [
+      "clay",
+      "kpi mrr",
+      "mrr",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_kpi_mrr",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_churn_lo": {
+    "label": "CHURN 1.4% (Progress)",
+    "file": "uiw_prog_churn_lo.svg",
+    "aliases": [
+      "churn",
+      "churn lo",
+      "clay",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_churn_lo",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_ab_lift": {
+    "label": "A/B +19% (Progress)",
+    "file": "uiw_prog_ab_lift.svg",
+    "aliases": [
+      "a/b",
+      "ab lift",
+      "clay",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_ab_lift",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
+  },
+  "uiw_prog_nps_hi": {
+    "label": "NPS 68 (Progress)",
+    "file": "uiw_prog_nps_hi.svg",
+    "aliases": [
+      "clay",
+      "nps",
+      "nps hi",
+      "open",
+      "prog",
+      "ui",
+      "uiw_prog_nps_hi",
+      "widget"
+    ],
+    "tint": "transparent",
+    "style": "open_ui_widget",
+    "category": "ui_prog"
   }
 }

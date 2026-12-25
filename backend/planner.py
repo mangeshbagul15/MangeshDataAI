@@ -2074,7 +2074,7 @@ def match_3d_assets(topic: str, style_id: str, limit: int = 8) -> list[str]:
         score = sum(3 for t in tokens if t in hay)
         if meta.get("style") == style_id:
             score += 2
-        if k.startswith("s3d_") or k.startswith("clay_"):
+        if k.startswith("s3d_") or k.startswith("clay_") or k.startswith("uiw_"):
             score += 1
         if score > 2:
             scored.append((score, k))
