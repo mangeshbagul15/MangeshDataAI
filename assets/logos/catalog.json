@@ -69,8 +69,12 @@
     "file": "airflow.svg",
     "aliases": [
       "airflow",
+      "apacheairflow",
       "dag",
+      "open-source",
       "orchestrator",
+      "pipeline",
+      "platform",
       "scheduler"
     ],
     "tint": "#EEFCFF"
@@ -119,17 +123,6 @@
       "javascript"
     ],
     "tint": "#F2EEFF"
-  },
-  "amazonwebservices": {
-    "label": "Amazonwebservices",
-    "file": "amazonwebservices.svg",
-    "aliases": [
-      "amazonwebservices",
-      "cloud",
-      "hosting",
-      "server"
-    ],
-    "tint": "#FFF0EE"
   },
   "anaconda": {
     "label": "Anaconda",
@@ -255,18 +248,6 @@
     ],
     "tint": "#EBF8FF"
   },
-  "apacheairflow": {
-    "label": "Apacheairflow",
-    "file": "apacheairflow.svg",
-    "aliases": [
-      "apacheairflow",
-      "platform",
-      "pipeline",
-      "orchestrator",
-      "open-source"
-    ],
-    "tint": "#FFF6EA"
-  },
   "apacheignite": {
     "label": "Apacheignite",
     "file": "apacheignite.svg",
@@ -276,27 +257,6 @@
       "database"
     ],
     "tint": "#FFF0EE"
-  },
-  "apachekafka": {
-    "label": "Apachekafka",
-    "file": "apachekafka.svg",
-    "aliases": [
-      "apachekafka",
-      "streaming",
-      "open-source"
-    ],
-    "tint": "#EEFAF2"
-  },
-  "apachespark": {
-    "label": "Apachespark",
-    "file": "apachespark.svg",
-    "aliases": [
-      "apachespark",
-      "data-processing",
-      "data-science",
-      "machine-learning"
-    ],
-    "tint": "#EEFAF2"
   },
   "apex": {
     "label": "Apex",
@@ -2112,9 +2072,12 @@
     "label": "gRPC",
     "file": "grpc.svg",
     "aliases": [
+      "clay_grpc",
       "grpc",
-      "rpc",
-      "proto"
+      "grpc stream",
+      "network",
+      "proto",
+      "rpc"
     ],
     "tint": "#EEF8FA"
   },
@@ -2141,11 +2104,13 @@
     "label": "Apache Kafka",
     "file": "kafka.svg",
     "aliases": [
-      "kafka",
-      "streaming",
-      "event",
+      "apachekafka",
+      "broker",
       "cdc",
-      "broker"
+      "event",
+      "kafka",
+      "open-source",
+      "streaming"
     ],
     "tint": "#F7F5F2"
   },
@@ -2393,10 +2358,14 @@
     "label": "Apache Spark",
     "file": "spark.svg",
     "aliases": [
-      "spark",
-      "pyspark",
+      "apachespark",
+      "batch",
+      "data-processing",
+      "data-science",
       "etl",
-      "batch"
+      "machine-learning",
+      "pyspark",
+      "spark"
     ],
     "tint": "#FFF6EA"
   },
@@ -2500,12 +2469,16 @@
     "label": "AWS",
     "tint": "#FF9900",
     "aliases": [
-      "aws",
       "amazon web services",
-      "s3",
-      "glue",
+      "amazonwebservices",
       "athena",
-      "lambda"
+      "aws",
+      "cloud",
+      "glue",
+      "hosting",
+      "lambda",
+      "s3",
+      "server"
     ]
   },
   "dbt": {
@@ -3034,18 +3007,6 @@
       "clay_https",
       "https",
       "https tls",
-      "network"
-    ],
-    "tint": "#E0F2FE",
-    "category": "network"
-  },
-  "clay_grpc": {
-    "label": "gRPC Stream",
-    "file": "clay_grpc.svg",
-    "aliases": [
-      "clay_grpc",
-      "grpc",
-      "grpc stream",
       "network"
     ],
     "tint": "#E0F2FE",
@@ -4253,19 +4214,10 @@
     "file": "clay_mobile.svg",
     "aliases": [
       "clay_mobile",
-      "device",
-      "mobile",
-      "mobile phone"
-    ],
-    "tint": "#EDE9FE",
-    "category": "device"
-  },
-  "clay_smartphone": {
-    "label": "Smartphone",
-    "file": "clay_smartphone.svg",
-    "aliases": [
       "clay_smartphone",
       "device",
+      "mobile",
+      "mobile phone",
       "smartphone"
     ],
     "tint": "#EDE9FE",
