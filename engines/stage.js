@@ -1303,6 +1303,422 @@
   }
 
   /* ---- ENGINE: APACHE ICEBERG / DELTA TIME TRAVEL ---- */
+  /* ---- BANK UPI 1: IMPOSSIBLE TRAVEL GEO-FRAUD DETECTOR ---- */
+  function renderUpiGeoFraudSim(data, p) {
+    const flagged = p >= 0.48;
+    const score = Math.round(15 + easeOutCubic(Math.min(1, Math.max(0, (p - 0.15) / 0.55))) * 79);
+    const arcLen = Math.round(Math.min(1, Math.max(0, (p - 0.1) / 0.42)) * 100);
+    const barColor = score > 75 ? "#FF5A4E" : (score > 45 ? "#FFD84D" : "#5CE6BC");
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <!-- Two-City Impossible Travel Card -->
+        <div class="clay-card" style="background:linear-gradient(145deg,#13192B,#0B0F1A);border:3px solid ${flagged ? "#FF5A4E" : "#38BDF8"};padding:26px 28px;color:#fff;box-shadow:0 0 42px ${flagged ? "rgba(255,90,78,0.35)" : "rgba(56,189,248,0.2)"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+            <span style="font-size:24px;font-weight:900;color:#CBD5E1;letter-spacing:0.8px;">SAME ACCOUNT • 2 MINUTES APART</span>
+            <span style="font-size:18px;font-weight:900;background:${flagged ? "#FF5A4E" : "#38BDF8"};color:${flagged ? "#fff" : "#062033"};padding:6px 14px;border-radius:999px;">${flagged ? "🚨 IMPOSSIBLE!" : "TRACKING…"}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 180px 1fr;align-items:center;gap:6px;">
+            <!-- Mumbai -->
+            <div class="clay-card clay-mint" style="padding:22px 18px;text-align:center;">
+              <div style="font-size:34px;line-height:1;">📍</div>
+              <div style="font-size:30px;font-weight:900;margin-top:6px;">Mumbai</div>
+              <div style="font-size:20px;font-weight:800;opacity:0.85;margin-top:4px;">10:00 AM</div>
+              <div style="margin-top:10px;background:rgba(0,0,0,0.16);border-radius:12px;padding:8px;font-size:20px;font-weight:900;">₹500 Coffee<br/><small style="font-size:15px;">Known Phone ✓</small></div>
+            </div>
+
+            <!-- Animated Jump Arc -->
+            <div style="text-align:center;">
+              <svg width="180" height="90" viewBox="0 0 180 90">
+                <path d="M 8 72 Q 90 -8 172 72" fill="none" stroke="${flagged ? "#FF5A4E" : "#FFD84D"}" stroke-width="6" stroke-dasharray="10 8" stroke-linecap="round" opacity="${(arcLen > 5 ? 1 : 0.25)}"/>
+                <circle cx="${Math.round(8 + 1.64 * arcLen)}" cy="${Math.round(72 - 42 * Math.sin(Math.PI * arcLen / 100))}" r="10" fill="${flagged ? "#FF5A4E" : "#FFD84D"}" stroke="#fff" stroke-width="3"/>
+              </svg>
+              <div style="background:${flagged ? "#FF5A4E" : "#FFD84D"};color:${flagged ? "#fff" : "#231D08"};border-radius:999px;padding:6px 12px;font-size:19px;font-weight:900;white-space:nowrap;">920 km • 2 min!</div>
+            </div>
+
+            <!-- Delhi -->
+            <div class="clay-card" style="background:linear-gradient(145deg,#FF7E66,#C93524);color:#fff;padding:22px 18px;text-align:center;opacity:${arcLen > 45 ? "1" : "0.4"};transform:scale(${flagged ? "1.04" : "0.96"});">
+              <div style="font-size:34px;line-height:1;">📍</div>
+              <div style="font-size:30px;font-weight:900;margin-top:6px;">Delhi</div>
+              <div style="font-size:20px;font-weight:800;opacity:0.9;margin-top:4px;">10:02 AM</div>
+              <div style="margin-top:10px;background:rgba(0,0,0,0.24);border-radius:12px;padding:8px;font-size:20px;font-weight:900;">₹45,000 Send<br/><small style="font-size:15px;">NEW Device! ✕</small></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Risk Score Gauge -->
+        <div class="clay-card" style="background:linear-gradient(145deg,#1E1B2E,#141220);border:2px solid rgba(255,255,255,0.12);padding:24px 28px;color:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span style="font-size:26px;font-weight:900;">⚡ Real-Time Risk Score (&lt; 100ms)</span>
+            <span style="font-size:32px;font-weight:900;color:${barColor};">${score} / 100</span>
+          </div>
+          <div style="height:34px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;">
+            <div style="width:${score}%;height:100%;border-radius:999px;background:${barColor};box-shadow:0 0 24px ${barColor};"></div>
+          </div>
+        </div>
+
+        <!-- Action Decision Pill -->
+        <div class="clay-card" style="padding:20px 30px;border-radius:999px;text-align:center;font-size:28px;font-weight:900;background:${flagged ? "linear-gradient(145deg,#FF5A4E,#C92A2A);color:#fff;" : "linear-gradient(145deg,#5CE6BC,#24A982);color:#092B20;"}">
+          ${flagged ? "🛑 HOLD + OTP ALERT SENT!" : "✓ Monitoring Transaction…"}
+        </div>
+      </div>`;
+  }
+
+  /* ---- BANK UPI 2: LIVE LEDGER RECONCILIATION MATCHER ---- */
+  function renderLedgerMatchSim(data, p) {
+    const step = Math.min(3, Math.floor(p * 4 * 0.999));
+    const rows = [
+      { id: "UTR #101", cbs: "₹25,000", upi: "₹25,000", state: "ok", label: "MATCH ✓" },
+      { id: "UTR #102", cbs: "₹18,000", upi: "₹18,000", state: "ok", label: "MATCH ✓" },
+      { id: "UTR #103", cbs: "₹45,000", upi: "MISSING", state: "bad", label: "MISSING ✕" },
+      { id: "UTR #104", cbs: "₹10,000", upi: "₹10K ×2", state: "bad", label: "DUP ✕" },
+    ];
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:16px;">
+        <!-- Column Headers -->
+        <div style="display:grid;grid-template-columns:1fr 170px 1fr;gap:12px;text-align:center;font-size:22px;font-weight:900;color:#FFD84D;">
+          <div style="background:rgba(255,255,255,0.1);padding:12px;border-radius:14px;">🏦 Bank CBS</div>
+          <div style="padding:12px;">MATCH?</div>
+          <div style="background:rgba(255,255,255,0.1);padding:12px;border-radius:14px;">📱 UPI Switch</div>
+        </div>
+        ${rows.map((r, i) => {
+          const shown = i <= step;
+          const isBad = r.state === "bad";
+          const midBg = !shown ? "rgba(255,255,255,0.08)" : (isBad ? "#FF5A4E" : "#5CE6BC");
+          const midFg = !shown ? "#94A3B8" : (isBad ? "#fff" : "#092B20");
+          return `
+            <div style="display:grid;grid-template-columns:1fr 170px 1fr;gap:12px;align-items:center;opacity:${shown ? "1" : "0.42"};">
+              <div class="clay-card clay-white" style="padding:18px 20px;display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:900;color:#0F172A;">
+                <span>${r.id}</span><span>${r.cbs}</span>
+              </div>
+              <div style="background:${midBg};color:${midFg};border-radius:999px;padding:12px 8px;text-align:center;font-size:19px;font-weight:900;white-space:nowrap;box-shadow:${shown && isBad ? "0 0 26px rgba(255,90,78,0.65)" : "none"};">
+                ${shown ? r.label : "…"}
+              </div>
+              <div class="clay-card" style="padding:18px 20px;display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:900;background:${shown && isBad ? "linear-gradient(145deg,#FF7E66,#C93524);color:#fff;" : "linear-gradient(145deg,#F8FAFC,#E2E8F0);color:#0F172A;"}">
+                <span>${r.id}</span><span>${r.upi}</span>
+              </div>
+            </div>`;
+        }).join("")}
+        <div class="clay-card" style="margin-top:8px;padding:20px 28px;border-radius:20px;text-align:center;font-size:25px;font-weight:900;background:${step >= 2 ? "linear-gradient(145deg,#FF5A4E,#B91C1C);color:#fff;" : "linear-gradient(145deg,#1E293B,#0F172A);color:#CBD5E1;"}">
+          ${step >= 2 ? "⚖️ CBS (₹98K) ≠ UPI (₹63K) → PIPELINE BLOCKED & ALERTED!" : "Checking every UTR debit == credit…"}
+        </div>
+      </div>`;
+  }
+
+  /* ---- BANK UPI 3: IDEMPOTENCY KEY (NO DOUBLE DEBIT) ---- */
+  function renderIdempotencySim(data, p) {
+    const tap2 = p >= 0.42;
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <!-- Tap 1 -->
+        <div class="clay-card clay-mint" style="padding:24px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
+          <div>
+            <div style="font-size:28px;font-weight:900;">1. User Taps "PAY ₹500"</div>
+            <div style="font-family:Consolas,monospace;font-size:22px;font-weight:800;margin-top:6px;background:rgba(0,0,0,0.14);padding:6px 14px;border-radius:10px;display:inline-block;">key: "TXN_99" (NEW)</div>
+          </div>
+          <div style="text-align:right;white-space:nowrap;">
+            <div style="font-size:26px;font-weight:900;">DEBITED ₹500 ✓</div>
+            <div style="font-size:18px;font-weight:800;opacity:0.85;">Key saved in DB</div>
+          </div>
+        </div>
+
+        <!-- Tap 2 (Slow Network Retry) -->
+        <div class="clay-card" style="padding:24px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:${tap2 ? "linear-gradient(145deg,#FFE472,#F5B824);color:#231D08;" : "rgba(30,41,59,0.55);color:#94A3B8;"}border:3px solid ${tap2 ? "#FFD84D" : "rgba(148,163,184,0.3)"};transform:scale(${tap2 ? "1.03" : "0.97"});box-shadow:${tap2 ? "0 0 42px rgba(255,216,77,0.45)" : "none"};">
+          <div>
+            <div style="font-size:28px;font-weight:900;">2. Slow Net → Taps Again!</div>
+            <div style="font-family:Consolas,monospace;font-size:22px;font-weight:800;margin-top:6px;background:rgba(0,0,0,0.14);padding:6px 14px;border-radius:10px;display:inline-block;">key: "TXN_99" (SAME!)</div>
+          </div>
+          <div style="text-align:right;white-space:nowrap;">
+            <div style="font-size:26px;font-weight:900;">${tap2 ? "🔒 BLOCKED (₹0)" : "Waiting…"}</div>
+            <div style="font-size:18px;font-weight:800;opacity:0.86;">${tap2 ? "Key already exists!" : ""}</div>
+          </div>
+        </div>
+
+        <!-- Wallet Proof -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <div class="clay-card" style="background:linear-gradient(145deg,#2A1418,#1B0D10);border:3px solid #FF5A4E;padding:24px;text-align:center;color:#fff;">
+            <div style="font-size:20px;font-weight:800;color:#FF9E8A;">WITHOUT KEY ✕</div>
+            <div style="font-size:34px;font-weight:900;margin-top:8px;">₹1,000 → ₹0</div>
+            <div style="font-size:19px;font-weight:700;color:#FF9E8A;margin-top:4px;">Double Debited!</div>
+          </div>
+          <div class="clay-card clay-mint" style="padding:24px;text-align:center;box-shadow:0 0 36px rgba(92,230,188,0.4);">
+            <div style="font-size:20px;font-weight:900;opacity:0.82;">WITH IDEMPOTENCY ✓</div>
+            <div style="font-size:34px;font-weight:900;margin-top:8px;">₹1,000 → ₹500</div>
+            <div style="font-size:19px;font-weight:800;margin-top:4px;">100% Safe!</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- BANK UPI 4: 3-SHIELD VISUAL SAFETY PIPELINE ---- */
+  function renderBankSafetyShield(data, p) {
+    const step = Math.min(3, Math.floor(p * 4 * 0.999));
+    const shields = [
+      { ico: "🛡️", t: "1. Fraud Score (< 100ms)", s: "Stops geo-jump & stolen phones" },
+      { ico: "🔑", t: "2. Idempotency Key", s: "Prevents double debit on retries" },
+      { ico: "⚖️", t: "3. T+0 Ledger Recon Gate", s: "Matches every CBS vs UPI rupee" },
+    ];
+    return `
+      <div style="width:920px;display:flex;flex-direction:column;gap:18px;align-items:stretch;">
+        <div class="clay-card clay-white" style="padding:18px 26px;text-align:center;font-size:26px;font-weight:900;color:#0F172A;">
+          📱 User UPI Payment Starts
+        </div>
+        ${shields.map((sh, i) => {
+          const active = i === step;
+          const done = i < step;
+          return `
+            <div style="text-align:center;font-size:22px;font-weight:900;color:${done || active ? "#5CE6BC" : "#64748B"};line-height:0.6;">↓</div>
+            <div class="clay-card ${active ? "clay-gold" : (done ? "clay-mint" : "clay-white")}" style="padding:22px 28px;display:flex;align-items:center;justify-content:space-between;${active ? "transform:scale(1.03);box-shadow:0 0 38px rgba(255,216,77,0.45);" : ""}">
+              <div style="display:flex;align-items:center;gap:18px;">
+                <span style="font-size:38px;">${sh.ico}</span>
+                <div>
+                  <div style="font-size:27px;font-weight:900;">${sh.t}</div>
+                  <div style="font-size:20px;font-weight:700;opacity:0.86;margin-top:3px;">${sh.s}</div>
+                </div>
+              </div>
+              <span style="font-size:18px;font-weight:900;background:rgba(0,0,0,0.16);padding:7px 14px;border-radius:999px;white-space:nowrap;">${done ? "PASS ✓" : (active ? "CHECK…" : "GUARD")}</span>
+            </div>`;
+        }).join("")}
+        <div style="text-align:center;font-size:22px;font-weight:900;color:#5CE6BC;line-height:0.6;">↓</div>
+        <div class="clay-card clay-mint" style="padding:22px 28px;text-align:center;font-size:28px;font-weight:900;box-shadow:0 0 42px rgba(92,230,188,0.45);">
+          🏦 Safe &amp; Accurate UPI Settlement ✓
+        </div>
+      </div>`;
+  }
+
+  /* ---- PHASE 2: SPARK BROADCAST JOIN vs SORT MERGE JOIN ---- */
+  function renderSparkJoinSim(data, p) {
+    const showBroadcast = p >= 0.42;
+    const pulse = (0.65 + 0.35 * Math.sin(p * Math.PI * 6)).toFixed(2);
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:24px;">
+        <!-- Top: Sort Merge Join (Heavy Shuffle) -->
+        <div class="clay-card" style="background:linear-gradient(145deg,#2A1418,#1B0D10);border:3px solid ${showBroadcast ? "rgba(255,107,87,0.38)" : "#FF6B57"};padding:22px 26px;color:#fff;opacity:${showBroadcast ? "0.62" : "1"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:27px;font-weight:900;white-space:nowrap;">🔀 Sort Merge Join (Default)</span>
+            <span style="font-size:17px;font-weight:900;background:#FF6B57;color:#fff;padding:5px 14px;border-radius:999px;white-space:nowrap;">50 GB SHUFFLE ✕</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;text-align:center;">
+            ${["Worker 1", "Worker 2", "Worker 3"].map(w => `
+              <div style="background:rgba(255,107,87,0.16);border:2px solid rgba(255,107,87,0.45);border-radius:16px;padding:12px 10px;font-size:20px;font-weight:900;">${w}<br/><span style="font-size:15px;color:#FF9E8A;">50GB + 8MB</span></div>`).join("")}
+          </div>
+          <svg width="880" height="72" viewBox="0 0 880 72" style="display:block;margin:4px auto;opacity:${pulse};">
+            <path d="M 140 6 L 440 66 M 140 6 L 740 66 M 440 6 L 140 66 M 440 6 L 740 66 M 740 6 L 140 66 M 740 6 L 440 66" fill="none" stroke="#FF6B57" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>
+          </svg>
+          <div style="text-align:center;font-size:20px;font-weight:800;color:#FF9E8A;">Both tables cross the network → Slow (18 min)</div>
+        </div>
+
+        <!-- Bottom: Broadcast Join (Zero Shuffle!) -->
+        <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#0F3D35);border:3px solid ${showBroadcast ? "#5CE6BC" : "rgba(92,230,188,0.35)"};padding:22px 26px;color:#fff;transform:scale(${showBroadcast ? "1.02" : "0.98"});box-shadow:${showBroadcast ? "0 0 46px rgba(92,230,188,0.35)" : "none"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:27px;font-weight:900;white-space:nowrap;">⚡ Broadcast Hash Join</span>
+            <span style="font-size:17px;font-weight:900;background:#5CE6BC;color:#092B20;padding:5px 14px;border-radius:999px;white-space:nowrap;">0 SHUFFLE ✓</span>
+          </div>
+          <div style="display:flex;justify-content:center;margin-bottom:8px;">
+            <div style="background:linear-gradient(145deg,#FFE472,#F5B824);color:#231D08;padding:10px 24px;border-radius:999px;font-size:21px;font-weight:900;box-shadow:0 0 24px rgba(255,216,77,0.45);">
+              📦 users_small (8 MB) copied once →
+            </div>
+          </div>
+          <svg width="880" height="54" viewBox="0 0 880 54" style="display:block;margin:2px auto;">
+            <path d="M 440 4 L 140 50 M 440 4 L 440 50 M 440 4 L 740 50" fill="none" stroke="#5CE6BC" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;text-align:center;">
+            ${["Worker 1", "Worker 2", "Worker 3"].map(w => `
+              <div style="background:rgba(92,230,188,0.16);border:2px solid #5CE6BC;border-radius:16px;padding:12px 10px;font-size:20px;font-weight:900;">${w}<br/><span style="font-size:15px;color:#7CF5D0;">Local Join ✓</span></div>`).join("")}
+          </div>
+          <div style="text-align:center;font-size:20px;font-weight:900;color:#7CF5D0;margin-top:12px;">Big table stays in place → Blazing Fast (2 min)!</div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- PHASE 2: SNOWFLAKE ZERO-COPY CLONE (COPY-ON-WRITE) ---- */
+  function renderSnowflakeCloneSim(data, p) {
+    const edited = p >= 0.50;
+    const statusText = edited
+      ? "✏️ DEV EDITED 1 ROW → Only 1 New Micro-Partition (4 MB)!"
+      : "❄️ ZERO-COPY CLONE → Both Tables Share Same Blocks (0 GB Extra!)";
+    const statusBg = edited
+      ? "linear-gradient(145deg,#FFE472,#F5B824);color:#231D08;"
+      : "linear-gradient(145deg,#5CE6BC,#24A982);color:#092B20;";
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:24px;">
+        <div class="clay-card" style="padding:16px 26px;border-radius:999px;text-align:center;font-size:22px;font-weight:900;background:${statusBg}">
+          ${statusText}
+        </div>
+        <!-- Top Row: Prod & Dev Metadata Pointers -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;">
+          <div class="clay-card clay-white" style="padding:20px 24px;text-align:center;">
+            <div style="font-size:26px;font-weight:900;color:#0F172A;">🏢 prod.orders</div>
+            <div style="font-size:19px;font-weight:700;color:#475569;margin-top:4px;">Pointers: MP1 • MP2 • MP3</div>
+            <div style="margin-top:10px;display:inline-block;background:#E0F2FE;color:#0369A1;padding:6px 16px;border-radius:999px;font-size:18px;font-weight:900;">10 TB • Live Prod 🔒</div>
+          </div>
+          <div class="clay-card ${edited ? "clay-gold" : "clay-mint"}" style="padding:20px 24px;text-align:center;box-shadow:0 0 38px rgba(92,230,188,0.4);">
+            <div style="font-size:26px;font-weight:900;">🧪 dev.orders_clone</div>
+            <div style="font-size:19px;font-weight:800;opacity:0.86;margin-top:4px;">Pointers: MP1 • MP2 • ${edited ? "MP3_dev" : "MP3"}</div>
+            <div style="margin-top:10px;display:inline-block;background:rgba(0,0,0,0.18);padding:6px 16px;border-radius:999px;font-size:18px;font-weight:900;">Extra Storage: ${edited ? "4 MB (CoW)" : "0 GB ✓"}</div>
+          </div>
+        </div>
+
+        <!-- Middle: Pointer SVG Lines -->
+        <svg width="900" height="84" viewBox="0 0 900 84" style="display:block;margin:-8px auto;">
+          <!-- Prod -> MP1, MP2, MP3 -->
+          <path d="M 225 4 L 115 80" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+          <path d="M 225 4 L 340 80" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+          <path d="M 225 4 L 565 80" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+          <!-- Dev -> MP1, MP2, and either MP3 or MP3_dev -->
+          <path d="M 675 4 L 115 80" fill="none" stroke="#5CE6BC" stroke-width="4" stroke-dasharray="10 6" stroke-linecap="round"/>
+          <path d="M 675 4 L 340 80" fill="none" stroke="#5CE6BC" stroke-width="4" stroke-dasharray="10 6" stroke-linecap="round"/>
+          ${edited
+            ? `<path d="M 675 4 L 785 80" fill="none" stroke="#FFD84D" stroke-width="7" stroke-linecap="round"/>`
+            : `<path d="M 675 4 L 565 80" fill="none" stroke="#5CE6BC" stroke-width="4" stroke-dasharray="10 6" stroke-linecap="round"/>`}
+        </svg>
+
+        <!-- Bottom: Shared Micro-Partition Blocks -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;">
+          ${["MP1 (3.3 TB)", "MP2 (3.3 TB)", "MP3 (3.4 TB)"].map(lbl => `
+            <div class="clay-card" style="background:linear-gradient(145deg,#1E293B,#0F172A);border:3px solid #38BDF8;padding:22px 12px;text-align:center;color:#fff;">
+              <div style="font-size:22px;font-weight:900;color:#7CF5D0;">${lbl.split(" ")[0]}</div>
+              <div style="font-size:17px;color:#94A3B8;margin-top:4px;">${lbl.split(" ").slice(1).join(" ")}</div>
+              <div style="font-size:15px;font-weight:900;color:#38BDF8;margin-top:8px;">SHARED 🔒</div>
+            </div>`).join("")}
+          <div class="clay-card" style="background:${edited ? "linear-gradient(145deg,#FFE472,#F5B824)" : "rgba(30,41,59,0.45)"};border:3px ${edited ? "solid #FFD84D" : "dashed rgba(148,163,184,0.35)"};padding:22px 12px;text-align:center;color:${edited ? "#231D08" : "#64748B"};${edited ? "transform:scale(1.05);" : ""}">
+            <div style="font-size:22px;font-weight:900;">MP3_dev</div>
+            <div style="font-size:17px;font-weight:700;margin-top:4px;">${edited ? "4 MB NEW" : "Not Needed"}</div>
+            <div style="font-size:15px;font-weight:900;margin-top:8px;">${edited ? "DEV ONLY ✏️" : "0 GB"}</div>
+          </div>
+        </div>
+
+        <div class="code-card" style="width:100%;padding:18px 24px;">
+          <div class="code-line active" style="font-size:24px;">CREATE TABLE dev.orders_clone CLONE prod.orders;</div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- PHASE 2: INDEX RACE (FULL SCAN vs B-TREE vs GIN) ---- */
+  function renderIndexRace(data, p) {
+    const seqPct = Math.round(Math.min(100, 12 + p * 88));
+    const btreePct = Math.round(Math.min(100, easeOutCubic(Math.min(1, p / 0.35)) * 100));
+    const ginPct = Math.round(Math.min(100, easeOutCubic(Math.min(1, p / 0.45)) * 100));
+    const blocks = 10;
+    const scanned = Math.min(blocks, Math.max(1, Math.ceil((seqPct / 100) * blocks)));
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:24px;">
+        <!-- Lane 1: Full Table Scan -->
+        <div class="clay-card" style="background:linear-gradient(145deg,#2A1418,#1B0D10);border:3px solid #FF6B57;padding:22px 26px;color:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:26px;font-weight:900;">🐢 Full Table Scan (No Index)</span>
+            <span style="font-size:19px;font-weight:900;color:#FF9E8A;">120 ms • Reads ALL</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(10,1fr);gap:8px;">
+            ${Array.from({ length: blocks }, (_, i) => `
+              <div style="height:44px;border-radius:10px;background:${i < scanned ? "#FF6B57" : "rgba(255,255,255,0.1)"};display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;">
+                ${i + 1}
+              </div>`).join("")}
+          </div>
+        </div>
+
+        <!-- Lane 2: B-Tree Index -->
+        <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#0F3D35);border:3px solid #5CE6BC;padding:22px 26px;color:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:26px;font-weight:900;">🌳 B-Tree Index (Range / =)</span>
+            <span style="font-size:19px;font-weight:900;color:#7CF5D0;">${btreePct >= 100 ? "0.2 ms ✓" : "Hopping..."}</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            ${["Root [100|500]", "Branch [350]", "Leaf id=342 ✓"].map((lbl, i) => {
+              const on = btreePct >= (i + 1) * 32;
+              return `<div style="flex:1;padding:16px 10px;border-radius:14px;text-align:center;font-size:19px;font-weight:900;background:${on ? "linear-gradient(145deg,#5CE6BC,#24A982)" : "rgba(255,255,255,0.1)"};color:${on ? "#092B20" : "#CBD5E1"};">${lbl}</div>${i < 2 ? `<span style="font-size:24px;color:#7CF5D0;">→</span>` : ""}`;
+            }).join("")}
+          </div>
+        </div>
+
+        <!-- Lane 3: GIN Inverted Index -->
+        <div class="clay-card" style="background:linear-gradient(145deg,#1A1638,#120F29);border:3px solid #A494FF;padding:22px 26px;color:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:26px;font-weight:900;">🔎 GIN Index (JSONB / Arrays)</span>
+            <span style="font-size:19px;font-weight:900;color:#C4B5FD;">${ginPct >= 100 ? "0.4 ms ✓" : "Lookup..."}</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
+            <div style="flex:1;padding:16px;border-radius:14px;text-align:center;font-family:Consolas,monospace;font-size:20px;font-weight:900;background:${ginPct > 25 ? "#FFD84D" : "rgba(255,255,255,0.1)"};color:${ginPct > 25 ? "#231D08" : "#CBD5E1"};">key: "Pune"</div>
+            <span style="font-size:26px;color:#A494FF;">→</span>
+            <div style="flex:1.4;padding:16px;border-radius:14px;text-align:center;font-family:Consolas,monospace;font-size:20px;font-weight:900;background:${ginPct >= 95 ? "#A494FF" : "rgba(255,255,255,0.1)"};color:${ginPct >= 95 ? "#140B2D" : "#CBD5E1"};">rows: [12, 87, 342] ✓</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- PHASE 2: CACHE-ASIDE vs WRITE-THROUGH PACKET FLOW ---- */
+  function renderCachePatternSim(data, p) {
+    const s = Math.min(3, Math.floor(p * 4 * 0.999));
+    const nodeStyle = (active, bg) => `flex:1;padding:16px 8px;border-radius:16px;text-align:center;font-size:19px;font-weight:900;background:${active ? bg : "rgba(255,255,255,0.1)"};color:${active ? "#0F172A" : "#E2E8F0"};transform:scale(${active ? "1.06" : "1"});`;
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:26px;">
+        <!-- Top: Cache-Aside -->
+        <div class="clay-card" style="background:linear-gradient(145deg,#122238,#0B1626);border:3px solid #38BDF8;padding:24px 26px;color:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+            <span style="font-size:27px;font-weight:900;">1. Cache-Aside (Lazy Read)</span>
+            <span style="font-size:17px;font-weight:900;background:#38BDF8;color:#062033;padding:5px 14px;border-radius:999px;">READ-HEAVY ✓</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="${nodeStyle(s === 0, "#FFD84D")}">📱 App</div>
+            <span style="font-size:22px;color:#38BDF8;">→</span>
+            <div style="${nodeStyle(s === 1, "#FF9E8A")}">⚡ Redis<br/><small style="font-size:13px;">MISS</small></div>
+            <span style="font-size:22px;color:#38BDF8;">→</span>
+            <div style="${nodeStyle(s === 2, "#7CF5D0")}">🗄 DB<br/><small style="font-size:13px;">READ</small></div>
+            <span style="font-size:22px;color:#38BDF8;">→</span>
+            <div style="${nodeStyle(s === 3, "#5CE6BC")}">⚡ Redis<br/><small style="font-size:13px;">SET TTL</small></div>
+          </div>
+          <div style="margin-top:16px;font-size:19px;font-weight:800;color:#BAE6FD;text-align:center;">Fast writes • Next read hits Redis in 4ms!</div>
+        </div>
+
+        <!-- Bottom: Write-Through -->
+        <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#0F3D35);border:3px solid #5CE6BC;padding:24px 26px;color:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+            <span style="font-size:27px;font-weight:900;">2. Write-Through (Sync Write)</span>
+            <span style="font-size:17px;font-weight:900;background:#5CE6BC;color:#092B20;padding:5px 14px;border-radius:999px;">FRESH DATA ✓</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;gap:10px;">
+            <div style="background:#FFD84D;color:#231D08;border-radius:18px;padding:24px 14px;text-align:center;font-size:22px;font-weight:900;">📱 App Write<br/><span style="font-size:15px;">update user</span></div>
+            <div style="text-align:center;font-size:30px;font-weight:900;color:#7CF5D0;">⇒</div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="background:${s >= 1 ? "#5CE6BC" : "rgba(255,255,255,0.12)"};color:${s >= 1 ? "#092B20" : "#fff"};border-radius:14px;padding:14px;text-align:center;font-size:20px;font-weight:900;">⚡ Redis Updated ✓</div>
+              <div style="background:${s >= 2 ? "#5CE6BC" : "rgba(255,255,255,0.12)"};color:${s >= 2 ? "#092B20" : "#fff"};border-radius:14px;padding:14px;text-align:center;font-size:20px;font-weight:900;">🗄 DB Updated ✓</div>
+            </div>
+          </div>
+          <div style="margin-top:16px;font-size:19px;font-weight:800;color:#B9F4E5;text-align:center;">Zero stale reads • Slightly slower write latency</div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- PHASE 2: MODERN ELT PIPELINE SIM (AIRFLOW + DBT + SNOWFLAKE) ---- */
+  function renderEltPipelineSim(data, p) {
+    const step = Math.min(3, Math.floor(p * 4 * 0.999));
+    const stages = [
+      { brand: "airflow", title: "1. Airflow DAG", sub: "Schedule • Retry • Alert", badge: "ORCHESTRATE" },
+      { brand: "postgresql", title: "2. Raw Load (EL)", sub: "Extract & Land Raw Tables", badge: "INGEST" },
+      { brand: "python", title: "3. dbt Core Models", sub: "ref() SQL • unique & not_null ✓", badge: "TRANSFORM" },
+      { brand: "snowflake", title: "4. Snowflake Gold", sub: "BI-Ready Revenue Marts", badge: "SERVE" },
+    ];
+    return `
+      <div style="width:920px;display:flex;flex-direction:column;gap:14px;">
+        ${stages.map((st, i) => {
+          const active = i === step;
+          const done = i < step;
+          const cls = active ? "clay-gold" : (done ? "clay-mint" : "clay-white");
+          return `
+            <div class="clay-card ${cls}" style="padding:20px 26px;display:flex;align-items:center;justify-content:space-between;gap:18px;${active ? "transform:scale(1.03);box-shadow:0 0 40px rgba(255,216,77,0.48);" : ""}">
+              <div style="display:flex;align-items:center;gap:20px;">
+                ${logoTile(st.brand, 68)}
+                <div>
+                  <div style="font-size:28px;font-weight:900;">${st.title}</div>
+                  <div style="font-size:20px;font-weight:700;opacity:0.86;margin-top:4px;">${st.sub}</div>
+                </div>
+              </div>
+              <span style="font-size:16px;font-weight:900;background:rgba(0,0,0,0.16);padding:7px 14px;border-radius:999px;white-space:nowrap;">${done ? "DONE ✓" : (active ? "RUNNING…" : st.badge)}</span>
+            </div>
+            ${i < 3 ? `<div style="text-align:center;font-size:24px;font-weight:900;color:${done ? "#5CE6BC" : "#FFD84D"};line-height:0.9;">↓</div>` : ""}`;
+        }).join("")}
+      </div>`;
+  }
+
   /* ---- ENGINE: LAKEHOUSE 3-LAYER ARCHITECTURE INTRO ---- */
   function renderLakehouseIntro(data, p) {
     const l3 = easeOutCubic(Math.min(1, p / 0.28));
@@ -1952,7 +2368,11 @@
 
   const presets = Object.assign({}, window.__PRESETS_200__ || {}, window.__DOMAIN_PRESETS_200__ || {}, window.__CATEGORY_PACKS_1400__ || {});
 
-  const CORE_PRIORITY_ENGINES = new Set(["lakehouse_intro", "iceberg_snapshot", "schema_evolution", "lakehouse_engines"]);
+  const CORE_PRIORITY_ENGINES = new Set([
+    "lakehouse_intro", "iceberg_snapshot", "schema_evolution", "lakehouse_engines",
+    "spark_join_sim", "snowflake_clone_sim", "index_race", "cache_pattern_sim", "elt_pipeline_sim",
+    "upi_geo_fraud_sim", "ledger_match_sim", "idempotency_sim", "bank_safety_shield",
+  ]);
 
   function renderBeat(beat, idx, p) {
     const preset = CORE_PRIORITY_ENGINES.has(beat.engine) ? null : presets[beat.engine];
@@ -2012,6 +2432,15 @@
       case "lakehouse_intro": canvas.innerHTML = renderLakehouseIntro(d, p); break;
       case "schema_evolution": canvas.innerHTML = renderSchemaEvolution(d, p); break;
       case "lakehouse_engines": canvas.innerHTML = renderLakehouseEngines(d, p); break;
+      case "spark_join_sim": canvas.innerHTML = renderSparkJoinSim(d, p); break;
+      case "snowflake_clone_sim": canvas.innerHTML = renderSnowflakeCloneSim(d, p); break;
+      case "index_race": canvas.innerHTML = renderIndexRace(d, p); break;
+      case "cache_pattern_sim": canvas.innerHTML = renderCachePatternSim(d, p); break;
+      case "elt_pipeline_sim": canvas.innerHTML = renderEltPipelineSim(d, p); break;
+      case "upi_geo_fraud_sim": canvas.innerHTML = renderUpiGeoFraudSim(d, p); break;
+      case "ledger_match_sim": canvas.innerHTML = renderLedgerMatchSim(d, p); break;
+      case "idempotency_sim": canvas.innerHTML = renderIdempotencySim(d, p); break;
+      case "bank_safety_shield": canvas.innerHTML = renderBankSafetyShield(d, p); break;
       case "zero_downtime_deploy": canvas.innerHTML = renderZeroDowntimeDeploy(d, p); break;
       case "mcp_architecture": canvas.innerHTML = renderMcpArchitecture(d, p); break;
       case "vector_search": canvas.innerHTML = renderVectorSearch(d, p); break;

@@ -156,7 +156,7 @@ Available CORE engines (62 genuinely distinct visual layouts):
 - Data Flow: vertical_stack, fork_join, s_curve, fan_out, swimlane, horizontal_pan
 - Code/Data: sql_table_sim, code_sql, code_python, data_table, json_tree, diff_compare, terminal_error
 - Data Eng: medallion_stack, dag_graph, er_schema, query_plan, cluster_shards, recon_gate, lineage_map, kafka_partitions, scd_type2, window_func
-- Sys Design: sequence, state_machine, load_balancer, rate_limiter, vpc_network, cdc_log, cache_miss, btree_index, dns_lookup, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, lakehouse_intro, schema_evolution, lakehouse_engines, zero_downtime_deploy
+- Sys Design: sequence, state_machine, load_balancer, rate_limiter, vpc_network, cdc_log, cache_miss, cache_pattern_sim, btree_index, index_race, dns_lookup, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, lakehouse_intro, schema_evolution, lakehouse_engines, spark_join_sim, snowflake_clone_sim, elt_pipeline_sim, zero_downtime_deploy
 - AI: agent_loop, rag_pipeline, mcp_architecture, vector_search, multi_agent_crew
 - Dev/Proof: flowchart, git_flow, timeline_race, metric_duel, saga_pattern, checklist_rules
 - Visual Charts: radial_hub, comparison_matrix, funnel_chart, pyramid_tier, kanban_board, kpi_quad, venn_overlap, heatmap_grid, step_stepper, quote_myth{banned_note}
@@ -325,16 +325,11 @@ def _build_local_plan(
             "subtitle": "Micro-Partitions & 0GB Extra Cost",
             "beats": [
                 {
-                    "id": "b1", "label": "01. 10TB Copy Trap", "engine": "viral_hook", "duration": b1,
-                    "spoken_text": "Snowflake mein 10TB production table clone karne mein zero extra storage lagta hai — kaise?",
+                    "id": "b1", "label": "01. Zero-Copy Architecture", "engine": "snowflake_clone_sim", "duration": b1 + 2,
+                    "spoken_text": "Snowflake mein 10TB prod table clone karne mein zero extra storage lagta hai — edit hone par sirf 1 naya block banta hai!",
                     "highlight_word": "zero extra",
-                    "visual_goal": "Zero-copy cloning hook",
-                    "data": {
-                        "kicker": "❄️ SNOWFLAKE SECRET",
-                        "hero": "0 GB!",
-                        "headline": "Clone 10TB Prod Table in 1 Sec",
-                        "cta": "Metadata Pointers Magic →",
-                    },
+                    "visual_goal": "Animated Prod + Dev sharing micro-partitions, then Copy-on-Write creating MP3_dev",
+                    "data": {},
                 },
                 {
                     "id": "b2", "label": "02. Micro-Partition Pruning", "engine": "sql_table_sim", "duration": b2,
@@ -387,16 +382,11 @@ def _build_local_plan(
             "subtitle": "B-Tree vs GIN vs Hash",
             "beats": [
                 {
-                    "id": "b1", "label": "01. Index Hook", "engine": "viral_hook", "duration": b1,
-                    "spoken_text": "Har column pe blind B-Tree index lagana band karo — JSON aur exact match ke liye alag index chahiye!",
+                    "id": "b1", "label": "01. Index Speed Race", "engine": "index_race", "duration": b1 + 2,
+                    "spoken_text": "Full scan saari rows padhta hai, B-Tree O log n mein jump karta hai, aur GIN JSON keys ko turant pakad leta hai!",
                     "highlight_word": "B-Tree",
-                    "visual_goal": "Indexing hook",
-                    "data": {
-                        "kicker": "⚡ SQL PERFORMANCE",
-                        "hero": "O(log n)",
-                        "headline": "B-Tree vs GIN vs Hash Index",
-                        "cta": "Pick the Right Index →",
-                    },
+                    "visual_goal": "Animated 3-lane race: Full Scan vs B-Tree vs GIN",
+                    "data": {},
                 },
                 {
                     "id": "b2", "label": "02. B-Tree Lookup", "engine": "btree_index", "duration": b2,
@@ -451,16 +441,11 @@ def _build_local_plan(
             "subtitle": "Kill Expensive Shuffle Joins",
             "beats": [
                 {
-                    "id": "b1", "label": "01. Shuffle Trap", "engine": "viral_hook", "duration": b1,
-                    "spoken_text": "Aapka PySpark join slow kyun hai? Kyunki Spark network pe gigabytes data shuffle kar raha hai!",
-                    "highlight_word": "shuffle",
-                    "visual_goal": "Spark join shuffle warning hook",
-                    "data": {
-                        "kicker": "⚡ PYSPARK TUNING",
-                        "hero": "NO SHUFFLE",
-                        "headline": "Broadcast Join vs Sort Merge",
-                        "cta": "Fix Slow Joins Fast →",
-                    },
+                    "id": "b1", "label": "01. Shuffle vs Broadcast", "engine": "spark_join_sim", "duration": b1 + 2,
+                    "spoken_text": "Sort Merge Join mein network pe heavy shuffle hota hai, par Broadcast Join chhoti table har worker pe bhejkar shuffle zero karta hai!",
+                    "highlight_word": "shuffle zero",
+                    "visual_goal": "Animated Sort Merge heavy shuffle vs Broadcast zero shuffle",
+                    "data": {},
                 },
                 {
                     "id": "b2", "label": "02. Broadcast vs SMJ", "engine": "comparison_matrix", "duration": b2,
@@ -519,16 +504,11 @@ def _build_local_plan(
             "subtitle": "Pick the Right Caching Pattern",
             "beats": [
                 {
-                    "id": "b1", "label": "01. Caching Hook", "engine": "viral_hook", "duration": b1,
-                    "spoken_text": "Redis use kar rahe ho, par stale data aa raha hai? Sahi caching strategy choose karna zaroori hai!",
-                    "highlight_word": "stale data",
-                    "visual_goal": "Caching strategy showdown hook",
-                    "data": {
-                        "kicker": "⚡ SYSTEM DESIGN",
-                        "hero": "CACHE",
-                        "headline": "Cache-Aside vs Write-Through",
-                        "cta": "Zero Stale Reads →",
-                    },
+                    "id": "b1", "label": "01. Cache Pattern Flow", "engine": "cache_pattern_sim", "duration": b1 + 2,
+                    "spoken_text": "Cache-Aside miss hone par DB se load karta hai, aur Write-Through har write pe Redis aur DB dono sync rakhta hai!",
+                    "highlight_word": "Write-Through",
+                    "visual_goal": "Side-by-side animated Cache-Aside vs Write-Through packet flow",
+                    "data": {},
                 },
                 {
                     "id": "b2", "label": "02. Cache Miss Flow", "engine": "cache_miss", "duration": b2,
@@ -641,20 +621,11 @@ def _build_local_plan(
             "subtitle": "Modern ELT Pipeline Architecture",
             "beats": [
                 {
-                    "id": "b1", "label": "01. Modern ELT Flow", "engine": flow_layout, "duration": b1,
-                    "spoken_text": "Airflow, dbt aur Snowflake milkar modern ELT pipeline ko clean aur scalable banate hain!",
-                    "highlight_word": "ELT pipeline",
-                    "visual_goal": "Airflow -> Raw -> dbt -> Snowflake flow",
-                    "data": {
-                        "active_step": 1,
-                        "nodes": [
-                            {"brand": "airflow", "title": "Airflow", "desc": "Schedule & Orchestrate", "badge": "ORCH"},
-                            {"brand": "postgresql", "title": "Raw Load", "desc": "Extract & Load to DWH", "badge": "EL"},
-                            {"brand": "python", "title": "dbt Core", "desc": "SQL Models & Tests", "badge": "T"},
-                            {"brand": "snowflake", "title": "Snowflake", "desc": "Gold Analytics Mart", "badge": "DWH"},
-                        ],
-                        "packet": "daily_elt_dag",
-                    },
+                    "id": "b1", "label": "01. Modern ELT Flow", "engine": "elt_pipeline_sim", "duration": b1 + 2,
+                    "spoken_text": "Airflow schedule karta hai, raw data land hota hai, dbt SQL tests chalata hai aur Snowflake Gold ready hota hai!",
+                    "highlight_word": "dbt SQL",
+                    "visual_goal": "Animated 4-stage Airflow -> Raw -> dbt -> Snowflake ELT flow",
+                    "data": {},
                 },
                 {
                     "id": "b2", "label": "02. Orchestration DAG", "engine": "dag_graph", "duration": b2,
@@ -694,6 +665,675 @@ def _build_local_plan(
                             "dbt → SQL transforms, lineage & tests",
                             "Snowflake → Scalable storage & compute",
                             "Result → Reliable BI tables every morning",
+                        ]
+                    },
+                },
+            ],
+        }
+
+    # Scenario 0H: Real-time CDC (Debezium + Kafka)
+    if any(k in low for k in ["cdc", "debezium", "change data capture", "binlog", "wal log"]):
+        return {
+            "title": "Real-Time CDC Pipeline",
+            "subtitle": "Debezium + Kafka → Snowflake",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. WAL Change Capture", "engine": "cdc_log", "duration": b1 + 1,
+                    "spoken_text": "Heavy SELECT queries se DB slow karne ki jagah CDC seedha database WAL log se live changes padhta hai!",
+                    "highlight_word": "WAL log",
+                    "visual_goal": "Animated CDC WAL stream capturing INSERT/UPDATE/DELETE",
+                    "data": {},
+                },
+                {
+                    "id": "b2", "label": "02. Kafka Fan-Out", "engine": "fan_out", "duration": b2,
+                    "spoken_text": "Debezium events ko Kafka topic mein push karta hai jisse Snowflake, Redis aur analytics sab real-time sync hote hain!",
+                    "highlight_word": "Kafka topic",
+                    "visual_goal": "Kafka fanning CDC events to Snowflake, Redis, Spark",
+                    "data": {
+                        "hub": {"brand": "kafka", "title": "Kafka CDC Topic", "sub": "orders.changes"},
+                        "targets": [
+                            {"brand": "snowflake", "title": "Snowflake"},
+                            {"brand": "redis", "title": "Redis"},
+                            {"brand": "spark", "title": "Spark"},
+                            {"brand": "postgresql", "title": "Audit DB"},
+                        ],
+                    },
+                },
+                {
+                    "id": "b3", "label": "03. JSON Event Payload", "engine": "json_tree", "duration": b3,
+                    "spoken_text": "Har event mein before, after aur op type hota hai — isliye deletes bhi accurate track hote hain!",
+                    "highlight_word": "before, after",
+                    "visual_goal": "Structured Debezium CDC JSON payload",
+                    "data": {
+                        "title": "cdc_event.json", "active_line": 2,
+                        "lines": ["{", '  "op": "UPDATE",', '  "before": {"amt": 500},', '  "after": {"amt": 750},', '  "ts_ms": 1766680000', "}"],
+                    },
+                },
+                {
+                    "id": "b4", "label": "04. Polling vs CDC", "engine": "metric_duel", "duration": b4,
+                    "spoken_text": "Hourly batch polling se 2 second real-time latency! Follow karo DE architectures ke liye.",
+                    "highlight_word": "2 second",
+                    "visual_goal": "Batch polling vs CDC latency comparison",
+                    "data": {
+                        "tag": "CDC IMPACT", "headline": "REAL-TIME SYNC ⚡",
+                        "left_label": "Batch Poll", "left_val": "60 min", "left_sub": "high DB load", "left_pct": 94,
+                        "right_label": "Debezium CDC", "right_val": "2 sec", "right_sub": "zero lock ✓", "right_pct": 12,
+                    },
+                },
+            ],
+        }
+
+    # Scenario 0I: SQL Window Functions (ROW_NUMBER vs RANK vs DENSE_RANK)
+    if any(k in low for k in ["window function", "row_number", "dense_rank", "rank()", "over("]):
+        return {
+            "title": "SQL Window Functions",
+            "subtitle": "ROW_NUMBER vs RANK vs DENSE_RANK",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Live Rank Output", "engine": "window_func", "duration": b1 + 2,
+                    "spoken_text": "Salary tie hone par ROW_NUMBER, RANK aur DENSE_RANK bilkul alag result dete hain — live table mein dekho!",
+                    "highlight_word": "DENSE_RANK",
+                    "visual_goal": "Live window function ranking table",
+                    "data": {},
+                },
+                {
+                    "id": "b2", "label": "02. Exact SQL Query", "engine": "code_sql", "duration": b2,
+                    "spoken_text": "Bas OVER ORDER BY sal DESC likho aur har row apna group aur rank saath mein le aayegi!",
+                    "highlight_word": "OVER ORDER BY",
+                    "visual_goal": "SQL query showing all three ranking functions",
+                    "data": {
+                        "tag": "SQL INTERVIEW", "file": "ranking.sql",
+                        "lines": [
+                            "SELECT name, salary,",
+                            "  ROW_NUMBER() OVER(ORDER BY salary DESC) AS rn,",
+                            "  RANK()       OVER(ORDER BY salary DESC) AS rnk,",
+                            "  DENSE_RANK() OVER(ORDER BY salary DESC) AS drnk",
+                            "FROM employees;",
+                        ],
+                        "active_line": 3,
+                        "input_title": "TIE SCORES",
+                        "input_rows": [["100K", "Amit"], ["100K", "Neha"], ["90K", "Raj"]],
+                        "output_title": "NEXT RANK FOR 90K",
+                        "output_rows": [["RN: 3", "RANK: 3", "DENSE: 2 ✓"]],
+                    },
+                },
+                {
+                    "id": "b3", "label": "03. Side-by-Side Diff", "engine": "comparison_matrix", "duration": b3,
+                    "spoken_text": "ROW_NUMBER hamesha unique number deta hai, RANK number skip karta hai, aur DENSE_RANK gap nahi chhodta!",
+                    "highlight_word": "gap nahi",
+                    "visual_goal": "Comparison matrix for ROW_NUMBER, RANK, DENSE_RANK",
+                    "data": {
+                        "cols": ["Function", "Tie 100K,100K", "Next 90K"],
+                        "rows": [
+                            ["ROW_NUMBER", "1, 2", "3 (unique ✓)"],
+                            ["RANK()", "1, 1", "3 (skips 2)"],
+                            ["DENSE_RANK", "1, 1", "2 (no gap ✓)"],
+                        ],
+                    },
+                },
+                {
+                    "id": "b4", "label": "04. Interview Rule", "engine": "checklist_rules", "duration": b4,
+                    "spoken_text": "Top 1 per group ke liye ROW_NUMBER, aur second highest salary ke liye DENSE_RANK use karo! Follow karo.",
+                    "highlight_word": "second highest",
+                    "visual_goal": "Quick SQL interview rule checklist",
+                    "data": {
+                        "rules": [
+                            "ROW_NUMBER() → dedup & top-1 per user",
+                            "RANK() → competition leaderboard",
+                            "DENSE_RANK() → Nth highest salary ✓",
+                            "Remember: no GROUP BY collapse!",
+                        ]
+                    },
+                },
+            ],
+        }
+
+    # Scenario 0J: Python Pandas vs Polars
+    if "polars" in low or ("pandas" in low and "vs" in low):
+        return {
+            "title": "Pandas vs Polars",
+            "subtitle": "Processing 10GB CSV in Python",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. 10GB CSV Battle", "engine": "metric_duel", "duration": b1 + 1,
+                    "spoken_text": "10GB CSV file pe Pandas single-thread mein hang ho jata hai, jabki Polars Rust engine se seconds mein uda deta hai!",
+                    "highlight_word": "Polars",
+                    "visual_goal": "Pandas vs Polars runtime comparison",
+                    "data": {
+                        "tag": "PYTHON BENCHMARK", "headline": "10× FASTER ⚡",
+                        "left_label": "Pandas", "left_val": "48 sec", "left_sub": "single-thread RAM", "left_pct": 94,
+                        "right_label": "Polars", "right_val": "4.5 sec", "right_sub": "Rust + lazy ✓", "right_pct": 16,
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. Lazy Polars Code", "engine": "code_python", "duration": b2,
+                    "spoken_text": "Polars scan_csv aur lazy evaluation se sirf wahi columns padhta hai jo query ko chahiye!",
+                    "highlight_word": "scan_csv",
+                    "visual_goal": "Polars lazy scan_csv code",
+                    "data": {
+                        "tag": "POLARS LAZY", "file": "fast_etl.py",
+                        "lines": [
+                            "import polars as pl",
+                            'df = pl.scan_csv("sales_10gb.csv")',
+                            'res = df.filter(pl.col("amt") > 500)',
+                            '  .group_by("city").sum().collect()',
+                        ],
+                        "active_line": 1,
+                        "input_title": "SCAN MODE",
+                        "input_rows": [["Pandas", "Eager load all", "OOM risk"]],
+                        "output_title": "POLARS MODE",
+                        "output_rows": [["Lazy Plan", "Predicate pushdown", "✓"]],
+                    },
+                },
+                {
+                    "id": "b3", "label": "03. Feature Matrix", "engine": "comparison_matrix", "duration": b3,
+                    "spoken_text": "Multi-core CPU, Arrow memory aur low RAM usage ki wajah se bade ETL jobs mein Polars jeetta hai.",
+                    "highlight_word": "Arrow memory",
+                    "visual_goal": "Pandas vs Polars comparison matrix",
+                    "data": {
+                        "cols": ["Feature", "Pandas", "Polars"],
+                        "rows": [
+                            ["Engine", "C / Single-core", "Rust / Multi-core ✓"],
+                            ["Execution", "Eager", "Lazy + Optimized ✓"],
+                            ["RAM Usage", "High (5–10×)", "Low (2–3×) ✓"],
+                            ["Ecosystem", "Huge ML ✓", "Growing fast"],
+                        ],
+                    },
+                },
+                {
+                    "id": "b4", "label": "04. When to Pick", "engine": "checklist_rules", "duration": b4,
+                    "spoken_text": "Quick notebook EDA ke liye Pandas, aur heavy production ETL ke liye Polars pick karo! Follow karo.",
+                    "highlight_word": "heavy production",
+                    "visual_goal": "Pandas vs Polars picker checklist",
+                    "data": {
+                        "rules": [
+                            "Small files (< 500MB) → Pandas works great",
+                            "Large CSV/Parquet (1GB+) → Polars ✓",
+                            "Use scan_csv / scan_parquet for lazy mode",
+                            "Export back with .to_pandas() if needed",
+                        ]
+                    },
+                },
+            ],
+        }
+
+    # Scenario 0K: Data Analyst Funnel / Cohort Drop-off
+    if any(k in low for k in ["funnel", "drop-off", "dropoff", "checkout", "cohort", "retention", "data analyst"]):
+        return {
+            "title": "Checkout Funnel Analysis",
+            "subtitle": "Where Users Drop Off & Why",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Live Conversion Funnel", "engine": "funnel_chart", "duration": b1 + 2,
+                    "spoken_text": "Data Analyst sirf total revenue nahi dekhta — funnel bana ke dekhta hai ki users kis step pe bhaag rahe hain!",
+                    "highlight_word": "funnel",
+                    "visual_goal": "Animated E-commerce conversion funnel chart",
+                    "data": {
+                        "stages": [
+                            {"label": "Product Views", "val": "100K (100%)", "w": 98, "bg": "linear-gradient(145deg,#87C5FF,#4A94EE)", "fg": "#0B2542"},
+                            {"label": "Add to Cart", "val": "38K (38%)", "w": 80, "bg": "linear-gradient(145deg,#A494FF,#7662EC)", "fg": "#fff"},
+                            {"label": "Checkout Page", "val": "14K (14%)", "w": 62, "bg": "linear-gradient(145deg,#FF8E72,#E04836)", "fg": "#fff"},
+                            {"label": "Paid Orders", "val": "9.2K (9.2%) ✓", "w": 46, "bg": "linear-gradient(145deg,#5CE6BC,#24A982)", "fg": "#092B20"},
+                        ]
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. Drop-Off SQL Query", "engine": "code_sql", "duration": b2,
+                    "spoken_text": "COUNT DISTINCT user_id se har stage ka conversion rate aur sabse bada leak turant milta hai!",
+                    "highlight_word": "conversion rate",
+                    "visual_goal": "SQL funnel conversion query",
+                    "data": {
+                        "tag": "ANALYST SQL", "file": "funnel.sql",
+                        "lines": [
+                            "SELECT step,",
+                            "  COUNT(DISTINCT user_id) AS users,",
+                            "  ROUND(100.0 * COUNT(DISTINCT user_id)",
+                            "    / FIRST_VALUE(COUNT(DISTINCT user_id)) OVER(), 1) AS pct",
+                            "FROM events GROUP BY step;",
+                        ],
+                        "active_line": 2,
+                        "input_title": "BIGGEST LEAK",
+                        "input_rows": [["Cart → Checkout", "63% dropped ✕"]],
+                        "output_title": "ACTION ITEM",
+                        "output_rows": [["Fix hidden shipping", "fee surprise ✓"]],
+                    },
+                },
+                {
+                    "id": "b3", "label": "03. Impact Duel", "engine": "metric_duel", "duration": b3,
+                    "spoken_text": "Shipping fee surprise hatane se checkout completion direct improve hota hai — yahi asli data storytelling hai!",
+                    "highlight_word": "data storytelling",
+                    "visual_goal": "Before vs After checkout conversion",
+                    "data": {
+                        "tag": "BUSINESS IMPACT", "headline": "CONVERSION LIFT",
+                        "left_label": "Before Fix", "left_val": "9.2%", "left_sub": "hidden fee", "left_pct": 42,
+                        "right_label": "After Fix", "right_val": "12.8%", "right_sub": "transparent ✓", "right_pct": 78,
+                    },
+                },
+                {
+                    "id": "b4", "label": "04. Analyst Checklist", "engine": "checklist_rules", "duration": b4,
+                    "spoken_text": "Har metric ke saath root cause aur business action do! Follow karo Data Analyst tips ke liye.",
+                    "highlight_word": "business action",
+                    "visual_goal": "Analyst storytelling checklist",
+                    "data": {
+                        "rules": [
+                            "Track unique users per step (not hits)",
+                            "Highlight the single biggest drop-off",
+                            "Slice by device, city & payment mode",
+                            "End every chart with a clear action",
+                        ]
+                    },
+                },
+            ],
+        }
+
+    # Scenario 0L: Bank Real Scenario (UPI Fraud Detection & Ledger Reconciliation — Visual-First!)
+    if any(k in low for k in ["bank", "upi", "fraud", "ledger", "payment"]):
+        return {
+            "title": "Bank UPI Fraud & Recon",
+            "subtitle": "Geo-Fraud • Ledger Match • Idempotency",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Impossible Travel Fraud", "engine": "upi_geo_fraud_sim", "duration": b1 + 2,
+                    "spoken_text": "10 baje Mumbai mein coffee aur 10:02 pe Delhi se 45 hazaar send — risk score 94 hote hi UPI turant HOLD kar deta hai!",
+                    "highlight_word": "risk score 94",
+                    "visual_goal": "Animated Mumbai -> Delhi 920km impossible travel arc + risk gauge spiking to 94/100",
+                    "data": {},
+                },
+                {
+                    "id": "b2", "label": "02. Ledger Recon Match", "engine": "ledger_match_sim", "duration": b2 + 1,
+                    "spoken_text": "Shaam ko Bank CBS aur UPI switch har UTR match karte hain — ek bhi missing ya duplicate row mili to pipeline block!",
+                    "highlight_word": "missing ya duplicate",
+                    "visual_goal": "Side-by-side live UTR matcher catching MISSING and DUP rows",
+                    "data": {},
+                },
+                {
+                    "id": "b3", "label": "03. Idempotency Key Magic", "engine": "idempotency_sim", "duration": b3,
+                    "spoken_text": "Slow net pe do baar Pay dabane par bhi same idempotency key double debit rok deti hai — balance safe rehta hai!",
+                    "highlight_word": "idempotency key",
+                    "visual_goal": "Double-tap PAY 500 showing key TXN_99 blocking second debit",
+                    "data": {},
+                },
+                {
+                    "id": "b4", "label": "04. 3-Shield Bank Safety", "engine": "bank_safety_shield", "duration": max(5, b4 - 1),
+                    "spoken_text": "Fraud score, idempotency key aur T+0 recon gate — yahi teen shields banking safe banate hain! Follow karo.",
+                    "highlight_word": "teen shields",
+                    "visual_goal": "3-shield visual pipeline protecting every UPI settlement",
+                    "data": {},
+                },
+            ],
+        }
+
+    # Scenario 0M: AWS Serverless Data Lake (S3 + Glue + Athena)
+    if ("aws" in low or "athena" in low or "glue" in low) and "privatelink" not in low and "nat" not in low:
+        return {
+            "title": "AWS Serverless Data Lake",
+            "subtitle": "S3 + Glue Catalog + Athena SQL",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Serverless Stack", "engine": "vertical_stack", "duration": b1 + 1,
+                    "spoken_text": "Bina ek bhi server manage kiye AWS S3, Glue aur Athena se poora data lake minutes mein ban jata hai!",
+                    "highlight_word": "data lake",
+                    "visual_goal": "3-layer AWS serverless lake stack",
+                    "data": {
+                        "active_step": 1,
+                        "nodes": [
+                            {"brand": "python", "title": "Amazon S3", "desc": "Parquet Data Lake Storage", "badge": "RAW/GOLD"},
+                            {"brand": "spark", "title": "AWS Glue", "desc": "Crawler • Catalog • PySpark ETL", "badge": "CATALOG"},
+                            {"brand": "trino", "title": "Amazon Athena", "desc": "Serverless SQL (Pay/TB scanned)", "badge": "QUERY"},
+                        ],
+                        "packet": "orders/dt=2026-12/",
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. Scan Less = Pay Less", "engine": "sql_table_sim", "duration": b2,
+                    "spoken_text": "Athena per TB scan charge karta hai — Parquet plus date partition lagate hi bill 95 percent kam ho jata hai!",
+                    "highlight_word": "per TB scan",
+                    "visual_goal": "Athena partition pruning saving scan cost",
+                    "data": {"mode": "pruned", "tag": "ATHENA PARTITION", "size": "2 GB", "active_block": "Dec", "stat_left": "1 / 12 Block", "stat_right": "95% Saved ✓"},
+                },
+                {
+                    "id": "b3", "label": "03. Athena Partition SQL", "engine": "code_sql", "duration": b3,
+                    "spoken_text": "Sirf zaroori columns select karo aur WHERE dt lagao — SELECT star Athena mein mehenga padta hai!",
+                    "highlight_word": "SELECT star",
+                    "visual_goal": "Cost-efficient Athena SQL",
+                    "data": {
+                        "tag": "ATHENA SQL", "file": "athena_opt.sql",
+                        "lines": [
+                            "SELECT order_id, amount",
+                            "FROM lake.orders_parquet",
+                            "WHERE dt >= '2026-12-01';",
+                        ],
+                        "active_line": 2,
+                        "input_title": "AVOID",
+                        "input_rows": [["CSV + SELECT *", "100 GB scanned"]],
+                        "output_title": "BEST PRACTICE",
+                        "output_rows": [["Parquet + dt", "2 GB scanned ✓"]],
+                    },
+                },
+                {
+                    "id": "b4", "label": "04. Cost Checklist", "engine": "checklist_rules", "duration": b4,
+                    "spoken_text": "S3 mein Parquet rakho, Glue Catalog maintain karo aur partition pruning zaroor lagao! Follow karo.",
+                    "highlight_word": "Parquet",
+                    "visual_goal": "AWS lake best practices",
+                    "data": {
+                        "rules": [
+                            "Store Parquet/Iceberg (never raw CSV)",
+                            "Compact tiny files (128MB–512MB)",
+                            "Partition by date (dt=YYYY-MM-DD)",
+                            "Avoid SELECT * in Athena queries",
+                        ]
+                    },
+                },
+            ],
+        }
+
+    # Scenario 0N: Snowflake Virtual Warehouse Cost Optimization
+    if "snowflake" in low and any(k in low for k in ["warehouse", "auto-suspend", "auto suspend", "credit", "cost", "bill"]):
+        return {
+            "title": "Snowflake Credit Saver",
+            "subtitle": "Auto-Suspend & Right-Sizing",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Idle Credit Leak", "engine": "metric_duel", "duration": b1 + 1,
+                    "spoken_text": "Snowflake warehouse idle chalte hue bhi credits jalata rehta hai — auto-suspend 60 second zaroor lagao!",
+                    "highlight_word": "auto-suspend",
+                    "visual_goal": "Idle warehouse credit burn vs auto-suspend",
+                    "data": {
+                        "tag": "SNOWFLAKE FINOPS", "headline": "SAVE CREDITS 💰",
+                        "left_label": "Always On", "left_val": "24 hrs", "left_sub": "idle credit burn", "left_pct": 95,
+                        "right_label": "Auto-Suspend", "right_val": "60 sec", "right_sub": "stops billing ✓", "right_pct": 22,
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. Exact Warehouse SQL", "engine": "code_sql", "duration": b2,
+                    "spoken_text": "Warehouse ko AUTO_SUSPEND 60 aur AUTO_RESUME TRUE set karo, plus X-Small se start karo!",
+                    "highlight_word": "AUTO_SUSPEND 60",
+                    "visual_goal": "ALTER WAREHOUSE SQL command",
+                    "data": {
+                        "tag": "SNOWFLAKE SQL", "file": "finops.sql",
+                        "lines": [
+                            "ALTER WAREHOUSE bi_wh SET",
+                            "  WAREHOUSE_SIZE = 'XSMALL'",
+                            "  AUTO_SUSPEND = 60",
+                            "  AUTO_RESUME = TRUE;",
+                        ],
+                        "active_line": 2,
+                        "input_title": "DEFAULT TRAP",
+                        "input_rows": [["XL running idle", "16 credits/hr ✕"]],
+                        "output_title": "RIGHT-SIZED",
+                        "output_rows": [["XS + 60s stop", "1 credit/hr ✓"]],
+                    },
+                },
+                {
+                    "id": "b3", "label": "03. Micro-Partition Pruning", "engine": "sql_table_sim", "duration": b3,
+                    "spoken_text": "Query mein cluster key aur WHERE filter lagane se कम blocks scan hote hain aur credit aur bachte hain.",
+                    "highlight_word": "WHERE filter",
+                    "visual_goal": "Snowflake partition pruning",
+                    "data": {"mode": "pruned", "tag": "PRUNING", "size": "2 GB", "active_block": "Dec", "stat_left": "1 / 12 Block", "stat_right": "Fast ✓"},
+                },
+                {
+                    "id": "b4", "label": "04. FinOps Checklist", "engine": "checklist_rules", "duration": b4,
+                    "spoken_text": "Separate warehouses, resource monitors aur 60s auto-suspend lagao! Follow karo Snowflake tips ke liye.",
+                    "highlight_word": "resource monitors",
+                    "visual_goal": "Snowflake cost optimization rules",
+                    "data": {
+                        "rules": [
+                            "Set AUTO_SUSPEND = 60 & AUTO_RESUME = TRUE",
+                            "Start XSMALL, scale up only if queued",
+                            "Set Resource Monitor quota alerts",
+                            "Separate BI, ETL & Ad-hoc warehouses",
+                        ]
+                    },
+                },
+            ],
+        }
+
+    # Scenario 0O: Airflow XCom vs S3 Pass-Through & Dynamic Task Mapping
+    if "airflow" in low and any(k in low for k in ["xcom", "dynamic task", "expand", "pass-through", "memory"]):
+        return {
+            "title": "Airflow XCom Best Practices",
+            "subtitle": "Never Push DataFrames in XCom!",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. XCom Trap vs S3", "engine": "comparison_matrix", "duration": b1 + 1,
+                    "spoken_text": "Airflow XCom sirf chhote metadata ke liye hai — bada DataFrame bhejne se metadata DB crash ho jata hai!",
+                    "highlight_word": "metadata DB",
+                    "visual_goal": "XCom vs S3 pass-through comparison",
+                    "data": {
+                        "cols": ["Pattern", "Direct XCom", "S3 URI + XCom"],
+                        "rows": [
+                            ["Payload", "Full DataFrame ✕", "s3://path.parquet ✓"],
+                            ["Size", "KBs limit", "TB safe ✓"],
+                            ["DB Health", "Bloats / Crashes", "Clean & Fast ✓"],
+                        ],
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. Dynamic Task Mapping", "engine": "dag_graph", "duration": b2,
+                    "spoken_text": "Dynamic task mapping se ek hi template har file ke liye parallel tasks automatically spawn karta hai!",
+                    "highlight_word": "Dynamic task",
+                    "visual_goal": "Airflow parallel DAG execution",
+                    "data": {},
+                },
+                {
+                    "id": "b3", "label": "03. Right Python Code", "engine": "code_python", "duration": b3,
+                    "spoken_text": "Data S3 pe likho aur XCom se sirf file path pass karo — pipeline rock solid ban jayegi!",
+                    "highlight_word": "file path",
+                    "visual_goal": "Airflow TaskFlow returning S3 URI instead of DataFrame",
+                    "data": {
+                        "tag": "AIRFLOW TASKFLOW", "file": "etl_dag.py",
+                        "lines": [
+                            "@task",
+                            "def extract():",
+                            '    path = "s3://lake/raw/dt=today.parquet"',
+                            "    df.to_parquet(path)",
+                            "    return path  # tiny XCom! ✓",
+                        ],
+                        "active_line": 4,
+                        "input_title": "WRONG ✕",
+                        "input_rows": [["return df", "OOM + DB Crash"]],
+                        "output_title": "RIGHT ✓",
+                        "output_rows": [["return s3_path", "42 bytes XCom"]],
+                    },
+                },
+                {
+                    "id": "b4", "label": "04. Golden Rules", "engine": "checklist_rules", "duration": b4,
+                    "spoken_text": "XCom mein pointers rakho, S3 mein data, aur retries + SLAs hamesha set rakho! Follow karo.",
+                    "highlight_word": "pointers",
+                    "visual_goal": "Airflow production checklist",
+                    "data": {
+                        "rules": [
+                            "Pass S3/GCS URIs via XCom (not DataFrames)",
+                            "Use .expand() for dynamic parallel files",
+                            "Make every task idempotent for safe retries",
+                            "Avoid heavy DB queries at DAG parse time",
+                        ]
+                    },
+                },
+            ],
+        }
+
+    # Scenario 0P: Data Modeling — SCD Type 1 vs SCD Type 2
+    if any(k in low for k in ["scd", "slowly changing", "type 1", "type 2", "dimensional model"]):
+        return {
+            "title": "SCD Type 1 vs Type 2",
+            "subtitle": "Keep Full History in Your DWH",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. SCD Type 2 Table", "engine": "scd_type2", "duration": b1 + 2,
+                    "spoken_text": "Customer city Mumbai se Pune badli to Type 1 purana record overwrite karta hai — par Type 2 poori history save karta hai!",
+                    "highlight_word": "poori history",
+                    "visual_goal": "Live SCD Type 2 table with effective_from, effective_to, is_current",
+                    "data": {},
+                },
+                {
+                    "id": "b2", "label": "02. Type 1 vs Type 2", "engine": "comparison_matrix", "duration": b2,
+                    "spoken_text": "Typo fix karne ke liye Type 1 thik hai, par audit aur past revenue analysis ke liye Type 2 zaroori hai.",
+                    "highlight_word": "audit",
+                    "visual_goal": "SCD Type 1 vs Type 2 comparison",
+                    "data": {
+                        "cols": ["Feature", "SCD Type 1", "SCD Type 2"],
+                        "rows": [
+                            ["Action", "Overwrite row", "Close old + Insert ✓"],
+                            ["History", "Lost ✕", "Full audit trail ✓"],
+                            ["Storage", "Low ✓", "Grows over time"],
+                            ["Best For", "Typo fixes", "City / Plan changes ✓"],
+                        ],
+                    },
+                },
+                {
+                    "id": "b3", "label": "03. MERGE Logic SQL", "engine": "code_sql", "duration": b3,
+                    "spoken_text": "Purani row ka is_current FALSE aur end_date set karo, aur nayi row ko TRUE karke insert karo!",
+                    "highlight_word": "is_current FALSE",
+                    "visual_goal": "SCD Type 2 SQL update + insert pattern",
+                    "data": {
+                        "tag": "SCD TYPE 2 SQL", "file": "dim_customer.sql",
+                        "lines": [
+                            "UPDATE dim_customer",
+                            "SET end_date = CURRENT_DATE, is_current = FALSE",
+                            "WHERE cust_id = 101 AND is_current = TRUE;",
+                            "INSERT INTO dim_customer VALUES (101, 'Pune', TRUE);",
+                        ],
+                        "active_line": 1,
+                        "input_title": "OLD ROW",
+                        "input_rows": [["101", "Mumbai", "is_current=FALSE"]],
+                        "output_title": "NEW ROW",
+                        "output_rows": [["101", "Pune", "is_current=TRUE ✓"]],
+                    },
+                },
+                {
+                    "id": "b4", "label": "04. Modeling Rules", "engine": "checklist_rules", "duration": b4,
+                    "spoken_text": "Surrogate key lagao aur active rows ke liye is_current filter use karo! Follow karo data modeling reels ke liye.",
+                    "highlight_word": "Surrogate key",
+                    "visual_goal": "Dimensional modeling checklist",
+                    "data": {
+                        "rules": [
+                            "Always use a surrogate key in SCD2",
+                            "Track start_date, end_date & is_current",
+                            "Never overwrite auditable business fields",
+                            "Use Type 1 only for typo corrections",
+                        ]
+                    },
+                },
+            ],
+        }
+
+    # Scenario 0Q: Security — PII Data Masking & Row-Level Security
+    if any(k in low for k in ["pii", "masking", "row-level", "row level", "rbac", "gdpr", "encryption", "data security"]):
+        return {
+            "title": "PII Masking & RLS Security",
+            "subtitle": "Protect Customer Data by Role",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Role-Based View", "engine": "comparison_matrix", "duration": b1 + 2,
+                    "spoken_text": "Analyst ko email aur phone plain text mein kabhi mat dikhao — Dynamic Masking se role ke hisaab se data hide karo!",
+                    "highlight_word": "Dynamic Masking",
+                    "visual_goal": "Same table viewed by Admin vs Analyst with masked PII",
+                    "data": {
+                        "cols": ["Column", "Admin Role", "Analyst Role"],
+                        "rows": [
+                            ["email", "amit@bank.in", "a***@bank.in 🔒"],
+                            ["phone", "9820012345", "XXXXXX2345 🔒"],
+                            ["pan_no", "ABCDE1234F", "XXXXX1234F 🔒"],
+                            ["region", "ALL Regions", "West Only (RLS)"],
+                        ],
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. Masking Policy SQL", "engine": "code_sql", "duration": b2,
+                    "spoken_text": "Ek reusable masking policy bana ke column pe attach kar do — bina extra duplicate views banaye!",
+                    "highlight_word": "masking policy",
+                    "visual_goal": "Dynamic data masking SQL policy",
+                    "data": {
+                        "tag": "DATA SECURITY", "file": "mask_pii.sql",
+                        "lines": [
+                            "CREATE MASKING POLICY mask_email AS (val STRING) ->",
+                            "  CASE WHEN CURRENT_ROLE() = 'ADMIN' THEN val",
+                            "       ELSE '***@' || SPLIT_PART(val, '@', 2)",
+                            "  END;",
+                        ],
+                        "active_line": 2,
+                        "input_title": "ADMIN SEES",
+                        "input_rows": [["email", "amit@bank.in"]],
+                        "output_title": "ANALYST SEES",
+                        "output_rows": [["email", "***@bank.in 🔒"]],
+                    },
+                },
+                {
+                    "id": "b3", "label": "03. Network Boundary", "engine": "vpc_network", "duration": b3,
+                    "spoken_text": "Masking ke saath DB hamesha private subnet aur RBAC least-privilege pe rakho.",
+                    "highlight_word": "least-privilege",
+                    "visual_goal": "VPC security boundary",
+                    "data": {},
+                },
+                {
+                    "id": "b4", "label": "04. Security Checklist", "engine": "checklist_rules", "duration": b4,
+                    "spoken_text": "Zero raw PII in dev, dynamic masking in prod, aur audit logs on! Follow karo security architecture ke liye.",
+                    "highlight_word": "audit logs",
+                    "visual_goal": "Data warehouse security checklist",
+                    "data": {
+                        "rules": [
+                            "Classify PII columns (email, phone, PAN)",
+                            "Apply Dynamic Masking & Row-Level policies",
+                            "Enforce RBAC least-privilege access",
+                            "Enable immutable query & access audit logs",
+                        ]
+                    },
+                },
+            ],
+        }
+
+    # Scenario 0R: Networking — AWS PrivateLink vs NAT Gateway
+    if any(k in low for k in ["privatelink", "private link", "nat gateway", "egress"]):
+        return {
+            "title": "PrivateLink vs NAT Gateway",
+            "subtitle": "Cut Egress Cost & Stay Private",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Private Network Path", "engine": "vpc_network", "duration": b1 + 1,
+                    "spoken_text": "Private subnet se S3 ya Snowflake access karne ke liye NAT Gateway traffic public internet pe bhejta hai aur mehenga padta hai!",
+                    "highlight_word": "public internet",
+                    "visual_goal": "VPC private subnet routing diagram",
+                    "data": {},
+                },
+                {
+                    "id": "b2", "label": "02. Cost & Security Diff", "engine": "comparison_matrix", "duration": b2,
+                    "spoken_text": "AWS PrivateLink traffic ko backbone network ke andar private rakhta hai aur security plus cost dono bachata hai!",
+                    "highlight_word": "backbone network",
+                    "visual_goal": "PrivateLink vs NAT Gateway comparison",
+                    "data": {
+                        "cols": ["Factor", "NAT Gateway", "PrivateLink"],
+                        "rows": [
+                            ["Traffic Path", "Public Internet", "AWS Backbone ✓"],
+                            ["Data Exposure", "Higher risk", "Private IP only ✓"],
+                            ["Large Egress", "Very costly ✕", "Much lower ✓"],
+                            ["Best For", "General web out", "S3/Snowflake/APIs ✓"],
+                        ],
+                    },
+                },
+                {
+                    "id": "b3", "label": "03. Routing Decision", "engine": "flowchart", "duration": b3,
+                    "spoken_text": "Internal cloud services ke liye PrivateLink endpoint lagao, sirf external web APIs ke liye NAT rakho.",
+                    "highlight_word": "PrivateLink endpoint",
+                    "visual_goal": "Network routing decision flowchart",
+                    "data": {
+                        "start": "Private Subnet Traffic",
+                        "condition": "Target = S3 / Snowflake / SaaS?",
+                        "yes": "Route via PrivateLink ✓",
+                        "no": "Route via NAT Gateway",
+                    },
+                },
+                {
+                    "id": "b4", "label": "04. Cloud Network Rules", "engine": "checklist_rules", "duration": b4,
+                    "spoken_text": "S3 Gateway Endpoint to free hai — sabse pehle wahi enable karo! Follow karo cloud networking reels ke liye.",
+                    "highlight_word": "free hai",
+                    "visual_goal": "Cloud networking checklist",
+                    "data": {
+                        "rules": [
+                            "Enable S3 / DynamoDB Gateway Endpoint (FREE!)",
+                            "Use PrivateLink for Snowflake & SaaS",
+                            "Reserve NAT only for external internet",
+                            "Monitor egress GB bills every month",
                         ]
                     },
                 },
