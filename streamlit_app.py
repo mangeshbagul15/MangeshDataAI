@@ -735,37 +735,52 @@ with col_right:
                 if shutil.which("ffmpeg") is None:
                     st.error("FFmpeg not found on this server. Streamlit Cloud is installing `packages.txt` — please reboot the app from Manage app → Reboot app.")
                 else:
-                    with st.spinner(f"Rendering {EXPORT_RESOLUTIONS[res_key]['label']} MP4 @ {fps} FPS..."):
-                        try:
-                            from backend.config import OUTPUTS_DIR
-                            from backend.renderer import render_project_mp4
+                    import time as _rt
+                    mon_status = st.status("🎬 Starting Render Monitor...", expanded=True)
+                    mon_bar = mon_status.progress(0.03, text="Preparing project & directories...")
+                    mon_meta = mon_status.empty()
+                    _start_ts = _rt.time()
 
-                            pdir = PROJECTS_DIR / proj["id"]
-                            pdir.mkdir(parents=True, exist_ok=True)
-                            audio_mp3 = pdir / "audio.mp3"
-                            sig_file = pdir / "audio_sig.txt"
-                            cur_sig = f"{voice}|{speed}|{proj.get('full_script', '').strip()}"
-                            stale_audio = (not sig_file.exists()) or (sig_file.read_text(encoding="utf-8", errors="ignore") != cur_sig)
-                            if (not audio_mp3.exists() or stale_audio) and proj.get("full_script"):
-                                tts_res = generate_tts(proj["full_script"], audio_mp3, voice=voice, speed=speed)
-                                proj["words"] = tts_res["words"]
-                                proj["target_duration"] = tts_res["duration"]
-                                align_beats_to_words(proj)
-                                sig_file.write_text(cur_sig, encoding="utf-8")
-                            save_json(pdir / "project.json", proj)
+                    def _on_progress(pct: float, msg: str) -> None:
+                        mon_bar.progress(min(1.0, max(0.0, pct)), text=msg)
+                        mon_meta.caption(f"⏱ Total Elapsed: `{int(_rt.time() - _start_ts)}s` • Res: `{res_key.upper()}` @ `{fps} FPS` • Bed: `{proj.get('bg_music', 'tech_lofi_bed.mp3')}`")
 
-                            mp4 = render_project_mp4(proj, fps=fps, resolution=res_key)
-                            st.session_state["last_export"] = {
-                                "mp4": str(mp4),
-                                "cover": str(OUTPUTS_DIR / f"{proj['id']}_cover.png"),
-                                "srt": str(OUTPUTS_DIR / f"{proj['id']}.srt"),
-                                "meta": str(OUTPUTS_DIR / f"{proj['id']}_meta.json"),
-                                "res": res_key.upper(),
-                            }
-                            st.session_state["stage_view_mode"] = "🎬 Rendered MP4"
-                            st.success(f"✓ Ready: {mp4.name}")
-                        except Exception as e:
-                            st.error(f"Render error: {e}")
+                    try:
+                        from backend.config import OUTPUTS_DIR
+                        from backend.renderer import render_project_mp4
+
+                        pdir = PROJECTS_DIR / proj["id"]
+                        pdir.mkdir(parents=True, exist_ok=True)
+                        audio_mp3 = pdir / "audio.mp3"
+                        sig_file = pdir / "audio_sig.txt"
+                        cur_sig = f"{voice}|{speed}|{proj.get('full_script', '').strip()}"
+                        stale_audio = (not sig_file.exists()) or (sig_file.read_text(encoding="utf-8", errors="ignore") != cur_sig)
+                        if (not audio_mp3.exists() or stale_audio) and proj.get("full_script"):
+                            _on_progress(0.08, f"🔊 Generating Edge-TTS Voiceover ({voice})...")
+                            tts_res = generate_tts(proj["full_script"], audio_mp3, voice=voice, speed=speed)
+                            proj["words"] = tts_res["words"]
+                            proj["target_duration"] = tts_res["duration"]
+                            _on_progress(0.18, "🎯 Aligning beats & karaoke to WordBoundary timestamps...")
+                            align_beats_to_words(proj)
+                            sig_file.write_text(cur_sig, encoding="utf-8")
+                        else:
+                            _on_progress(0.18, "✓ Reusing cached voiceover & timings...")
+                        save_json(pdir / "project.json", proj)
+
+                        mp4 = render_project_mp4(proj, fps=fps, resolution=res_key, progress_cb=_on_progress)
+                        st.session_state["last_export"] = {
+                            "mp4": str(mp4),
+                            "cover": str(OUTPUTS_DIR / f"{proj['id']}_cover.png"),
+                            "srt": str(OUTPUTS_DIR / f"{proj['id']}.srt"),
+                            "meta": str(OUTPUTS_DIR / f"{proj['id']}_meta.json"),
+                            "res": res_key.upper(),
+                        }
+                        st.session_state["stage_view_mode"] = "🎬 Rendered MP4"
+                        mon_status.update(label=f"✅ Ready: {mp4.name} ({int(_rt.time() - _start_ts)}s)", state="complete", expanded=False)
+                        st.success(f"✓ Ready: {mp4.name}")
+                    except Exception as e:
+                        mon_status.update(label=f"✕ Render failed: {e}", state="error", expanded=True)
+                        st.error(f"Render error: {e}")
 
             if "last_export" in st.session_state:
                 exp = st.session_state["last_export"]

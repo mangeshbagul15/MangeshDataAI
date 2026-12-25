@@ -103,7 +103,21 @@ def _launch_chromium(p):
         raise
 
 
-def render_project_mp4(project: dict[str, Any], fps: int = 15, resolution: str = DEFAULT_RESOLUTION) -> Path:
+def render_project_mp4(
+    project: dict[str, Any],
+    fps: int = 15,
+    resolution: str = DEFAULT_RESOLUTION,
+    progress_cb: Any = None,
+) -> Path:
+    import time as _t
+    _render_t0 = _t.time()
+
+    def _emit(pct: float, msg: str) -> None:
+        if callable(progress_cb):
+            try:
+                progress_cb(max(0.0, min(1.0, float(pct))), msg)
+            except Exception:
+                pass
     res_key = resolution.lower() if resolution and resolution.lower() in EXPORT_RESOLUTIONS else DEFAULT_RESOLUTION
     res_cfg = EXPORT_RESOLUTIONS[res_key]
     out_w, out_h = int(res_cfg["width"]), int(res_cfg["height"])
@@ -159,17 +173,28 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15, resolution: str =
         page.set_content(injected, wait_until="load")
         page.wait_for_timeout(200)
 
+        _emit(0.22, f"🎬 Launching browser renderer ({total_frames} frames @ {fps} FPS)...")
         for i in range(total_frames):
             t = i / fps
             page.evaluate(f"window.seekToFrame({t:.4f})")
             page.screenshot(path=str(frames_dir / f"frame_{i:05d}.png"))
+            if i == 0 or (i + 1) % 5 == 0 or (i + 1) == total_frames:
+                done_n = i + 1
+                elapsed = _t.time() - _render_t0
+                rate = done_n / max(elapsed, 0.1)
+                eta = max(0, int((total_frames - done_n) / max(rate, 0.05)))
+                pct = 0.22 + (done_n / max(total_frames, 1)) * 0.66
+                _emit(pct, f"🎬 Frame {done_n}/{total_frames} ({int(done_n*100/max(total_frames,1))}%) • Elapsed {int(elapsed)}s • ETA ~{eta}s")
 
         # Export high-contrast Cover / Thumbnail frame (IG Reels / YT Shorts)
+        _emit(0.89, "🖼 Capturing high-contrast cover thumbnail...")
         cover_t = min(max(0.8, duration * 0.08), max(0.2, duration - 0.1))
         page.evaluate(f"window.seekToFrame({cover_t:.4f})")
         page.screenshot(path=str(cover_png))
 
         browser.close()
+
+    _emit(0.92, f"🎵 Mixing VO + {bg_music_path.name} + 8 semantic SFX via FFmpeg...")
 
     frame_pattern = str(frames_dir / "frame_%05d.png")
     cmd = ["ffmpeg", "-y", "-framerate", str(fps), "-i", frame_pattern]
@@ -257,6 +282,8 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15, resolution: str =
     subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     _export_srt(project, out_srt)
     _export_social_meta(project, out_meta)
+    total_s = int(_t.time() - _render_t0)
+    _emit(1.0, f"✅ Done! Exported {out_mp4.name} in {total_s}s")
     return out_mp4
 
 
