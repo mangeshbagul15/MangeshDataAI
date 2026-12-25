@@ -199,8 +199,10 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15, resolution: str =
     return out_mp4
 
 
-def capture_public_portal(url: str, out_name: str | None = None) -> dict[str, Any]:
-    """Capture a crisp 2x screenshot of a public official URL (no login/CAPTCHA bypass)."""
+def capture_public_portal(url: str, out_name: str | None = None, full_page: bool = True) -> dict[str, Any]:
+    """Capture a crisp 2x screenshot of a public official URL (no login/CAPTCHA bypass).
+    When full_page=True, captures a tall page screenshot for smooth animated walkthrough scrolling.
+    """
     safe_name = out_name or f"portal_{abs(hash(url)) % 100000}.png"
     if not safe_name.endswith(".png"):
         safe_name += ".png"
@@ -210,10 +212,10 @@ def capture_public_portal(url: str, out_name: str | None = None) -> dict[str, An
         browser = _launch_chromium(p)
         page = browser.new_page(viewport={"width": 430, "height": 760}, device_scale_factor=2)
         page.goto(url, wait_until="networkidle", timeout=30000)
-        page.wait_for_timeout(2000)
+        page.wait_for_timeout(1800)
         final_url = page.url
         title = page.title()
-        page.screenshot(path=str(out_path))
+        page.screenshot(path=str(out_path), full_page=full_page)
         browser.close()
 
     return {

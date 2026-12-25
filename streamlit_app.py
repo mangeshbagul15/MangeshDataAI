@@ -531,6 +531,50 @@ with col_left:
                 st.session_state["force_replan"] = True
                 st.rerun()
 
+        with st.expander("🌐 Animated Portal Walkthrough", expanded=False):
+            pw_url = st.text_input("Public URL", value="https://gemini.google/about/", key="pw_url")
+            pw_callout = st.text_input("Highlight Callout", value="↑ Yahan click karo!", key="pw_callout")
+            pw_upload = st.file_uploader("Or upload screenshot", type=["png", "jpg", "jpeg"], label_visibility="collapsed")
+            if st.button("✨ Add Walkthrough Beat", use_container_width=True, key="pw_add"):
+                from backend.config import CAPTURES_DIR
+                img_file = None
+                img_label = pw_url.replace("https://", "").replace("http://", "")[:34]
+                if pw_upload is not None:
+                    CAPTURES_DIR.mkdir(parents=True, exist_ok=True)
+                    dest = CAPTURES_DIR / pw_upload.name
+                    dest.write_bytes(pw_upload.read())
+                    img_file = dest.name
+                elif pw_url.startswith("http"):
+                    try:
+                        with st.spinner("Capturing full-page screenshot..."):
+                            from backend.renderer import capture_public_portal
+                            cap = capture_public_portal(pw_url, full_page=True)
+                            img_file = cap["file"]
+                            img_label = cap.get("final_url", pw_url).replace("https://", "")[:34]
+                    except Exception as e:
+                        st.error(f"Capture error: {e}")
+                if img_file and "project" in st.session_state:
+                    b64 = base64.b64encode((CAPTURES_DIR / img_file).read_bytes()).decode("ascii")
+                    ext = "jpeg" if img_file.lower().endswith(("jpg", "jpeg")) else "png"
+                    proj_ref = st.session_state["project"]
+                    if proj_ref.get("beats"):
+                        idx = min(1, len(proj_ref["beats"]) - 1)
+                        proj_ref["beats"][idx]["engine"] = "portal_walkthrough"
+                        proj_ref["beats"][idx]["label"] = "02. Live Portal Walkthrough"
+                        proj_ref["beats"][idx]["data"] = {
+                            "url_label": img_label,
+                            "image_file": img_file,
+                            "image_data_url": f"data:image/{ext};base64,{b64}",
+                            "scroll_pan": True,
+                            "zoom": True,
+                            "steps": [
+                                {"x": 18, "y": 24, "w": 64, "h": 11, "callout": "1. Official portal kholo!", "scroll": 0},
+                                {"x": 20, "y": 54, "w": 60, "h": 12, "callout": pw_callout, "scroll": 26},
+                            ],
+                        }
+                        st.success("✓ Walkthrough beat added!")
+                        st.rerun()
+
 # RIGHT COLUMN: Inspector & Voice / AI Director Chat Tabs (Option B)
 with col_right:
     with st.container(border=True):

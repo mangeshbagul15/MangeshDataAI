@@ -341,29 +341,75 @@
       </div>`;
   }
 
-  /* ---- ENGINE: PORTAL WALKTHROUGH (100% ORIGINAL REAL SITE SCREENSHOT) ---- */
-  function renderPortalWalkthrough(data) {
+  /* ---- ENGINE: ANIMATED PORTAL WALKTHROUGH (SMOOTH SCROLL + ZOOM + GLOW RING + GLIDING CURSOR) ---- */
+  function renderPortalWalkthrough(data, p = 0.5) {
     const imgSrc = data.image_data_url || (data.image_file ? `/assets/captures/${data.image_file}` : "");
-    const urlLabel = data.url_label || "official site";
-    const rx = data.ring_x ?? 29.5;
-    const ry = data.ring_y ?? 80.5;
-    const rw = data.ring_w ?? 41.5;
-    const rh = data.ring_h ?? 8.6;
-    const callout = data.callout || "↑ Yahan click karo!";
+    const urlLabel = data.url_label || "official.site/docs";
+
+    // Optional multi-step walkthrough sequence
+    const steps = Array.isArray(data.steps) && data.steps.length ? data.steps : [
+      {
+        x: data.ring_x ?? 22,
+        y: data.ring_y ?? 58,
+        w: data.ring_w ?? 56,
+        h: data.ring_h ?? 11,
+        callout: data.callout || "↑ Yahan click karo!",
+        scroll: data.scroll_pct ?? 28,
+      },
+    ];
+    const sIdx = Math.min(steps.length - 1, Math.floor(p * steps.length * 0.999));
+    const localP = Math.max(0, Math.min(1, (p * steps.length) - sIdx));
+    const st = steps[sIdx];
+
+    const rx = st.x ?? 22;
+    const ry = st.y ?? 58;
+    const rw = st.w ?? 56;
+    const rh = st.h ?? 11;
+    const callout = st.callout || "↑ Yahan click karo!";
+
+    // Smooth scroll + gentle Ken Burns zoom toward active target
+    const scrollMax = Number(data.scroll_pan === false ? 0 : (st.scroll ?? 24));
+    const easeScroll = easeOutCubic(Math.min(1, localP / 0.65));
+    const scrollY = (scrollMax * easeScroll).toFixed(2);
+    const zoomPhase = easeOutCubic(Math.max(0, (localP - 0.18) / 0.55));
+    const zoomScale = (1 + (data.zoom !== false ? 0.14 : 0) * zoomPhase).toFixed(3);
+
+    // Gliding cursor easing from bottom-right to target ring + tap bounce
+    const moveT = easeOutCubic(Math.min(1, localP / 0.55));
+    const startX = 82, startY = 88;
+    const targetX = rx + rw * 0.62;
+    const targetY = ry + rh * 0.45;
+    const curX = (startX + (targetX - startX) * moveT).toFixed(2);
+    const curY = (startY + (targetY - startY) * moveT).toFixed(2);
+    const tapBounce = localP > 0.55 ? (1 - Math.abs(Math.sin((localP - 0.55) * 14)) * 0.18).toFixed(3) : "1.000";
+
+    // Pulsing glow ring
+    const ringOp = easeOutCubic(Math.min(1, (localP - 0.25) / 0.25)).toFixed(3);
+    const ringPulse = (1 + Math.sin(localP * Math.PI * 6) * 0.045).toFixed(3);
+
     return `
-      <div style="width:940px;border-radius:44px;background:#1C1A26;padding:18px;box-shadow:0 34px 70px rgba(10,6,30,0.55),inset 3px 4px 10px rgba(255,255,255,0.22);">
-        <div style="background:#F4F1F8;border-radius:28px 28px 14px 14px;padding:16px 24px;display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-          <span style="width:18px;height:18px;border-radius:50%;background:#FF6E59;display:inline-block;"></span>
-          <span style="width:18px;height:18px;border-radius:50%;background:#FFD257;display:inline-block;"></span>
-          <span style="width:18px;height:18px;border-radius:50%;background:#48D9A5;display:inline-block;"></span>
-          <div style="margin-left:10px;flex:1;background:#fff;border-radius:14px;padding:9px 20px;color:#2B2640;font-size:24px;font-weight:700;">🔒 ${esc(urlLabel)}</div>
+      <div style="width:940px;border-radius:44px;background:linear-gradient(155deg,#272336,#171522);padding:18px;box-shadow:0 36px 76px rgba(6,4,22,0.62),inset 3px 4px 10px rgba(255,255,255,0.2);">
+        <div style="background:#F4F1F8;border-radius:28px 28px 14px 14px;padding:15px 22px;display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+          <span style="width:17px;height:17px;border-radius:50%;background:#FF6E59;display:inline-block;"></span>
+          <span style="width:17px;height:17px;border-radius:50%;background:#FFD257;display:inline-block;"></span>
+          <span style="width:17px;height:17px;border-radius:50%;background:#48D9A5;display:inline-block;"></span>
+          <div style="margin-left:8px;flex:1;background:#fff;border-radius:14px;padding:8px 18px;color:#2B2640;font-size:23px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🔒 ${esc(urlLabel)}</div>
+          <div style="background:#1F1B2E;color:#5CE6BC;font-size:18px;font-weight:900;padding:8px 14px;border-radius:999px;white-space:nowrap;">● WALK ${sIdx + 1}/${steps.length}</div>
         </div>
-        <div style="position:relative;width:100%;height:1060px;border-radius:18px 18px 30px 30px;overflow:hidden;background:#0F0D18;">
-          ${imgSrc ? `<img src="${imgSrc}" style="width:104%;height:100%;object-fit:cover;object-position:left top;display:block;" />` : `<div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:32px;color:#AAA4BD;">Upload real portal screenshot in Studio</div>`}
-          ${data.show_guide !== false && imgSrc ? `
-            <div style="position:absolute;left:${rx}%;top:${ry}%;width:${rw}%;height:${rh}%;border-radius:999px;border:8px solid #FFD84D;box-shadow:0 0 34px rgba(255,216,77,0.9);"></div>
-            <div style="position:absolute;left:${rx + rw - 8}%;top:${ry + 3}%;font-size:66px;filter:drop-shadow(0 10px 14px rgba(0,0,0,0.6));">👆</div>
-            <div style="position:absolute;left:${rx + rw / 2}%;top:${Math.min(91, ry + rh + 2)}%;transform:translateX(-50%);background:#FFD84D;color:#231D08;font-size:28px;font-weight:900;padding:12px 26px;border-radius:20px;white-space:nowrap;box-shadow:0 14px 28px rgba(0,0,0,0.4);">${esc(callout)}</div>
+        <div style="position:relative;width:100%;height:1050px;border-radius:18px 18px 30px 30px;overflow:hidden;background:#0F0D18;">
+          ${imgSrc
+            ? `<div style="width:100%;height:100%;transform-origin:${targetX.toFixed(1)}% ${targetY.toFixed(1)}%;transform:scale(${zoomScale});">
+                 <img src="${imgSrc}" style="width:100%;min-height:140%;object-fit:cover;object-position:left top;display:block;transform:translateY(-${scrollY}%);" />
+               </div>`
+            : `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:50px;text-align:center;">
+                 <div style="font-size:90px;">🌐</div>
+                 <div style="font-size:36px;font-weight:900;color:#fff;">Animated Portal Walkthrough</div>
+                 <div style="font-size:26px;color:#AAA4BD;max-width:650px;">Capture any public official URL or upload a screenshot in the left Asset panel to animate smooth scroll + zoom + Clay highlight ring!</div>
+               </div>`}
+          ${data.show_guide !== false ? `
+            <div style="position:absolute;left:${rx}%;top:${ry}%;width:${rw}%;height:${rh}%;border-radius:999px;border:8px solid #FFD84D;box-shadow:0 0 38px rgba(255,216,77,0.95),inset 0 0 18px rgba(255,216,77,0.35);opacity:${ringOp};transform:scale(${ringPulse});pointer-events:none;"></div>
+            <div style="position:absolute;left:${curX}%;top:${curY}%;font-size:70px;filter:drop-shadow(0 12px 18px rgba(0,0,0,0.65));transform:scale(${tapBounce});pointer-events:none;">👆</div>
+            <div style="position:absolute;left:${Math.max(18, Math.min(82, rx + rw / 2))}%;top:${Math.min(90, ry + rh + 2.5)}%;transform:translateX(-50%) scale(${ringPulse});background:linear-gradient(145deg,#FFE472,#F5B824);color:#231D08;font-size:27px;font-weight:900;padding:12px 26px;border-radius:20px;white-space:nowrap;opacity:${ringOp};box-shadow:0 16px 32px rgba(0,0,0,0.48);">${esc(callout)}</div>
           ` : ""}
         </div>
       </div>`;
