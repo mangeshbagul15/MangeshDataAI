@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -65,6 +66,10 @@ class CaptureRequest(BaseModel):
     url: str
 
 
+class SaveProjectRequest(BaseModel):
+    project: dict[str, Any]
+
+
 @app.get("/", response_class=HTMLResponse)
 def serve_ui():
     index = UI_DIR / "index.html"
@@ -111,7 +116,7 @@ def get_meta():
 def get_assets():
     logos = load_json(LOGOS_DIR / "catalog.json", {})
     clay = load_json(CLAY_DIR / "catalog.json", {})
-    captures = [p.name for p in CAPTURES_DIR.iterdir() if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")]
+    captures = [p.name for p in CAPTURES_DIR.iterdir() if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".mp4", ".webm")]
     return {"logos": logos, "clay": clay, "captures": sorted(captures)}
 
 
@@ -188,7 +193,38 @@ async def api_upload_capture(file: UploadFile = File(...)):
     dest = CAPTURES_DIR / safe_name
     with dest.open("wb") as f:
         shutil.copyfileobj(file.file, f)
-    return {"file": safe_name, "url": f"/assets/captures/{safe_name}"}
+
+    preview_file = safe_name
+    if dest.suffix.lower() in (".mp4", ".webm"):
+        frame_name = dest.stem + "_frame.png"
+        frame_dest = CAPTURES_DIR / frame_name
+        try:
+            subprocess.run(
+                ["ffmpeg", "-y", "-i", str(dest), "-frames:v", "1", str(frame_dest)],
+                check=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+            )
+            preview_file = frame_name
+        except Exception:
+            pass
+
+    return {"file": preview_file, "raw_file": safe_name, "url": f"/assets/captures/{preview_file}"}
+
+
+@app.post("/api/save-project")
+def api_save_project(req: SaveProjectRequest):
+    project = req.project
+    pid = project.get("id")
+    if not pid:
+        raise HTTPException(status_code=400, detail="Missing project.id")
+    # Refresh combined script from beats
+    if project.get("beats"):
+        project["full_script"] = " ".join(b.get("spoken_text", "") for b in project["beats"]).strip()
+    proj_dir = PROJECTS_DIR / pid
+    proj_dir.mkdir(parents=True, exist_ok=True)
+    save_json(proj_dir / "project.json", project)
+    return {"saved": True, "project": project}
 
 
 @app.post("/api/render")

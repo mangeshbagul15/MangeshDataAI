@@ -99,8 +99,8 @@
             <button onclick="capturePortal()" class="tap btn-sky px-2.5 py-1.5 rounded-xl text-[11px] font-bold">Capture</button>
           </div>
           <label class="tap d-inset w-full py-2 px-3 text-[11px] font-bold text-center text-[#CFC9E2] block">
-            📤 Upload Screenshot (.png/.jpg)
-            <input type="file" accept="image/*" class="hidden" onchange="uploadCapture(this.files[0])" />
+            📤 Upload Screenshot / Clip (.png/.mp4)
+            <input type="file" accept="image/*,video/mp4,video/webm" class="hidden" onchange="uploadCapture(this.files[0])" />
           </label>
           <div id="captureList" class="flex flex-wrap gap-1.5 text-[10px] text-[#9E98B3]"></div>
         </div>
@@ -224,6 +224,22 @@
       <div id="timelineBeats" class="grid grid-cols-2 md:grid-cols-4 gap-2.5 min-w-[560px]">
         <div class="d-inset p-3 text-xs text-[#9E98B3]">Click <b>Generate Plan</b> to build progressive beats...</div>
       </div>
+
+      <!-- Inline Live Beat Editor -->
+      <div id="beatEditor" class="hidden d-inset p-3.5 space-y-2.5 border border-white/10">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-[#FFD84D]" id="editBeatTitle">Edit Beat</span>
+          <button onclick="saveBeatEdits()" class="tap btn-mint px-3 py-1 rounded-xl text-[11px] font-extrabold">💾 Save & Preview Beat</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <input id="editLabel" type="text" placeholder="Beat label"
+                 class="bg-[#2B2738] text-xs font-bold text-white rounded-xl px-3 py-2 focus:outline-none" />
+          <input id="editSpoken" type="text" placeholder="Spoken narration / Karaoke text"
+                 class="md:col-span-2 bg-[#2B2738] text-xs text-white rounded-xl px-3 py-2 focus:outline-none" />
+        </div>
+        <textarea id="editDataJson" rows="3" placeholder="Beat visual data JSON"
+                  class="w-full bg-[#171422] font-mono text-[11px] text-[#8CF5D3] rounded-xl p-2.5 focus:outline-none resize-y"></textarea>
+      </div>
     </section>
 
   </div>
@@ -237,6 +253,7 @@
     let isPlaying = false;
     let playTimer = null;
     let currentTime = 0;
+    let selectedBeatIdx = 0;
 
     function setStatus(txt, color = "#CFC9E2") {
       const el = document.getElementById("statusBadge");
@@ -438,7 +455,38 @@
 
     function jumpToBeat(idx) {
       if (!currentProject) return;
-      scrub(currentProject.beats[idx].start + 0.05);
+      selectedBeatIdx = idx;
+      const b = currentProject.beats[idx];
+      document.getElementById("beatEditor").classList.remove("hidden");
+      document.getElementById("editBeatTitle").textContent = `Edit Beat ${idx + 1} (${b.engine})`;
+      document.getElementById("editLabel").value = b.label || "";
+      document.getElementById("editSpoken").value = b.spoken_text || "";
+      document.getElementById("editDataJson").value = JSON.stringify(b.data || {}, null, 2);
+      scrub(b.start + 0.05);
+    }
+
+    async function saveBeatEdits() {
+      if (!currentProject) return;
+      const b = currentProject.beats[selectedBeatIdx];
+      if (!b) return;
+      b.label = document.getElementById("editLabel").value.trim() || b.label;
+      b.spoken_text = document.getElementById("editSpoken").value.trim() || b.spoken_text;
+      try {
+        b.data = JSON.parse(document.getElementById("editDataJson").value || "{}");
+      } catch (e) {
+        setStatus("Invalid JSON in beat editor", "#FF6B52");
+        return;
+      }
+      currentProject.full_script = currentProject.beats.map(x => x.spoken_text).join(" ");
+      await fetch("/api/save-project", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ project: currentProject }),
+      });
+      renderTimeline();
+      await pushProjectToStage();
+      scrub(b.start + 0.05);
+      setStatus(`Saved Beat ${selectedBeatIdx + 1} ✓`, "#56E0B5");
     }
 
     function scrub(t) {
