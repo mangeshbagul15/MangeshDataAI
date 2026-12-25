@@ -56,7 +56,7 @@ st.markdown(
       section[data-testid="stSidebar"] { display: none; }
       [data-testid="collapsedControl"] { display: none; }
       .block-container {
-        padding: 1.0rem 1.4rem 2.2rem 1.4rem !important;
+        padding: 2.4rem 1.4rem 2.4rem 1.4rem !important;
         max-width: 1460px !important;
       }
 
@@ -181,31 +181,59 @@ st.markdown(
         letter-spacing: 0.04em;
       }
 
-      /* Inputs & Inset Clay Controls */
-      textarea, input[type="text"], div[data-baseweb="select"] > div {
+      /* Inputs & Inset Clay Controls (Seamless Dark Dropdowns + Scrollbars) */
+      textarea, input[type="text"] {
         background: #1B1824 !important;
         border-radius: 14px !important;
-        border: 1px solid rgba(255,255,255,0.08) !important;
+        border: 1px solid rgba(255,255,255,0.09) !important;
         box-shadow: inset 4px 4px 9px rgba(0,0,0,0.48), inset -2px -2px 5px rgba(70,64,92,0.12) !important;
         color: #F4F1FC !important;
       }
+      div[data-baseweb="select"] {
+        background: #1B1824 !important;
+        border-radius: 14px !important;
+        border: 1px solid rgba(255,255,255,0.09) !important;
+        box-shadow: inset 4px 4px 9px rgba(0,0,0,0.48), inset -2px -2px 5px rgba(70,64,92,0.12) !important;
+      }
+      div[data-baseweb="select"] > div {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        color: #F4F1FC !important;
+      }
+      div[data-baseweb="select"] svg {
+        fill: #B8ACFF !important;
+        color: #B8ACFF !important;
+      }
+      div[data-baseweb="input"] {
+        background: #1B1824 !important;
+        border-radius: 14px !important;
+        border: none !important;
+      }
+      /* Custom sleek scrollbars across studio */
+      ::-webkit-scrollbar { width: 8px; height: 8px; }
+      ::-webkit-scrollbar-track { background: #191622; border-radius: 999px; }
+      ::-webkit-scrollbar-thumb { background: #4B4366; border-radius: 999px; }
+      ::-webkit-scrollbar-thumb:hover { background: #7662EC; }
       .stTextArea label, .stTextInput label, .stSelectbox label, .stRadio label, .stSlider label {
         color: #B6B0C9 !important;
         font-size: 0.74rem !important;
         font-weight: 700 !important;
       }
 
-      /* Clay Buttons */
-      .stButton > button {
+      /* Clay Buttons (Regular + Download Buttons) */
+      .stButton > button,
+      [data-testid="stDownloadButton"] > button {
         border-radius: 15px !important;
         font-weight: 800 !important;
-        border: 1px solid rgba(255,255,255,0.09) !important;
+        border: 1px solid rgba(255,255,255,0.1) !important;
         background: #231F2E !important;
         color: #EAE6F7 !important;
         box-shadow: 5px 6px 14px rgba(0,0,0,0.34), inset 1px 1px 2px rgba(255,255,255,0.07) !important;
         transition: transform 0.12s ease !important;
       }
-      .stButton > button:hover {
+      .stButton > button:hover,
+      [data-testid="stDownloadButton"] > button:hover {
         transform: translateY(-1px) !important;
         border-color: rgba(164,148,255,0.5) !important;
         color: #FFFFFF !important;
@@ -251,13 +279,15 @@ st.markdown(
         font-size: 0.74rem;
       }
 
-      /* Multi-track beat timeline */
+      /* Multi-track beat timeline with horizontal scroll */
       .timeline-wrap {
         display: flex;
-        gap: 8px;
+        gap: 10px;
         width: 100%;
         margin: 6px 0 12px 0;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 8px;
       }
       .tl-chip {
         border-radius: 14px;
@@ -318,7 +348,7 @@ def build_asset_grid_html(logos: dict[str, dict[str, str]], query: str) -> str:
         (k, v)
         for k, v in logos.items()
         if not q or q in k.lower() or q in v.get("label", "").lower()
-    ][:12]
+    ][:48]
     tiles = []
     for k, v in items:
         svg_bytes = v["svg"].encode("utf-8")
@@ -336,8 +366,12 @@ def build_asset_grid_html(logos: dict[str, dict[str, str]], query: str) -> str:
         tiles.append('<div class="empty">No matching logos found</div>')
     return f"""
     <!doctype html><html><head><style>
-      body {{ margin:0; padding:2px; background:transparent; font-family:Inter,Segoe UI,sans-serif; }}
-      .grid {{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }}
+      html, body {{ margin:0; padding:2px 4px 2px 2px; background:transparent; font-family:Inter,Segoe UI,sans-serif; overflow-y:auto; height:100%; box-sizing:border-box; }}
+      ::-webkit-scrollbar {{ width:6px; }}
+      ::-webkit-scrollbar-track {{ background:#191622; border-radius:999px; }}
+      ::-webkit-scrollbar-thumb {{ background:#4E456B; border-radius:999px; }}
+      ::-webkit-scrollbar-thumb:hover {{ background:#7662EC; }}
+      .grid {{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding-bottom:6px; }}
       .tile {{
         background:#1E1B29;
         border-radius:15px;
@@ -464,7 +498,7 @@ with col_left:
             placeholder="🔍 Search DE icons (kafka, db...)",
             label_visibility="collapsed",
         )
-        components.html(build_asset_grid_html(logos, asset_q), height=258)
+        components.html(build_asset_grid_html(logos, asset_q), height=276, scrolling=True)
 
         st.markdown('<div class="sub-label">Progressive Templates</div>', unsafe_allow_html=True)
         for tpl_label, tpl_topic in TEMPLATES:
