@@ -50,13 +50,21 @@ def match_brands(text: str, max_count: int = 5) -> list[str]:
     return found
 
 
-def pick_non_repeating_palette(requested: str | None = None) -> str:
+def pick_non_repeating_palette(requested: str | None = None, palette_mode: str = "auto") -> str:
     if requested and requested in MOOD_PALETTES:
         return requested
+    if palette_mode == "dark":
+        pool = [k for k, v in MOOD_PALETTES.items() if v.get("mode") == "dark"]
+    elif palette_mode == "color":
+        pool = [k for k, v in MOOD_PALETTES.items() if v.get("mode", "color") != "dark"]
+    else:
+        pool = list(MOOD_PALETTES.keys())
+    if not pool:
+        pool = list(MOOD_PALETTES.keys())
     history = load_json(HISTORY_FILE, {"recent_palettes": [], "recent_flow_layouts": []})
     recent = history.get("recent_palettes", [])[-3:]
-    candidates = [k for k in MOOD_PALETTES.keys() if k not in recent]
-    return candidates[0] if candidates else next(iter(MOOD_PALETTES.keys()))
+    candidates = [k for k in pool if k not in recent]
+    return candidates[0] if candidates else pool[0]
 
 
 def pick_non_repeating_flow_layout() -> str:
@@ -622,6 +630,7 @@ def create_project_plan(
     speed: float = 1.0,
     karaoke_style: str = "pill",
     palette: str | None = None,
+    palette_mode: str = "auto",
     use_ai: bool = False,
 ) -> dict[str, Any]:
     if duration_mode == "manual":
@@ -631,7 +640,7 @@ def create_project_plan(
         wc = len((prewritten_script or topic).split())
         target_dur = max(28, min(56, 26 + wc))
 
-    chosen_palette = pick_non_repeating_palette(palette)
+    chosen_palette = pick_non_repeating_palette(palette, palette_mode)
     chosen_flow = pick_non_repeating_flow_layout()
 
     plan_core = _try_llm_plan(topic, target_dur, prewritten_script) if use_ai else None

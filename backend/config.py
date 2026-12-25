@@ -139,6 +139,18 @@ MOOD_PALETTES = {
     "cosmic_plum": {"name": "Cosmic Plum", "bg": "linear-gradient(165deg, #1C102B 0%, #4C2468 50%, #9E4C9A 100%)", "accent": "#FFD6A5", "accent_text": "#2B180E", "sub_text": "#F2DBFF", "highlight": "#5CE6BC", "highlight_text": "#092B20"},
     "copper_night": {"name": "Copper Night", "bg": "linear-gradient(165deg, #1C1414 0%, #4E2D24 52%, #B86B43 100%)", "accent": "#FFE0B5", "accent_text": "#2B180E", "sub_text": "#FFE8D4", "highlight": "#7CF5D0", "highlight_text": "#092B20"},
     "electric_teal": {"name": "Electric Teal", "bg": "linear-gradient(165deg, #092229 0%, #0E6973 50%, #14B8A6 100%)", "accent": "#FFD84D", "accent_text": "#231D08", "sub_text": "#CCFBF1", "highlight": "#FF9E8A", "highlight_text": "#2B100A"},
+
+    # 10 Pure Dark / OLED Black Clay Palettes (Phase 17 -> 35 TOTAL!)
+    "oled_obsidian": {"name": "OLED Obsidian", "mode": "dark", "bg": "linear-gradient(165deg, #050608 0%, #0D0F14 55%, #151821 100%)", "accent": "#7CF5D0", "accent_text": "#092B20", "sub_text": "#C8D0E0", "highlight": "#FFD84D", "highlight_text": "#231D08"},
+    "midnight_carbon": {"name": "Midnight Carbon", "mode": "dark", "bg": "radial-gradient(circle at 50% 35%, #171A24 0%, #08090D 68%, #030305 100%)", "accent": "#FFD84D", "accent_text": "#231D08", "sub_text": "#D0D7E6", "highlight": "#5CE6BC", "highlight_text": "#092B20"},
+    "stealth_graphite": {"name": "Stealth Graphite", "mode": "dark", "bg": "linear-gradient(165deg, #0E0F12 0%, #181B22 55%, #232732 100%)", "accent": "#A494FF", "accent_text": "#FFFFFF", "sub_text": "#CDD2DE", "highlight": "#FFD84D", "highlight_text": "#231D08"},
+    "cyber_void": {"name": "Cyber Void", "mode": "dark", "bg": "linear-gradient(165deg, #04070A 0%, #0A141A 58%, #0F2027 100%)", "accent": "#38BDF8", "accent_text": "#062033", "sub_text": "#C2EAFF", "highlight": "#7CF5D0", "highlight_text": "#092B20"},
+    "noir_emerald": {"name": "Noir Emerald", "mode": "dark", "bg": "linear-gradient(165deg, #050807 0%, #0B1612 58%, #10241D 100%)", "accent": "#5CE6BC", "accent_text": "#072A1F", "sub_text": "#C6F5E4", "highlight": "#FFD84D", "highlight_text": "#231D08"},
+    "dark_titanium": {"name": "Dark Titanium", "mode": "dark", "bg": "linear-gradient(165deg, #0A0B0F 0%, #14171F 56%, #1F2430 100%)", "accent": "#E2E8F0", "accent_text": "#0F172A", "sub_text": "#CBD5E1", "highlight": "#FFD84D", "highlight_text": "#231D08"},
+    "black_gold": {"name": "Black Gold", "mode": "dark", "bg": "linear-gradient(165deg, #070604 0%, #14110A 58%, #241D0F 100%)", "accent": "#FFD84D", "accent_text": "#231D08", "sub_text": "#F5E6B8", "highlight": "#5CE6BC", "highlight_text": "#092B20"},
+    "crimson_noir": {"name": "Crimson Noir", "mode": "dark", "bg": "linear-gradient(165deg, #090507 0%, #1A0B10 58%, #2A1019 100%)", "accent": "#FF7A66", "accent_text": "#FFFFFF", "sub_text": "#FFD2CC", "highlight": "#FFD84D", "highlight_text": "#231D08"},
+    "indigo_black": {"name": "Indigo Black", "mode": "dark", "bg": "linear-gradient(165deg, #05050A 0%, #0E0E1F 58%, #181733 100%)", "accent": "#A494FF", "accent_text": "#FFFFFF", "sub_text": "#DAD4FF", "highlight": "#7CF5D0", "highlight_text": "#092B20"},
+    "slate_zero": {"name": "Slate Zero", "mode": "dark", "bg": "linear-gradient(165deg, #020305 0%, #0A0D12 58%, #121720 100%)", "accent": "#7CF5D0", "accent_text": "#092B20", "sub_text": "#CBD5E1", "highlight": "#FF9E8A", "highlight_text": "#2B100A"},
 }
 
 DEFAULT_VOICE = "hi-IN-MadhurNeural"

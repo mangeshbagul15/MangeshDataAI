@@ -166,19 +166,16 @@
           </div>
 
           <div class="d-inset p-2.5 space-y-1.5">
-            <div class="text-[10px] font-bold text-[#9E98B3]">Mood Palette</div>
+            <div class="flex items-center justify-between gap-1">
+              <div class="text-[10px] font-bold text-[#9E98B3]">Palette</div>
+              <div class="flex gap-1 text-[9px] font-extrabold">
+                <button id="pmDark" onclick="setPaletteMode('dark')" class="tap px-1.5 py-0.5 rounded bg-[#2C2839] text-[#AAA4BD]">🖤 Dark</button>
+                <button id="pmColor" onclick="setPaletteMode('color')" class="tap px-1.5 py-0.5 rounded bg-[#2C2839] text-[#AAA4BD]">🎨 Color</button>
+                <button id="pmAuto" onclick="setPaletteMode('auto')" class="tap px-1.5 py-0.5 rounded btn-lav">Mix</button>
+              </div>
+            </div>
             <select id="paletteSelect" class="w-full bg-[#2B2738] text-white text-[11px] font-bold rounded-lg p-1.5 focus:outline-none">
               <option value="">✨ Auto (No Repeat)</option>
-              <option value="ocean_teal">Ocean Teal</option>
-              <option value="cyber_lavender">Cyber Lavender</option>
-              <option value="sunset_coral">Sunset Coral</option>
-              <option value="amber_slate">Amber Slate</option>
-              <option value="forest_mint">Forest Mint</option>
-              <option value="midnight_berry">Midnight Berry</option>
-              <option value="royal_indigo">Royal Indigo</option>
-              <option value="emerald_dusk">Emerald Dusk</option>
-              <option value="warm_espresso">Warm Espresso</option>
-              <option value="arctic_sky">Arctic Sky</option>
             </select>
           </div>
         </div>
@@ -274,6 +271,7 @@
     let meta = {};
     let currentProject = null;
     let durationMode = "ai_decide";
+    let paletteMode = "auto";
     let karaokeStyle = "pill";
     let isPlaying = false;
     let playTimer = null;
@@ -286,14 +284,29 @@
       el.style.color = color;
     }
 
+    function populatePalettes() {
+      const ps = document.getElementById("paletteSelect");
+      if (!ps || !meta.palettes) return;
+      const entries = Object.entries(meta.palettes).filter(([_, v]) => {
+        if (paletteMode === "dark") return v.mode === "dark";
+        if (paletteMode === "color") return (v.mode || "color") !== "dark";
+        return true;
+      });
+      ps.innerHTML = `<option value="">✨ Auto (${paletteMode === "dark" ? "Dark" : (paletteMode === "color" ? "Color" : "Mix")})</option>` +
+        entries.map(([k, v]) => `<option value="${k}">${v.mode === "dark" ? "🖤 " : ""}${v.name}</option>`).join("");
+    }
+
+    function setPaletteMode(mode) {
+      paletteMode = mode;
+      document.getElementById("pmDark").className = mode === "dark" ? "tap px-1.5 py-0.5 rounded btn-mint" : "tap px-1.5 py-0.5 rounded bg-[#2C2839] text-[#AAA4BD]";
+      document.getElementById("pmColor").className = mode === "color" ? "tap px-1.5 py-0.5 rounded btn-coral" : "tap px-1.5 py-0.5 rounded bg-[#2C2839] text-[#AAA4BD]";
+      document.getElementById("pmAuto").className = mode === "auto" ? "tap px-1.5 py-0.5 rounded btn-lav" : "tap px-1.5 py-0.5 rounded bg-[#2C2839] text-[#AAA4BD]";
+      populatePalettes();
+    }
+
     async function init() {
       meta = await fetch("/api/meta").then(r => r.json());
-      // Populate all 25 Mood Palettes dynamically
-      const ps = document.getElementById("paletteSelect");
-      if (ps && meta.palettes) {
-        ps.innerHTML = '<option value="">✨ Auto (No Repeat)</option>' +
-          Object.entries(meta.palettes).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("");
-      }
+      populatePalettes();
       const assets = await fetch("/api/assets").then(r => r.json());
       allLogos = assets.logos || {};
       document.getElementById("logoCount").textContent = Object.keys(allLogos).length + " SVGs";
@@ -359,6 +372,7 @@
         speed: Number(document.getElementById("speedSelect").value),
         karaoke_style: karaokeStyle,
         palette: document.getElementById("paletteSelect").value || null,
+        palette_mode: paletteMode,
         use_ai: useAi,
       };
       const res = await fetch("/api/plan", {

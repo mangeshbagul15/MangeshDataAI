@@ -48,6 +48,7 @@ class PlanRequest(BaseModel):
     speed: float = 1.0
     karaoke_style: str = "pill"
     palette: str | None = None
+    palette_mode: str = "auto"
     use_ai: bool = False
 
 
@@ -112,6 +113,7 @@ def api_plan(req: PlanRequest):
         speed=req.speed,
         karaoke_style=req.karaoke_style,
         palette=req.palette,
+        palette_mode=req.palette_mode,
         use_ai=req.use_ai,
     )
     proj_dir = PROJECTS_DIR / project["id"]
