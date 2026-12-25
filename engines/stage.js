@@ -1525,7 +1525,21 @@
       </div>`;
   }
 
-  /* ---- 10 HATKE CLAY TOPOLOGY ENGINES (106 -> 116) ---- */
+  /* ---- 10 HATKE CLAY TOPOLOGY ENGINES (106 -> 116) — LIVE SENDER->RECEIVER FLOW ---- */
+  function clayEdgePacket(x1, y1, x2, y2, p, color = "#38BDF8", active = true, label = "") {
+    const q = (p * 1.45) % 1;
+    const px = x1 + (x2 - x1) * q;
+    const py = y1 + (y2 - y1) * q;
+    const dash = ((1 - p) * 200).toFixed(1);
+    return `
+      <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${active ? color : "rgba(255,255,255,0.16)"}" stroke-width="${active ? "4" : "2"}" stroke-dasharray="10 8" stroke-dashoffset="${dash}" opacity="${active ? "0.85" : "0.5"}"/>
+      ${active ? `
+        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="12" fill="${color}" opacity="0.32"/>
+        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6.5" fill="${color}"/>
+        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.8" fill="#FFFFFF"/>
+        ${label ? `<rect x="${(px - 22).toFixed(1)}" y="${(py - 24).toFixed(1)}" width="44" height="15" rx="7" fill="${color}"/><text x="${px.toFixed(1)}" y="${(py - 13).toFixed(1)}" text-anchor="middle" fill="#071324" font-size="9" font-weight="900">${esc(label)}</text>` : ""}
+      ` : ""}`;
+  }
   function clayNodeBadge(item, active, done, size = 56, accent = "#38BDF8") {
     const brand = item?.brand || "clay_server_rack";
     const name = item?.name || item?.title || "Node";
@@ -1565,8 +1579,8 @@
         <div style="position:relative;width:940px;height:480px;">
           <svg viewBox="0 0 940 480" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;">
             <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="rgba(236,72,153,0.45)" stroke-width="3" stroke-dasharray="14 10" stroke-dashoffset="${((1 - p) * 240).toFixed(1)}"/>
-            ${pts.map(([x, y], i) => `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${i === active ? "#EC4899" : "rgba(255,255,255,0.2)"}" stroke-width="${i === active ? "4" : "2"}" stroke-dasharray="8 6"/>`).join("")}
-            <circle cx="${pts[active][0].toFixed(1)}" cy="${pts[active][1].toFixed(1)}" r="12" fill="#EC4899" opacity="0.45"/>
+            ${pts.map(([x, y], i) => clayEdgePacket(cx, cy, x, y, (p + i * 0.16) % 1, i === active ? "#EC4899" : "#38BDF8", i === active || i === (active + 1) % pts.length, i === active ? "TX" : "")).join("")}
+            <circle cx="${pts[active][0].toFixed(1)}" cy="${pts[active][1].toFixed(1)}" r="14" fill="#EC4899" opacity="0.42"/>
           </svg>
           <div style="position:absolute;left:${cx - 82}px;top:${cy - 76}px;width:164px;">${clayNodeBadge(center, true, true, 66, "#EC4899")}</div>
           ${ring.map((n, i) => `<div style="position:absolute;left:${Math.round(pts[i][0] - 72)}px;top:${Math.round(pts[i][1] - 62)}px;width:144px;">${clayNodeBadge(n, i === active, i < active, 48, "#38BDF8")}</div>`).join("")}
@@ -1591,9 +1605,11 @@
         </div>
         <div style="position:relative;width:940px;height:430px;">
           <svg viewBox="0 0 940 430" style="position:absolute;inset:0;width:100%;height:100%;">
-            ${[70, 215, 360].slice(0, mid.length).map((y) => `
+            ${[70, 215, 360].slice(0, mid.length).map((y, idx) => `
               <path d="M 190 215 C 310 215, 310 ${y}, 395 ${y}" fill="none" stroke="${step >= 1 ? "#38BDF8" : "rgba(255,255,255,0.2)"}" stroke-width="4" stroke-dasharray="10 8" stroke-dashoffset="${((1 - p) * 180).toFixed(1)}"/>
-              <path d="M 545 ${y} C 630 ${y}, 630 215, 750 215" fill="none" stroke="${step >= 2 ? "#5CE6BC" : "rgba(255,255,255,0.2)"}" stroke-width="4" stroke-dasharray="10 8" stroke-dashoffset="${((1 - p) * 180).toFixed(1)}"/>`).join("")}
+              <path d="M 545 ${y} C 630 ${y}, 630 215, 750 215" fill="none" stroke="${step >= 2 ? "#5CE6BC" : "rgba(255,255,255,0.2)"}" stroke-width="4" stroke-dasharray="10 8" stroke-dashoffset="${((1 - p) * 180).toFixed(1)}"/>
+              ${clayEdgePacket(190, 215, 395, y, (p * 1.4 + idx * 0.2) % 1, "#38BDF8", step >= 0, idx === 1 ? "REQ" : "")}
+              ${clayEdgePacket(545, y, 750, 215, (p * 1.4 + idx * 0.2) % 1, "#5CE6BC", step >= 1, idx === 1 ? "OK" : "")}`).join("")}
           </svg>
           <div style="position:absolute;left:22px;top:145px;width:170px;">${clayNodeBadge(src, step === 0, step > 0, 56, "#38BDF8")}</div>
           ${mid.map((n, i) => `<div style="position:absolute;left:388px;top:${[10, 152, 294][i]}px;width:164px;">${clayNodeBadge(n, step === 1, step > 1, 46, "#FBBF24")}</div>`).join("")}
@@ -1626,7 +1642,7 @@
         </div>
         <div style="position:relative;width:940px;height:460px;">
           <svg viewBox="0 0 940 460" style="position:absolute;inset:0;width:100%;height:100%;">
-            ${pts.map(([x, y], i) => `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${i <= active ? "#A78BFA" : "rgba(255,255,255,0.2)"}" stroke-width="${i === active ? "6" : "3"}"/>`).join("")}
+            ${pts.map(([x, y], i) => clayEdgePacket(cx, cy, x, y, (p + i * 0.14) % 1, i === active ? "#A78BFA" : "#38BDF8", i <= active, i === active ? "PKT" : "")).join("")}
           </svg>
           <div style="position:absolute;left:${cx - 76}px;top:${cy - 70}px;width:152px;">${clayNodeBadge(center, true, true, 60, "#A78BFA")}</div>
           ${leaves.map((n, i) => `<div style="position:absolute;left:${Math.round(pts[i][0] - 66)}px;top:${Math.round(pts[i][1] - 58)}px;width:132px;">${clayNodeBadge(n, i === active, i < active, 44, "#38BDF8")}</div>`).join("")}
@@ -1654,15 +1670,18 @@
           <div style="font-size:25px;font-weight:900;">${esc(data.title || "Hierarchical Agent Tree Topology")}</div>
         </div>
         <div style="display:flex;justify-content:center;"><div style="width:190px;">${clayNodeBadge(root, lvl === 0, lvl > 0, 56, "#EC4899")}</div></div>
-        <svg viewBox="0 0 940 44" style="width:100%;height:44px;">
-          <path d="M470 0 C 470 24, 260 20, 260 44" fill="none" stroke="${lvl >= 1 ? "#5CE6BC" : "rgba(255,255,255,0.2)"}" stroke-width="4"/>
-          <path d="M470 0 C 470 24, 680 20, 680 44" fill="none" stroke="${lvl >= 1 ? "#5CE6BC" : "rgba(255,255,255,0.2)"}" stroke-width="4"/>
+        <svg viewBox="0 0 940 44" style="width:100%;height:44px;overflow:visible;">
+          ${clayEdgePacket(470, 0, 260, 44, p, "#5CE6BC", lvl >= 0, "TASK")}
+          ${clayEdgePacket(470, 0, 680, 44, (p + 0.35) % 1, "#5CE6BC", lvl >= 0, "TASK")}
         </svg>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:160px;padding:0 110px;">
           ${mid.map((n) => clayNodeBadge(n, lvl === 1, lvl > 1, 50, "#FBBF24")).join("")}
         </div>
-        <svg viewBox="0 0 940 44" style="width:100%;height:44px;">
-          <path d="M260 0 L 125 44 M 260 0 L 355 44 M 680 0 L 585 44 M 680 0 L 815 44" fill="none" stroke="${lvl >= 2 ? "#38BDF8" : "rgba(255,255,255,0.2)"}" stroke-width="4"/>
+        <svg viewBox="0 0 940 44" style="width:100%;height:44px;overflow:visible;">
+          ${clayEdgePacket(260, 0, 125, 44, p, "#38BDF8", lvl >= 1, "")}
+          ${clayEdgePacket(260, 0, 355, 44, (p + 0.25) % 1, "#38BDF8", lvl >= 1, "")}
+          ${clayEdgePacket(680, 0, 585, 44, (p + 0.5) % 1, "#38BDF8", lvl >= 1, "")}
+          ${clayEdgePacket(680, 0, 815, 44, (p + 0.75) % 1, "#38BDF8", lvl >= 1, "")}
         </svg>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;">
           ${leaves.map((n) => clayNodeBadge(n, lvl === 2, false, 44, "#38BDF8")).join("")}
@@ -1731,8 +1750,8 @@
           <div style="font-size:25px;font-weight:900;">${esc(data.title || "All-to-All Service Mesh Topology")}</div>
         </div>
         <div style="position:relative;width:940px;height:470px;">
-          <svg viewBox="0 0 940 470" style="position:absolute;inset:0;width:100%;height:100%;">
-            ${edges.map(([i, j], k) => `<line x1="${pts[i][0].toFixed(1)}" y1="${pts[i][1].toFixed(1)}" x2="${pts[j][0].toFixed(1)}" y2="${pts[j][1].toFixed(1)}" stroke="${k <= lit ? "#22D3EE" : "rgba(255,255,255,0.14)"}" stroke-width="${k === lit ? "5" : "2.5"}"/>`).join("")}
+          <svg viewBox="0 0 940 470" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;">
+            ${edges.map(([i, j], k) => clayEdgePacket(pts[i][0], pts[i][1], pts[j][0], pts[j][1], (p + k * 0.08) % 1, "#22D3EE", k === lit || k === (lit + 1) % edges.length, k === lit ? "SYNC" : "")).join("")}
           </svg>
           ${nodes.map((n, i) => `<div style="position:absolute;left:${Math.round(pts[i][0] - 68)}px;top:${Math.round(pts[i][1] - 60)}px;width:136px;">${clayNodeBadge(n, i === lit % nodes.length, true, 46, "#22D3EE")}</div>`).join("")}
         </div>
@@ -1754,6 +1773,9 @@
           <div style="font-size:25px;font-weight:900;">${esc(data.title || "3D Diagonal Progressive Staircase")}</div>
         </div>
         <div style="position:relative;width:940px;height:450px;transform:perspective(1200px) rotateX(10deg) rotateY(-8deg);">
+          <svg viewBox="0 0 940 450" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;">
+            ${[0, 1, 2].map((i) => clayEdgePacket(130 + i * 218, 340 - i * 84, 348 + i * 218, 256 - i * 84, (p + i * 0.25) % 1, "#5CE6BC", i <= active, i === active ? "NEXT" : "")).join("")}
+          </svg>
           ${steps.map((s, i) => `<div style="position:absolute;left:${30 + i * 218}px;top:${295 - i * 84}px;width:205px;">${clayNodeBadge(s, i === active, i < active, 54, "#10B981")}</div>`).join("")}
         </div>
       </div>`;
@@ -1779,10 +1801,10 @@
           <div style="font-size:25px;font-weight:900;">${esc(data.title || "Hourglass Security Gate Topology")}</div>
         </div>
         <div style="position:relative;width:940px;height:440px;">
-          <svg viewBox="0 0 940 440" style="position:absolute;inset:0;width:100%;height:100%;">
+          <svg viewBox="0 0 940 440" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;">
             ${[70, 220, 370].map((y, i) => `
-              <path d="M180 ${y} L 390 220" stroke="${phase >= 1 ? (i === 2 ? "#FF5A4E" : "#5CE6BC") : "rgba(255,255,255,0.2)"}" stroke-width="4" stroke-dasharray="10 8"/>
-              <path d="M550 220 L 760 ${y}" stroke="${phase >= 2 ? (i === 2 ? "#FF5A4E" : "#5CE6BC") : "rgba(255,255,255,0.2)"}" stroke-width="4" stroke-dasharray="10 8"/>`).join("")}
+              ${clayEdgePacket(180, y, 390, 220, (p + i * 0.2) % 1, i === 2 ? "#FF5A4E" : "#5CE6BC", phase >= 0, i === 2 ? "ATK" : "REQ")}
+              ${clayEdgePacket(550, 220, 760, y, (p + i * 0.2) % 1, i === 2 ? "#FF5A4E" : "#5CE6BC", phase >= 1, i === 2 ? "DENY" : "ALLOW")}`).join("")}
           </svg>
           ${left.map((n, i) => `<div style="position:absolute;left:18px;top:${[10, 155, 300][i]}px;width:162px;">${clayNodeBadge(n, phase === 0, phase > 0, 44, i === 2 ? "#FF5A4E" : "#38BDF8")}</div>`).join("")}
           <div style="position:absolute;left:386px;top:145px;width:168px;">${clayNodeBadge(gate, phase === 1, phase > 1, 56, "#FBBF24")}</div>
