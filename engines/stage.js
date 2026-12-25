@@ -90,8 +90,15 @@
       sticker: "k-sticker-active",
     };
     const cls = kMap[karaokeStyle] || "k-pill-active";
-    container.innerHTML = words
-      .map((w, i) => `<span class="k-word ${i === activeIdx ? cls : ""}">${esc(w)}</span>`)
+    // Show a punchy 4-word rolling chunk (Shorts/Reels style) instead of dumping the full sentence
+    const CHUNK_SIZE = 4;
+    const chunkStart = Math.floor(activeIdx / CHUNK_SIZE) * CHUNK_SIZE;
+    const visibleWords = words.slice(chunkStart, chunkStart + CHUNK_SIZE);
+    container.innerHTML = visibleWords
+      .map((w, j) => {
+        const realIdx = chunkStart + j;
+        return `<span class="k-word ${realIdx === activeIdx ? cls : ""}">${esc(w)}</span>`;
+      })
       .join("");
   }
 
@@ -1740,8 +1747,11 @@
 
   window.seekToFrame = function (t) {
     const clamped = Math.max(0, Math.min(totalDur, Number(t) || 0));
-    const pct = (clamped / totalDur) * 100;
-    document.getElementById("progressFill").style.width = pct.toFixed(2) + "%";
+    const pf = document.getElementById("progressFill");
+    if (pf) {
+      const pct = (clamped / totalDur) * 100;
+      pf.style.width = pct.toFixed(2) + "%";
+    }
 
     // Drift ambient bokeh orbs smoothly for subtle 5x cinema depth
     const oA = document.getElementById("orbA");

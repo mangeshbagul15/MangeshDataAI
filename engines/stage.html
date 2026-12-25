@@ -128,44 +128,54 @@
   .logo-tile svg { width: 100%; height: 100%; display: block; }
   .monogram { font-size: 30px; font-weight: 900; color: #3A3268; }
 
-  /* Progress bar at very top */
-  .progress-track {
-    position: absolute;
-    top: 28px;
-    left: 58px;
-    right: 58px;
-    height: 10px;
+  /* Top-right watermark & bottom-right step badge */
+  .watermark-top {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    color: rgba(255,255,255,0.92);
+    background: rgba(0,0,0,0.28);
+    border: 2px solid rgba(255,255,255,0.26);
+    padding: 12px 26px;
     border-radius: 999px;
-    background: rgba(255,255,255,0.2);
-    overflow: hidden;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.28);
   }
-  .progress-fill {
-    height: 100%;
-    width: 0%;
+  .step-bottom {
+    position: absolute;
+    bottom: 26px;
+    right: 58px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    padding: 9px 22px;
     border-radius: 999px;
-    background: #FFD84D;
-    box-shadow: 0 0 18px rgba(255,216,77,0.8);
+    background: rgba(255,255,255,0.16);
+    border: 2px solid rgba(255,255,255,0.28);
+    color: rgba(255,255,255,0.92);
+    z-index: 6;
   }
 
   /* Karaoke Overlay */
   #karaoke {
     width: 100%;
-    min-height: 132px;
+    min-height: 112px;
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: center;
-    gap: 10px 14px;
+    gap: 10px 16px;
     text-align: center;
     z-index: 6;
+    margin-bottom: 34px;
   }
   .k-word {
-    font-size: 44px;
-    font-weight: 800;
-    line-height: 1.3;
-    text-shadow: 0 6px 16px rgba(0,0,0,0.45);
+    font-size: 48px;
+    font-weight: 900;
+    line-height: 1.25;
+    text-shadow: 0 6px 18px rgba(0,0,0,0.52);
     padding: 4px 10px;
     border-radius: 18px;
+    white-space: nowrap;
     transition: transform 0.08s ease;
   }
   .k-pill-active {
@@ -286,10 +296,9 @@
     <div class="orb orb-a" id="orbA"></div>
     <div class="orb orb-b" id="orbB"></div>
     <div class="orb orb-c" id="orbC"></div>
-    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     <div class="top-bar">
       <div class="pill pill-main" id="topTag">● CLAY REEL</div>
-      <div class="pill pill-step" id="topStep">STEP 1 / 4</div>
+      <div class="watermark-top">@MangeshDataAI</div>
     </div>
     <div class="header">
       <div class="title" id="headTitle">MangeshDataAI</div>
@@ -297,7 +306,7 @@
     </div>
     <div id="canvas"></div>
     <div id="karaoke"></div>
-    <div style="position:absolute;bottom:24px;right:58px;font-size:22px;font-weight:800;letter-spacing:0.6px;opacity:0.62;">@MangeshDataAI</div>
+    <div class="step-bottom" id="topStep">STEP 1 / 4</div>
   </div>
   <!--__STAGE_SCRIPT__-->
 </body>
