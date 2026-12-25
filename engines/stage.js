@@ -1477,15 +1477,19 @@
       </div>`;
   }
 
+  const presets = window.__PRESETS_200__ || {};
+
   function renderBeat(beat, idx, p) {
-    document.getElementById("topTag").textContent = `● ${(beat.data?.tag || beat.engine || "REEL").toUpperCase().replace(/_/g, " ")}`;
+    const preset = presets[beat.engine];
+    const effectiveEngine = preset ? preset.base : beat.engine;
+    const d = beat.data || {};
+    document.getElementById("topTag").textContent = `● ${(d.tag || preset?.tag || beat.engine || "REEL").toUpperCase().replace(/_/g, " ")}`;
     document.getElementById("topStep").textContent = `STEP ${idx + 1} / ${beats.length || 1}`;
-    document.getElementById("headTitle").textContent = project.title || "ClayReel Studio";
+    document.getElementById("headTitle").textContent = preset?.title || project.title || "ClayReel Studio";
     document.getElementById("headSub").textContent = beat.label || project.subtitle || "";
 
     const canvas = document.getElementById("canvas");
-    const d = beat.data || {};
-    switch (beat.engine) {
+    switch (effectiveEngine) {
       case "fork_join": canvas.innerHTML = renderForkJoin(d, p); break;
       case "s_curve": canvas.innerHTML = renderSCurve(d, p); break;
       case "sql_table_sim": canvas.innerHTML = renderSqlTableSim(d, p); break;

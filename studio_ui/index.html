@@ -288,6 +288,12 @@
 
     async function init() {
       meta = await fetch("/api/meta").then(r => r.json());
+      // Populate all 25 Mood Palettes dynamically
+      const ps = document.getElementById("paletteSelect");
+      if (ps && meta.palettes) {
+        ps.innerHTML = '<option value="">✨ Auto (No Repeat)</option>' +
+          Object.entries(meta.palettes).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("");
+      }
       const assets = await fetch("/api/assets").then(r => r.json());
       allLogos = assets.logos || {};
       document.getElementById("logoCount").textContent = Object.keys(allLogos).length + " SVGs";
@@ -457,6 +463,7 @@
       if (!currentProject) return;
       const frame = document.getElementById("stageFrame");
       const stageHtml = await fetch("/engines/stage.html").then(r => r.text());
+      const presetsJs = await fetch("/engines/presets_200.js").then(r => r.ok ? r.text() : "");
       const stageJs = await fetch("/engines/stage.js").then(r => r.text());
       const inlineLogos = {};
       for (const [k, v] of Object.entries(allLogos)) {
@@ -473,7 +480,7 @@
       };
       frame.srcdoc = stageHtml.replace(
         "<!--__STAGE_SCRIPT__-->",
-        `<script>window.__PROJECT__ = ${JSON.stringify(payload)};<\/script><script>${stageJs}<\/script>`
+        `<script>window.__PROJECT__ = ${JSON.stringify(payload)};<\/script><script>${presetsJs}<\/script><script>${stageJs}<\/script>`
       );
       setTimeout(() => scrub(currentTime), 180);
     }

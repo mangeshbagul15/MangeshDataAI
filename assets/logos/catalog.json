@@ -1,56 +1,66 @@
 {
-  "postgresql": {
-    "label": "PostgreSQL",
-    "file": "postgresql.svg",
+  "aarch64": {
+    "label": "Aarch64",
+    "file": "aarch64.svg",
     "aliases": [
-      "postgres",
-      "pg",
-      "oltp",
-      "rdbms"
+      "aarch64",
+      "architecture",
+      "programming",
+      "language",
+      "arm"
     ],
-    "tint": "#EEF5FF"
+    "tint": "#EEFCFF"
   },
-  "kafka": {
-    "label": "Apache Kafka",
-    "file": "kafka.svg",
+  "adonisjs": {
+    "label": "Adonisjs",
+    "file": "adonisjs.svg",
     "aliases": [
-      "kafka",
-      "streaming",
-      "event",
-      "cdc",
-      "broker"
+      "adonisjs",
+      "nodejs",
+      "framework"
     ],
-    "tint": "#F7F5F2"
+    "tint": "#F4F3F6"
   },
-  "spark": {
-    "label": "Apache Spark",
-    "file": "spark.svg",
+  "aerospike": {
+    "label": "Aerospike",
+    "file": "aerospike.svg",
     "aliases": [
-      "spark",
-      "pyspark",
-      "etl",
-      "batch"
+      "aerospike",
+      "data",
+      "database",
+      "nosql"
     ],
     "tint": "#FFF6EA"
   },
-  "snowflake": {
-    "label": "Snowflake",
-    "file": "snowflake.svg",
+  "aframe": {
+    "label": "Aframe",
+    "file": "aframe.svg",
     "aliases": [
-      "snowflake",
-      "dwh",
-      "warehouse",
-      "olap"
+      "aframe",
+      "framework",
+      "html",
+      "javascript",
+      "js"
     ],
-    "tint": "#EBF8FF"
+    "tint": "#FFF2EC"
   },
-  "redis": {
-    "label": "Redis",
-    "file": "redis.svg",
+  "aftereffects": {
+    "label": "Aftereffects",
+    "file": "aftereffects.svg",
     "aliases": [
-      "redis",
-      "cache",
-      "in-memory"
+      "aftereffects",
+      "video",
+      "editor"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "aiassistant": {
+    "label": "Aiassistant",
+    "file": "aiassistant.svg",
+    "aliases": [
+      "aiassistant",
+      "ai",
+      "assistant"
     ],
     "tint": "#FFF0EE"
   },
@@ -65,6 +75,1260 @@
     ],
     "tint": "#EEFCFF"
   },
+  "akka": {
+    "label": "Akka",
+    "file": "akka.svg",
+    "aliases": [
+      "akka",
+      "framework",
+      "java",
+      "scala",
+      "open-source"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "algolia": {
+    "label": "Algolia",
+    "file": "algolia.svg",
+    "aliases": [
+      "algolia",
+      "algorithms",
+      "api",
+      "documentation",
+      "tool"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "almalinux": {
+    "label": "Almalinux",
+    "file": "almalinux.svg",
+    "aliases": [
+      "almalinux",
+      "linux",
+      "os",
+      "open-source"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "alpinejs": {
+    "label": "Alpinejs",
+    "file": "alpinejs.svg",
+    "aliases": [
+      "alpinejs",
+      "framework",
+      "javascript"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "amazonwebservices": {
+    "label": "Amazonwebservices",
+    "file": "amazonwebservices.svg",
+    "aliases": [
+      "amazonwebservices",
+      "cloud",
+      "hosting",
+      "server"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "anaconda": {
+    "label": "Anaconda",
+    "file": "anaconda.svg",
+    "aliases": [
+      "anaconda",
+      "python",
+      "data-science"
+    ],
+    "tint": "#EEFCFF"
+  },
+  "android": {
+    "label": "Android",
+    "file": "android.svg",
+    "aliases": [
+      "android",
+      "os",
+      "mobile"
+    ],
+    "tint": "#FFF2EC"
+  },
+  "androidstudio": {
+    "label": "Androidstudio",
+    "file": "androidstudio.svg",
+    "aliases": [
+      "androidstudio",
+      "application",
+      "editor",
+      "jetbrains",
+      "ide"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "angular": {
+    "label": "Angular",
+    "file": "angular.svg",
+    "aliases": [
+      "angular",
+      "framework",
+      "javascript"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "angularjs": {
+    "label": "Angularjs",
+    "file": "angularjs.svg",
+    "aliases": [
+      "angularjs",
+      "framework",
+      "javascript"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "angularmaterial": {
+    "label": "Angularmaterial",
+    "file": "angularmaterial.svg",
+    "aliases": [
+      "angularmaterial",
+      "framework",
+      "javascript"
+    ],
+    "tint": "#FFF6EA"
+  },
+  "ansible": {
+    "label": "Ansible",
+    "file": "ansible.svg",
+    "aliases": [
+      "ansible",
+      "automation",
+      "provisioning",
+      "deployment",
+      "continuous-delivery"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "ansys": {
+    "label": "Ansys",
+    "file": "ansys.svg",
+    "aliases": [
+      "ansys",
+      "simulation"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "antdesign": {
+    "label": "Antdesign",
+    "file": "antdesign.svg",
+    "aliases": [
+      "antdesign",
+      "reactjs",
+      "design",
+      "language"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "anthropic": {
+    "label": "Anthropic",
+    "file": "anthropic.svg",
+    "aliases": [
+      "anthropic",
+      "claude"
+    ],
+    "tint": "#FAF3EB"
+  },
+  "antigravity": {
+    "label": "Antigravity",
+    "file": "antigravity.svg",
+    "aliases": [
+      "antigravity",
+      "ide",
+      "ai",
+      "coding-agent",
+      "tool"
+    ],
+    "tint": "#FFF2EC"
+  },
+  "apache": {
+    "label": "Apache",
+    "file": "apache.svg",
+    "aliases": [
+      "apache",
+      "php"
+    ],
+    "tint": "#EBF8FF"
+  },
+  "apacheairflow": {
+    "label": "Apacheairflow",
+    "file": "apacheairflow.svg",
+    "aliases": [
+      "apacheairflow",
+      "platform",
+      "pipeline",
+      "orchestrator",
+      "open-source"
+    ],
+    "tint": "#FFF6EA"
+  },
+  "apacheignite": {
+    "label": "Apacheignite",
+    "file": "apacheignite.svg",
+    "aliases": [
+      "apacheignite",
+      "distributed",
+      "database"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "apachekafka": {
+    "label": "Apachekafka",
+    "file": "apachekafka.svg",
+    "aliases": [
+      "apachekafka",
+      "streaming",
+      "open-source"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "apachespark": {
+    "label": "Apachespark",
+    "file": "apachespark.svg",
+    "aliases": [
+      "apachespark",
+      "data-processing",
+      "data-science",
+      "machine-learning"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "apex": {
+    "label": "Apex",
+    "file": "apex.svg",
+    "aliases": [
+      "apex",
+      "language"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "apify": {
+    "label": "Apify",
+    "file": "apify.svg",
+    "aliases": [
+      "apify",
+      "web",
+      "scraping",
+      "platform"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "apl": {
+    "label": "Apl",
+    "file": "apl.svg",
+    "aliases": [
+      "apl",
+      "programming",
+      "language",
+      "open-source",
+      "cross-platform"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "apollographql": {
+    "label": "Apollographql",
+    "file": "apollographql.svg",
+    "aliases": [
+      "apollographql",
+      "platform",
+      "graphql",
+      "api"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "appcelerator": {
+    "label": "Appcelerator",
+    "file": "appcelerator.svg",
+    "aliases": [
+      "appcelerator",
+      "app",
+      "mobile"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "apple": {
+    "label": "Apple",
+    "file": "apple.svg",
+    "aliases": [
+      "apple",
+      "brand",
+      "mobile"
+    ],
+    "tint": "#F4F3F6"
+  },
+  "appwrite": {
+    "label": "Appwrite",
+    "file": "appwrite.svg",
+    "aliases": [
+      "appwrite",
+      "cloud",
+      "platform",
+      "server"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "archlinux": {
+    "label": "Archlinux",
+    "file": "archlinux.svg",
+    "aliases": [
+      "archlinux",
+      "linux",
+      "distribution",
+      "desktop"
+    ],
+    "tint": "#EEFCFF"
+  },
+  "arduino": {
+    "label": "Arduino",
+    "file": "arduino.svg",
+    "aliases": [
+      "arduino",
+      "microcontroller",
+      "hardware"
+    ],
+    "tint": "#EEFCFF"
+  },
+  "argocd": {
+    "label": "Argocd",
+    "file": "argocd.svg",
+    "aliases": [
+      "argocd",
+      "gitops",
+      "continuous-delivery"
+    ],
+    "tint": "#EEFCFF"
+  },
+  "artixlinux": {
+    "label": "Artixlinux",
+    "file": "artixlinux.svg",
+    "aliases": [
+      "artixlinux",
+      "linux",
+      "os",
+      "distribution",
+      "desktop"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "aspire": {
+    "label": "Aspire",
+    "file": "aspire.svg",
+    "aliases": [
+      "aspire",
+      "tool",
+      "development",
+      "orchestrator"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "astro": {
+    "label": "Astro",
+    "file": "astro.svg",
+    "aliases": [
+      "astro",
+      "static site generator",
+      "framework",
+      "web-development"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "atom": {
+    "label": "Atom",
+    "file": "atom.svg",
+    "aliases": [
+      "atom",
+      "editor"
+    ],
+    "tint": "#EEFCFF"
+  },
+  "awk": {
+    "label": "Awk",
+    "file": "awk.svg",
+    "aliases": [
+      "awk",
+      "programming",
+      "language",
+      "unix"
+    ],
+    "tint": "#FFF2EC"
+  },
+  "axios": {
+    "label": "Axios",
+    "file": "axios.svg",
+    "aliases": [
+      "axios",
+      "http",
+      "promise",
+      "nodejs"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "azure": {
+    "label": "Azure",
+    "file": "azure.svg",
+    "aliases": [
+      "azure",
+      "cloud",
+      "devops"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "azuredatafactory": {
+    "label": "Azuredatafactory",
+    "file": "azuredatafactory.svg",
+    "aliases": [
+      "azuredatafactory",
+      "azure",
+      "etl",
+      "cloud",
+      "big data"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "azuredevops": {
+    "label": "Azuredevops",
+    "file": "azuredevops.svg",
+    "aliases": [
+      "azuredevops",
+      "azure",
+      "devops",
+      "cloud",
+      "version control"
+    ],
+    "tint": "#FFF2EC"
+  },
+  "azuresqldatabase": {
+    "label": "Azuresqldatabase",
+    "file": "azuresqldatabase.svg",
+    "aliases": [
+      "azuresqldatabase",
+      "azure",
+      "database",
+      "tool",
+      "sql"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "babel": {
+    "label": "Babel",
+    "file": "babel.svg",
+    "aliases": [
+      "babel",
+      "javascript",
+      "transpiler"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "babylonjs": {
+    "label": "Babylonjs",
+    "file": "babylonjs.svg",
+    "aliases": [
+      "babylonjs",
+      "3d",
+      "javascript",
+      "library",
+      "web"
+    ],
+    "tint": "#F4F3F6"
+  },
+  "backbonejs": {
+    "label": "Backbonejs",
+    "file": "backbonejs.svg",
+    "aliases": [
+      "backbonejs",
+      "javascript",
+      "framework"
+    ],
+    "tint": "#F4F3F6"
+  },
+  "ballerina": {
+    "label": "Ballerina",
+    "file": "ballerina.svg",
+    "aliases": [
+      "ballerina",
+      "java",
+      "cloud",
+      "server",
+      "networking"
+    ],
+    "tint": "#EBF8FF"
+  },
+  "bamboo": {
+    "label": "Bamboo",
+    "file": "bamboo.svg",
+    "aliases": [
+      "bamboo",
+      "platform",
+      "integration",
+      "server"
+    ],
+    "tint": "#EBF8FF"
+  },
+  "bash": {
+    "label": "Bash",
+    "file": "bash.svg",
+    "aliases": [
+      "bash",
+      "shell",
+      "cli"
+    ],
+    "tint": "#F2F4F2"
+  },
+  "bazel": {
+    "label": "Bazel",
+    "file": "bazel.svg",
+    "aliases": [
+      "bazel",
+      "build",
+      "automation",
+      "open-source"
+    ],
+    "tint": "#FFF6EA"
+  },
+  "beats": {
+    "label": "Beats",
+    "file": "beats.svg",
+    "aliases": [
+      "beats",
+      "elastic",
+      "data-transfer"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "behance": {
+    "label": "Behance",
+    "file": "behance.svg",
+    "aliases": [
+      "behance",
+      "social",
+      "website"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "bevyengine": {
+    "label": "Bevyengine",
+    "file": "bevyengine.svg",
+    "aliases": [
+      "bevyengine",
+      "game-engine",
+      "game",
+      "rust",
+      "open-source"
+    ],
+    "tint": "#EEFCFF"
+  },
+  "biome": {
+    "label": "Biome",
+    "file": "biome.svg",
+    "aliases": [
+      "biome",
+      "linter",
+      "javascript",
+      "typescript",
+      "code-quality"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "bitbucket": {
+    "label": "Bitbucket",
+    "file": "bitbucket.svg",
+    "aliases": [
+      "bitbucket",
+      "version-control"
+    ],
+    "tint": "#F4F3F6"
+  },
+  "blazor": {
+    "label": "Blazor",
+    "file": "blazor.svg",
+    "aliases": [
+      "blazor",
+      "dotnet",
+      ".net",
+      "framework",
+      "design"
+    ],
+    "tint": "#FFF2EC"
+  },
+  "blender": {
+    "label": "Blender",
+    "file": "blender.svg",
+    "aliases": [
+      "blender",
+      "modelling",
+      "python",
+      "3d",
+      "animation"
+    ],
+    "tint": "#EBF8FF"
+  },
+  "bootstrap": {
+    "label": "Bootstrap",
+    "file": "bootstrap.svg",
+    "aliases": [
+      "bootstrap",
+      "css",
+      "framework",
+      "html",
+      "javascript"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "bower": {
+    "label": "Bower",
+    "file": "bower.svg",
+    "aliases": [
+      "bower",
+      "package",
+      "manager"
+    ],
+    "tint": "#EEFCFF"
+  },
+  "browserstack": {
+    "label": "Browserstack",
+    "file": "browserstack.svg",
+    "aliases": [
+      "browserstack",
+      "website",
+      "app",
+      "testing",
+      "tool"
+    ],
+    "tint": "#FFF6EA"
+  },
+  "bruno": {
+    "label": "Bruno",
+    "file": "bruno.svg",
+    "aliases": [
+      "bruno",
+      "api",
+      "tool",
+      "testing"
+    ],
+    "tint": "#F4F3F6"
+  },
+  "bulma": {
+    "label": "Bulma",
+    "file": "bulma.svg",
+    "aliases": [
+      "bulma",
+      "css",
+      "framework"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "bun": {
+    "label": "Bun",
+    "file": "bun.svg",
+    "aliases": [
+      "bun",
+      "javascript",
+      "zig",
+      "language"
+    ],
+    "tint": "#FFF2EC"
+  },
+  "burpsuite": {
+    "label": "Burpsuite",
+    "file": "burpsuite.svg",
+    "aliases": [
+      "burpsuite",
+      "application",
+      "security",
+      "testing"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "c": {
+    "label": "C",
+    "file": "c.svg",
+    "aliases": [
+      "c",
+      "language"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "cachyos": {
+    "label": "Cachyos",
+    "file": "cachyos.svg",
+    "aliases": [
+      "cachyos",
+      "arch",
+      "os",
+      "open-source",
+      "linux"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "cairo": {
+    "label": "Cairo",
+    "file": "cairo.svg",
+    "aliases": [
+      "cairo",
+      "graphic",
+      "library",
+      "c",
+      "open-source"
+    ],
+    "tint": "#EBF8FF"
+  },
+  "cake": {
+    "label": "Cake",
+    "file": "cake.svg",
+    "aliases": [
+      "cake",
+      "programming",
+      "c#",
+      "c-sharp",
+      "automation"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "cakephp": {
+    "label": "Cakephp",
+    "file": "cakephp.svg",
+    "aliases": [
+      "cakephp",
+      "framework"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "canva": {
+    "label": "Canva",
+    "file": "canva.svg",
+    "aliases": [
+      "canva",
+      "design"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "capacitor": {
+    "label": "Capacitor",
+    "file": "capacitor.svg",
+    "aliases": [
+      "capacitor",
+      "javascript",
+      "js",
+      "ionic",
+      "framework"
+    ],
+    "tint": "#FFF6EA"
+  },
+  "carbon": {
+    "label": "Carbon",
+    "file": "carbon.svg",
+    "aliases": [
+      "carbon",
+      "programming",
+      "language"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "cassandra": {
+    "label": "Cassandra",
+    "file": "cassandra.svg",
+    "aliases": [
+      "cassandra",
+      "nosql",
+      "wide"
+    ],
+    "tint": "#EEF6FC"
+  },
+  "celery": {
+    "label": "Celery",
+    "file": "celery.svg",
+    "aliases": [
+      "celery",
+      "worker",
+      "async"
+    ],
+    "tint": "#F2FAEC"
+  },
+  "centos": {
+    "label": "Centos",
+    "file": "centos.svg",
+    "aliases": [
+      "centos",
+      "server",
+      "linux"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "ceph": {
+    "label": "Ceph",
+    "file": "ceph.svg",
+    "aliases": [
+      "ceph",
+      "distributed",
+      "storage",
+      "resilience"
+    ],
+    "tint": "#EEFCFF"
+  },
+  "ceylon": {
+    "label": "Ceylon",
+    "file": "ceylon.svg",
+    "aliases": [
+      "ceylon",
+      "language"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "chakraui": {
+    "label": "Chakraui",
+    "file": "chakraui.svg",
+    "aliases": [
+      "chakraui",
+      "ui",
+      "library"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "chartjs": {
+    "label": "Chartjs",
+    "file": "chartjs.svg",
+    "aliases": [
+      "chartjs",
+      "javascript",
+      "chart",
+      "framework"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "chrome": {
+    "label": "Chrome",
+    "file": "chrome.svg",
+    "aliases": [
+      "chrome",
+      "browser"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "circleci": {
+    "label": "Circleci",
+    "file": "circleci.svg",
+    "aliases": [
+      "circleci",
+      "integration",
+      "platform"
+    ],
+    "tint": "#FFF6EA"
+  },
+  "clarity": {
+    "label": "Clarity",
+    "file": "clarity.svg",
+    "aliases": [
+      "clarity",
+      "programming",
+      "language",
+      "blockchain"
+    ],
+    "tint": "#F4F3F6"
+  },
+  "claude": {
+    "label": "Claude",
+    "file": "claude.svg",
+    "aliases": [
+      "claude",
+      "ai",
+      "assistant",
+      "language-model",
+      "llm"
+    ],
+    "tint": "#F4F3F6"
+  },
+  "claudecode": {
+    "label": "Claudecode",
+    "file": "claudecode.svg",
+    "aliases": [
+      "claudecode",
+      "ai",
+      "coding",
+      "assistant"
+    ],
+    "tint": "#EEFCFF"
+  },
+  "clickhouse": {
+    "label": "ClickHouse",
+    "file": "clickhouse.svg",
+    "aliases": [
+      "clickhouse",
+      "analytics"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "clion": {
+    "label": "Clion",
+    "file": "clion.svg",
+    "aliases": [
+      "clion",
+      "jetbrains",
+      "editor",
+      "c",
+      "c++"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "clojure": {
+    "label": "Clojure",
+    "file": "clojure.svg",
+    "aliases": [
+      "clojure",
+      "language",
+      "jvm"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "clojurescript": {
+    "label": "Clojurescript",
+    "file": "clojurescript.svg",
+    "aliases": [
+      "clojurescript",
+      "language"
+    ],
+    "tint": "#F4F3F6"
+  },
+  "cloudflare": {
+    "label": "Cloudflare",
+    "file": "cloudflare.svg",
+    "aliases": [
+      "cloudflare",
+      "web",
+      "cdn",
+      "dns",
+      "proxy"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "cloudflareworkers": {
+    "label": "Cloudflareworkers",
+    "file": "cloudflareworkers.svg",
+    "aliases": [
+      "cloudflareworkers",
+      "platform",
+      "serverless",
+      "deploy",
+      "performance"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "cloudrun": {
+    "label": "Cloudrun",
+    "file": "cloudrun.svg",
+    "aliases": [
+      "cloudrun",
+      "platform",
+      "serverless",
+      "deploy",
+      "cloud-computing-platform"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "cmake": {
+    "label": "Cmake",
+    "file": "cmake.svg",
+    "aliases": [
+      "cmake",
+      "build"
+    ],
+    "tint": "#EBF8FF"
+  },
+  "cobol": {
+    "label": "Cobol",
+    "file": "cobol.svg",
+    "aliases": [
+      "cobol",
+      "language"
+    ],
+    "tint": "#FFF2EC"
+  },
+  "codeac": {
+    "label": "Codeac",
+    "file": "codeac.svg",
+    "aliases": [
+      "codeac",
+      "platform",
+      "integration"
+    ],
+    "tint": "#FFF2EC"
+  },
+  "codeberg": {
+    "label": "Codeberg",
+    "file": "codeberg.svg",
+    "aliases": [
+      "codeberg",
+      "non-profit",
+      "git",
+      "hosting",
+      "forgejo"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "codecov": {
+    "label": "Codecov",
+    "file": "codecov.svg",
+    "aliases": [
+      "codecov",
+      "platform",
+      "integration"
+    ],
+    "tint": "#FFF2EC"
+  },
+  "codeigniter": {
+    "label": "Codeigniter",
+    "file": "codeigniter.svg",
+    "aliases": [
+      "codeigniter",
+      "php",
+      "framework"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "codepen": {
+    "label": "Codepen",
+    "file": "codepen.svg",
+    "aliases": [
+      "codepen",
+      "social",
+      "website",
+      "editor"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "codex": {
+    "label": "Codex",
+    "file": "codex.svg",
+    "aliases": [
+      "codex",
+      "ai",
+      "agent",
+      "cli",
+      "assistant"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "coffeescript": {
+    "label": "Coffeescript",
+    "file": "coffeescript.svg",
+    "aliases": [
+      "coffeescript",
+      "javascript",
+      "transpiler",
+      "language"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "composer": {
+    "label": "Composer",
+    "file": "composer.svg",
+    "aliases": [
+      "composer",
+      "package",
+      "manager",
+      "php"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "confluence": {
+    "label": "Confluence",
+    "file": "confluence.svg",
+    "aliases": [
+      "confluence",
+      "collaboration",
+      "documentation",
+      "wiki"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "consul": {
+    "label": "Consul",
+    "file": "consul.svg",
+    "aliases": [
+      "consul",
+      "networking",
+      "infrastructure",
+      "security",
+      "tool"
+    ],
+    "tint": "#FFF6EA"
+  },
+  "contao": {
+    "label": "Contao",
+    "file": "contao.svg",
+    "aliases": [
+      "contao",
+      "cms"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "cordova": {
+    "label": "Cordova",
+    "file": "cordova.svg",
+    "aliases": [
+      "cordova",
+      "mobile",
+      "framework"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "corejs": {
+    "label": "Corejs",
+    "file": "corejs.svg",
+    "aliases": [
+      "corejs",
+      "javascript",
+      "library",
+      "polyfill",
+      "tool"
+    ],
+    "tint": "#EBF8FF"
+  },
+  "cosmosdb": {
+    "label": "Cosmosdb",
+    "file": "cosmosdb.svg",
+    "aliases": [
+      "cosmosdb",
+      "database",
+      "nosql",
+      "cloud",
+      "azure"
+    ],
+    "tint": "#FFF2EC"
+  },
+  "couchbase": {
+    "label": "Couchbase",
+    "file": "couchbase.svg",
+    "aliases": [
+      "couchbase",
+      "database",
+      "nosql",
+      "cloud"
+    ],
+    "tint": "#FFF2EC"
+  },
+  "couchdb": {
+    "label": "Couchdb",
+    "file": "couchdb.svg",
+    "aliases": [
+      "couchdb",
+      "database"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "cpanel": {
+    "label": "Cpanel",
+    "file": "cpanel.svg",
+    "aliases": [
+      "cpanel",
+      "hosting",
+      "web hosting",
+      "server",
+      "control panel"
+    ],
+    "tint": "#FFF6EA"
+  },
+  "cplusplus": {
+    "label": "Cplusplus",
+    "file": "cplusplus.svg",
+    "aliases": [
+      "cplusplus",
+      "language"
+    ],
+    "tint": "#FFF6EA"
+  },
+  "crystal": {
+    "label": "Crystal",
+    "file": "crystal.svg",
+    "aliases": [
+      "crystal",
+      "programming",
+      "language"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "csharp": {
+    "label": "Csharp",
+    "file": "csharp.svg",
+    "aliases": [
+      "csharp",
+      "language"
+    ],
+    "tint": "#EEFCFF"
+  },
+  "css": {
+    "label": "Css",
+    "file": "css.svg",
+    "aliases": [
+      "css",
+      "language",
+      "programming"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "css3": {
+    "label": "Css3",
+    "file": "css3.svg",
+    "aliases": [
+      "css3",
+      "language",
+      "programming"
+    ],
+    "tint": "#EBF8FF"
+  },
+  "cucumber": {
+    "label": "Cucumber",
+    "file": "cucumber.svg",
+    "aliases": [
+      "cucumber",
+      "framework"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "cursor": {
+    "label": "Cursor",
+    "file": "cursor.svg",
+    "aliases": [
+      "cursor",
+      "ide",
+      "ai",
+      "code",
+      "editor"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "cypressio": {
+    "label": "Cypressio",
+    "file": "cypressio.svg",
+    "aliases": [
+      "cypressio",
+      "testing",
+      "framework"
+    ],
+    "tint": "#FFF6EA"
+  },
+  "d3js": {
+    "label": "D3Js",
+    "file": "d3js.svg",
+    "aliases": [
+      "d3js"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "dart": {
+    "label": "Dart",
+    "file": "dart.svg",
+    "aliases": [
+      "dart",
+      "programming",
+      "language"
+    ],
+    "tint": "#FFF6EA"
+  },
   "databricks": {
     "label": "Databricks",
     "file": "databricks.svg",
@@ -76,16 +1340,245 @@
     ],
     "tint": "#FFF1EE"
   },
-  "python": {
-    "label": "Python",
-    "file": "python.svg",
+  "datadog": {
+    "label": "Datadog",
+    "file": "datadog.svg",
     "aliases": [
-      "python",
-      "py",
-      "pandas",
-      "script"
+      "datadog",
+      "monitoring",
+      "platform",
+      "integration"
     ],
-    "tint": "#EEF6FF"
+    "tint": "#EEF5FF"
+  },
+  "datagrip": {
+    "label": "Datagrip",
+    "file": "datagrip.svg",
+    "aliases": [
+      "datagrip",
+      "jetbrains",
+      "ide",
+      "sql",
+      "database"
+    ],
+    "tint": "#EEFCFF"
+  },
+  "dataspell": {
+    "label": "Dataspell",
+    "file": "dataspell.svg",
+    "aliases": [
+      "dataspell",
+      "jetbrains",
+      "ide",
+      "jupyter notebook",
+      "data science"
+    ],
+    "tint": "#F4F3F6"
+  },
+  "datatables": {
+    "label": "Datatables",
+    "file": "datatables.svg",
+    "aliases": [
+      "datatables",
+      "css",
+      "framework",
+      "html",
+      "javascript"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "dbeaver": {
+    "label": "Dbeaver",
+    "file": "dbeaver.svg",
+    "aliases": [
+      "dbeaver",
+      "tool",
+      "database"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "debian": {
+    "label": "Debian",
+    "file": "debian.svg",
+    "aliases": [
+      "debian",
+      "os",
+      "server"
+    ],
+    "tint": "#EEFCFF"
+  },
+  "delphi": {
+    "label": "Delphi",
+    "file": "delphi.svg",
+    "aliases": [
+      "delphi",
+      "language"
+    ],
+    "tint": "#EBF8FF"
+  },
+  "denojs": {
+    "label": "Denojs",
+    "file": "denojs.svg",
+    "aliases": [
+      "denojs",
+      "javascript",
+      "rust",
+      "runtime"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "detaspace": {
+    "label": "Detaspace",
+    "file": "detaspace.svg",
+    "aliases": [
+      "detaspace",
+      "cloud",
+      "hosting",
+      "server"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "devicon": {
+    "label": "Devicon",
+    "file": "devicon.svg",
+    "aliases": [
+      "devicon",
+      "iconset"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "digitalocean": {
+    "label": "Digitalocean",
+    "file": "digitalocean.svg",
+    "aliases": [
+      "digitalocean",
+      "cloud",
+      "hosting",
+      "database",
+      "storage"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "discloud": {
+    "label": "Discloud",
+    "file": "discloud.svg",
+    "aliases": [
+      "discloud",
+      "cloud",
+      "hosting",
+      "database",
+      "storage"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "discordjs": {
+    "label": "Discordjs",
+    "file": "discordjs.svg",
+    "aliases": [
+      "discordjs",
+      "wrapper",
+      "api_wrapper",
+      "nodejs"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "django": {
+    "label": "Django",
+    "file": "django.svg",
+    "aliases": [
+      "django"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "djangorest": {
+    "label": "Djangorest",
+    "file": "djangorest.svg",
+    "aliases": [
+      "djangorest",
+      "framework",
+      "rest",
+      "api",
+      "python"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "docker": {
+    "label": "Docker",
+    "file": "docker.svg",
+    "aliases": [
+      "docker",
+      "container"
+    ],
+    "tint": "#EDF6FF"
+  },
+  "doctrine": {
+    "label": "Doctrine",
+    "file": "doctrine.svg",
+    "aliases": [
+      "doctrine"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "dot_net": {
+    "label": "Dot Net",
+    "file": "dot_net.svg",
+    "aliases": [
+      "dot-net",
+      "dot_net",
+      "framework"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "dotnetcore": {
+    "label": "Dotnetcore",
+    "file": "dotnetcore.svg",
+    "aliases": [
+      "dotnetcore",
+      "framework"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "dovecot": {
+    "label": "Dovecot",
+    "file": "dovecot.svg",
+    "aliases": [
+      "dovecot",
+      "imap",
+      "pop3",
+      "e-mail"
+    ],
+    "tint": "#F4F3F6"
+  },
+  "dreamweaver": {
+    "label": "Dreamweaver",
+    "file": "dreamweaver.svg",
+    "aliases": [
+      "dreamweaver",
+      "web-development",
+      "editor",
+      "software",
+      "tool"
+    ],
+    "tint": "#F4F3F6"
+  },
+  "dropwizard": {
+    "label": "Dropwizard",
+    "file": "dropwizard.svg",
+    "aliases": [
+      "dropwizard",
+      "java",
+      "framework"
+    ],
+    "tint": "#F4F3F6"
+  },
+  "drupal": {
+    "label": "Drupal",
+    "file": "drupal.svg",
+    "aliases": [
+      "drupal",
+      "cms"
+    ],
+    "tint": "#EEFCFF"
   },
   "duckdb": {
     "label": "DuckDB",
@@ -97,44 +1590,452 @@
     ],
     "tint": "#FFFBE6"
   },
-  "clickhouse": {
-    "label": "ClickHouse",
-    "file": "clickhouse.svg",
+  "dyalog": {
+    "label": "Dyalog",
+    "file": "dyalog.svg",
     "aliases": [
-      "clickhouse",
-      "analytics"
+      "dyalog",
+      "language"
     ],
-    "tint": "#FFFBE8"
+    "tint": "#F2EEFF"
   },
-  "mongodb": {
-    "label": "MongoDB",
-    "file": "mongodb.svg",
+  "dynamodb": {
+    "label": "Dynamodb",
+    "file": "dynamodb.svg",
     "aliases": [
-      "mongodb",
-      "mongo",
-      "nosql",
-      "json"
+      "dynamodb",
+      "key-value",
+      "database",
+      "java"
+    ],
+    "tint": "#EEFCFF"
+  },
+  "dynatrace": {
+    "label": "Dynatrace",
+    "file": "dynatrace.svg",
+    "aliases": [
+      "dynatrace",
+      "monitoring",
+      "performance",
+      "cloud"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "eclipse": {
+    "label": "Eclipse",
+    "file": "eclipse.svg",
+    "aliases": [
+      "eclipse",
+      "editor",
+      "ide"
+    ],
+    "tint": "#F4F3F6"
+  },
+  "ecto": {
+    "label": "Ecto",
+    "file": "ecto.svg",
+    "aliases": [
+      "ecto",
+      "data",
+      "elixir",
+      "integration",
+      "query"
+    ],
+    "tint": "#F4F3F6"
+  },
+  "elasticsearch": {
+    "label": "Elasticsearch",
+    "file": "elasticsearch.svg",
+    "aliases": [
+      "elasticsearch",
+      "elastic",
+      "search"
+    ],
+    "tint": "#EEFAF9"
+  },
+  "electron": {
+    "label": "Electron",
+    "file": "electron.svg",
+    "aliases": [
+      "electron",
+      "framework"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "eleventy": {
+    "label": "Eleventy",
+    "file": "eleventy.svg",
+    "aliases": [
+      "eleventy",
+      "ssg",
+      "static site generator"
     ],
     "tint": "#EEFAF2"
   },
-  "docker": {
-    "label": "Docker",
-    "file": "docker.svg",
+  "elixir": {
+    "label": "Elixir",
+    "file": "elixir.svg",
     "aliases": [
-      "docker",
-      "container"
+      "elixir",
+      "language"
     ],
-    "tint": "#EDF6FF"
+    "tint": "#EEFAF2"
   },
-  "kubernetes": {
-    "label": "Kubernetes",
-    "file": "kubernetes.svg",
+  "elm": {
+    "label": "Elm",
+    "file": "elm.svg",
     "aliases": [
-      "kubernetes",
-      "k8s",
-      "cluster"
+      "elm",
+      "framework"
     ],
-    "tint": "#EDF3FF"
+    "tint": "#FFF2EC"
+  },
+  "emacs": {
+    "label": "Emacs",
+    "file": "emacs.svg",
+    "aliases": [
+      "emacs",
+      "editor"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "emailjs": {
+    "label": "Emailjs",
+    "file": "emailjs.svg",
+    "aliases": [
+      "emailjs",
+      "javascript"
+    ],
+    "tint": "#F4F3F6"
+  },
+  "embeddedc": {
+    "label": "Embeddedc",
+    "file": "embeddedc.svg",
+    "aliases": [
+      "embeddedc",
+      "language",
+      "programming"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "ember": {
+    "label": "Ember",
+    "file": "ember.svg",
+    "aliases": [
+      "ember",
+      "framework",
+      "javascript",
+      "web-development",
+      "build"
+    ],
+    "tint": "#FFF6EA"
+  },
+  "entityframeworkcore": {
+    "label": "Entityframeworkcore",
+    "file": "entityframeworkcore.svg",
+    "aliases": [
+      "entityframeworkcore",
+      "dotnet",
+      ".net",
+      "framework",
+      "database"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "envoy": {
+    "label": "Envoy",
+    "file": "envoy.svg",
+    "aliases": [
+      "envoy",
+      "proxy",
+      "cloud"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "erlang": {
+    "label": "Erlang",
+    "file": "erlang.svg",
+    "aliases": [
+      "erlang"
+    ],
+    "tint": "#EBF8FF"
+  },
+  "eslint": {
+    "label": "Eslint",
+    "file": "eslint.svg",
+    "aliases": [
+      "eslint",
+      "linter",
+      "javascript",
+      "code-quality",
+      "coding-style"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "expo": {
+    "label": "Expo",
+    "file": "expo.svg",
+    "aliases": [
+      "expo",
+      "framework",
+      "react",
+      "react-native"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "express": {
+    "label": "Express",
+    "file": "express.svg",
+    "aliases": [
+      "express",
+      "framework"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "facebook": {
+    "label": "Facebook",
+    "file": "facebook.svg",
+    "aliases": [
+      "facebook",
+      "auth"
+    ],
+    "tint": "#F4F3F6"
+  },
+  "fastapi": {
+    "label": "FastAPI",
+    "file": "fastapi.svg",
+    "aliases": [
+      "fastapi",
+      "api",
+      "uvicorn"
+    ],
+    "tint": "#EEFAF6"
+  },
+  "fastify": {
+    "label": "Fastify",
+    "file": "fastify.svg",
+    "aliases": [
+      "fastify",
+      "framework",
+      "web",
+      "node.js",
+      "javascript"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "faunadb": {
+    "label": "Faunadb",
+    "file": "faunadb.svg",
+    "aliases": [
+      "faunadb",
+      "database"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "feathersjs": {
+    "label": "Feathersjs",
+    "file": "feathersjs.svg",
+    "aliases": [
+      "feathersjs",
+      "framework",
+      "rest"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "fedora": {
+    "label": "Fedora",
+    "file": "fedora.svg",
+    "aliases": [
+      "fedora",
+      "linux",
+      "distribution",
+      "desktop"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "fiber": {
+    "label": "Fiber",
+    "file": "fiber.svg",
+    "aliases": [
+      "fiber",
+      "framework",
+      "go",
+      "web"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "figma": {
+    "label": "Figma",
+    "file": "figma.svg",
+    "aliases": [
+      "figma",
+      "design"
+    ],
+    "tint": "#FFF6EA"
+  },
+  "filamentphp": {
+    "label": "Filamentphp",
+    "file": "filamentphp.svg",
+    "aliases": [
+      "filamentphp",
+      "framework",
+      "laravel"
+    ],
+    "tint": "#F4F3F6"
+  },
+  "filezilla": {
+    "label": "Filezilla",
+    "file": "filezilla.svg",
+    "aliases": [
+      "filezilla",
+      "ftp"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "firebase": {
+    "label": "Firebase",
+    "file": "firebase.svg",
+    "aliases": [
+      "firebase",
+      "auth",
+      "hosting",
+      "storage",
+      "cloud"
+    ],
+    "tint": "#FFF2EC"
+  },
+  "firebird": {
+    "label": "Firebird",
+    "file": "firebird.svg",
+    "aliases": [
+      "firebird",
+      "database"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "firefox": {
+    "label": "Firefox",
+    "file": "firefox.svg",
+    "aliases": [
+      "firefox",
+      "browser"
+    ],
+    "tint": "#F4F3F6"
+  },
+  "fish": {
+    "label": "Fish",
+    "file": "fish.svg",
+    "aliases": [
+      "fish",
+      "shell",
+      "programming",
+      "language",
+      "unix"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "flask": {
+    "label": "Flask",
+    "file": "flask.svg",
+    "aliases": [
+      "flask",
+      "python",
+      "framework"
+    ],
+    "tint": "#FFF6EA"
+  },
+  "flink": {
+    "label": "Apache Flink",
+    "file": "flink.svg",
+    "aliases": [
+      "flink",
+      "stream"
+    ],
+    "tint": "#FFF0F4"
+  },
+  "flutter": {
+    "label": "Flutter",
+    "file": "flutter.svg",
+    "aliases": [
+      "flutter",
+      "framework",
+      "sdk"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "flyway": {
+    "label": "Flyway",
+    "file": "flyway.svg",
+    "aliases": [
+      "flyway",
+      "java",
+      "migration",
+      "database"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "forgejo": {
+    "label": "Forgejo",
+    "file": "forgejo.svg",
+    "aliases": [
+      "forgejo",
+      "software",
+      "git",
+      "version-control"
+    ],
+    "tint": "#FFF6EA"
+  },
+  "fortran": {
+    "label": "Fortran",
+    "file": "fortran.svg",
+    "aliases": [
+      "fortran",
+      "programming",
+      "language"
+    ],
+    "tint": "#FFF2EC"
+  },
+  "foundation": {
+    "label": "Foundation",
+    "file": "foundation.svg",
+    "aliases": [
+      "foundation",
+      "framework",
+      "css"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "framework7": {
+    "label": "Framework7",
+    "file": "framework7.svg",
+    "aliases": [
+      "framework7",
+      "framework",
+      "cross-platform",
+      "development",
+      "mobile"
+    ],
+    "tint": "#F2EEFF"
+  },
+  "frankenphp": {
+    "label": "Frankenphp",
+    "file": "frankenphp.svg",
+    "aliases": [
+      "frankenphp",
+      "programming",
+      "language",
+      "php"
+    ],
+    "tint": "#EEFCFF"
+  },
+  "fsharp": {
+    "label": "Fsharp",
+    "file": "fsharp.svg",
+    "aliases": [
+      "fsharp",
+      "language"
+    ],
+    "tint": "#FFF6EA"
   },
   "gcp": {
     "label": "Google Cloud",
@@ -158,6 +2059,16 @@
     ],
     "tint": "#F2EEFF"
   },
+  "git": {
+    "label": "Git",
+    "file": "git.svg",
+    "aliases": [
+      "git",
+      "vcs",
+      "branch"
+    ],
+    "tint": "#FFF1EE"
+  },
   "github": {
     "label": "GitHub",
     "file": "github.svg",
@@ -169,83 +2080,14 @@
     ],
     "tint": "#F4F3F6"
   },
-  "flink": {
-    "label": "Apache Flink",
-    "file": "flink.svg",
+  "gitlab": {
+    "label": "GitLab",
+    "file": "gitlab.svg",
     "aliases": [
-      "flink",
-      "stream"
-    ],
-    "tint": "#FFF0F4"
-  },
-  "mysql": {
-    "label": "MySQL",
-    "file": "mysql.svg",
-    "aliases": [
-      "mysql",
-      "sql",
-      "database",
-      "table"
-    ],
-    "tint": "#EEF6FC"
-  },
-  "anthropic": {
-    "label": "Anthropic",
-    "file": "anthropic.svg",
-    "aliases": [
-      "anthropic",
-      "claude"
-    ],
-    "tint": "#FAF3EB"
-  },
-  "huggingface": {
-    "label": "Hugging Face",
-    "file": "huggingface.svg",
-    "aliases": [
-      "huggingface",
-      "hf",
-      "transformers"
-    ],
-    "tint": "#FFFBE8"
-  },
-  "pytorch": {
-    "label": "PyTorch",
-    "file": "pytorch.svg",
-    "aliases": [
-      "pytorch",
-      "torch",
-      "deep learning"
+      "gitlab",
+      "ci"
     ],
     "tint": "#FFF2EE"
-  },
-  "tensorflow": {
-    "label": "TensorFlow",
-    "file": "tensorflow.svg",
-    "aliases": [
-      "tensorflow",
-      "tf",
-      "ml"
-    ],
-    "tint": "#FFF6EB"
-  },
-  "langchain": {
-    "label": "LangChain",
-    "file": "langchain.svg",
-    "aliases": [
-      "langchain",
-      "agent",
-      "rag"
-    ],
-    "tint": "#EEFBF5"
-  },
-  "jupyter": {
-    "label": "Jupyter",
-    "file": "jupyter.svg",
-    "aliases": [
-      "jupyter",
-      "notebook"
-    ],
-    "tint": "#FFF4EE"
   },
   "grafana": {
     "label": "Grafana",
@@ -256,258 +2098,6 @@
       "metrics"
     ],
     "tint": "#FFF5EB"
-  },
-  "prometheus": {
-    "label": "Prometheus",
-    "file": "prometheus.svg",
-    "aliases": [
-      "prometheus",
-      "alerts",
-      "observability"
-    ],
-    "tint": "#FFF1EE"
-  },
-  "elasticsearch": {
-    "label": "Elasticsearch",
-    "file": "elasticsearch.svg",
-    "aliases": [
-      "elasticsearch",
-      "elastic",
-      "search"
-    ],
-    "tint": "#EEFAF9"
-  },
-  "superset": {
-    "label": "Apache Superset",
-    "file": "superset.svg",
-    "aliases": [
-      "superset",
-      "bi",
-      "dashboard"
-    ],
-    "tint": "#EEFCFF"
-  },
-  "trino": {
-    "label": "Trino",
-    "file": "trino.svg",
-    "aliases": [
-      "trino",
-      "presto",
-      "federated"
-    ],
-    "tint": "#F6EEFF"
-  },
-  "pandas": {
-    "label": "Pandas",
-    "file": "pandas.svg",
-    "aliases": [
-      "pandas",
-      "dataframe"
-    ],
-    "tint": "#EEF2FF"
-  },
-  "numpy": {
-    "label": "NumPy",
-    "file": "numpy.svg",
-    "aliases": [
-      "numpy",
-      "array",
-      "matrix"
-    ],
-    "tint": "#EEF6FF"
-  },
-  "terraform": {
-    "label": "Terraform",
-    "file": "terraform.svg",
-    "aliases": [
-      "terraform",
-      "iac",
-      "infra"
-    ],
-    "tint": "#F3EFFF"
-  },
-  "nginx": {
-    "label": "NGINX",
-    "file": "nginx.svg",
-    "aliases": [
-      "nginx",
-      "proxy",
-      "gateway"
-    ],
-    "tint": "#EEFAF2"
-  },
-  "fastapi": {
-    "label": "FastAPI",
-    "file": "fastapi.svg",
-    "aliases": [
-      "fastapi",
-      "api",
-      "uvicorn"
-    ],
-    "tint": "#EEFAF6"
-  },
-  "nodejs": {
-    "label": "Node.js",
-    "file": "nodejs.svg",
-    "aliases": [
-      "nodejs",
-      "node",
-      "js"
-    ],
-    "tint": "#EFFAF0"
-  },
-  "react": {
-    "label": "React",
-    "file": "react.svg",
-    "aliases": [
-      "react",
-      "jsx",
-      "frontend"
-    ],
-    "tint": "#EDF9FF"
-  },
-  "typescript": {
-    "label": "TypeScript",
-    "file": "typescript.svg",
-    "aliases": [
-      "typescript",
-      "ts"
-    ],
-    "tint": "#EDF4FF"
-  },
-  "linux": {
-    "label": "Linux",
-    "file": "linux.svg",
-    "aliases": [
-      "linux",
-      "ubuntu",
-      "bash",
-      "shell"
-    ],
-    "tint": "#F8F6EE"
-  },
-  "gitlab": {
-    "label": "GitLab",
-    "file": "gitlab.svg",
-    "aliases": [
-      "gitlab",
-      "ci"
-    ],
-    "tint": "#FFF2EE"
-  },
-  "postman": {
-    "label": "Postman",
-    "file": "postman.svg",
-    "aliases": [
-      "postman",
-      "rest"
-    ],
-    "tint": "#FFF3EE"
-  },
-  "cassandra": {
-    "label": "Cassandra",
-    "file": "cassandra.svg",
-    "aliases": [
-      "cassandra",
-      "nosql",
-      "wide"
-    ],
-    "tint": "#EEF6FC"
-  },
-  "neo4j": {
-    "label": "Neo4j",
-    "file": "neo4j.svg",
-    "aliases": [
-      "neo4j",
-      "graph",
-      "cypher"
-    ],
-    "tint": "#EDF6FF"
-  },
-  "rabbitmq": {
-    "label": "RabbitMQ",
-    "file": "rabbitmq.svg",
-    "aliases": [
-      "rabbitmq",
-      "amqp",
-      "queue"
-    ],
-    "tint": "#FFF3EB"
-  },
-  "sqlite": {
-    "label": "SQLite",
-    "file": "sqlite.svg",
-    "aliases": [
-      "sqlite",
-      "embedded"
-    ],
-    "tint": "#EEF5FC"
-  },
-  "mariadb": {
-    "label": "MariaDB",
-    "file": "mariadb.svg",
-    "aliases": [
-      "mariadb",
-      "sql"
-    ],
-    "tint": "#EDF4F8"
-  },
-  "pytest": {
-    "label": "pytest",
-    "file": "pytest.svg",
-    "aliases": [
-      "pytest",
-      "testing",
-      "unit"
-    ],
-    "tint": "#EDF8FF"
-  },
-  "git": {
-    "label": "Git",
-    "file": "git.svg",
-    "aliases": [
-      "git",
-      "vcs",
-      "branch"
-    ],
-    "tint": "#FFF1EE"
-  },
-  "bash": {
-    "label": "Bash",
-    "file": "bash.svg",
-    "aliases": [
-      "bash",
-      "shell",
-      "cli"
-    ],
-    "tint": "#F2F4F2"
-  },
-  "powershell": {
-    "label": "PowerShell",
-    "file": "powershell.svg",
-    "aliases": [
-      "powershell",
-      "ps1"
-    ],
-    "tint": "#EDF4FF"
-  },
-  "vscode": {
-    "label": "VS Code",
-    "file": "vscode.svg",
-    "aliases": [
-      "vscode",
-      "editor"
-    ],
-    "tint": "#EDF6FF"
-  },
-  "swagger": {
-    "label": "Swagger",
-    "file": "swagger.svg",
-    "aliases": [
-      "swagger",
-      "openapi"
-    ],
-    "tint": "#EFFAF0"
   },
   "graphql": {
     "label": "GraphQL",
@@ -528,24 +2118,76 @@
     ],
     "tint": "#EEF8FA"
   },
-  "streamlit": {
-    "label": "Streamlit",
-    "file": "streamlit.svg",
+  "huggingface": {
+    "label": "Hugging Face",
+    "file": "huggingface.svg",
     "aliases": [
-      "streamlit",
-      "app",
-      "ui"
+      "huggingface",
+      "hf",
+      "transformers"
     ],
-    "tint": "#FFF0F0"
+    "tint": "#FFFBE8"
   },
-  "sqlalchemy": {
-    "label": "SQLAlchemy",
-    "file": "sqlalchemy.svg",
+  "jupyter": {
+    "label": "Jupyter",
+    "file": "jupyter.svg",
     "aliases": [
-      "sqlalchemy",
-      "orm"
+      "jupyter",
+      "notebook"
     ],
-    "tint": "#FFF1EE"
+    "tint": "#FFF4EE"
+  },
+  "kafka": {
+    "label": "Apache Kafka",
+    "file": "kafka.svg",
+    "aliases": [
+      "kafka",
+      "streaming",
+      "event",
+      "cdc",
+      "broker"
+    ],
+    "tint": "#F7F5F2"
+  },
+  "kubernetes": {
+    "label": "Kubernetes",
+    "file": "kubernetes.svg",
+    "aliases": [
+      "kubernetes",
+      "k8s",
+      "cluster"
+    ],
+    "tint": "#EDF3FF"
+  },
+  "langchain": {
+    "label": "LangChain",
+    "file": "langchain.svg",
+    "aliases": [
+      "langchain",
+      "agent",
+      "rag"
+    ],
+    "tint": "#EEFBF5"
+  },
+  "linux": {
+    "label": "Linux",
+    "file": "linux.svg",
+    "aliases": [
+      "linux",
+      "ubuntu",
+      "bash",
+      "shell"
+    ],
+    "tint": "#F8F6EE"
+  },
+  "mariadb": {
+    "label": "MariaDB",
+    "file": "mariadb.svg",
+    "aliases": [
+      "mariadb",
+      "sql"
+    ],
+    "tint": "#EDF4F8"
   },
   "mlflow": {
     "label": "MLflow",
@@ -556,6 +2198,116 @@
     ],
     "tint": "#EDF6FF"
   },
+  "mongodb": {
+    "label": "MongoDB",
+    "file": "mongodb.svg",
+    "aliases": [
+      "mongodb",
+      "mongo",
+      "nosql",
+      "json"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "mysql": {
+    "label": "MySQL",
+    "file": "mysql.svg",
+    "aliases": [
+      "mysql",
+      "sql",
+      "database",
+      "table"
+    ],
+    "tint": "#EEF6FC"
+  },
+  "neo4j": {
+    "label": "Neo4j",
+    "file": "neo4j.svg",
+    "aliases": [
+      "neo4j",
+      "graph",
+      "cypher"
+    ],
+    "tint": "#EDF6FF"
+  },
+  "nginx": {
+    "label": "NGINX",
+    "file": "nginx.svg",
+    "aliases": [
+      "nginx",
+      "proxy",
+      "gateway"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "nodejs": {
+    "label": "Node.js",
+    "file": "nodejs.svg",
+    "aliases": [
+      "nodejs",
+      "node",
+      "js"
+    ],
+    "tint": "#EFFAF0"
+  },
+  "numpy": {
+    "label": "NumPy",
+    "file": "numpy.svg",
+    "aliases": [
+      "numpy",
+      "array",
+      "matrix"
+    ],
+    "tint": "#EEF6FF"
+  },
+  "pandas": {
+    "label": "Pandas",
+    "file": "pandas.svg",
+    "aliases": [
+      "pandas",
+      "dataframe"
+    ],
+    "tint": "#EEF2FF"
+  },
+  "postgresql": {
+    "label": "PostgreSQL",
+    "file": "postgresql.svg",
+    "aliases": [
+      "postgres",
+      "pg",
+      "oltp",
+      "rdbms"
+    ],
+    "tint": "#EEF5FF"
+  },
+  "postman": {
+    "label": "Postman",
+    "file": "postman.svg",
+    "aliases": [
+      "postman",
+      "rest"
+    ],
+    "tint": "#FFF3EE"
+  },
+  "powershell": {
+    "label": "PowerShell",
+    "file": "powershell.svg",
+    "aliases": [
+      "powershell",
+      "ps1"
+    ],
+    "tint": "#EDF4FF"
+  },
+  "prometheus": {
+    "label": "Prometheus",
+    "file": "prometheus.svg",
+    "aliases": [
+      "prometheus",
+      "alerts",
+      "observability"
+    ],
+    "tint": "#FFF1EE"
+  },
   "pydantic": {
     "label": "Pydantic",
     "file": "pydantic.svg",
@@ -565,14 +2317,182 @@
     ],
     "tint": "#FFF0F5"
   },
-  "celery": {
-    "label": "Celery",
-    "file": "celery.svg",
+  "pytest": {
+    "label": "pytest",
+    "file": "pytest.svg",
     "aliases": [
-      "celery",
-      "worker",
-      "async"
+      "pytest",
+      "testing",
+      "unit"
     ],
-    "tint": "#F2FAEC"
+    "tint": "#EDF8FF"
+  },
+  "python": {
+    "label": "Python",
+    "file": "python.svg",
+    "aliases": [
+      "python",
+      "py",
+      "pandas",
+      "script"
+    ],
+    "tint": "#EEF6FF"
+  },
+  "pytorch": {
+    "label": "PyTorch",
+    "file": "pytorch.svg",
+    "aliases": [
+      "pytorch",
+      "torch",
+      "deep learning"
+    ],
+    "tint": "#FFF2EE"
+  },
+  "rabbitmq": {
+    "label": "RabbitMQ",
+    "file": "rabbitmq.svg",
+    "aliases": [
+      "rabbitmq",
+      "amqp",
+      "queue"
+    ],
+    "tint": "#FFF3EB"
+  },
+  "react": {
+    "label": "React",
+    "file": "react.svg",
+    "aliases": [
+      "react",
+      "jsx",
+      "frontend"
+    ],
+    "tint": "#EDF9FF"
+  },
+  "redis": {
+    "label": "Redis",
+    "file": "redis.svg",
+    "aliases": [
+      "redis",
+      "cache",
+      "in-memory"
+    ],
+    "tint": "#FFF0EE"
+  },
+  "snowflake": {
+    "label": "Snowflake",
+    "file": "snowflake.svg",
+    "aliases": [
+      "snowflake",
+      "dwh",
+      "warehouse",
+      "olap"
+    ],
+    "tint": "#EBF8FF"
+  },
+  "spark": {
+    "label": "Apache Spark",
+    "file": "spark.svg",
+    "aliases": [
+      "spark",
+      "pyspark",
+      "etl",
+      "batch"
+    ],
+    "tint": "#FFF6EA"
+  },
+  "sqlalchemy": {
+    "label": "SQLAlchemy",
+    "file": "sqlalchemy.svg",
+    "aliases": [
+      "sqlalchemy",
+      "orm"
+    ],
+    "tint": "#FFF1EE"
+  },
+  "sqlite": {
+    "label": "SQLite",
+    "file": "sqlite.svg",
+    "aliases": [
+      "sqlite",
+      "embedded"
+    ],
+    "tint": "#EEF5FC"
+  },
+  "streamlit": {
+    "label": "Streamlit",
+    "file": "streamlit.svg",
+    "aliases": [
+      "streamlit",
+      "app",
+      "ui"
+    ],
+    "tint": "#FFF0F0"
+  },
+  "superset": {
+    "label": "Apache Superset",
+    "file": "superset.svg",
+    "aliases": [
+      "superset",
+      "bi",
+      "dashboard"
+    ],
+    "tint": "#EEFCFF"
+  },
+  "swagger": {
+    "label": "Swagger",
+    "file": "swagger.svg",
+    "aliases": [
+      "swagger",
+      "openapi"
+    ],
+    "tint": "#EFFAF0"
+  },
+  "tensorflow": {
+    "label": "TensorFlow",
+    "file": "tensorflow.svg",
+    "aliases": [
+      "tensorflow",
+      "tf",
+      "ml"
+    ],
+    "tint": "#FFF6EB"
+  },
+  "terraform": {
+    "label": "Terraform",
+    "file": "terraform.svg",
+    "aliases": [
+      "terraform",
+      "iac",
+      "infra"
+    ],
+    "tint": "#F3EFFF"
+  },
+  "trino": {
+    "label": "Trino",
+    "file": "trino.svg",
+    "aliases": [
+      "trino",
+      "presto",
+      "federated"
+    ],
+    "tint": "#F6EEFF"
+  },
+  "typescript": {
+    "label": "TypeScript",
+    "file": "typescript.svg",
+    "aliases": [
+      "typescript",
+      "ts"
+    ],
+    "tint": "#EDF4FF"
+  },
+  "vscode": {
+    "label": "VS Code",
+    "file": "vscode.svg",
+    "aliases": [
+      "vscode",
+      "editor"
+    ],
+    "tint": "#EDF6FF"
   }
 }

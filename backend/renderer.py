@@ -107,10 +107,11 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15) -> Path:
     total_frames = max(1, int(round(duration * fps)))
 
     stage_html = (ENGINES_DIR / "stage.html").read_text(encoding="utf-8")
+    presets_js = (ENGINES_DIR / "presets_200.js").read_text(encoding="utf-8") if (ENGINES_DIR / "presets_200.js").exists() else ""
     stage_js = (ENGINES_DIR / "stage.js").read_text(encoding="utf-8")
     injected = stage_html.replace(
         "<!--__STAGE_SCRIPT__-->",
-        f"<script>window.__PROJECT__ = {json.dumps(render_payload, ensure_ascii=False)};</script>\n<script>{stage_js}</script>",
+        f"<script>window.__PROJECT__ = {json.dumps(render_payload, ensure_ascii=False)};</script>\n<script>{presets_js}</script>\n<script>{stage_js}</script>",
     )
 
     with sync_playwright() as p:

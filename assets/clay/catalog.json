@@ -1,37 +1,2297 @@
 {
-  "vault": { "label": "Safe Vault", "emoji": "🔐", "tags": ["security", "iam", "lock", "auth", "encrypt", "governance"] },
-  "clock": { "label": "Clock / SLA", "emoji": "⏰", "tags": ["latency", "sla", "slow", "fast", "time", "batch", "delay"] },
-  "calendar": { "label": "Calendar", "emoji": "📅", "tags": ["schedule", "daily", "partition", "date", "cron", "monthly"] },
-  "atm": { "label": "ATM / Cost", "emoji": "💸", "tags": ["cost", "bill", "price", "money", "save", "budget", "rupee"] },
-  "scale": { "label": "Scale / Balance", "emoji": "⚖️", "tags": ["compare", "balance", "skew", "load", "versus", "tradeoff"] },
-  "alert": { "label": "Alert / Error", "emoji": "🚨", "tags": ["error", "fail", "bug", "oom", "null", "dup", "warning"] },
-  "bolt": { "label": "Lightning", "emoji": "⚡", "tags": ["fast", "speed", "spark", "realtime", "stream", "boost"] },
-  "chart": { "label": "Dashboard", "emoji": "📊", "tags": ["bi", "dashboard", "report", "metric", "analytics", "chart"] },
-  "database": { "label": "Database", "emoji": "🗄️", "tags": ["db", "database", "sql", "table", "oltp", "rows"] },
-  "warehouse": { "label": "Warehouse", "emoji": "🏛️", "tags": ["warehouse", "dwh", "olap", "mart", "gold", "snowflake"] },
-  "shield": { "label": "Shield", "emoji": "🛡️", "tags": ["defense", "firewall", "ddos", "protect", "rbac", "policy"] },
-  "pipeline": { "label": "Pipeline", "emoji": "🚰", "tags": ["etl", "elt", "flow", "ingest", "pipe", "stream"] },
-  "api": { "label": "API Plug", "emoji": "🔌", "tags": ["api", "rest", "graphql", "endpoint", "webhook", "json"] },
-  "cloud": { "label": "Cloud", "emoji": "☁️", "tags": ["cloud", "s3", "gcs", "azure", "bucket", "serverless"] },
-  "bug": { "label": "Bug", "emoji": "🐛", "tags": ["bug", "debug", "crash", "exception", "trace", "issue"] },
-  "rocket": { "label": "Rocket", "emoji": "🚀", "tags": ["launch", "deploy", "release", "scale", "growth", "fast"] },
-  "key": { "label": "Key / Token", "emoji": "🔑", "tags": ["key", "pk", "fk", "token", "jwt", "secret", "oauth"] },
-  "search": { "label": "Search", "emoji": "🔍", "tags": ["search", "scan", "lookup", "index", "query", "find"] },
-  "filter": { "label": "Filter", "emoji": "🧹", "tags": ["filter", "clean", "dedup", "sanitize", "where", "prune"] },
-  "brain": { "label": "AI Brain", "emoji": "🧠", "tags": ["ai", "ml", "llm", "agent", "rag", "embedding", "model"] },
-  "cpu": { "label": "CPU / Compute", "emoji": "💻", "tags": ["cpu", "gpu", "compute", "worker", "node", "memory"] },
-  "network": { "label": "Network", "emoji": "🌐", "tags": ["http", "dns", "cdn", "proxy", "routing", "mesh"] },
-  "fire": { "label": "Hot / Spike", "emoji": "🔥", "tags": ["spike", "hot", "traffic", "overload", "trending", "viral"] },
-  "target": { "label": "Target / Goal", "emoji": "🎯", "tags": ["goal", "kpi", "accuracy", "precision", "result", "exact"] },
-  "trophy": { "label": "Trophy / Win", "emoji": "🏆", "tags": ["win", "best", "benchmark", "winner", "faster", "record"] },
-  "layers": { "label": "Layers", "emoji": "🥞", "tags": ["stack", "layer", "tier", "medallion", "abstraction"] },
-  "branch": { "label": "Branch / Git", "emoji": "🌿", "tags": ["git", "branch", "merge", "pr", "commit", "fork"] },
-  "magnet": { "label": "Magnet / Pull", "emoji": "🧲", "tags": ["pull", "ingest", "collect", "scrape", "attract"] },
-  "cube": { "label": "Cube / Block", "emoji": "🧊", "tags": ["olap", "cube", "iceberg", "block", "container", "shard"] },
-  "gauge": { "label": "Speed Gauge", "emoji": "📈", "tags": ["throughput", "qps", "tps", "growth", "scale", "perf"] },
-  "radar": { "label": "Radar / Monitor", "emoji": "📡", "tags": ["monitor", "observe", "trace", "alert", "telemetry"] },
-  "wrench": { "label": "Tool / Fix", "emoji": "🔧", "tags": ["tool", "fix", "tune", "config", "patch", "agent"] },
-  "box": { "label": "Package / Bundle", "emoji": "📦", "tags": ["package", "docker", "artifact", "payload", "batch"] },
-  "eye": { "label": "Inspect / Audit", "emoji": "👁️", "tags": ["audit", "inspect", "lineage", "observe", "review"] },
-  "bell": { "label": "Notify / Hook", "emoji": "🔔", "tags": ["notify", "slack", "webhook", "event", "trigger", "alert"] }
+  "llm_core": {
+    "label": "LLM Core",
+    "emoji": "🧠",
+    "domain": "ai_agents",
+    "tags": [
+      "llm core",
+      "ai agents",
+      "llm",
+      "core"
+    ]
+  },
+  "agent_planner": {
+    "label": "Agent Planner",
+    "emoji": "🧭",
+    "domain": "ai_agents",
+    "tags": [
+      "agent planner",
+      "ai agents",
+      "agent",
+      "planner"
+    ]
+  },
+  "tool_router": {
+    "label": "Tool Router",
+    "emoji": "🔀",
+    "domain": "ai_agents",
+    "tags": [
+      "tool router",
+      "ai agents",
+      "tool",
+      "router"
+    ]
+  },
+  "mcp_bridge": {
+    "label": "MCP Bridge",
+    "emoji": "🔌",
+    "domain": "ai_agents",
+    "tags": [
+      "mcp bridge",
+      "ai agents",
+      "mcp",
+      "bridge"
+    ]
+  },
+  "rag_retriever": {
+    "label": "RAG Retriever",
+    "emoji": "📚",
+    "domain": "ai_agents",
+    "tags": [
+      "rag retriever",
+      "ai agents",
+      "rag",
+      "retriever"
+    ]
+  },
+  "embedding_vec": {
+    "label": "Embedding Vector",
+    "emoji": "🧬",
+    "domain": "ai_agents",
+    "tags": [
+      "embedding vec",
+      "ai agents",
+      "embedding",
+      "vec",
+      "embedding vector"
+    ]
+  },
+  "prompt_guard": {
+    "label": "Prompt Guard",
+    "emoji": "🛡️",
+    "domain": "ai_agents",
+    "tags": [
+      "prompt guard",
+      "ai agents",
+      "prompt",
+      "guard"
+    ]
+  },
+  "token_meter": {
+    "label": "Token Meter",
+    "emoji": "🧮",
+    "domain": "ai_agents",
+    "tags": [
+      "token meter",
+      "ai agents",
+      "token",
+      "meter"
+    ]
+  },
+  "context_win": {
+    "label": "Context Window",
+    "emoji": "🪟",
+    "domain": "ai_agents",
+    "tags": [
+      "context win",
+      "ai agents",
+      "context",
+      "win",
+      "context window"
+    ]
+  },
+  "lora_adapter": {
+    "label": "LoRA Adapter",
+    "emoji": "🎛️",
+    "domain": "ai_agents",
+    "tags": [
+      "lora adapter",
+      "ai agents",
+      "lora",
+      "adapter"
+    ]
+  },
+  "eval_judge": {
+    "label": "Eval Judge",
+    "emoji": "⚖️",
+    "domain": "ai_agents",
+    "tags": [
+      "eval judge",
+      "ai agents",
+      "eval",
+      "judge"
+    ]
+  },
+  "memory_graph": {
+    "label": "Memory Graph",
+    "emoji": "🕸️",
+    "domain": "ai_agents",
+    "tags": [
+      "memory graph",
+      "ai agents",
+      "memory",
+      "graph"
+    ]
+  },
+  "voice_synth": {
+    "label": "Voice Synth",
+    "emoji": "🎙️",
+    "domain": "ai_agents",
+    "tags": [
+      "voice synth",
+      "ai agents",
+      "voice",
+      "synth"
+    ]
+  },
+  "vision_ocr": {
+    "label": "Vision OCR",
+    "emoji": "👁️",
+    "domain": "ai_agents",
+    "tags": [
+      "vision ocr",
+      "ai agents",
+      "vision",
+      "ocr"
+    ]
+  },
+  "code_sandbox": {
+    "label": "Code Sandbox",
+    "emoji": "🧪",
+    "domain": "ai_agents",
+    "tags": [
+      "code sandbox",
+      "ai agents",
+      "code",
+      "sandbox"
+    ]
+  },
+  "hallucination_flag": {
+    "label": "Hallucination Flag",
+    "emoji": "🚩",
+    "domain": "ai_agents",
+    "tags": [
+      "hallucination flag",
+      "ai agents",
+      "hallucination",
+      "flag"
+    ]
+  },
+  "reranker": {
+    "label": "Reranker",
+    "emoji": "📈",
+    "domain": "ai_agents",
+    "tags": [
+      "reranker",
+      "ai agents"
+    ]
+  },
+  "semantic_cache": {
+    "label": "Semantic Cache",
+    "emoji": "⚡",
+    "domain": "ai_agents",
+    "tags": [
+      "semantic cache",
+      "ai agents",
+      "semantic",
+      "cache"
+    ]
+  },
+  "multimodal_hub": {
+    "label": "Multimodal Hub",
+    "emoji": "🎞️",
+    "domain": "ai_agents",
+    "tags": [
+      "multimodal hub",
+      "ai agents",
+      "multimodal",
+      "hub"
+    ]
+  },
+  "fine_tune_gpu": {
+    "label": "Fine-Tune GPU",
+    "emoji": "🚀",
+    "domain": "ai_agents",
+    "tags": [
+      "fine tune gpu",
+      "ai agents",
+      "fine",
+      "tune",
+      "gpu",
+      "fine-tune gpu"
+    ]
+  },
+  "cdc_wal": {
+    "label": "CDC WAL Log",
+    "emoji": "📜",
+    "domain": "data_eng",
+    "tags": [
+      "cdc wal",
+      "data eng",
+      "cdc",
+      "wal",
+      "cdc wal log"
+    ]
+  },
+  "lakehouse_table": {
+    "label": "Lakehouse Table",
+    "emoji": "🧊",
+    "domain": "data_eng",
+    "tags": [
+      "lakehouse table",
+      "data eng",
+      "lakehouse",
+      "table"
+    ]
+  },
+  "medallion_bronze": {
+    "label": "Bronze Slab",
+    "emoji": "🥉",
+    "domain": "data_eng",
+    "tags": [
+      "medallion bronze",
+      "data eng",
+      "medallion",
+      "bronze",
+      "bronze slab"
+    ]
+  },
+  "medallion_silver": {
+    "label": "Silver Slab",
+    "emoji": "🥈",
+    "domain": "data_eng",
+    "tags": [
+      "medallion silver",
+      "data eng",
+      "medallion",
+      "silver",
+      "silver slab"
+    ]
+  },
+  "medallion_gold": {
+    "label": "Gold Slab",
+    "emoji": "🥇",
+    "domain": "data_eng",
+    "tags": [
+      "medallion gold",
+      "data eng",
+      "medallion",
+      "gold",
+      "gold slab"
+    ]
+  },
+  "parquet_block": {
+    "label": "Parquet Block",
+    "emoji": "📦",
+    "domain": "data_eng",
+    "tags": [
+      "parquet block",
+      "data eng",
+      "parquet",
+      "block"
+    ]
+  },
+  "arrow_stream": {
+    "label": "Arrow Zero-Copy",
+    "emoji": "🏹",
+    "domain": "data_eng",
+    "tags": [
+      "arrow stream",
+      "data eng",
+      "arrow",
+      "stream",
+      "arrow zero-copy"
+    ]
+  },
+  "partition_grid": {
+    "label": "Partition Grid",
+    "emoji": "▦",
+    "domain": "data_eng",
+    "tags": [
+      "partition grid",
+      "data eng",
+      "partition",
+      "grid"
+    ]
+  },
+  "compaction_press": {
+    "label": "Compaction Press",
+    "emoji": "🗜️",
+    "domain": "data_eng",
+    "tags": [
+      "compaction press",
+      "data eng",
+      "compaction",
+      "press"
+    ]
+  },
+  "schema_registry": {
+    "label": "Schema Registry",
+    "emoji": "📋",
+    "domain": "data_eng",
+    "tags": [
+      "schema registry",
+      "data eng",
+      "schema",
+      "registry"
+    ]
+  },
+  "data_contract": {
+    "label": "Data Contract",
+    "emoji": "🤝",
+    "domain": "data_eng",
+    "tags": [
+      "data contract",
+      "data eng",
+      "data",
+      "contract"
+    ]
+  },
+  "lineage_node": {
+    "label": "Lineage Node",
+    "emoji": "🔗",
+    "domain": "data_eng",
+    "tags": [
+      "lineage node",
+      "data eng",
+      "lineage",
+      "node"
+    ]
+  },
+  "recon_gate": {
+    "label": "Recon Gate",
+    "emoji": "🚧",
+    "domain": "data_eng",
+    "tags": [
+      "recon gate",
+      "data eng",
+      "recon",
+      "gate"
+    ]
+  },
+  "dq_checksum": {
+    "label": "DQ Checksum",
+    "emoji": "✅",
+    "domain": "data_eng",
+    "tags": [
+      "dq checksum",
+      "data eng",
+      "dq",
+      "checksum"
+    ]
+  },
+  "scd_history": {
+    "label": "SCD Type 2",
+    "emoji": "🕰️",
+    "domain": "data_eng",
+    "tags": [
+      "scd history",
+      "data eng",
+      "scd",
+      "history",
+      "scd type 2"
+    ]
+  },
+  "backfill_replay": {
+    "label": "Backfill Replay",
+    "emoji": "⏪",
+    "domain": "data_eng",
+    "tags": [
+      "backfill replay",
+      "data eng",
+      "backfill",
+      "replay"
+    ]
+  },
+  "watermark_wave": {
+    "label": "Watermark Wave",
+    "emoji": "🌊",
+    "domain": "data_eng",
+    "tags": [
+      "watermark wave",
+      "data eng",
+      "watermark",
+      "wave"
+    ]
+  },
+  "shuffle_bolt": {
+    "label": "Shuffle Stage",
+    "emoji": "🔁",
+    "domain": "data_eng",
+    "tags": [
+      "shuffle bolt",
+      "data eng",
+      "shuffle",
+      "bolt",
+      "shuffle stage"
+    ]
+  },
+  "skew_alert": {
+    "label": "Data Skew",
+    "emoji": "🔥",
+    "domain": "data_eng",
+    "tags": [
+      "skew alert",
+      "data eng",
+      "skew",
+      "alert",
+      "data skew"
+    ]
+  },
+  "semantic_cube": {
+    "label": "Semantic Cube",
+    "emoji": "🧊",
+    "domain": "data_eng",
+    "tags": [
+      "semantic cube",
+      "data eng",
+      "semantic",
+      "cube"
+    ]
+  },
+  "hash_ring": {
+    "label": "Hash Ring",
+    "emoji": "⭕",
+    "domain": "distributed",
+    "tags": [
+      "hash ring",
+      "distributed",
+      "hash",
+      "ring"
+    ]
+  },
+  "raft_leader": {
+    "label": "Raft Leader",
+    "emoji": "👑",
+    "domain": "distributed",
+    "tags": [
+      "raft leader",
+      "distributed",
+      "raft",
+      "leader"
+    ]
+  },
+  "quorum_vote": {
+    "label": "Quorum Vote",
+    "emoji": "🗳️",
+    "domain": "distributed",
+    "tags": [
+      "quorum vote",
+      "distributed",
+      "quorum",
+      "vote"
+    ]
+  },
+  "gossip_node": {
+    "label": "Gossip Mesh",
+    "emoji": "💬",
+    "domain": "distributed",
+    "tags": [
+      "gossip node",
+      "distributed",
+      "gossip",
+      "node",
+      "gossip mesh"
+    ]
+  },
+  "circuit_open": {
+    "label": "Circuit Breaker",
+    "emoji": "🔌",
+    "domain": "distributed",
+    "tags": [
+      "circuit open",
+      "distributed",
+      "circuit",
+      "open",
+      "circuit breaker"
+    ]
+  },
+  "bulkhead_wall": {
+    "label": "Bulkhead Wall",
+    "emoji": "🧱",
+    "domain": "distributed",
+    "tags": [
+      "bulkhead wall",
+      "distributed",
+      "bulkhead",
+      "wall"
+    ]
+  },
+  "outbox_relay": {
+    "label": "Outbox Relay",
+    "emoji": "📤",
+    "domain": "distributed",
+    "tags": [
+      "outbox relay",
+      "distributed",
+      "outbox",
+      "relay"
+    ]
+  },
+  "inbox_dedup": {
+    "label": "Inbox Dedup",
+    "emoji": "📥",
+    "domain": "distributed",
+    "tags": [
+      "inbox dedup",
+      "distributed",
+      "inbox",
+      "dedup"
+    ]
+  },
+  "dlq_bin": {
+    "label": "Dead Letter Queue",
+    "emoji": "🪦",
+    "domain": "distributed",
+    "tags": [
+      "dlq bin",
+      "distributed",
+      "dlq",
+      "bin",
+      "dead letter queue"
+    ]
+  },
+  "event_bus": {
+    "label": "Event Bus",
+    "emoji": "🚌",
+    "domain": "distributed",
+    "tags": [
+      "event bus",
+      "distributed",
+      "event",
+      "bus"
+    ]
+  },
+  "backpressure": {
+    "label": "Backpressure Valve",
+    "emoji": "🎛️",
+    "domain": "distributed",
+    "tags": [
+      "backpressure",
+      "distributed",
+      "backpressure valve"
+    ]
+  },
+  "saga_undo": {
+    "label": "Saga Rollback",
+    "emoji": "↩️",
+    "domain": "distributed",
+    "tags": [
+      "saga undo",
+      "distributed",
+      "saga",
+      "undo",
+      "saga rollback"
+    ]
+  },
+  "bloom_bits": {
+    "label": "Bloom Filter",
+    "emoji": "🔬",
+    "domain": "distributed",
+    "tags": [
+      "bloom bits",
+      "distributed",
+      "bloom",
+      "bits",
+      "bloom filter"
+    ]
+  },
+  "lsm_compactor": {
+    "label": "LSM Tree",
+    "emoji": "🌲",
+    "domain": "distributed",
+    "tags": [
+      "lsm compactor",
+      "distributed",
+      "lsm",
+      "compactor",
+      "lsm tree"
+    ]
+  },
+  "wal_journal": {
+    "label": "WAL Journal",
+    "emoji": "📓",
+    "domain": "distributed",
+    "tags": [
+      "wal journal",
+      "distributed",
+      "wal",
+      "journal"
+    ]
+  },
+  "mvcc_snap": {
+    "label": "MVCC Snapshot",
+    "emoji": "📸",
+    "domain": "distributed",
+    "tags": [
+      "mvcc snap",
+      "distributed",
+      "mvcc",
+      "snap",
+      "mvcc snapshot"
+    ]
+  },
+  "shard_split": {
+    "label": "Shard Split",
+    "emoji": "🪓",
+    "domain": "distributed",
+    "tags": [
+      "shard split",
+      "distributed",
+      "shard",
+      "split"
+    ]
+  },
+  "replica_sync": {
+    "label": "Replica Lag",
+    "emoji": "🔄",
+    "domain": "distributed",
+    "tags": [
+      "replica sync",
+      "distributed",
+      "replica",
+      "sync",
+      "replica lag"
+    ]
+  },
+  "dist_lock": {
+    "label": "Distributed Lock",
+    "emoji": "🔒",
+    "domain": "distributed",
+    "tags": [
+      "dist lock",
+      "distributed",
+      "dist",
+      "lock",
+      "distributed lock"
+    ]
+  },
+  "crdt_merge": {
+    "label": "CRDT Merge",
+    "emoji": "🧬",
+    "domain": "distributed",
+    "tags": [
+      "crdt merge",
+      "distributed",
+      "crdt",
+      "merge"
+    ]
+  },
+  "vpc_boundary": {
+    "label": "VPC Boundary",
+    "emoji": "🛡️",
+    "domain": "cloud_infra",
+    "tags": [
+      "vpc boundary",
+      "cloud infra",
+      "vpc",
+      "boundary"
+    ]
+  },
+  "public_subnet": {
+    "label": "Public Subnet",
+    "emoji": "🌍",
+    "domain": "cloud_infra",
+    "tags": [
+      "public subnet",
+      "cloud infra",
+      "public",
+      "subnet"
+    ]
+  },
+  "private_subnet": {
+    "label": "Private Subnet",
+    "emoji": "🔐",
+    "domain": "cloud_infra",
+    "tags": [
+      "private subnet",
+      "cloud infra",
+      "private",
+      "subnet"
+    ]
+  },
+  "nat_gateway": {
+    "label": "NAT Gateway",
+    "emoji": "🚪",
+    "domain": "cloud_infra",
+    "tags": [
+      "nat gateway",
+      "cloud infra",
+      "nat",
+      "gateway"
+    ]
+  },
+  "private_link": {
+    "label": "Private Link",
+    "emoji": "🔗",
+    "domain": "cloud_infra",
+    "tags": [
+      "private link",
+      "cloud infra",
+      "private",
+      "link"
+    ]
+  },
+  "edge_cdn": {
+    "label": "Edge CDN",
+    "emoji": "⚡",
+    "domain": "cloud_infra",
+    "tags": [
+      "edge cdn",
+      "cloud infra",
+      "edge",
+      "cdn"
+    ]
+  },
+  "k8s_pod": {
+    "label": "K8s Pod",
+    "emoji": "🐳",
+    "domain": "cloud_infra",
+    "tags": [
+      "k8s pod",
+      "cloud infra",
+      "k8s",
+      "pod"
+    ]
+  },
+  "hpa_scaler": {
+    "label": "HPA Autoscaler",
+    "emoji": "📊",
+    "domain": "cloud_infra",
+    "tags": [
+      "hpa scaler",
+      "cloud infra",
+      "hpa",
+      "scaler",
+      "hpa autoscaler"
+    ]
+  },
+  "helm_pack": {
+    "label": "Helm Chart",
+    "emoji": "⛵",
+    "domain": "cloud_infra",
+    "tags": [
+      "helm pack",
+      "cloud infra",
+      "helm",
+      "pack",
+      "helm chart"
+    ]
+  },
+  "tf_state": {
+    "label": "Terraform State",
+    "emoji": "🏗️",
+    "domain": "cloud_infra",
+    "tags": [
+      "tf state",
+      "cloud infra",
+      "tf",
+      "state",
+      "terraform state"
+    ]
+  },
+  "serverless_fn": {
+    "label": "Serverless Fn",
+    "emoji": "λ",
+    "domain": "cloud_infra",
+    "tags": [
+      "serverless fn",
+      "cloud infra",
+      "serverless",
+      "fn"
+    ]
+  },
+  "cold_start": {
+    "label": "Cold Start",
+    "emoji": "❄️",
+    "domain": "cloud_infra",
+    "tags": [
+      "cold start",
+      "cloud infra",
+      "cold",
+      "start"
+    ]
+  },
+  "warm_pool": {
+    "label": "Warm Pool",
+    "emoji": "♨️",
+    "domain": "cloud_infra",
+    "tags": [
+      "warm pool",
+      "cloud infra",
+      "warm",
+      "pool"
+    ]
+  },
+  "blob_bucket": {
+    "label": "Object Bucket",
+    "emoji": "🪣",
+    "domain": "cloud_infra",
+    "tags": [
+      "blob bucket",
+      "cloud infra",
+      "blob",
+      "bucket",
+      "object bucket"
+    ]
+  },
+  "spot_node": {
+    "label": "Spot Instance",
+    "emoji": "💸",
+    "domain": "cloud_infra",
+    "tags": [
+      "spot node",
+      "cloud infra",
+      "spot",
+      "node",
+      "spot instance"
+    ]
+  },
+  "multi_region": {
+    "label": "Multi-Region",
+    "emoji": "🗺️",
+    "domain": "cloud_infra",
+    "tags": [
+      "multi region",
+      "cloud infra",
+      "multi",
+      "region",
+      "multi-region"
+    ]
+  },
+  "dr_failover": {
+    "label": "DR Failover",
+    "emoji": "🛟",
+    "domain": "cloud_infra",
+    "tags": [
+      "dr failover",
+      "cloud infra",
+      "dr",
+      "failover"
+    ]
+  },
+  "finops_cap": {
+    "label": "FinOps Budget",
+    "emoji": "💰",
+    "domain": "cloud_infra",
+    "tags": [
+      "finops cap",
+      "cloud infra",
+      "finops",
+      "cap",
+      "finops budget"
+    ]
+  },
+  "gpu_cluster": {
+    "label": "GPU Cluster",
+    "emoji": "🖥️",
+    "domain": "cloud_infra",
+    "tags": [
+      "gpu cluster",
+      "cloud infra",
+      "gpu",
+      "cluster"
+    ]
+  },
+  "iac_drift": {
+    "label": "IaC Drift",
+    "emoji": "⚠️",
+    "domain": "cloud_infra",
+    "tags": [
+      "iac drift",
+      "cloud infra",
+      "iac",
+      "drift"
+    ]
+  },
+  "zero_trust": {
+    "label": "Zero Trust",
+    "emoji": "🛡️",
+    "domain": "security",
+    "tags": [
+      "zero trust",
+      "security",
+      "zero",
+      "trust"
+    ]
+  },
+  "mtls_cert": {
+    "label": "mTLS Cert",
+    "emoji": "📜",
+    "domain": "security",
+    "tags": [
+      "mtls cert",
+      "security",
+      "mtls",
+      "cert"
+    ]
+  },
+  "oauth_pkce": {
+    "label": "OAuth2 PKCE",
+    "emoji": "🔑",
+    "domain": "security",
+    "tags": [
+      "oauth pkce",
+      "security",
+      "oauth",
+      "pkce",
+      "oauth2 pkce"
+    ]
+  },
+  "jwt_token": {
+    "label": "JWT Token",
+    "emoji": "🎟️",
+    "domain": "security",
+    "tags": [
+      "jwt token",
+      "security",
+      "jwt",
+      "token"
+    ]
+  },
+  "kms_vault": {
+    "label": "KMS Vault",
+    "emoji": "🔐",
+    "domain": "security",
+    "tags": [
+      "kms vault",
+      "security",
+      "kms",
+      "vault"
+    ]
+  },
+  "secret_rotate": {
+    "label": "Secret Rotation",
+    "emoji": "🔄",
+    "domain": "security",
+    "tags": [
+      "secret rotate",
+      "security",
+      "secret",
+      "rotate",
+      "secret rotation"
+    ]
+  },
+  "waf_shield": {
+    "label": "WAF Shield",
+    "emoji": "🧱",
+    "domain": "security",
+    "tags": [
+      "waf shield",
+      "security",
+      "waf",
+      "shield"
+    ]
+  },
+  "ddos_filter": {
+    "label": "DDoS Scrubber",
+    "emoji": "🌪️",
+    "domain": "security",
+    "tags": [
+      "ddos filter",
+      "security",
+      "ddos",
+      "filter",
+      "ddos scrubber"
+    ]
+  },
+  "rbac_matrix": {
+    "label": "RBAC Matrix",
+    "emoji": "👥",
+    "domain": "security",
+    "tags": [
+      "rbac matrix",
+      "security",
+      "rbac",
+      "matrix"
+    ]
+  },
+  "rls_policy": {
+    "label": "Row-Level Sec",
+    "emoji": "🧱",
+    "domain": "security",
+    "tags": [
+      "rls policy",
+      "security",
+      "rls",
+      "policy",
+      "row-level sec"
+    ]
+  },
+  "pii_mask": {
+    "label": "PII Masking",
+    "emoji": "🎭",
+    "domain": "security",
+    "tags": [
+      "pii mask",
+      "security",
+      "pii",
+      "mask",
+      "pii masking"
+    ]
+  },
+  "dlp_scan": {
+    "label": "DLP Scanner",
+    "emoji": "🔎",
+    "domain": "security",
+    "tags": [
+      "dlp scan",
+      "security",
+      "dlp",
+      "scan",
+      "dlp scanner"
+    ]
+  },
+  "sbom_audit": {
+    "label": "SBOM Audit",
+    "emoji": "📦",
+    "domain": "security",
+    "tags": [
+      "sbom audit",
+      "security",
+      "sbom",
+      "audit"
+    ]
+  },
+  "hmac_sign": {
+    "label": "HMAC Signature",
+    "emoji": "✍️",
+    "domain": "security",
+    "tags": [
+      "hmac sign",
+      "security",
+      "hmac",
+      "sign",
+      "hmac signature"
+    ]
+  },
+  "sso_bridge": {
+    "label": "OIDC SSO",
+    "emoji": "🌉",
+    "domain": "security",
+    "tags": [
+      "sso bridge",
+      "security",
+      "sso",
+      "bridge",
+      "oidc sso"
+    ]
+  },
+  "audit_trail": {
+    "label": "Audit Log",
+    "emoji": "🧾",
+    "domain": "security",
+    "tags": [
+      "audit trail",
+      "security",
+      "audit",
+      "trail",
+      "audit log"
+    ]
+  },
+  "threat_radar": {
+    "label": "SIEM Radar",
+    "emoji": "📡",
+    "domain": "security",
+    "tags": [
+      "threat radar",
+      "security",
+      "threat",
+      "radar",
+      "siem radar"
+    ]
+  },
+  "key_exchange": {
+    "label": "TLS Handshake",
+    "emoji": "🤝",
+    "domain": "security",
+    "tags": [
+      "key exchange",
+      "security",
+      "key",
+      "exchange",
+      "tls handshake"
+    ]
+  },
+  "least_priv": {
+    "label": "Least Privilege",
+    "emoji": "🎯",
+    "domain": "security",
+    "tags": [
+      "least priv",
+      "security",
+      "least",
+      "priv",
+      "least privilege"
+    ]
+  },
+  "vuln_patch": {
+    "label": "CVE Patch",
+    "emoji": "🩹",
+    "domain": "security",
+    "tags": [
+      "vuln patch",
+      "security",
+      "vuln",
+      "patch",
+      "cve patch"
+    ]
+  },
+  "otel_span": {
+    "label": "OTel Trace Span",
+    "emoji": "🧵",
+    "domain": "observability",
+    "tags": [
+      "otel span",
+      "observability",
+      "otel",
+      "span",
+      "otel trace span"
+    ]
+  },
+  "p99_spike": {
+    "label": "P99 Latency",
+    "emoji": "📈",
+    "domain": "observability",
+    "tags": [
+      "p99 spike",
+      "observability",
+      "p99",
+      "spike",
+      "p99 latency"
+    ]
+  },
+  "slo_gauge": {
+    "label": "SLO Gauge",
+    "emoji": "🎯",
+    "domain": "observability",
+    "tags": [
+      "slo gauge",
+      "observability",
+      "slo",
+      "gauge"
+    ]
+  },
+  "error_budget": {
+    "label": "Error Budget",
+    "emoji": "⏳",
+    "domain": "observability",
+    "tags": [
+      "error budget",
+      "observability",
+      "error",
+      "budget"
+    ]
+  },
+  "golden_sig": {
+    "label": "Golden Signals",
+    "emoji": "✨",
+    "domain": "observability",
+    "tags": [
+      "golden sig",
+      "observability",
+      "golden",
+      "sig",
+      "golden signals"
+    ]
+  },
+  "flamegraph": {
+    "label": "Flamegraph",
+    "emoji": "🔥",
+    "domain": "observability",
+    "tags": [
+      "flamegraph",
+      "observability"
+    ]
+  },
+  "heap_leak": {
+    "label": "Heap Leak",
+    "emoji": "💧",
+    "domain": "observability",
+    "tags": [
+      "heap leak",
+      "observability",
+      "heap",
+      "leak"
+    ]
+  },
+  "gc_pause": {
+    "label": "GC Pause",
+    "emoji": "⏸️",
+    "domain": "observability",
+    "tags": [
+      "gc pause",
+      "observability",
+      "gc",
+      "pause"
+    ]
+  },
+  "chaos_bolt": {
+    "label": "Chaos Test",
+    "emoji": "🐒",
+    "domain": "observability",
+    "tags": [
+      "chaos bolt",
+      "observability",
+      "chaos",
+      "bolt",
+      "chaos test"
+    ]
+  },
+  "canary_gate": {
+    "label": "Canary Gate",
+    "emoji": "🐤",
+    "domain": "observability",
+    "tags": [
+      "canary gate",
+      "observability",
+      "canary",
+      "gate"
+    ]
+  },
+  "alert_dedup": {
+    "label": "Alert Dedup",
+    "emoji": "🔕",
+    "domain": "observability",
+    "tags": [
+      "alert dedup",
+      "observability",
+      "alert",
+      "dedup"
+    ]
+  },
+  "incident_room": {
+    "label": "War Room",
+    "emoji": "🚨",
+    "domain": "observability",
+    "tags": [
+      "incident room",
+      "observability",
+      "incident",
+      "room",
+      "war room"
+    ]
+  },
+  "oncall_pager": {
+    "label": "On-Call Pager",
+    "emoji": "📟",
+    "domain": "observability",
+    "tags": [
+      "oncall pager",
+      "observability",
+      "oncall",
+      "pager",
+      "on-call pager"
+    ]
+  },
+  "uptime_probe": {
+    "label": "Synthetic Probe",
+    "emoji": "🩺",
+    "domain": "observability",
+    "tags": [
+      "uptime probe",
+      "observability",
+      "uptime",
+      "probe",
+      "synthetic probe"
+    ]
+  },
+  "log_drain": {
+    "label": "Log Pipeline",
+    "emoji": "🚰",
+    "domain": "observability",
+    "tags": [
+      "log drain",
+      "observability",
+      "log",
+      "drain",
+      "log pipeline"
+    ]
+  },
+  "metric_card": {
+    "label": "Cardinality Alert",
+    "emoji": "💥",
+    "domain": "observability",
+    "tags": [
+      "metric card",
+      "observability",
+      "metric",
+      "card",
+      "cardinality alert"
+    ]
+  },
+  "conn_pool": {
+    "label": "Connection Pool",
+    "emoji": "🏊",
+    "domain": "observability",
+    "tags": [
+      "conn pool",
+      "observability",
+      "conn",
+      "pool",
+      "connection pool"
+    ]
+  },
+  "n_plus_one": {
+    "label": "N+1 Query",
+    "emoji": "🐢",
+    "domain": "observability",
+    "tags": [
+      "n plus one",
+      "observability",
+      "n",
+      "plus",
+      "one",
+      "n+1 query"
+    ]
+  },
+  "stampede": {
+    "label": "Cache Stampede",
+    "emoji": "🐃",
+    "domain": "observability",
+    "tags": [
+      "stampede",
+      "observability",
+      "cache stampede"
+    ]
+  },
+  "graceful_stop": {
+    "label": "Graceful Shutdown",
+    "emoji": "🛑",
+    "domain": "observability",
+    "tags": [
+      "graceful stop",
+      "observability",
+      "graceful",
+      "stop",
+      "graceful shutdown"
+    ]
+  },
+  "rest_endpoint": {
+    "label": "REST Endpoint",
+    "emoji": "🔌",
+    "domain": "apis_dev",
+    "tags": [
+      "rest endpoint",
+      "apis dev",
+      "rest",
+      "endpoint"
+    ]
+  },
+  "graphql_node": {
+    "label": "GraphQL Schema",
+    "emoji": "◈",
+    "domain": "apis_dev",
+    "tags": [
+      "graphql node",
+      "apis dev",
+      "graphql",
+      "node",
+      "graphql schema"
+    ]
+  },
+  "grpc_stream": {
+    "label": "gRPC Stream",
+    "emoji": "⚡",
+    "domain": "apis_dev",
+    "tags": [
+      "grpc stream",
+      "apis dev",
+      "grpc",
+      "stream"
+    ]
+  },
+  "websocket_hub": {
+    "label": "WebSocket Hub",
+    "emoji": "🔁",
+    "domain": "apis_dev",
+    "tags": [
+      "websocket hub",
+      "apis dev",
+      "websocket",
+      "hub"
+    ]
+  },
+  "webhook_bell": {
+    "label": "Webhook Trigger",
+    "emoji": "🔔",
+    "domain": "apis_dev",
+    "tags": [
+      "webhook bell",
+      "apis dev",
+      "webhook",
+      "bell",
+      "webhook trigger"
+    ]
+  },
+  "rate_bucket": {
+    "label": "Token Bucket",
+    "emoji": "🪣",
+    "domain": "apis_dev",
+    "tags": [
+      "rate bucket",
+      "apis dev",
+      "rate",
+      "bucket",
+      "token bucket"
+    ]
+  },
+  "leaky_bucket": {
+    "label": "Leaky Bucket",
+    "emoji": "💧",
+    "domain": "apis_dev",
+    "tags": [
+      "leaky bucket",
+      "apis dev",
+      "leaky",
+      "bucket"
+    ]
+  },
+  "sliding_win": {
+    "label": "Sliding Window",
+    "emoji": "🪟",
+    "domain": "apis_dev",
+    "tags": [
+      "sliding win",
+      "apis dev",
+      "sliding",
+      "win",
+      "sliding window"
+    ]
+  },
+  "api_gateway": {
+    "label": "API Gateway",
+    "emoji": "🏛️",
+    "domain": "apis_dev",
+    "tags": [
+      "api gateway",
+      "apis dev",
+      "api",
+      "gateway"
+    ]
+  },
+  "bff_layer": {
+    "label": "BFF Aggregator",
+    "emoji": "🧩",
+    "domain": "apis_dev",
+    "tags": [
+      "bff layer",
+      "apis dev",
+      "bff",
+      "layer",
+      "bff aggregator"
+    ]
+  },
+  "dataloader": {
+    "label": "DataLoader Batch",
+    "emoji": "📦",
+    "domain": "apis_dev",
+    "tags": [
+      "dataloader",
+      "apis dev",
+      "dataloader batch"
+    ]
+  },
+  "idemp_key": {
+    "label": "Idempotency Key",
+    "emoji": "🔑",
+    "domain": "apis_dev",
+    "tags": [
+      "idemp key",
+      "apis dev",
+      "idemp",
+      "key",
+      "idempotency key"
+    ]
+  },
+  "pagination": {
+    "label": "Cursor Page",
+    "emoji": "📄",
+    "domain": "apis_dev",
+    "tags": [
+      "pagination",
+      "apis dev",
+      "cursor page"
+    ]
+  },
+  "etag_cache": {
+    "label": "ETag Cache",
+    "emoji": "🏷️",
+    "domain": "apis_dev",
+    "tags": [
+      "etag cache",
+      "apis dev",
+      "etag",
+      "cache"
+    ]
+  },
+  "openapi_doc": {
+    "label": "OpenAPI Spec",
+    "emoji": "📘",
+    "domain": "apis_dev",
+    "tags": [
+      "openapi doc",
+      "apis dev",
+      "openapi",
+      "doc",
+      "openapi spec"
+    ]
+  },
+  "sdk_gen": {
+    "label": "SDK Generator",
+    "emoji": "🛠️",
+    "domain": "apis_dev",
+    "tags": [
+      "sdk gen",
+      "apis dev",
+      "sdk",
+      "gen",
+      "sdk generator"
+    ]
+  },
+  "mock_server": {
+    "label": "Mock Server",
+    "emoji": "🎭",
+    "domain": "apis_dev",
+    "tags": [
+      "mock server",
+      "apis dev",
+      "mock",
+      "server"
+    ]
+  },
+  "retry_jitter": {
+    "label": "Retry + Jitter",
+    "emoji": "🎲",
+    "domain": "apis_dev",
+    "tags": [
+      "retry jitter",
+      "apis dev",
+      "retry",
+      "jitter",
+      "retry + jitter"
+    ]
+  },
+  "json_schema": {
+    "label": "JSON Schema",
+    "emoji": "{}",
+    "domain": "apis_dev",
+    "tags": [
+      "json schema",
+      "apis dev",
+      "json",
+      "schema"
+    ]
+  },
+  "proto_bin": {
+    "label": "Protobuf Wire",
+    "emoji": "🗜️",
+    "domain": "apis_dev",
+    "tags": [
+      "proto bin",
+      "apis dev",
+      "proto",
+      "bin",
+      "protobuf wire"
+    ]
+  },
+  "kpi_card": {
+    "label": "KPI Metric",
+    "emoji": "📈",
+    "domain": "analytics_bi",
+    "tags": [
+      "kpi card",
+      "analytics bi",
+      "kpi",
+      "card",
+      "kpi metric"
+    ]
+  },
+  "funnel_drop": {
+    "label": "Funnel Drop",
+    "emoji": "🔻",
+    "domain": "analytics_bi",
+    "tags": [
+      "funnel drop",
+      "analytics bi",
+      "funnel",
+      "drop"
+    ]
+  },
+  "cohort_grid": {
+    "label": "Cohort Grid",
+    "emoji": "▦",
+    "domain": "analytics_bi",
+    "tags": [
+      "cohort grid",
+      "analytics bi",
+      "cohort",
+      "grid"
+    ]
+  },
+  "ab_test": {
+    "label": "A/B Split",
+    "emoji": "⚖️",
+    "domain": "analytics_bi",
+    "tags": [
+      "ab test",
+      "analytics bi",
+      "ab",
+      "test",
+      "a/b split"
+    ]
+  },
+  "revenue_bar": {
+    "label": "Revenue Bar",
+    "emoji": "💵",
+    "domain": "analytics_bi",
+    "tags": [
+      "revenue bar",
+      "analytics bi",
+      "revenue",
+      "bar"
+    ]
+  },
+  "churn_flag": {
+    "label": "Churn Alert",
+    "emoji": "📉",
+    "domain": "analytics_bi",
+    "tags": [
+      "churn flag",
+      "analytics bi",
+      "churn",
+      "flag",
+      "churn alert"
+    ]
+  },
+  "ltv_cac": {
+    "label": "LTV / CAC",
+    "emoji": "💹",
+    "domain": "analytics_bi",
+    "tags": [
+      "ltv cac",
+      "analytics bi",
+      "ltv",
+      "cac",
+      "ltv / cac"
+    ]
+  },
+  "sql_pivot": {
+    "label": "SQL Pivot",
+    "emoji": "🔄",
+    "domain": "analytics_bi",
+    "tags": [
+      "sql pivot",
+      "analytics bi",
+      "sql",
+      "pivot"
+    ]
+  },
+  "window_rank": {
+    "label": "Window RANK()",
+    "emoji": "🏅",
+    "domain": "analytics_bi",
+    "tags": [
+      "window rank",
+      "analytics bi",
+      "window",
+      "rank",
+      "window rank()"
+    ]
+  },
+  "forecast_arc": {
+    "label": "Forecast Curve",
+    "emoji": "🔮",
+    "domain": "analytics_bi",
+    "tags": [
+      "forecast arc",
+      "analytics bi",
+      "forecast",
+      "arc",
+      "forecast curve"
+    ]
+  },
+  "anomaly_dot": {
+    "label": "Anomaly Dot",
+    "emoji": "🔴",
+    "domain": "analytics_bi",
+    "tags": [
+      "anomaly dot",
+      "analytics bi",
+      "anomaly",
+      "dot"
+    ]
+  },
+  "heat_matrix": {
+    "label": "Heatmap",
+    "emoji": "🟨",
+    "domain": "analytics_bi",
+    "tags": [
+      "heat matrix",
+      "analytics bi",
+      "heat",
+      "matrix",
+      "heatmap"
+    ]
+  },
+  "sla_timer": {
+    "label": "SLA Timer",
+    "emoji": "⏰",
+    "domain": "analytics_bi",
+    "tags": [
+      "sla timer",
+      "analytics bi",
+      "sla",
+      "timer"
+    ]
+  },
+  "exec_board": {
+    "label": "Exec Board",
+    "emoji": "🧑‍💼",
+    "domain": "analytics_bi",
+    "tags": [
+      "exec board",
+      "analytics bi",
+      "exec",
+      "board"
+    ]
+  },
+  "self_serve": {
+    "label": "Self-Serve BI",
+    "emoji": "🧭",
+    "domain": "analytics_bi",
+    "tags": [
+      "self serve",
+      "analytics bi",
+      "self",
+      "serve",
+      "self-serve bi"
+    ]
+  },
+  "metrics_repo": {
+    "label": "Metrics Layer",
+    "emoji": "📐",
+    "domain": "analytics_bi",
+    "tags": [
+      "metrics repo",
+      "analytics bi",
+      "metrics",
+      "repo",
+      "metrics layer"
+    ]
+  },
+  "drill_down": {
+    "label": "Drill Down",
+    "emoji": "🔍",
+    "domain": "analytics_bi",
+    "tags": [
+      "drill down",
+      "analytics bi",
+      "drill",
+      "down"
+    ]
+  },
+  "north_star": {
+    "label": "North Star KPI",
+    "emoji": "⭐",
+    "domain": "analytics_bi",
+    "tags": [
+      "north star",
+      "analytics bi",
+      "north",
+      "star",
+      "north star kpi"
+    ]
+  },
+  "attr_model": {
+    "label": "Attribution",
+    "emoji": "🧩",
+    "domain": "analytics_bi",
+    "tags": [
+      "attr model",
+      "analytics bi",
+      "attr",
+      "model",
+      "attribution"
+    ]
+  },
+  "real_time_ticker": {
+    "label": "Live Ticker",
+    "emoji": "⏱️",
+    "domain": "analytics_bi",
+    "tags": [
+      "real time ticker",
+      "analytics bi",
+      "real",
+      "time",
+      "ticker",
+      "live ticker"
+    ]
+  },
+  "git_branch": {
+    "label": "Git Branch",
+    "emoji": "🌿",
+    "domain": "devops_cicd",
+    "tags": [
+      "git branch",
+      "devops cicd",
+      "git",
+      "branch"
+    ]
+  },
+  "pr_review": {
+    "label": "PR Review",
+    "emoji": "👀",
+    "domain": "devops_cicd",
+    "tags": [
+      "pr review",
+      "devops cicd",
+      "pr",
+      "review"
+    ]
+  },
+  "ci_matrix": {
+    "label": "CI Matrix",
+    "emoji": "🧩",
+    "domain": "devops_cicd",
+    "tags": [
+      "ci matrix",
+      "devops cicd",
+      "ci",
+      "matrix"
+    ]
+  },
+  "unit_suite": {
+    "label": "Unit Tests",
+    "emoji": "🧪",
+    "domain": "devops_cicd",
+    "tags": [
+      "unit suite",
+      "devops cicd",
+      "unit",
+      "suite",
+      "unit tests"
+    ]
+  },
+  "contract_chk": {
+    "label": "Contract Test",
+    "emoji": "📜",
+    "domain": "devops_cicd",
+    "tags": [
+      "contract chk",
+      "devops cicd",
+      "contract",
+      "chk",
+      "contract test"
+    ]
+  },
+  "docker_layer": {
+    "label": "Docker Layer",
+    "emoji": "🥞",
+    "domain": "devops_cicd",
+    "tags": [
+      "docker layer",
+      "devops cicd",
+      "docker",
+      "layer"
+    ]
+  },
+  "blue_green": {
+    "label": "Blue-Green",
+    "emoji": "🔵",
+    "domain": "devops_cicd",
+    "tags": [
+      "blue green",
+      "devops cicd",
+      "blue",
+      "green",
+      "blue-green"
+    ]
+  },
+  "shadow_run": {
+    "label": "Shadow Traffic",
+    "emoji": "👤",
+    "domain": "devops_cicd",
+    "tags": [
+      "shadow run",
+      "devops cicd",
+      "shadow",
+      "run",
+      "shadow traffic"
+    ]
+  },
+  "feature_flag": {
+    "label": "Feature Flag",
+    "emoji": "🚩",
+    "domain": "devops_cicd",
+    "tags": [
+      "feature flag",
+      "devops cicd",
+      "feature",
+      "flag"
+    ]
+  },
+  "argocd_sync": {
+    "label": "GitOps Sync",
+    "emoji": "🔄",
+    "domain": "devops_cicd",
+    "tags": [
+      "argocd sync",
+      "devops cicd",
+      "argocd",
+      "sync",
+      "gitops sync"
+    ]
+  },
+  "monorepo_hit": {
+    "label": "Build Cache",
+    "emoji": "⚡",
+    "domain": "devops_cicd",
+    "tags": [
+      "monorepo hit",
+      "devops cicd",
+      "monorepo",
+      "hit",
+      "build cache"
+    ]
+  },
+  "trunk_dev": {
+    "label": "Trunk Dev",
+    "emoji": "🌳",
+    "domain": "devops_cicd",
+    "tags": [
+      "trunk dev",
+      "devops cicd",
+      "trunk",
+      "dev"
+    ]
+  },
+  "release_tag": {
+    "label": "Release Tag",
+    "emoji": "🏷️",
+    "domain": "devops_cicd",
+    "tags": [
+      "release tag",
+      "devops cicd",
+      "release",
+      "tag"
+    ]
+  },
+  "rollback_btn": {
+    "label": "Instant Rollback",
+    "emoji": "↩️",
+    "domain": "devops_cicd",
+    "tags": [
+      "rollback btn",
+      "devops cicd",
+      "rollback",
+      "btn",
+      "instant rollback"
+    ]
+  },
+  "lint_broom": {
+    "label": "Linter Check",
+    "emoji": "🧹",
+    "domain": "devops_cicd",
+    "tags": [
+      "lint broom",
+      "devops cicd",
+      "lint",
+      "broom",
+      "linter check"
+    ]
+  },
+  "bench_mark": {
+    "label": "Perf Benchmark",
+    "emoji": "🏁",
+    "domain": "devops_cicd",
+    "tags": [
+      "bench mark",
+      "devops cicd",
+      "bench",
+      "mark",
+      "perf benchmark"
+    ]
+  },
+  "mig_script": {
+    "label": "DB Migration",
+    "emoji": "🪜",
+    "domain": "devops_cicd",
+    "tags": [
+      "mig script",
+      "devops cicd",
+      "mig",
+      "script",
+      "db migration"
+    ]
+  },
+  "env_config": {
+    "label": "Env Config",
+    "emoji": "⚙️",
+    "domain": "devops_cicd",
+    "tags": [
+      "env config",
+      "devops cicd",
+      "env",
+      "config"
+    ]
+  },
+  "artifact_reg": {
+    "label": "Artifact Reg",
+    "emoji": "🗄️",
+    "domain": "devops_cicd",
+    "tags": [
+      "artifact reg",
+      "devops cicd",
+      "artifact",
+      "reg"
+    ]
+  },
+  "green_check": {
+    "label": "Deploy Pass",
+    "emoji": "✅",
+    "domain": "devops_cicd",
+    "tags": [
+      "green check",
+      "devops cicd",
+      "green",
+      "check",
+      "deploy pass"
+    ]
+  },
+  "viral_fire": {
+    "label": "Viral Fire",
+    "emoji": "🔥",
+    "domain": "creator_hook",
+    "tags": [
+      "viral fire",
+      "creator hook",
+      "viral",
+      "fire"
+    ]
+  },
+  "stop_sign": {
+    "label": "Stop Scroll",
+    "emoji": "🛑",
+    "domain": "creator_hook",
+    "tags": [
+      "stop sign",
+      "creator hook",
+      "stop",
+      "sign",
+      "stop scroll"
+    ]
+  },
+  "vs_bolt": {
+    "label": "VS Thunder",
+    "emoji": "⚔️",
+    "domain": "creator_hook",
+    "tags": [
+      "vs bolt",
+      "creator hook",
+      "vs",
+      "bolt",
+      "vs thunder"
+    ]
+  },
+  "shock_stat": {
+    "label": "Shock Stat",
+    "emoji": "🤯",
+    "domain": "creator_hook",
+    "tags": [
+      "shock stat",
+      "creator hook",
+      "shock",
+      "stat"
+    ]
+  },
+  "timer_30s": {
+    "label": "30s Timer",
+    "emoji": "⏱️",
+    "domain": "creator_hook",
+    "tags": [
+      "timer 30s",
+      "creator hook",
+      "timer",
+      "30s",
+      "30s timer"
+    ]
+  },
+  "secret_hack": {
+    "label": "Pro Hack",
+    "emoji": "💡",
+    "domain": "creator_hook",
+    "tags": [
+      "secret hack",
+      "creator hook",
+      "secret",
+      "hack",
+      "pro hack"
+    ]
+  },
+  "mistake_x": {
+    "label": "Big Mistake",
+    "emoji": "❌",
+    "domain": "creator_hook",
+    "tags": [
+      "mistake x",
+      "creator hook",
+      "mistake",
+      "x",
+      "big mistake"
+    ]
+  },
+  "winner_cup": {
+    "label": "Winner Trophy",
+    "emoji": "🏆",
+    "domain": "creator_hook",
+    "tags": [
+      "winner cup",
+      "creator hook",
+      "winner",
+      "cup",
+      "winner trophy"
+    ]
+  },
+  "arrow_focus": {
+    "label": "Spotlight Arrow",
+    "emoji": "🎯",
+    "domain": "creator_hook",
+    "tags": [
+      "arrow focus",
+      "creator hook",
+      "arrow",
+      "focus",
+      "spotlight arrow"
+    ]
+  },
+  "cursor_tap": {
+    "label": "Tap Cursor",
+    "emoji": "👆",
+    "domain": "creator_hook",
+    "tags": [
+      "cursor tap",
+      "creator hook",
+      "cursor",
+      "tap",
+      "tap cursor"
+    ]
+  },
+  "zoom_lens": {
+    "label": "Zoom Lens",
+    "emoji": "🔍",
+    "domain": "creator_hook",
+    "tags": [
+      "zoom lens",
+      "creator hook",
+      "zoom",
+      "lens"
+    ]
+  },
+  "bookmark_cta": {
+    "label": "Save CTA",
+    "emoji": "🔖",
+    "domain": "creator_hook",
+    "tags": [
+      "bookmark cta",
+      "creator hook",
+      "bookmark",
+      "cta",
+      "save cta"
+    ]
+  },
+  "follow_plus": {
+    "label": "Follow Plus",
+    "emoji": "➕",
+    "domain": "creator_hook",
+    "tags": [
+      "follow plus",
+      "creator hook",
+      "follow",
+      "plus"
+    ]
+  },
+  "comment_bubble": {
+    "label": "Comment CTA",
+    "emoji": "💬",
+    "domain": "creator_hook",
+    "tags": [
+      "comment bubble",
+      "creator hook",
+      "comment",
+      "bubble",
+      "comment cta"
+    ]
+  },
+  "share_wing": {
+    "label": "Share Rocket",
+    "emoji": "📤",
+    "domain": "creator_hook",
+    "tags": [
+      "share wing",
+      "creator hook",
+      "share",
+      "wing",
+      "share rocket"
+    ]
+  },
+  "money_bill": {
+    "label": "Cloud Bill",
+    "emoji": "💸",
+    "domain": "creator_hook",
+    "tags": [
+      "money bill",
+      "creator hook",
+      "money",
+      "bill",
+      "cloud bill"
+    ]
+  },
+  "speed_boost": {
+    "label": "Speed Boost",
+    "emoji": "🏎️",
+    "domain": "creator_hook",
+    "tags": [
+      "speed boost",
+      "creator hook",
+      "speed",
+      "boost"
+    ]
+  },
+  "rocket_up": {
+    "label": "Growth Rocket",
+    "emoji": "🚀",
+    "domain": "creator_hook",
+    "tags": [
+      "rocket up",
+      "creator hook",
+      "rocket",
+      "up",
+      "growth rocket"
+    ]
+  },
+  "sparkle_ai": {
+    "label": "AI Sparkle",
+    "emoji": "✨",
+    "domain": "creator_hook",
+    "tags": [
+      "sparkle ai",
+      "creator hook",
+      "sparkle",
+      "ai",
+      "ai sparkle"
+    ]
+  },
+  "crown_pro": {
+    "label": "Pro Badge",
+    "emoji": "👑",
+    "domain": "creator_hook",
+    "tags": [
+      "crown pro",
+      "creator hook",
+      "crown",
+      "pro",
+      "pro badge"
+    ]
+  }
 }
