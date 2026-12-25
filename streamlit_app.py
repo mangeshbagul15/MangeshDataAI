@@ -1,6 +1,10 @@
-"""MangeshDataAI — ClayReel Studio (Works on BOTH Local & Streamlit Community Cloud!)."""
+"""MangeshDataAI — Dark Clay Director's Studio (Option 3 UI).
+Works seamlessly on BOTH Local and Streamlit Community Cloud!
+"""
 from __future__ import annotations
 
+import base64
+import html
 import json
 import os
 import shutil
@@ -30,27 +34,247 @@ from backend.planner import create_project_plan, save_json
 from backend.tts import generate_tts
 
 st.set_page_config(
-    page_title="MangeshDataAI — ClayReel Studio",
+    page_title="MangeshDataAI — Dark Clay Director's Studio",
     page_icon="🎬",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
-# Dark Clay Styling
+# Option 3: Dark Clay Director's Studio CSS
 st.markdown(
     """
     <style>
-      .stApp { background: #1B1924; color: #F2EFF9; }
-      .block-container { padding-top: 1.8rem !important; max-width: 1380px; }
-      section[data-testid="stSidebar"] { background: #24212E; }
-      div[data-testid="stMetric"] {
-        background: #2D293A; border-radius: 20px; padding: 14px 18px;
-        box-shadow: 8px 10px 22px rgba(0,0,0,0.38), inset 1px 1px 3px rgba(255,255,255,0.07);
-        border: 1px solid rgba(255,255,255,0.06);
+      /* Base shell */
+      .stApp {
+        background: radial-gradient(circle at 18% 12%, #28233A 0%, #1B1924 48%, #15131C 100%);
+        color: #F2EFF9;
+        font-family: "Inter", "Segoe UI", Roboto, sans-serif;
       }
-      div[data-testid="stMetric"] [data-testid="stMetricValue"] { font-size: 1.7rem !important; }
+      header[data-testid="stHeader"] { background: transparent !important; height: 2.2rem !important; }
+      section[data-testid="stSidebar"] { display: none; }
+      [data-testid="collapsedControl"] { display: none; }
+      .block-container {
+        padding: 1.0rem 1.4rem 2.2rem 1.4rem !important;
+        max-width: 1460px !important;
+      }
+
+      /* Top Studio Header Bar */
+      .clay-topbar {
+        background: linear-gradient(145deg, #2A2636, #211E2C);
+        border-radius: 26px;
+        padding: 14px 20px;
+        margin-bottom: 16px;
+        border: 1px solid rgba(255,255,255,0.07);
+        box-shadow: 14px 18px 36px rgba(0,0,0,0.48), -6px -6px 18px rgba(62,56,84,0.18), inset 1px 2px 3px rgba(255,255,255,0.08);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .clay-brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .clay-play-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 16px;
+        background: linear-gradient(145deg, #FF8E72, #F26341);
+        box-shadow: 0 8px 20px rgba(242,99,65,0.38), inset 2px 2px 4px rgba(255,224,214,0.55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: #fff;
+        font-weight: 900;
+      }
+      .clay-title {
+        font-size: 1.18rem;
+        font-weight: 900;
+        color: #FFFFFF;
+        letter-spacing: -0.01em;
+        line-height: 1.2;
+      }
+      .clay-sub {
+        font-size: 0.76rem;
+        color: #9E98B3;
+        margin-top: 2px;
+      }
+      .clay-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .pill-mint {
+        background: rgba(40,180,136,0.16);
+        color: #56E0B5;
+        border: 1px solid rgba(86,224,181,0.35);
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 800;
+      }
+      .pill-lav {
+        background: rgba(118,98,236,0.18);
+        color: #B8ACFF;
+        border: 1px solid rgba(164,148,255,0.35);
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 800;
+      }
+      .pill-dark {
+        background: #1B1824;
+        color: #CFC9E2;
+        border: 1px solid rgba(255,255,255,0.06);
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        box-shadow: inset 3px 3px 7px rgba(0,0,0,0.45);
+      }
+
+      /* 3-Column Dark Clay Panels */
+      div[data-testid="stVerticalBlockBorderWrapper"] {
+        background: linear-gradient(155deg, #2E2A3C, #24212F) !important;
+        border-radius: 24px !important;
+        border: 1px solid rgba(255,255,255,0.07) !important;
+        box-shadow: 12px 14px 30px rgba(0,0,0,0.42), -5px -5px 14px rgba(68,62,92,0.16), inset 1px 2px 3px rgba(255,255,255,0.07) !important;
+        padding: 14px 16px !important;
+      }
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+      .panel-title {
+        font-size: 0.86rem;
+        font-weight: 800;
+        color: #FFFFFF;
+        letter-spacing: 0.01em;
+      }
+      .panel-badge {
+        font-size: 0.72rem;
+        font-weight: 800;
+        color: #56E0B5;
+      }
+      .panel-badge-lav {
+        background: #3A3350;
+        color: #FFD84D;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.70rem;
+        font-weight: 800;
+      }
+      .sub-label {
+        font-size: 0.73rem;
+        font-weight: 800;
+        color: #B6B0C9;
+        margin: 10px 0 6px 0;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      /* Inputs & Inset Clay Controls */
+      textarea, input[type="text"], div[data-baseweb="select"] > div {
+        background: #1B1824 !important;
+        border-radius: 14px !important;
+        border: 1px solid rgba(255,255,255,0.08) !important;
+        box-shadow: inset 4px 4px 9px rgba(0,0,0,0.48), inset -2px -2px 5px rgba(70,64,92,0.12) !important;
+        color: #F4F1FC !important;
+      }
+      .stTextArea label, .stTextInput label, .stSelectbox label, .stRadio label, .stSlider label {
+        color: #B6B0C9 !important;
+        font-size: 0.74rem !important;
+        font-weight: 700 !important;
+      }
+
+      /* Clay Buttons */
       .stButton > button {
-        border-radius: 16px; font-weight: 800; border: none;
+        border-radius: 15px !important;
+        font-weight: 800 !important;
+        border: 1px solid rgba(255,255,255,0.09) !important;
+        background: #231F2E !important;
+        color: #EAE6F7 !important;
+        box-shadow: 5px 6px 14px rgba(0,0,0,0.34), inset 1px 1px 2px rgba(255,255,255,0.07) !important;
+        transition: transform 0.12s ease !important;
+      }
+      .stButton > button:hover {
+        transform: translateY(-1px) !important;
+        border-color: rgba(164,148,255,0.5) !important;
+        color: #FFFFFF !important;
+      }
+      /* Primary Mint CTA Button (Render & Export MP4 / AI Plan) */
+      .stButton > button[kind="primary"] {
+        background: linear-gradient(145deg, #56E0B5, #28B488) !important;
+        color: #092B20 !important;
+        border: none !important;
+        box-shadow: 0 8px 20px rgba(40,180,136,0.35), inset 2px 2px 4px rgba(215,255,242,0.55) !important;
+      }
+      .stButton > button[kind="primary"]:hover {
+        color: #062118 !important;
+        filter: brightness(1.05);
+      }
+
+      /* Scrubber readout */
+      .scrubber-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 6px;
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: #CFC9E2;
+      }
+      .play-dot {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        background: linear-gradient(145deg, #FF8E72, #F26341);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        box-shadow: 0 4px 12px rgba(242,99,65,0.38);
+      }
+      .seek-code {
+        color: #56E0B5;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.74rem;
+      }
+
+      /* Multi-track beat timeline */
+      .timeline-wrap {
+        display: flex;
+        gap: 8px;
+        width: 100%;
+        margin: 6px 0 12px 0;
+        flex-wrap: wrap;
+      }
+      .tl-chip {
+        border-radius: 14px;
+        padding: 8px 12px;
+        min-width: 140px;
+        color: #fff;
+        box-shadow: 5px 6px 14px rgba(0,0,0,0.32), inset 1px 1px 3px rgba(255,255,255,0.22);
+      }
+      .tl-top {
+        font-size: 0.74rem;
+        font-weight: 900;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .tl-sub {
+        font-size: 0.65rem;
+        opacity: 0.9;
+        font-family: ui-monospace, monospace;
       }
     </style>
     """,
@@ -86,11 +310,61 @@ def load_stage_bundles() -> tuple[str, str, str, str, str]:
     return stage_html, presets_js, domain_js, packs_js, stage_js
 
 
+def build_asset_grid_html(logos: dict[str, dict[str, str]], query: str) -> str:
+    q = query.strip().lower()
+    items = [
+        (k, v)
+        for k, v in logos.items()
+        if not q or q in k.lower() or q in v.get("label", "").lower()
+    ][:12]
+    tiles = []
+    for k, v in items:
+        svg_bytes = v["svg"].encode("utf-8")
+        b64 = base64.b64encode(svg_bytes).decode("ascii")
+        label = html.escape(v.get("label", k)[:11])
+        tiles.append(
+            f"""
+            <div class="tile" title="{html.escape(v.get('label', k))}">
+              <div class="icon-wrap"><img src="data:image/svg+xml;base64,{b64}" alt="{label}" /></div>
+              <div class="lbl">{label}</div>
+            </div>
+            """
+        )
+    if not tiles:
+        tiles.append('<div class="empty">No matching logos found</div>')
+    return f"""
+    <!doctype html><html><head><style>
+      body {{ margin:0; padding:2px; background:transparent; font-family:Inter,Segoe UI,sans-serif; }}
+      .grid {{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }}
+      .tile {{
+        background:#1E1B29;
+        border-radius:15px;
+        padding:9px 5px 7px 5px;
+        text-align:center;
+        border:1px solid rgba(255,255,255,0.06);
+        box-shadow:inset 3px 3px 7px rgba(0,0,0,0.42), inset -1px -1px 4px rgba(80,72,110,0.14);
+      }}
+      .tile:hover {{ border-color:rgba(164,148,255,0.48); transform:translateY(-1px); }}
+      .icon-wrap {{
+        width:30px; height:30px; margin:0 auto 5px auto;
+        display:flex; align-items:center; justify-content:center;
+        background:rgba(255,255,255,0.06); border-radius:9px; padding:4px;
+      }}
+      .icon-wrap img {{ width:100%; height:100%; object-fit:contain; }}
+      .lbl {{ font-size:10px; font-weight:700; color:#CFC9E2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }}
+      .empty {{ grid-column:span 3; text-align:center; color:#8D87A3; font-size:11px; padding:24px 0; }}
+    </style></head><body><div class="grid">{''.join(tiles)}</div></body></html>
+    """
+
+
 def build_stage_html(project: dict, preview_time: float = 0.8) -> str:
     stage_html, presets_js, domain_js, packs_js, stage_js = load_stage_bundles()
     logos = load_inline_logos()
     payload = dict(project)
-    payload["palette_tokens"] = MOOD_PALETTES.get(project.get("palette", "oled_obsidian"), next(iter(MOOD_PALETTES.values())))
+    payload["palette_tokens"] = MOOD_PALETTES.get(
+        project.get("palette", "oled_obsidian"),
+        next(iter(MOOD_PALETTES.values())),
+    )
     payload["logos"] = logos
     injected = stage_html.replace(
         "<!--__STAGE_SCRIPT__-->",
@@ -103,125 +377,302 @@ def build_stage_html(project: dict, preview_time: float = 0.8) -> str:
             f"<script>setTimeout(()=>window.seekToFrame({preview_time:.2f}), 60);</script>"
         ),
     )
-    # Scale 1080x1920 cleanly inside the Streamlit iframe
-    wrapper = f"""
-    <div style="width:324px;height:576px;overflow:hidden;border-radius:26px;margin:0 auto;box-shadow:0 18px 42px rgba(0,0,0,0.55);border:6px solid #2F2B3F;">
-      <iframe style="width:1080px;height:1920px;border:0;transform:scale(0.3);transform-origin:top left;"
-              srcdoc='{injected.replace("&", "&amp;").replace(chr(39), "&#39;")}'></iframe>
-    </div>"""
-    return wrapper
+    escaped = injected.replace("&", "&amp;").replace("'", "&#39;")
+    return f"""
+    <!doctype html><html><body style="margin:0;background:transparent;display:flex;justify-content:center;padding:6px 0;">
+      <div style="
+        background:linear-gradient(155deg,#3A354A,#211E2C);
+        border-radius:32px;
+        padding:9px;
+        box-shadow:16px 22px 40px rgba(0,0,0,0.58), -5px -5px 14px rgba(82,74,112,0.22), inset 1px 1px 3px rgba(255,255,255,0.14);
+      ">
+        <div style="width:270px;height:480px;overflow:hidden;border-radius:24px;background:#14121D;">
+          <iframe style="width:1080px;height:1920px;border:0;transform:scale(0.25);transform-origin:top left;"
+                  srcdoc='{escaped}'></iframe>
+        </div>
+      </div>
+    </body></html>
+    """
 
 
 def local_render_available() -> bool:
     return shutil.which("ffmpeg") is not None
 
 
-# Header
-st.markdown("### 🎬 MangeshDataAI — Dark Clay Director's Studio")
-c1, c2, c3, c4 = st.columns(4)
-c1.metric("Clay Engines", f"{len(ALL_ENGINES):,}")
-c2.metric("Official SVGs", f"{len(load_inline_logos())}")
-c3.metric("Palettes", f"{len(MOOD_PALETTES)}", "10 Dark • 25 Color")
-c4.metric("Mode", "Local" if local_render_available() else "Cloud", "MP4 Ready" if local_render_available() else "Preview + TTS")
+def fmt_mmss(sec: float) -> str:
+    s = max(0, int(round(sec)))
+    return f"{s // 60:02d}:{s % 60:02d}"
 
-# Sidebar Controls
-with st.sidebar:
-    st.markdown("## 🎛️ Controls")
-    topic = st.text_area(
-        "Topic / Scenario",
-        value="Apache Kafka vs RabbitMQ in Data Engineering",
-        height=85,
-    )
-    prewritten = st.text_area(
-        "Pre-written Script (Optional — 0 LLM calls)",
-        value="",
-        height=70,
-    )
-    dur_mode = st.radio("Duration Mode", ["ai_decide", "manual"], horizontal=True)
-    manual_dur = st.slider("Target Seconds", 15, 90, 28) if dur_mode == "manual" else 28
 
-    pal_mode = st.radio("Palette Mode", ["dark", "color", "auto"], horizontal=True, format_func=lambda x: {"dark": "🖤 Dark", "color": "🎨 Color", "auto": "✨ Mix"}[x])
-    pal_choices = [
-        k for k, v in MOOD_PALETTES.items()
-        if pal_mode == "auto" or (pal_mode == "dark" and v.get("mode") == "dark") or (pal_mode == "color" and v.get("mode", "color") != "dark")
-    ]
-    chosen_pal = st.selectbox("Palette (optional override)", ["Auto (No Repeat)"] + pal_choices)
+# --- State Defaults ---
+TEMPLATES = [
+    ("Pipeline Flow (L→R)", "Real-time CDC with Debezium + Kafka to Snowflake"),
+    ("Medallion Stack", "Databricks Medallion Architecture: Bronze Silver Gold"),
+    ("Before vs After", "Apache Kafka vs RabbitMQ in Data Engineering"),
+    ("AI Agent Loop", "Multi-Agent RAG Pipeline with MCP Tools & Vector DB"),
+    ("SQL Partition", "PostgreSQL Full Table Scan vs Partition Pruning"),
+]
 
-    voice_ids = [v["id"] for v in AVAILABLE_VOICES]
-    voice = st.selectbox("Edge-TTS Voice", voice_ids, index=voice_ids.index(DEFAULT_VOICE))
-    speed = st.select_slider("Voice Speed", options=[0.9, 1.0, 1.1, 1.2], value=1.0)
-    k_style = st.selectbox("Karaoke Style", ["pill", "bounce", "glow", "underline", "gradient", "neon", "mint", "sticker"])
+if "topic_input" not in st.session_state:
+    st.session_state["topic_input"] = "Apache Kafka vs RabbitMQ in Data Engineering"
+if "active_tpl" not in st.session_state:
+    st.session_state["active_tpl"] = "Before vs After"
+if "karaoke_style" not in st.session_state:
+    st.session_state["karaoke_style"] = "pill"
 
-    b1, b2 = st.columns(2)
-    gen_local = b1.button("Plan (Local)", use_container_width=True)
-    gen_ai = b2.button("✨ AI Plan", use_container_width=True, type="primary")
+logos = load_inline_logos()
+is_local = local_render_available()
+mode_badge = "Local • 1080×1920 MP4" if is_local else "Cloud Preview • 1080×1920"
 
-if gen_local or gen_ai or "project" not in st.session_state:
-    with st.spinner("Building storyboard..."):
-        st.session_state["project"] = create_project_plan(
-            topic=topic.strip() or "Modern Data Pipeline",
-            prewritten_script=prewritten.strip(),
-            duration_mode=dur_mode,
-            manual_duration=manual_dur,
-            voice=voice,
-            speed=speed,
-            karaoke_style=k_style,
-            palette=None if chosen_pal.startswith("Auto") else chosen_pal,
-            palette_mode=pal_mode,
-            use_ai=bool(gen_ai),
+# --- Top Studio Header (Exact Option 3 Feel) ---
+st.markdown(
+    f"""
+    <div class="clay-topbar">
+      <div class="clay-brand">
+        <div class="clay-play-icon">▶</div>
+        <div>
+          <div class="clay-title">MangeshDataAI — Dark Clay Director's Studio</div>
+          <div class="clay-sub">OPTION 3 • PRO VIDEO EDITOR FEEL • Playwright + CSS-3D Clay + Edge-TTS + FFmpeg</div>
+        </div>
+      </div>
+      <div class="clay-pills">
+        <span class="pill-mint">● {mode_badge}</span>
+        <span class="pill-lav">{len(ALL_ENGINES):,} Engines</span>
+        <span class="pill-dark">{len(logos)} SVGs</span>
+        <span class="pill-dark">{len(MOOD_PALETTES)} Palettes (10 Dark • 25 Color)</span>
+      </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+# --- Main 3-Column Studio ---
+col_left, col_mid, col_right = st.columns([1.02, 1.25, 1.28], gap="medium")
+
+# LEFT COLUMN: Clay Asset Library + Progressive Templates
+with col_left:
+    with st.container(border=True):
+        st.markdown(
+            f'<div class="panel-head"><span class="panel-title">Clay Asset Library</span>'
+            f'<span class="panel-badge">{len(logos)} cached</span></div>',
+            unsafe_allow_html=True,
+        )
+        asset_q = st.text_input(
+            "Search icons",
+            placeholder="🔍 Search DE icons (kafka, db...)",
+            label_visibility="collapsed",
+        )
+        components.html(build_asset_grid_html(logos, asset_q), height=258)
+
+        st.markdown('<div class="sub-label">Progressive Templates</div>', unsafe_allow_html=True)
+        for tpl_label, tpl_topic in TEMPLATES:
+            is_active = st.session_state["active_tpl"] == tpl_label
+            if st.button(
+                f"▸ {tpl_label}" if is_active else tpl_label,
+                key=f"tpl_{tpl_label}",
+                use_container_width=True,
+                type="primary" if is_active else "secondary",
+            ):
+                st.session_state["active_tpl"] = tpl_label
+                st.session_state["topic_input"] = tpl_topic
+                st.session_state["force_replan"] = True
+                st.rerun()
+
+# RIGHT COLUMN: Inspector & Voice (evaluated before center stage so controls update stage immediately)
+with col_right:
+    with st.container(border=True):
+        st.markdown(
+            '<div class="panel-head"><span class="panel-title">Inspector & Voice</span>'
+            '<span class="panel-badge">Auto Anti-Repeat</span></div>',
+            unsafe_allow_html=True,
+        )
+        topic = st.text_area(
+            "Topic / Scenario",
+            key="topic_input",
+            height=74,
+            placeholder="e.g. Apache Kafka vs RabbitMQ in Data Engineering",
+        )
+        with st.expander("Pre-written Script (Optional — 0 LLM calls)", expanded=False):
+            prewritten = st.text_area(
+                "Script",
+                value="",
+                height=68,
+                label_visibility="collapsed",
+                placeholder="Paste your exact Hindi/English reel script here...",
+            )
+
+        r1, r2 = st.columns(2)
+        with r1:
+            dur_mode = st.selectbox(
+                "Duration Mode",
+                ["ai_decide", "manual"],
+                format_func=lambda x: "✨ AI Decide" if x == "ai_decide" else "⏱ Manual",
+            )
+        with r2:
+            voice_ids = [v["id"] for v in AVAILABLE_VOICES]
+            voice = st.selectbox("Edge-TTS Voice", voice_ids, index=voice_ids.index(DEFAULT_VOICE))
+
+        manual_dur = st.slider("Target Seconds", 15, 90, 28) if dur_mode == "manual" else 28
+
+        p1, p2 = st.columns(2)
+        with p1:
+            pal_mode = st.selectbox(
+                "Palette Mode",
+                ["dark", "color", "auto"],
+                format_func=lambda x: {"dark": "🖤 Dark (OLED)", "color": "🎨 Color", "auto": "✨ Mix"}[x],
+            )
+        with p2:
+            pal_choices = [
+                k for k, v in MOOD_PALETTES.items()
+                if pal_mode == "auto"
+                or (pal_mode == "dark" and v.get("mode") == "dark")
+                or (pal_mode == "color" and v.get("mode", "color") != "dark")
+            ]
+            chosen_pal = st.selectbox("Palette Override", ["Auto (No Repeat)"] + pal_choices)
+
+        k_map = {
+            "pill": "Clay Pill",
+            "bounce": "Bounce",
+            "glow": "Glow",
+            "underline": "Line",
+            "gradient": "Grad",
+            "neon": "Neon",
+            "mint": "Mint",
+            "sticker": "Sticker",
+        }
+        k_style = st.selectbox(
+            "Karaoke Style",
+            list(k_map.keys()),
+            index=list(k_map.keys()).index(st.session_state["karaoke_style"]),
+            format_func=lambda x: k_map[x],
+        )
+        st.session_state["karaoke_style"] = k_style
+
+        speed = st.select_slider("Voice Speed", options=[0.9, 1.0, 1.1, 1.2], value=1.0)
+
+        a1, a2 = st.columns(2)
+        gen_local = a1.button("Plan (Local)", use_container_width=True)
+        gen_ai = a2.button("✨ AI Plan", use_container_width=True)
+
+        # Build / Refresh Project Plan
+        force_replan = st.session_state.pop("force_replan", False)
+        if gen_local or gen_ai or force_replan or "project" not in st.session_state:
+            with st.spinner("Directing storyboard..."):
+                st.session_state["project"] = create_project_plan(
+                    topic=topic.strip() or "Modern Data Pipeline",
+                    prewritten_script=prewritten.strip(),
+                    duration_mode=dur_mode,
+                    manual_duration=manual_dur,
+                    voice=voice,
+                    speed=speed,
+                    karaoke_style=k_style,
+                    palette=None if chosen_pal.startswith("Auto") else chosen_pal,
+                    palette_mode=pal_mode,
+                    use_ai=bool(gen_ai),
+                )
+
+        proj = st.session_state["project"]
+        proj["karaoke_style"] = k_style
+
+        render_clicked = st.button("🎬 Render & Export MP4", use_container_width=True, type="primary")
+        tts_clicked = st.button("🔊 Generate Edge-TTS Audio", use_container_width=True)
+
+        if tts_clicked:
+            with st.spinner("Generating voiceover..."):
+                try:
+                    out_mp3 = PROJECTS_DIR / proj["id"] / "audio.mp3"
+                    res = generate_tts(proj["full_script"], out_mp3, voice=voice, speed=speed)
+                    st.audio(str(out_mp3), format="audio/mp3")
+                    st.success(f"TTS Ready: {res['voice']} ({res['duration']:.1f}s)")
+                except Exception as e:
+                    st.error(f"TTS error: {e}")
+
+        if render_clicked:
+            if is_local:
+                with st.spinner("Rendering 1080×1920 MP4 (Playwright + FFmpeg)..."):
+                    try:
+                        from backend.renderer import render_project_mp4
+                        pdir = PROJECTS_DIR / proj["id"]
+                        pdir.mkdir(parents=True, exist_ok=True)
+                        save_json(pdir / "project.json", proj)
+                        mp4 = render_project_mp4(proj, fps=15)
+                        st.success(f"Rendered: {mp4.name}")
+                        st.download_button(
+                            "⬇ Download MP4",
+                            data=mp4.read_bytes(),
+                            file_name=mp4.name,
+                            mime="video/mp4",
+                            use_container_width=True,
+                        )
+                    except Exception as e:
+                        st.error(f"Render error: {e}")
+            else:
+                st.info("Cloud preview mode: download `project.json` below, or run `python run.py` locally for full 1080×1920 MP4 export.")
+
+# CENTER COLUMN: Live 9:16 Stage Phone Frame + Scrubber
+with col_mid:
+    with st.container(border=True):
+        st.markdown(
+            f'<div class="panel-head"><span class="panel-title">Live 9:16 Stage</span>'
+            f'<span class="panel-badge-lav">{proj.get("palette")}</span></div>',
+            unsafe_allow_html=True,
+        )
+        total_dur = float(proj.get("target_duration", 24.0))
+        t_val = st.slider(
+            "Scrub Frame",
+            0.0,
+            max(total_dur, 1.0),
+            min(1.0, total_dur),
+            0.2,
+            label_visibility="collapsed",
+        )
+        components.html(build_stage_html(proj, t_val), height=514)
+        frame_no = int(round(t_val * 30))
+        st.markdown(
+            f'<div class="scrubber-bar">'
+            f'<span class="play-dot">▶</span>'
+            f'<span>{fmt_mmss(t_val)} / {fmt_mmss(total_dur)}</span>'
+            f'<span class="seek-code">seekToFrame({frame_no})</span>'
+            f'</div>',
+            unsafe_allow_html=True,
         )
 
-proj = st.session_state["project"]
-proj["karaoke_style"] = k_style
-
-left, right = st.columns([1.0, 1.35])
-
-with left:
-    st.markdown(f"**Live 9:16 Stage** • `{proj.get('palette')}` • `{proj.get('source')}`")
-    t_val = st.slider("Scrub Frame (seconds)", 0.0, float(proj.get("target_duration", 24.0)), 1.0, 0.2)
-    components.html(build_stage_html(proj, t_val), height=595)
-
-with right:
-    st.markdown(f"#### {proj.get('title', '')}")
-    st.caption(proj.get("subtitle", ""))
+# --- Bottom Multi-Track Beat Timeline & Editor ---
+with st.container(border=True):
+    st.markdown(
+        f'<div class="panel-head">'
+        f'<span class="panel-title">🎬 Multi-Track Beat Timeline — {html.escape(proj.get("title", ""))}</span>'
+        f'<span class="panel-badge">{proj.get("source", "local_director")} • {len(proj.get("beats", []))} beats</span>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+    track_colors = [
+        "linear-gradient(145deg,#FF8E72,#E25735)",
+        "linear-gradient(145deg,#7A67EC,#5341C4)",
+        "linear-gradient(145deg,#2ECFA1,#1B9E78)",
+        "linear-gradient(145deg,#4AA3F0,#2B79C2)",
+        "linear-gradient(145deg,#F2B84B,#C98A20)",
+    ]
+    chips_html = []
+    for idx, b in enumerate(proj.get("beats", [])):
+        dur = max(1.0, float(b.get("end", 4)) - float(b.get("start", 0)))
+        bg = track_colors[idx % len(track_colors)]
+        chips_html.append(
+            f'<div class="tl-chip" style="flex:{dur:.1f};background:{bg};">'
+            f'<div class="tl-top">{html.escape(b.get("label", f"Beat {idx+1}"))}</div>'
+            f'<div class="tl-sub">{html.escape(b.get("engine", ""))} • {b.get("start", 0)}s–{b.get("end", 0)}s</div>'
+            f'</div>'
+        )
+    st.markdown(f'<div class="timeline-wrap">{"".join(chips_html)}</div>', unsafe_allow_html=True)
 
     for i, b in enumerate(proj.get("beats", [])):
-        with st.expander(f"{b['label']} — `{b['engine']}` ({b['start']}s–{b['end']}s)", expanded=(i == 0)):
-            b["spoken_text"] = st.text_input("Narration", value=b.get("spoken_text", ""), key=f"spk_{proj['id']}_{i}")
+        with st.expander(f"{b['label']} — `{b['engine']}` ({b['start']}s–{b['end']}s)", expanded=False):
+            ec1, ec2 = st.columns([1.8, 1.0])
+            b["spoken_text"] = ec1.text_input("Narration", value=b.get("spoken_text", ""), key=f"spk_{proj['id']}_{i}")
             eng_idx = ALL_ENGINES.index(b["engine"]) if b.get("engine") in ALL_ENGINES else 0
-            b["engine"] = st.selectbox("Engine (1,462 available)", ALL_ENGINES, index=eng_idx, key=f"eng_{proj['id']}_{i}")
+            b["engine"] = ec2.selectbox("Engine (1,462)", ALL_ENGINES, index=eng_idx, key=f"eng_{proj['id']}_{i}")
 
     proj["full_script"] = " ".join(b.get("spoken_text", "") for b in proj.get("beats", []))
-
-    col_tts, col_exp = st.columns(2)
-    if col_tts.button("🔊 Generate Edge-TTS Audio", use_container_width=True):
-        with st.spinner("Generating voiceover..."):
-            try:
-                out_mp3 = PROJECTS_DIR / proj["id"] / "audio.mp3"
-                res = generate_tts(proj["full_script"], out_mp3, voice=voice, speed=speed)
-                st.audio(str(out_mp3), format="audio/mp3")
-                st.success(f"TTS Ready: {res['voice']} ({res['duration']:.1f}s, {len(res['words'])} words)")
-            except Exception as e:
-                st.error(f"TTS error: {e}")
-
-    # Local MP4 render vs Cloud HTML/SRT download
-    if local_render_available():
-        fps = st.select_slider("Export FPS (Local)", options=[10, 15, 30], value=15)
-        if col_exp.button("🎬 Render 1080×1920 MP4", use_container_width=True, type="primary"):
-            with st.spinner("Rendering 1080×1920 MP4 (Playwright + FFmpeg)..."):
-                try:
-                    from backend.renderer import render_project_mp4
-                    pdir = PROJECTS_DIR / proj["id"]
-                    pdir.mkdir(parents=True, exist_ok=True)
-                    save_json(pdir / "project.json", proj)
-                    mp4 = render_project_mp4(proj, fps=fps)
-                    st.success(f"Rendered: {mp4.name}")
-                    st.download_button("⬇ Download MP4", data=mp4.read_bytes(), file_name=mp4.name, mime="video/mp4")
-                except Exception as e:
-                    st.error(f"Render error: {e}")
-    else:
-        col_exp.info("Cloud mode: Download `.json` / `.srt` pack here; run `python run.py` locally for MP4 export.")
-
     st.download_button(
         "📋 Download project.json",
         data=json.dumps(proj, indent=2, ensure_ascii=False),
