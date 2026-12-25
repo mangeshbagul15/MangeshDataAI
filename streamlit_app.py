@@ -472,9 +472,11 @@ TEMPLATES = [
 ]
 
 if "topic_input" not in st.session_state:
-    st.session_state["topic_input"] = "Apache Kafka vs RabbitMQ in Data Engineering"
+    st.session_state["topic_input"] = ""
 if "active_tpl" not in st.session_state:
-    st.session_state["active_tpl"] = "Before vs After"
+    st.session_state["active_tpl"] = ""
+if "stage_view_mode" not in st.session_state:
+    st.session_state["stage_view_mode"] = "📱 Live Stage Scrub"
 if "karaoke_style" not in st.session_state:
     st.session_state["karaoke_style"] = "pill"
 if "chat_history" not in st.session_state:
@@ -681,15 +683,22 @@ with col_right:
 
             speed = st.select_slider("Voice Speed", options=[0.9, 1.0, 1.1, 1.2], value=1.0)
 
-            a1, a2 = st.columns(2)
+            a1, a2, a3 = st.columns([1.2, 1.2, 0.9])
             gen_local = a1.button("Plan (Local)", use_container_width=True)
             gen_ai = a2.button("✨ AI Plan", use_container_width=True)
+            if a3.button("🔄 Reset", use_container_width=True):
+                for _k in ("project", "last_export", "force_replan", "undo_stack"):
+                    st.session_state.pop(_k, None)
+                st.session_state["topic_input"] = ""
+                st.session_state["active_tpl"] = ""
+                st.session_state["stage_view_mode"] = "📱 Live Stage Scrub"
+                st.rerun()
 
             # Build / Refresh Project Plan automatically whenever Topic changes (prevents stale template renders!)
             clean_topic = topic.strip() or "Modern Data Pipeline"
             cur_proj = st.session_state.get("project")
             topic_changed = bool(cur_proj) and (str(cur_proj.get("topic", "")).strip() != clean_topic)
-            if topic_changed and not any(t_prompt == clean_topic for _, t_prompt in QUICK_TEMPLATES):
+            if topic_changed and not any(t_prompt == clean_topic for _, t_prompt in TEMPLATES):
                 st.session_state["active_tpl"] = ""
             force_replan = st.session_state.pop("force_replan", False)
             if gen_local or gen_ai or force_replan or topic_changed or "project" not in st.session_state:
