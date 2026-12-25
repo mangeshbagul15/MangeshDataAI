@@ -156,7 +156,7 @@ Available CORE engines (62 genuinely distinct visual layouts):
 - Data Flow: vertical_stack, fork_join, s_curve, fan_out, swimlane, horizontal_pan
 - Code/Data: sql_table_sim, code_sql, code_python, data_table, json_tree, diff_compare, terminal_error
 - Data Eng: medallion_stack, dag_graph, er_schema, query_plan, cluster_shards, recon_gate, lineage_map, kafka_partitions, scd_type2, window_func
-- Sys Design: sequence, state_machine, load_balancer, rate_limiter, vpc_network, cdc_log, cache_miss, btree_index, dns_lookup, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, zero_downtime_deploy
+- Sys Design: sequence, state_machine, load_balancer, rate_limiter, vpc_network, cdc_log, cache_miss, btree_index, dns_lookup, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, lakehouse_intro, schema_evolution, lakehouse_engines, zero_downtime_deploy
 - AI: agent_loop, rag_pipeline, mcp_architecture, vector_search, multi_agent_crew
 - Dev/Proof: flowchart, git_flow, timeline_race, metric_duel, saga_pattern, checklist_rules
 - Visual Charts: radial_hub, comparison_matrix, funnel_chart, pyramid_tier, kanban_board, kpi_quad, venn_overlap, heatmap_grid, step_stepper, quote_myth{banned_note}
@@ -277,8 +277,433 @@ def _build_local_plan(
     d = max(target_duration, 24)
     b1, b2, b3, b4 = round(d * 0.18), round(d * 0.30), round(d * 0.30), max(4, d - round(d * 0.18) - round(d * 0.30) - round(d * 0.30))
 
+    # Scenario 0A: Apache Iceberg vs Delta Lake / Open Table Formats (Visual-First!)
+    if any(k in low for k in ["iceberg", "delta lake", "hudi", "time travel", "schema evolution"]) and not (
+        "snowflake" in low and any(k in low for k in ["clone", "cloning", "micro-partition"])
+    ):
+        left_name = "Iceberg" if "iceberg" in low else "Delta Lake"
+        right_name = "Delta Lake" if ("delta" in low and left_name == "Iceberg") else "Hudi"
+        return {
+            "title": f"{left_name} vs {right_name}" if "vs" in low else "Apache Iceberg Explained",
+            "subtitle": "Time Travel • Schema Evolution • Engines",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Where They Live", "engine": "lakehouse_intro", "duration": b1 + 2,
+                    "spoken_text": f"{left_name} aur {right_name} dono Parquet files aur query engines ke beech ka table format layer hain!",
+                    "highlight_word": "table format",
+                    "visual_goal": "3-layer physical Lakehouse stack animating bottom to top",
+                    "data": {},
+                },
+                {
+                    "id": "b2", "label": "02. Time Travel Rollback", "engine": "iceberg_snapshot", "duration": b2 + 1,
+                    "spoken_text": "Bad load se v3 corrupt ho jaye to files untouched rehti hain — sirf metadata pointer v2 pe rollback hota hai!",
+                    "highlight_word": "pointer v2",
+                    "visual_goal": "Animated metadata pointer jumping v3 -> v2 while Parquet files stay untouched",
+                    "data": {},
+                },
+                {
+                    "id": "b3", "label": "03. Schema Evolution", "engine": "schema_evolution", "duration": b3,
+                    "spoken_text": "Column ID map ki wajah se column rename ya naya city column add karo — purani files rewrite nahi hoti!",
+                    "highlight_word": "rewrite nahi",
+                    "visual_goal": "Live column rename and +city column with old file NULLs & 0 bytes rewritten",
+                    "data": {},
+                },
+                {
+                    "id": "b4", "label": "04. Which Engine Wins?", "engine": "lakehouse_engines", "duration": max(5, b4 - 1),
+                    "spoken_text": "Multi-engine freedom ke liye Iceberg lo, aur Databricks plus Spark pe ho to Delta best hai! Follow karo.",
+                    "highlight_word": "Iceberg",
+                    "visual_goal": "Visual ecosystem diagram comparing Iceberg multi-engine vs Delta Databricks",
+                    "data": {},
+                },
+            ],
+        }
+
+    # Scenario 0B: Snowflake Zero-Copy Cloning & Micro-Partitions
+    if "snowflake" in low and any(k in low for k in ["clone", "cloning", "micro-partition", "micro partition", "time travel"]):
+        return {
+            "title": "Snowflake Zero-Copy Clone",
+            "subtitle": "Micro-Partitions & 0GB Extra Cost",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. 10TB Copy Trap", "engine": "viral_hook", "duration": b1,
+                    "spoken_text": "Snowflake mein 10TB production table clone karne mein zero extra storage lagta hai — kaise?",
+                    "highlight_word": "zero extra",
+                    "visual_goal": "Zero-copy cloning hook",
+                    "data": {
+                        "kicker": "❄️ SNOWFLAKE SECRET",
+                        "hero": "0 GB!",
+                        "headline": "Clone 10TB Prod Table in 1 Sec",
+                        "cta": "Metadata Pointers Magic →",
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. Micro-Partition Pruning", "engine": "sql_table_sim", "duration": b2,
+                    "spoken_text": "Snowflake data ko chhote micro-partitions mein store karta hai aur query mein sirf matching blocks padhta hai!",
+                    "highlight_word": "micro-partitions",
+                    "visual_goal": "Only matching micro-partition block highlighted",
+                    "data": {"mode": "pruned", "tag": "MICRO-PARTITIONS", "size": "2 GB", "active_block": "Dec", "stat_left": "1 / 12 Block", "stat_right": "Fast Pruning ⚡"},
+                },
+                {
+                    "id": "b3", "label": "03. Clone vs Full Copy", "engine": "comparison_matrix", "duration": b3,
+                    "spoken_text": "Full copy storage double karta hai aur ghante lagata hai, par zero-copy clone sirf metadata pointers copy karta hai!",
+                    "highlight_word": "metadata pointers",
+                    "visual_goal": "Zero-Copy Clone vs Full Copy matrix",
+                    "data": {
+                        "cols": ["Metric", "Zero-Copy", "Full Copy"],
+                        "rows": [
+                            ["Extra Storage", "0 GB ✓", "10 TB ✕"],
+                            ["Clone Time", "< 2 sec ✓", "45 min"],
+                            ["Dev Safe?", "Isolated ✓", "Isolated ✓"],
+                            ["Cost", "Low ✓", "2× Bill ✕"],
+                        ],
+                    },
+                },
+                {
+                    "id": "b4", "label": "04. Exact SQL Command", "engine": "code_sql", "duration": b4,
+                    "spoken_text": "Bas CLONE command chalao aur safe testing start karo! Follow karo aise Snowflake tips ke liye.",
+                    "highlight_word": "CLONE",
+                    "visual_goal": "Snowflake CLONE SQL example",
+                    "data": {
+                        "tag": "SNOWFLAKE SQL", "file": "clone_dev.sql",
+                        "lines": [
+                            "CREATE TABLE dev.orders_test",
+                            "CLONE prod.orders_main;",
+                            "-- Uses 0 GB extra until edited!",
+                        ],
+                        "active_line": 1,
+                        "input_title": "PROD: prod.orders_main",
+                        "input_rows": [["Size", "10 TB", "micro-parts"]],
+                        "output_title": "DEV: dev.orders_test",
+                        "output_rows": [["New Storage", "0 GB", "instant ✓"]],
+                    },
+                },
+            ],
+        }
+
+    # Scenario 0C: Database Indexing (B-Tree vs GIN vs Hash)
+    if any(k in low for k in ["b-tree", "btree", "gin index", "hash index", "indexing"]):
+        return {
+            "title": "Postgres Index Types",
+            "subtitle": "B-Tree vs GIN vs Hash",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Index Hook", "engine": "viral_hook", "duration": b1,
+                    "spoken_text": "Har column pe blind B-Tree index lagana band karo — JSON aur exact match ke liye alag index chahiye!",
+                    "highlight_word": "B-Tree",
+                    "visual_goal": "Indexing hook",
+                    "data": {
+                        "kicker": "⚡ SQL PERFORMANCE",
+                        "hero": "O(log n)",
+                        "headline": "B-Tree vs GIN vs Hash Index",
+                        "cta": "Pick the Right Index →",
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. B-Tree Lookup", "engine": "btree_index", "duration": b2,
+                    "spoken_text": "B-Tree root se branch aur leaf tak O log n mein pahunchkar range queries super fast karta hai!",
+                    "highlight_word": "range queries",
+                    "visual_goal": "Animated B-Tree root -> branch -> leaf lookup",
+                    "data": {},
+                },
+                {
+                    "id": "b3", "label": "03. B-Tree vs GIN vs Hash", "engine": "comparison_matrix", "duration": b3,
+                    "spoken_text": "Range ke liye B-Tree, JSONB aur arrays ke liye GIN, aur sirf equal match ke liye Hash index best hai.",
+                    "highlight_word": "JSONB",
+                    "visual_goal": "Postgres index comparison matrix",
+                    "data": {
+                        "cols": ["Index", "Best For", "Avoid On"],
+                        "rows": [
+                            ["B-Tree", "=, <, >, BETWEEN ✓", "JSONB keys"],
+                            ["GIN", "JSONB / Arrays ✓", "Heavy writes"],
+                            ["Hash", "Exact = only ✓", "Range queries ✕"],
+                            ["Write Cost", "Medium", "GIN Highest"],
+                        ],
+                    },
+                },
+                {
+                    "id": "b4", "label": "04. Create Index SQL", "engine": "code_sql", "duration": b4,
+                    "spoken_text": "Right index lagao, write overhead bachao aur read speed 100x badhao! Follow karo.",
+                    "highlight_word": "100x",
+                    "visual_goal": "PostgreSQL CREATE INDEX examples",
+                    "data": {
+                        "tag": "POSTGRESQL", "file": "indexes.sql",
+                        "lines": [
+                            "CREATE INDEX idx_dt ON orders(created_at);",
+                            "CREATE INDEX idx_js ON orders USING GIN(meta);",
+                            "CREATE INDEX idx_id ON orders USING HASH(code);",
+                        ],
+                        "active_line": 1,
+                        "input_title": "SCAN TYPE",
+                        "input_rows": [["Without Index", "Seq Scan", "slow ✕"]],
+                        "output_title": "WITH RIGHT INDEX",
+                        "output_rows": [["B-Tree / GIN", "Index Scan", "0.2ms ✓"]],
+                    },
+                },
+            ],
+        }
+
+    # Scenario 0D: PySpark Broadcast Join vs Sort Merge Join
+    if any(k in low for k in ["broadcast join", "sort merge", "smj", "spark join"]) or (
+        "spark" in low and "join" in low
+    ):
+        return {
+            "title": "Spark Broadcast vs SMJ",
+            "subtitle": "Kill Expensive Shuffle Joins",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Shuffle Trap", "engine": "viral_hook", "duration": b1,
+                    "spoken_text": "Aapka PySpark join slow kyun hai? Kyunki Spark network pe gigabytes data shuffle kar raha hai!",
+                    "highlight_word": "shuffle",
+                    "visual_goal": "Spark join shuffle warning hook",
+                    "data": {
+                        "kicker": "⚡ PYSPARK TUNING",
+                        "hero": "NO SHUFFLE",
+                        "headline": "Broadcast Join vs Sort Merge",
+                        "cta": "Fix Slow Joins Fast →",
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. Broadcast vs SMJ", "engine": "comparison_matrix", "duration": b2,
+                    "spoken_text": "Chhoti table ko broadcast karne se shuffle zero hota hai; badi tables ke liye Sort Merge Join safe hai!",
+                    "highlight_word": "shuffle zero",
+                    "visual_goal": "Broadcast Join vs Sort Merge Join matrix",
+                    "data": {
+                        "cols": ["Factor", "Broadcast", "Sort Merge"],
+                        "rows": [
+                            ["Shuffle", "None ✓", "Heavy ✕"],
+                            ["Table Size", "< 10MB default", "Any TB scale ✓"],
+                            ["Speed", "Fastest ✓", "Steady"],
+                            ["OOM Risk", "If too big ✕", "Low ✓"],
+                        ],
+                    },
+                },
+                {
+                    "id": "b3", "label": "03. PySpark Code Fix", "engine": "code_python", "duration": b3,
+                    "spoken_text": "Bas chhoti dimension table pe broadcast function wrap karo aur job uda do!",
+                    "highlight_word": "broadcast",
+                    "visual_goal": "PySpark broadcast() join code",
+                    "data": {
+                        "tag": "PYSPARK JOIN", "file": "join_opt.py",
+                        "lines": [
+                            "from pyspark.sql.functions import broadcast",
+                            "res = orders_big.join(",
+                            "    broadcast(users_small),",
+                            '    on="user_id", how="inner"',
+                            ")",
+                        ],
+                        "active_line": 2,
+                        "input_title": "INPUT TABLES",
+                        "input_rows": [["orders_big", "50 GB"], ["users_small", "8 MB"]],
+                        "output_title": "EXECUTION PLAN",
+                        "output_rows": [["BroadcastHashJoin", "0 Shuffle ✓"]],
+                    },
+                },
+                {
+                    "id": "b4", "label": "04. Real Benchmark", "engine": "metric_duel", "duration": b4,
+                    "spoken_text": "Correct join strategy se pipeline time drastically kam hota hai! Follow karo Spark tips ke liye.",
+                    "highlight_word": "drastically",
+                    "visual_goal": "SMJ vs Broadcast execution bar comparison",
+                    "data": {
+                        "tag": "SHUFFLE SAVED", "headline": "FAST JOIN ⚡",
+                        "left_label": "Sort Merge", "left_val": "18 min", "left_sub": "full shuffle", "left_pct": 92,
+                        "right_label": "Broadcast", "right_val": "2 min", "right_sub": "zero shuffle ✓", "right_pct": 20,
+                    },
+                },
+            ],
+        }
+
+    # Scenario 0E: Redis Caching Strategies (Cache-Aside vs Write-Through)
+    if any(k in low for k in ["cache-aside", "cache aside", "write-through", "write through", "write-back", "caching strateg"]):
+        return {
+            "title": "Cache-Aside vs Write-Through",
+            "subtitle": "Pick the Right Caching Pattern",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Caching Hook", "engine": "viral_hook", "duration": b1,
+                    "spoken_text": "Redis use kar rahe ho, par stale data aa raha hai? Sahi caching strategy choose karna zaroori hai!",
+                    "highlight_word": "stale data",
+                    "visual_goal": "Caching strategy showdown hook",
+                    "data": {
+                        "kicker": "⚡ SYSTEM DESIGN",
+                        "hero": "CACHE",
+                        "headline": "Cache-Aside vs Write-Through",
+                        "cta": "Zero Stale Reads →",
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. Cache Miss Flow", "engine": "cache_miss", "duration": b2,
+                    "spoken_text": "Cache-Aside mein pehle miss hone par app DB se data padhkar Redis mein set karta hai.",
+                    "highlight_word": "miss",
+                    "visual_goal": "Animated cache miss -> DB -> cache populate flow",
+                    "data": {},
+                },
+                {
+                    "id": "b3", "label": "03. Pattern Comparison", "engine": "comparison_matrix", "duration": b3,
+                    "spoken_text": "Write-Through har write ko cache aur DB dono mein sync rakhta hai — reads fresh, par writes thode slow!",
+                    "highlight_word": "sync",
+                    "visual_goal": "Cache-Aside vs Write-Through matrix",
+                    "data": {
+                        "cols": ["Pattern", "Cache-Aside", "Write-Through"],
+                        "rows": [
+                            ["Read Miss", "Lazy load", "Rare ✓"],
+                            ["Write Speed", "Fast ✓", "Slightly slower"],
+                            ["Freshness", "TTL based", "Always fresh ✓"],
+                            ["Best Use", "Read-heavy ✓", "Consistent data"],
+                        ],
+                    },
+                },
+                {
+                    "id": "b4", "label": "04. Design Rule", "engine": "checklist_rules", "duration": b4,
+                    "spoken_text": "Read-heavy apps ke liye Cache-Aside, strict freshness ke liye Write-Through lagao! Follow karo.",
+                    "highlight_word": "Follow karo",
+                    "visual_goal": "Caching rule checklist",
+                    "data": {
+                        "rules": [
+                            "Cache-Aside: great for read-heavy APIs",
+                            "Write-Through: keeps cache & DB in sync",
+                            "Always set TTL to avoid stale keys",
+                            "Handle cache stampede with locks",
+                        ]
+                    },
+                },
+            ],
+        }
+
+    # Scenario 0F: Apache Kafka vs RabbitMQ (VS mode with real SVG logos)
+    if "kafka" in low and "rabbitmq" in low:
+        return {
+            "title": "Kafka vs RabbitMQ",
+            "subtitle": "Event Streaming vs Message Broker",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. VS Hook", "engine": "viral_hook", "duration": b1,
+                    "spoken_text": "Kafka ya RabbitMQ — Data Engineering pipeline mein kaunsa kab use karna chahiye?",
+                    "highlight_word": "Kafka",
+                    "visual_goal": "Kafka vs RabbitMQ clay VS clash with official logos",
+                    "data": {
+                        "kicker": "🔥 WHO WINS?",
+                        "left_brand": "kafka", "left_label": "Kafka",
+                        "right_brand": "rabbitmq", "right_label": "RabbitMQ",
+                        "headline": "Stream Log vs Smart Broker",
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. Kafka Fan-Out", "engine": "fan_out", "duration": b2,
+                    "spoken_text": "Kafka events ko disk log mein save karta hai, jise multiple consumers replay kar sakte hain!",
+                    "highlight_word": "replay",
+                    "visual_goal": "Kafka hub fanning out to 4 consumers",
+                    "data": {
+                        "hub": {"brand": "kafka", "title": "Kafka Topic", "sub": "Replayable Log"},
+                        "targets": [
+                            {"brand": "snowflake", "title": "DWH"},
+                            {"brand": "spark", "title": "Spark"},
+                            {"brand": "redis", "title": "Cache"},
+                            {"brand": "gcp", "title": "BI"},
+                        ],
+                    },
+                },
+                {
+                    "id": "b3", "label": "03. Side-by-Side Matrix", "engine": "comparison_matrix", "duration": b3,
+                    "spoken_text": "High throughput aur event replay mein Kafka aage hai; low-latency task queues mein RabbitMQ simple hai.",
+                    "highlight_word": "throughput",
+                    "visual_goal": "Kafka vs RabbitMQ feature comparison",
+                    "data": {
+                        "cols": ["Feature", "Kafka", "RabbitMQ"],
+                        "rows": [
+                            ["Throughput", "1M+ msg/s ✓", "50K msg/s"],
+                            ["Event Replay", "Yes (Log) ✓", "No (ACK del)"],
+                            ["Routing", "Topic/Part.", "Smart Exch. ✓"],
+                            ["Setup", "Heavier", "Easy ✓"],
+                        ],
+                    },
+                },
+                {
+                    "id": "b4", "label": "04. Final Rule", "engine": "checklist_rules", "duration": b4,
+                    "spoken_text": "Analytics aur CDC streaming ke liye Kafka, background jobs ke liye RabbitMQ! Follow karo.",
+                    "highlight_word": "CDC streaming",
+                    "visual_goal": "Decision checklist",
+                    "data": {
+                        "rules": [
+                            "Use Kafka for high-volume event streams",
+                            "Use Kafka when replay & audit matter",
+                            "Use RabbitMQ for task queues & routing",
+                            "Don't use Kafka just for simple emails",
+                        ]
+                    },
+                },
+            ],
+        }
+
+    # Scenario 0G: Modern ELT Stack (Airflow + dbt + Snowflake)
+    if ("airflow" in low and "dbt" in low) or ("dbt" in low and "snowflake" in low) or ("elt" in low and "dbt" in low):
+        return {
+            "title": "Airflow + dbt + Snowflake",
+            "subtitle": "Modern ELT Pipeline Architecture",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Modern ELT Flow", "engine": flow_layout, "duration": b1,
+                    "spoken_text": "Airflow, dbt aur Snowflake milkar modern ELT pipeline ko clean aur scalable banate hain!",
+                    "highlight_word": "ELT pipeline",
+                    "visual_goal": "Airflow -> Raw -> dbt -> Snowflake flow",
+                    "data": {
+                        "active_step": 1,
+                        "nodes": [
+                            {"brand": "airflow", "title": "Airflow", "desc": "Schedule & Orchestrate", "badge": "ORCH"},
+                            {"brand": "postgresql", "title": "Raw Load", "desc": "Extract & Load to DWH", "badge": "EL"},
+                            {"brand": "python", "title": "dbt Core", "desc": "SQL Models & Tests", "badge": "T"},
+                            {"brand": "snowflake", "title": "Snowflake", "desc": "Gold Analytics Mart", "badge": "DWH"},
+                        ],
+                        "packet": "daily_elt_dag",
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. Orchestration DAG", "engine": "dag_graph", "duration": b2,
+                    "spoken_text": "Airflow pehle raw data load trigger karta hai, aur load pass hone par hi dbt models run karta hai!",
+                    "highlight_word": "dbt models",
+                    "visual_goal": "DAG execution dependency graph",
+                    "data": {},
+                },
+                {
+                    "id": "b3", "label": "03. dbt SQL Transform", "engine": "code_sql", "duration": b3,
+                    "spoken_text": "Snowflake compute pe dbt modular SQL, ref lineage aur data quality tests chalata hai.",
+                    "highlight_word": "modular SQL",
+                    "visual_goal": "dbt SQL model with ref()",
+                    "data": {
+                        "tag": "DBT MODEL", "file": "mart_revenue.sql",
+                        "lines": [
+                            "SELECT date_trunc('day', order_ts) AS dt,",
+                            "       SUM(amount) AS revenue",
+                            "FROM {{ ref('stg_orders') }}",
+                            "GROUP BY 1;",
+                        ],
+                        "active_line": 2,
+                        "input_title": "STAGING: stg_orders",
+                        "input_rows": [["Raw Load", "Snowflake", "EL done ✓"]],
+                        "output_title": "MART: mart_revenue",
+                        "output_rows": [["dbt test", "unique+not_null", "PASS ✓"]],
+                    },
+                },
+                {
+                    "id": "b4", "label": "04. Stack Responsibilities", "engine": "checklist_rules", "duration": b4,
+                    "spoken_text": "Simple rule: Airflow schedule karta hai, dbt transform karta hai, Snowflake compute deta hai! Follow karo.",
+                    "highlight_word": "Simple rule",
+                    "visual_goal": "Clear separation of concerns",
+                    "data": {
+                        "rules": [
+                            "Airflow → Orchestration, retries & alerts",
+                            "dbt → SQL transforms, lineage & tests",
+                            "Snowflake → Scalable storage & compute",
+                            "Result → Reliable BI tables every morning",
+                        ]
+                    },
+                },
+            ],
+        }
+
     # Scenario 1: SQL Partition Pruning / Full Scan
-    if any(k in low for k in ["partition", "full scan", "full table", "index", "sql bill", "100gb"]):
+    if any(k in low for k in ["partition pruning", "full scan", "full table", "sql bill", "100gb"]) or (
+        "partition" in low and "micro-partition" not in low and "iceberg" not in low
+    ):
         return {
             "title": "SQL Partition Pruning",
             "subtitle": "100GB Full Scan → 2GB Query",

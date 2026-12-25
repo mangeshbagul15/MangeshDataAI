@@ -1303,25 +1303,262 @@
   }
 
   /* ---- ENGINE: APACHE ICEBERG / DELTA TIME TRAVEL ---- */
-  function renderIcebergSnapshot(data, p) {
-    const active = Math.min(2, Math.floor(p * 3 * 0.999));
-    const snaps = [
-      { v: "Snapshot v1", rows: "1.0M rows", ts: "10:00 AM" },
-      { v: "Snapshot v2", rows: "1.2M rows", ts: "12:00 PM" },
-      { v: "Snapshot v3", rows: "0 rows (BAD DROP!)", ts: "02:00 PM" },
-    ];
+  /* ---- ENGINE: LAKEHOUSE 3-LAYER ARCHITECTURE INTRO ---- */
+  function renderLakehouseIntro(data, p) {
+    const l3 = easeOutCubic(Math.min(1, p / 0.28));
+    const l2 = easeOutCubic(Math.min(1, Math.max(0, (p - 0.22) / 0.28)));
+    const l1 = easeOutCubic(Math.min(1, Math.max(0, (p - 0.48) / 0.28)));
+    const arrowUp = (show) => `
+      <div style="display:flex;justify-content:center;gap:180px;height:44px;align-items:center;opacity:${show.toFixed(2)};transform:translateY(${Math.round((1 - show) * 10)}px);">
+        <div style="width:6px;height:38px;border-radius:999px;background:linear-gradient(180deg,#7CF5D0,#FFD84D);box-shadow:0 0 18px rgba(124,245,208,0.6);"></div>
+        <div style="width:6px;height:38px;border-radius:999px;background:linear-gradient(180deg,#7CF5D0,#FFD84D);box-shadow:0 0 18px rgba(124,245,208,0.6);"></div>
+      </div>`;
     return `
-      <div style="width:900px;display:flex;flex-direction:column;gap:24px;">
-        ${snaps.map((s, i) => `
-          <div class="clay-card ${i === 1 ? "clay-mint" : (i === 2 ? "" : "clay-white")}" style="padding:30px 36px;display:flex;justify-content:space-between;align-items:center;${i === 2 ? "background:linear-gradient(145deg,#FF7E66,#D63826);color:#fff;" : ""}${popStyle(p, i * 0.1, 0.25)}${i === active ? "transform:scale(1.04);" : ""}">
-            <div>
-              <div style="font-size:33px;font-weight:900;">🧊 ${s.v}</div>
-              <div style="font-size:23px;font-weight:700;opacity:0.84;margin-top:4px;">${s.ts} • ${s.rows}</div>
+      <div style="width:920px;display:flex;flex-direction:column;gap:8px;align-items:stretch;">
+        <!-- Layer 1: Query Engines -->
+        <div class="clay-card clay-white" style="padding:22px 30px;opacity:${l1.toFixed(2)};transform:translateY(${Math.round((1 - l1) * 28)}px);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <span style="font-size:21px;font-weight:900;color:#475569;letter-spacing:1.2px;">LAYER 1 • COMPUTE / QUERY ENGINES</span>
+            <span style="font-size:19px;font-weight:900;background:#E0F2FE;color:#0369A1;padding:6px 14px;border-radius:999px;">SQL &amp; Python</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;">
+            <div style="background:#F1F5F9;border-radius:20px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+              ${logoTile("spark", 64)}
+              <span style="font-size:23px;font-weight:900;color:#0F172A;">Spark</span>
             </div>
-            <div style="font-size:21px;font-weight:900;padding:10px 20px;border-radius:999px;background:rgba(0,0,0,0.16);">${i === 1 ? "ROLLBACK ✓" : (i === 2 ? "CORRUPT" : "OLD")}</div>
-          </div>`).join("")}
-        <div class="code-card" style="width:100%;padding:22px 28px;">
-          <div class="code-line active" style="font-size:26px;">SELECT * FROM orders VERSION AS OF 2;</div>
+            <div style="background:#F1F5F9;border-radius:20px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+              ${logoTile("snowflake", 64)}
+              <span style="font-size:23px;font-weight:900;color:#0F172A;">Snowflake</span>
+            </div>
+            <div style="background:#F1F5F9;border-radius:20px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+              ${logoTile("trino", 64)}
+              <span style="font-size:23px;font-weight:900;color:#0F172A;">Trino</span>
+            </div>
+          </div>
+        </div>
+        ${arrowUp(l1)}
+        <!-- Layer 2: Table Format (Focus!) -->
+        <div class="clay-card clay-gold" style="padding:26px 30px;opacity:${l2.toFixed(2)};transform:scale(${(0.92 + 0.08 * l2).toFixed(3)});box-shadow:0 0 60px rgba(255,216,77,0.45),0 24px 48px rgba(0,0,0,0.45);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+            <span style="font-size:22px;font-weight:900;color:#231D08;letter-spacing:1.2px;">★ LAYER 2 • OPEN TABLE FORMAT</span>
+            <span style="font-size:19px;font-weight:900;background:#231D08;color:#FFD84D;padding:6px 16px;border-radius:999px;">ACID + Snapshots</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;">
+            <div style="background:linear-gradient(145deg,#0EA5E9,#0369A1);color:#fff;border-radius:24px;padding:24px 20px;text-align:center;box-shadow:inset 2px 2px 6px rgba(255,255,255,0.28),0 10px 20px rgba(0,0,0,0.25);">
+              <div style="font-size:42px;line-height:1;">🧊</div>
+              <div style="font-size:30px;font-weight:900;margin-top:8px;">Apache Iceberg</div>
+              <div style="font-size:19px;font-weight:700;opacity:0.9;margin-top:4px;">Manifest Tree • Snapshots</div>
+            </div>
+            <div style="background:linear-gradient(145deg,#10B981,#047857);color:#fff;border-radius:24px;padding:24px 20px;text-align:center;box-shadow:inset 2px 2px 6px rgba(255,255,255,0.28),0 10px 20px rgba(0,0,0,0.25);">
+              <div style="font-size:42px;line-height:1;">🔺</div>
+              <div style="font-size:30px;font-weight:900;margin-top:8px;">Delta Lake</div>
+              <div style="font-size:19px;font-weight:700;opacity:0.9;margin-top:4px;">_delta_log • JSON Commits</div>
+            </div>
+          </div>
+        </div>
+        ${arrowUp(l2)}
+        <!-- Layer 3: Object Storage -->
+        <div class="clay-card" style="background:linear-gradient(145deg,#1E293B,#0F172A);border:2px solid rgba(148,163,184,0.35);color:#fff;padding:22px 30px;opacity:${l3.toFixed(2)};transform:translateY(${Math.round((1 - l3) * 28)}px);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:21px;font-weight:900;color:#94A3B8;letter-spacing:1.2px;">LAYER 3 • CLOUD STORAGE (S3 / ADLS)</span>
+            <span style="font-size:19px;font-weight:900;color:#7CF5D0;">Immutable Files</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
+            ${["part_01.parquet", "part_02.parquet", "part_03.parquet"].map(f => `
+              <div style="background:rgba(124,245,208,0.12);border:2px dashed rgba(124,245,208,0.45);border-radius:16px;padding:14px 10px;text-align:center;font-family:Consolas,monospace;font-size:20px;font-weight:800;color:#B9F4E5;">
+                📄 ${f}
+              </div>`).join("")}
+          </div>
+        </div>
+        <div class="clay-card clay-mint" style="margin-top:16px;padding:16px 28px;border-radius:999px;text-align:center;font-size:26px;font-weight:900;opacity:${l1.toFixed(2)};">
+          Dono layer 2 mein baithkar Parquet files manage karte hain!
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: ICEBERG / DELTA TIME TRAVEL POINTER ROLLBACK ---- */
+  function renderIcebergSnapshot(data, p) {
+    const rolledBack = p >= 0.42;
+    const ptrT = easeOutCubic(Math.min(1, Math.max(0, (p - 0.35) / 0.25)));
+    // Pointer Y center inside 3 snapshot cards (each 136px tall + 22px gap)
+    const yV1 = 78, yV2 = 236, yV3 = 394;
+    const ptrY = Math.round(yV3 + (yV2 - yV3) * ptrT);
+    const activeColor = rolledBack ? "#5CE6BC" : "#FF6B57";
+    const statusText = rolledBack
+      ? "⏪ POINTER ROLLED BACK: v3 → v2 (0 Files Rewritten!)"
+      : "⚠️ BAD LOAD! v3 Points to Corrupt Data (0 rows)";
+    const statusBg = rolledBack
+      ? "linear-gradient(145deg,#5CE6BC,#24A982);color:#092B20;"
+      : "linear-gradient(145deg,#FF7E66,#D63826);color:#fff;";
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div class="clay-card" style="padding:16px 28px;border-radius:999px;text-align:center;font-size:24px;font-weight:900;background:${statusBg}">
+          ${statusText}
+        </div>
+        <div style="display:grid;grid-template-columns:390px 120px 390px;align-items:center;justify-content:center;gap:0;position:relative;height:472px;">
+          <!-- Left: Snapshot Metadata Versions -->
+          <div style="display:flex;flex-direction:column;gap:22px;height:100%;justify-content:space-between;">
+            <div class="clay-card clay-white" style="height:136px;padding:20px 22px;display:flex;flex-direction:column;justify-content:center;opacity:0.78;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <span style="font-size:25px;font-weight:900;color:#0F172A;white-space:nowrap;">🧊 Snapshot v1</span>
+                <span style="font-size:15px;font-weight:900;background:#E2E8F0;color:#334155;padding:5px 11px;border-radius:999px;white-space:nowrap;">OLD</span>
+              </div>
+              <div style="font-size:20px;font-weight:700;color:#475569;margin-top:8px;">10:00 AM • 1.0M rows</div>
+            </div>
+            <div class="clay-card ${rolledBack ? "clay-mint" : "clay-white"}" style="height:136px;padding:20px 22px;display:flex;flex-direction:column;justify-content:center;${rolledBack ? "transform:scale(1.03);box-shadow:0 0 42px rgba(92,230,188,0.65);" : ""}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <span style="font-size:25px;font-weight:900;white-space:nowrap;">🧊 Snapshot v2</span>
+                <span style="font-size:15px;font-weight:900;background:${rolledBack ? "#092B20" : "#DCFCE7"};color:${rolledBack ? "#7CF5D0" : "#166534"};padding:5px 11px;border-radius:999px;white-space:nowrap;">${rolledBack ? "CURRENT ✓" : "GOOD"}</span>
+              </div>
+              <div style="font-size:20px;font-weight:700;opacity:0.86;margin-top:8px;">12:00 PM • 1.2M rows</div>
+            </div>
+            <div class="clay-card" style="height:136px;padding:20px 22px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(145deg,#FF7E66,#C93524);color:#fff;opacity:${rolledBack ? "0.42" : "1"};${!rolledBack ? "transform:scale(1.03);box-shadow:0 0 42px rgba(255,107,87,0.65);" : ""}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <span style="font-size:25px;font-weight:900;white-space:nowrap;">🧊 Snapshot v3</span>
+                <span style="font-size:15px;font-weight:900;background:rgba(0,0,0,0.28);padding:5px 11px;border-radius:999px;white-space:nowrap;">${rolledBack ? "BYPASSED" : "CURRENT ✕"}</span>
+              </div>
+              <div style="font-size:20px;font-weight:700;opacity:0.92;margin-top:8px;">02:00 PM • 0 rows (DROP!)</div>
+            </div>
+          </div>
+
+          <!-- Center: Animated SVG Pointer Lines -->
+          <svg width="120" height="472" viewBox="0 0 120 472" style="overflow:visible;">
+            <!-- v2 -> f1 & f2 -->
+            <path d="M 4 ${yV2} C 58 ${yV2}, 58 ${yV1}, 116 ${yV1}" fill="none" stroke="${rolledBack ? "#5CE6BC" : "rgba(148,163,184,0.35)"}" stroke-width="${rolledBack ? 7 : 3}" stroke-linecap="round"/>
+            <path d="M 4 ${yV2} L 116 ${yV2}" fill="none" stroke="${rolledBack ? "#5CE6BC" : "rgba(148,163,184,0.35)"}" stroke-width="${rolledBack ? 7 : 3}" stroke-linecap="round"/>
+            <!-- v3 -> f3_bad -->
+            <path d="M 4 ${yV3} L 116 ${yV3}" fill="none" stroke="${rolledBack ? "rgba(255,126,102,0.32)" : "#FF6B57"}" stroke-width="${rolledBack ? 4 : 8}" stroke-dasharray="${rolledBack ? "10 10" : "none"}" stroke-linecap="round"/>
+            <!-- Animated CURRENT pointer node -->
+            <circle cx="10" cy="${ptrY}" r="13" fill="${activeColor}" stroke="#fff" stroke-width="4"/>
+          </svg>
+
+          <!-- Right: Immutable Parquet Files on S3 -->
+          <div style="display:flex;flex-direction:column;gap:22px;height:100%;justify-content:space-between;">
+            <div class="clay-card" style="height:136px;padding:18px 22px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(145deg,#1E293B,#0F172A);border:3px solid ${rolledBack ? "#5CE6BC" : "rgba(148,163,184,0.35)"};color:#fff;">
+              <div style="font-family:Consolas,monospace;font-size:25px;font-weight:900;color:#B9F4E5;">📄 f1.parquet</div>
+              <div style="font-size:20px;font-weight:800;color:#7CF5D0;margin-top:8px;">600K rows • 🔒 UNTOUCHED</div>
+            </div>
+            <div class="clay-card" style="height:136px;padding:18px 22px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(145deg,#1E293B,#0F172A);border:3px solid ${rolledBack ? "#5CE6BC" : "rgba(148,163,184,0.35)"};color:#fff;">
+              <div style="font-family:Consolas,monospace;font-size:25px;font-weight:900;color:#B9F4E5;">📄 f2.parquet</div>
+              <div style="font-size:20px;font-weight:800;color:#7CF5D0;margin-top:8px;">600K rows • 🔒 UNTOUCHED</div>
+            </div>
+            <div class="clay-card" style="height:136px;padding:18px 22px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(145deg,#1E293B,#0F172A);border:3px dashed ${rolledBack ? "rgba(255,126,102,0.35)" : "#FF6B57"};color:#fff;opacity:${rolledBack ? "0.45" : "1"};">
+              <div style="font-family:Consolas,monospace;font-size:25px;font-weight:900;color:#FF9E8A;">📄 f3_bad.parquet</div>
+              <div style="font-size:20px;font-weight:800;color:#FF9E8A;margin-top:8px;">0 rows • ${rolledBack ? "IGNORED" : "ACTIVE ✕"}</div>
+            </div>
+          </div>
+        </div>
+        <div class="code-card" style="width:100%;padding:20px 26px;">
+          <div class="code-line active" style="font-size:25px;">SELECT * FROM orders VERSION AS OF 2;</div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: ANIMATED SCHEMA EVOLUTION (COLUMN IDs, NO REWRITE) ---- */
+  function renderSchemaEvolution(data, p) {
+    const renamed = p >= 0.30;
+    const addedCity = p >= 0.54;
+    const col2Name = renamed ? "customer" : "user";
+    const colsGrid = addedCity ? "0.7fr 1.2fr 1.1fr" : "0.8fr 1.4fr";
+    return `
+      <div style="width:920px;display:flex;flex-direction:column;gap:26px;">
+        <!-- Metadata Column ID Map -->
+        <div class="clay-card" style="background:linear-gradient(145deg,#1E1B3A,#141226);border:2px solid rgba(164,148,255,0.45);padding:22px 26px;color:#fff;">
+          <div style="font-size:19px;font-weight:900;color:#B8ACFF;letter-spacing:1.2px;margin-bottom:14px;">METADATA COLUMN-ID MAP (SAFE!)</div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+            <span style="background:rgba(255,255,255,0.12);padding:10px 18px;border-radius:14px;font-family:Consolas,monospace;font-size:23px;font-weight:900;">#1 → id</span>
+            <span style="background:${renamed ? "linear-gradient(145deg,#FFE472,#F5B824)" : "rgba(255,255,255,0.12)"};color:${renamed ? "#231D08" : "#fff"};padding:10px 18px;border-radius:14px;font-family:Consolas,monospace;font-size:23px;font-weight:900;">#2 → ${col2Name}${renamed ? " (renamed!)" : ""}</span>
+            ${addedCity ? `<span style="background:linear-gradient(145deg,#5CE6BC,#24A982);color:#092B20;padding:10px 18px;border-radius:14px;font-family:Consolas,monospace;font-size:23px;font-weight:900;${popStyle(p, 0.54, 0.2)}">+ #3 → city</span>` : ""}
+          </div>
+        </div>
+
+        <!-- Live Data Table -->
+        <div class="dtable" style="width:100%;">
+          <div class="dtable-row" style="grid-template-columns:${colsGrid};background:rgba(255,255,255,0.16);font-size:26px;">
+            <span style="color:#FFD84D;">id (#1)</span>
+            <span style="color:${renamed ? "#FFD84D" : "#FFFFFF"};">${col2Name} (#2)</span>
+            ${addedCity ? `<span style="color:#7CF5D0;${popStyle(p, 0.54, 0.2)}">city (#3) +</span>` : ""}
+          </div>
+          <div class="dtable-row" style="grid-template-columns:${colsGrid};font-size:26px;">
+            <span>101</span>
+            <span>Amit</span>
+            ${addedCity ? `<span style="color:#94A3B8;font-style:italic;">NULL <small style="font-size:16px;font-style:normal;">(old f1)</small></span>` : ""}
+          </div>
+          <div class="dtable-row" style="grid-template-columns:${colsGrid};font-size:26px;">
+            <span>102</span>
+            <span>Neha</span>
+            ${addedCity ? `<span style="color:#94A3B8;font-style:italic;">NULL <small style="font-size:16px;font-style:normal;">(old f1)</small></span>` : ""}
+          </div>
+          ${addedCity ? `
+          <div class="dtable-row" style="grid-template-columns:${colsGrid};font-size:26px;background:rgba(92,230,188,0.16);${popStyle(p, 0.62, 0.2)}">
+            <span>103</span>
+            <span>Raj</span>
+            <span style="color:#7CF5D0;font-weight:900;">Mumbai ✓ <small style="font-size:16px;">(new f2)</small></span>
+          </div>` : ""}
+        </div>
+
+        <!-- Zero Rewrite Proof Pills -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <div class="clay-card clay-mint" style="padding:22px 24px;text-align:center;">
+            <div style="font-family:Consolas,monospace;font-size:22px;font-weight:900;">📄 old_f1.parquet</div>
+            <div style="font-size:24px;font-weight:900;margin-top:6px;">🔒 0 Bytes Rewritten!</div>
+          </div>
+          <div class="clay-card ${addedCity ? "clay-gold" : "clay-white"}" style="padding:22px 24px;text-align:center;opacity:${addedCity ? "1" : "0.55"};">
+            <div style="font-family:Consolas,monospace;font-size:22px;font-weight:900;">📄 new_f2.parquet</div>
+            <div style="font-size:24px;font-weight:900;margin-top:6px;">${addedCity ? "✓ Writes city (#3)" : "Waiting new writes"}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: LAKEHOUSE MULTI-ENGINE ECOSYSTEM VERDICT ---- */
+  function renderLakehouseEngines(data, p) {
+    const a1 = easeOutCubic(Math.min(1, p / 0.35));
+    const a2 = easeOutCubic(Math.min(1, Math.max(0, (p - 0.30) / 0.35)));
+    return `
+      <div style="width:920px;display:flex;flex-direction:column;gap:28px;">
+        <!-- Iceberg Multi-Engine -->
+        <div class="clay-card" style="background:linear-gradient(145deg,#0B2540,#0F3D5E);border:3px solid #38BDF8;padding:28px 30px;color:#fff;opacity:${a1.toFixed(2)};transform:translateY(${Math.round((1 - a1) * 24)}px);box-shadow:0 0 46px rgba(56,189,248,0.28);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <span style="font-size:32px;font-weight:900;">🧊 Apache Iceberg</span>
+            <span style="font-size:20px;font-weight:900;background:#38BDF8;color:#062033;padding:7px 18px;border-radius:999px;">MULTI-ENGINE ✓</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;">
+            ${[
+              ["spark", "Spark"],
+              ["trino", "Trino"],
+              ["snowflake", "Snowflake"],
+              ["python", "PyIceberg"],
+            ].map(([b, lbl]) => `
+              <div style="background:rgba(255,255,255,0.12);border:2px solid rgba(124,245,208,0.45);border-radius:20px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+                ${logoTile(b, 60)}
+                <span style="font-size:21px;font-weight:900;">${lbl}</span>
+              </div>`).join("")}
+          </div>
+          <div style="margin-top:18px;background:rgba(92,230,188,0.18);border-radius:14px;padding:12px 18px;text-align:center;font-size:23px;font-weight:900;color:#7CF5D0;">
+            Pick when you want Multi-Cloud &amp; No Vendor Lock-in ✓
+          </div>
+        </div>
+
+        <!-- Delta Lake Databricks Ecosystem -->
+        <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#114B40);border:3px solid #5CE6BC;padding:28px 30px;color:#fff;opacity:${a2.toFixed(2)};transform:translateY(${Math.round((1 - a2) * 24)}px);box-shadow:0 0 46px rgba(92,230,188,0.25);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <span style="font-size:32px;font-weight:900;">🔺 Delta Lake</span>
+            <span style="font-size:20px;font-weight:900;background:#FFD84D;color:#231D08;padding:7px 18px;border-radius:999px;">SPARK-FIRST</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;">
+            <div style="background:rgba(255,255,255,0.12);border:2px solid rgba(255,216,77,0.55);border-radius:20px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+              ${logoTile("databricks", 72)}
+              <span style="font-size:24px;font-weight:900;">Databricks</span>
+            </div>
+            <div style="background:rgba(255,255,255,0.12);border:2px solid rgba(255,216,77,0.55);border-radius:20px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+              ${logoTile("spark", 72)}
+              <span style="font-size:24px;font-weight:900;">Apache Spark</span>
+            </div>
+          </div>
+          <div style="margin-top:18px;background:rgba(255,216,77,0.18);border-radius:14px;padding:12px 18px;text-align:center;font-size:23px;font-weight:900;color:#FFE066;">
+            Pick when your team runs on Databricks &amp; Spark ✓
+          </div>
         </div>
       </div>`;
   }
@@ -1570,8 +1807,8 @@
         ${rows.map((r, i) => `
           <div class="dtable-row" style="grid-template-columns:1.3fr 1fr 1fr;font-size:27px;${popStyle(p, i * 0.06, 0.2)}">
             <span style="color:#CFD8FF;">${esc(r[0])}</span>
-            <span style="color:${String(r[1]).includes("✓") ? "#7CF5D0" : "#fff"};font-weight:900;">${esc(r[1])}</span>
-            <span style="color:${String(r[2]).includes("✓") ? "#7CF5D0" : "#FF9E8A"};font-weight:900;">${esc(r[2])}</span>
+            <span style="color:${String(r[1]).includes("✓") ? "#7CF5D0" : (String(r[1]).includes("✕") ? "#FF9E8A" : "#fff")};font-weight:900;">${esc(r[1])}</span>
+            <span style="color:${String(r[2]).includes("✓") ? "#7CF5D0" : (String(r[2]).includes("✕") ? "#FF9E8A" : "#F0F4FF")};font-weight:900;">${esc(r[2])}</span>
           </div>`).join("")}
       </div>`;
   }
@@ -1715,8 +1952,10 @@
 
   const presets = Object.assign({}, window.__PRESETS_200__ || {}, window.__DOMAIN_PRESETS_200__ || {}, window.__CATEGORY_PACKS_1400__ || {});
 
+  const CORE_PRIORITY_ENGINES = new Set(["lakehouse_intro", "iceberg_snapshot", "schema_evolution", "lakehouse_engines"]);
+
   function renderBeat(beat, idx, p) {
-    const preset = presets[beat.engine];
+    const preset = CORE_PRIORITY_ENGINES.has(beat.engine) ? null : presets[beat.engine];
     const effectiveEngine = preset ? preset.base : beat.engine;
     const d = { ...(preset?.data || {}), ...(beat.data || {}) };
     document.getElementById("topTag").textContent = `● ${(d.tag || preset?.tag || beat.engine || "REEL").toUpperCase().replace(/_/g, " ")}`;
@@ -1770,6 +2009,9 @@
       case "consistent_hashing": canvas.innerHTML = renderConsistentHashing(d, p); break;
       case "bloom_filter": canvas.innerHTML = renderBloomFilter(d, p); break;
       case "iceberg_snapshot": canvas.innerHTML = renderIcebergSnapshot(d, p); break;
+      case "lakehouse_intro": canvas.innerHTML = renderLakehouseIntro(d, p); break;
+      case "schema_evolution": canvas.innerHTML = renderSchemaEvolution(d, p); break;
+      case "lakehouse_engines": canvas.innerHTML = renderLakehouseEngines(d, p); break;
       case "zero_downtime_deploy": canvas.innerHTML = renderZeroDowntimeDeploy(d, p); break;
       case "mcp_architecture": canvas.innerHTML = renderMcpArchitecture(d, p); break;
       case "vector_search": canvas.innerHTML = renderVectorSearch(d, p); break;
