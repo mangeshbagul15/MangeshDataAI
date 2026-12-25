@@ -276,6 +276,15 @@ _TECH_PHRASE_MAP: list[tuple[str, str]] = [
     (r"\bREST\b", "rest"),
     (r"\bGraphQL\b", "graph Q L"),
     (r"\bKafka\b", "kafka"),
+    # Fix Hindi homograph collisions (DE -> "दे", etc.) for hi-IN-MadhurNeural
+    (r"\bDE\b", "D E"),
+    (r"\bDEs\b", "D Es"),
+    (r"\bVS\b", "versus"),
+    (r"\bvs_comparison\b", ""),
+    (r"\bmcq_quiz\b", ""),
+    (r"\bfill_in_blank\b", ""),
+    (r"\bmatch_the_pairs\b", ""),
+    (r"\bodd_one_out\b", ""),
     # Verified Unique Data, Cloud, AI, Security, Networking & Finance Batch
     (r"\bCAP\b", "cap theorem"),
     (r"\bBASE\b", "base"),
@@ -559,21 +568,24 @@ def _beat_prosody(idx: int, total: int, beat: dict[str, Any], base_speed: float)
     rate_delta = 0
     pitch_hz = 0
     if idx == 0:
-        # Punchy energetic opening hook
-        rate_delta = 6
-        pitch_hz = 2
+        # Punchy energetic Reels opening hook
+        rate_delta = 12
+        pitch_hz = 3
     elif idx == total - 1:
-        # Warm upbeat outro/CTA
-        rate_delta = 5
-        pitch_hz = 1
+        # Warm crisp upbeat outro/CTA
+        rate_delta = 10
+        pitch_hz = 2
     elif any(k in txt for k in ("error", "crash", "oom", "fraud", "block", "danger", "lie", "trap", "wrong", "429", "breach", "never", "fail")) or any(k in eng for k in ("fraud", "alarm", "tripwire", "breach", "odd_one_out")):
-        # Deliberate slower + slightly deeper emphasis on problems/warnings
-        rate_delta = -4
+        # Deliberate clear emphasis on problems/warnings
+        rate_delta = 2
         pitch_hz = -2
     elif any(k in txt for k in ("fast", "10x", "12x", "instant", "safe", "zero", "match", "pass", "boom", "clean")):
         # Crisp confident lift on solutions/wins
-        rate_delta = 3
+        rate_delta = 9
         pitch_hz = 1
+    else:
+        # Keep normal explanation brisk & engaging (not slow teleprompter!)
+        rate_delta = 6
     pct = max(-30, min(40, int(round((base_speed - 1.0) * 100)) + rate_delta))
     rate = f"+{pct}%" if pct >= 0 else f"{pct}%"
     pitch = f"+{pitch_hz}Hz" if pitch_hz >= 0 else f"{pitch_hz}Hz"
@@ -618,7 +630,7 @@ def generate_expressive_beats_tts(
     out_mp3: Path,
     voice: str = "hi-IN-MadhurNeural",
     speed: float = 1.0,
-    pause_sec: float = 0.24,
+    pause_sec: float = 0.11,
 ) -> dict[str, Any]:
     """Synthesize EACH beat with natural human prosody (rate+pitch) and concatenate with breath pauses.
 
@@ -688,8 +700,21 @@ def generate_expressive_beats_tts(
 
     for idx, (b, (audio_b, raw_timings, raw_text)) in enumerate(zip(beats, beat_results)):
         b_mp3 = tmp_dir / f"beat_{idx:02d}.mp3"
+        b_raw_mp3 = tmp_dir / f"beat_{idx:02d}_raw.mp3"
         if audio_b:
-            b_mp3.write_bytes(audio_b)
+            b_raw_mp3.write_bytes(audio_b)
+            # CRITICAL FIX: Trim Edge-TTS's built-in 0.6-0.8s leading/trailing dead silence!
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-i", str(b_raw_mp3),
+                    "-af", "silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.06,areverse",
+                    "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "24000",
+                    str(b_mp3),
+                ],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+            )
+            if not b_mp3.exists() or b_mp3.stat().st_size < 500:
+                b_mp3.write_bytes(audio_b)
             dur = _probe_mp3_dur(b_mp3)
             if dur <= 0.1:
                 dur = max(1.0, (raw_timings[-1]["end"] + 0.15) if raw_timings else len(raw_text.split()) / 2.5)

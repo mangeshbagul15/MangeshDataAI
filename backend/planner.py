@@ -2300,10 +2300,12 @@ def create_project_plan(
     chosen_palette = pick_non_repeating_palette(palette, palette_mode)
     chosen_flow = pick_non_repeating_flow_layout()
 
-    plan_core = _try_llm_plan(topic, target_dur, prewritten_script) if use_ai else None
+    # Clean format slugs (e.g. "— vs_comparison") out of topic before planning spoken text
+    clean_for_speech = re.sub(r"\s*[—–-]\s*[a-z]+_[a-z0-9_]+\b", "", topic or "").strip() or topic
+    plan_core = _try_llm_plan(clean_for_speech, target_dur, prewritten_script) if use_ai else None
     source = f"llm:{plan_core.pop('_provider', 'ai')}" if plan_core else "local_director"
     if not plan_core:
-        plan_core = _build_local_plan(topic, target_dur, chosen_flow, prewritten_script)
+        plan_core = _build_local_plan(clean_for_speech, target_dur, chosen_flow, prewritten_script)
 
     # Upgrade any generic fallback beats to live-animated domain-matched 3D clay engines
     beats = _upgrade_generic_beats(plan_core["beats"], topic, domain, chosen_style)
