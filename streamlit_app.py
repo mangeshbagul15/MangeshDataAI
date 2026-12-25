@@ -465,6 +465,13 @@ if "chat_history" not in st.session_state:
     ]
 if "undo_stack" not in st.session_state:
     st.session_state["undo_stack"] = []
+if "chat_suggestions" not in st.session_state:
+    st.session_state["chat_suggestions"] = [
+        "Summary de ya reel madhe kay banavlay?",
+        "Palette OLED dark kar",
+        "Beat 1 hook ajun punchy kar",
+        "Yat ajun kay sudharna karta yeil suggest kar",
+    ]
 
 logos = load_inline_logos()
 is_local = local_render_available()
@@ -721,17 +728,14 @@ with col_right:
                     with st.chat_message(m["role"]):
                         st.markdown(m["content"])
 
-            qc1, qc2 = st.columns(2)
+            st.caption("✨ AI Suggestions (click karun apply kara / mahiti ghya):")
+            sugs = st.session_state.get("chat_suggestions", [])[:4]
             pending_msg = None
-            if qc1.button("Summary दे", use_container_width=True):
-                pending_msg = "Summary de ya reel madhe kay banavlay?"
-            if qc2.button("OLED Dark कर", use_container_width=True):
-                pending_msg = "Palette OLED dark kar"
-            qc3, qc4 = st.columns(2)
-            if qc3.button("Hook punchy कर", use_container_width=True):
-                pending_msg = "Beat 1 hook ajun punchy ani catchy kar"
-            if qc4.button("Suggest सुधारणा", use_container_width=True):
-                pending_msg = "Yat ajun kay sudharna karta yeil suggest kar"
+            sc1, sc2 = st.columns(2)
+            for idx, s_txt in enumerate(sugs):
+                col = sc1 if idx % 2 == 0 else sc2
+                if col.button(f"✨ {s_txt}", key=f"aisug_{idx}_{hash(s_txt) % 99999}", use_container_width=True):
+                    pending_msg = s_txt
 
             with st.form("director_chat_form", clear_on_submit=True):
                 fc1, fc2 = st.columns([3.2, 1.0])
@@ -758,6 +762,8 @@ with col_right:
                     else:
                         reply_txt += f"\n\n*(Updated via `{res['provider']}`)*"
                 st.session_state["chat_history"].append({"role": "assistant", "content": reply_txt})
+                if res.get("suggestions"):
+                    st.session_state["chat_suggestions"] = res["suggestions"][:4]
                 st.rerun()
 
 # CENTER COLUMN: Live 9:16 Stage Phone Frame + Scrubber

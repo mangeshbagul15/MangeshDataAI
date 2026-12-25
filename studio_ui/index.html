@@ -261,7 +261,7 @@
               नमस्कार! मी तुमचा <b>AI Video Director</b> आहे. तुम्ही <b>Summary</b> विचारू शकता किंवा थेट बदल सांगू शकता — उदा. <i>"OLED dark kar"</i>, <i>"Beat 1 hook punchy kar"</i>, <i>"Beat 2 la kafka_partitions lav"</i>.
             </div>
           </div>
-          <div class="flex flex-wrap gap-1.5">
+          <div id="chatSuggestions" class="flex flex-wrap gap-1.5">
             <button onclick="quickChat('Summary de ya reel madhe kay banavlay?')" class="tap px-2 py-1 rounded-lg bg-[#2D293A] text-[10px] font-bold text-[#CFC9E2]">Summary दे</button>
             <button onclick="quickChat('Beat 1 hook ajun punchy ani catchy kar')" class="tap px-2 py-1 rounded-lg bg-[#2D293A] text-[10px] font-bold text-[#CFC9E2]">Hook punchy कर</button>
             <button onclick="quickChat('Palette OLED dark kar')" class="tap px-2 py-1 rounded-lg bg-[#2D293A] text-[10px] font-bold text-[#CFC9E2]">OLED Dark कर</button>
@@ -679,6 +679,15 @@
       log.scrollTop = log.scrollHeight;
     }
 
+    function renderChatSuggestions(items) {
+      const box = document.getElementById("chatSuggestions");
+      if (!box || !Array.isArray(items) || !items.length) return;
+      box.innerHTML = items.slice(0, 4).map((txt) => {
+        const safe = String(txt).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/'/g, "\\'");
+        return `<button onclick="quickChat('${safe}')" class="tap px-2 py-1 rounded-lg bg-[#2D293A] border border-[#56E0B5]/30 text-[10px] font-bold text-[#D9FBEF]">✨ ${safe}</button>`;
+      }).join("");
+    }
+
     function quickChat(text) {
       document.getElementById("chatInput").value = text;
       sendDirectorChat();
@@ -718,6 +727,9 @@
       } else {
         appendChatBubble("assistant", data.reply, data.provider);
         setStatus("AI Director replied", "#56E0B5");
+      }
+      if (Array.isArray(data.suggestions) && data.suggestions.length) {
+        renderChatSuggestions(data.suggestions);
       }
     }
 

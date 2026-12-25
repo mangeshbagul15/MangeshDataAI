@@ -189,6 +189,40 @@ def _normalize_project(old_proj: dict[str, Any], new_proj: dict[str, Any]) -> tu
     return merged, audio_invalidated
 
 
+def _smart_suggestions(project: dict[str, Any], message: str = "") -> list[str]:
+    """Generate context-aware clickable follow-up suggestions from current project.json."""
+    out: list[str] = []
+    pal = str(project.get("palette", ""))
+    ks = str(project.get("karaoke_style", "pill"))
+    beats = project.get("beats", [])
+    dur = float(project.get("target_duration", 30))
+    is_dark = MOOD_PALETTES.get(pal, {}).get("mode") == "dark"
+
+    if not is_dark:
+        out.append("Palette OLED Dark कर")
+    else:
+        out.append("Bright color palette try कर")
+    if ks == "pill":
+        out.append("Karaoke neon कर")
+    else:
+        out.append("Karaoke glow कर")
+    if len(beats) >= 2:
+        out.append(f"Beat 2 ({beats[1].get('engine', '')}) बद्दल माहिती दे")
+    if dur > 28:
+        out.append("Duration 25s कर (Shorts fast)")
+    else:
+        out.append("Beat 1 hook अजून punchy कर")
+    out.append("अजून काय सुधारणा करता येईल?")
+    # Return top 4 unique concise chips
+    seen: list[str] = []
+    for s in out:
+        if s not in seen:
+            seen.append(s)
+        if len(seen) == 4:
+            break
+    return seen
+
+
 def _offline_fallback(project: dict[str, Any], message: str) -> dict[str, Any]:
     """Deterministic instant helper when no LLM key is reachable."""
     low = message.lower()
@@ -207,6 +241,7 @@ def _offline_fallback(project: dict[str, Any], message: str) -> dict[str, Any]:
             "reply": "\n".join(lines),
             "action": "none",
             "changes": [],
+            "suggestions": _smart_suggestions(project, message),
             "project": project,
             "audio_invalidated": False,
             "provider": "local_director",
@@ -253,6 +288,7 @@ def _offline_fallback(project: dict[str, Any], message: str) -> dict[str, Any]:
             "reply": "✓ खालील बदल थेट तुमच्या व्हिडिओ storyboard मध्ये केले आहेत (Live 9:16 Stage updated!):\n" + "\n".join(f"• {c}" for c in changes),
             "action": "update",
             "changes": changes,
+            "suggestions": _smart_suggestions(norm, message),
             "project": norm,
             "audio_invalidated": inv,
             "provider": "local_director",
@@ -270,6 +306,7 @@ def _offline_fallback(project: dict[str, Any], message: str) -> dict[str, Any]:
         ),
         "action": "none",
         "changes": [],
+        "suggestions": _smart_suggestions(project, message),
         "project": project,
         "audio_invalidated": False,
         "provider": "local_director",
@@ -330,6 +367,7 @@ Return ONLY valid JSON:
   "reply": "Short Marathi/Hinglish response",
   "action": "none" or "update",
   "changes": ["exact change 1", "..."],
+  "suggestions": ["3 to 4 short clickable Marathi/Hinglish next-step chips the user can click, e.g. 'Beat 2 ला kafka_partitions लाव', 'या reel बद्दल माहिती दे', 'Hook अजून catchy कर'"],
   "project": null or {{ ...full updated project object... }}
 }}
 """
@@ -341,6 +379,7 @@ Return ONLY valid JSON:
     action = parsed.get("action", "none")
     reply = str(parsed.get("reply") or "Done!").strip()
     changes = [str(c) for c in (parsed.get("changes") or []) if c]
+    raw_sug = [str(s).strip() for s in (parsed.get("suggestions") or []) if str(s).strip()]
     new_proj_raw = parsed.get("project")
 
     if action == "update" and isinstance(new_proj_raw, dict):
@@ -349,6 +388,7 @@ Return ONLY valid JSON:
             "reply": reply,
             "action": "update",
             "changes": changes,
+            "suggestions": raw_sug[:4] if raw_sug else _smart_suggestions(norm_proj, msg),
             "project": norm_proj,
             "audio_invalidated": audio_inv,
             "provider": provider,
@@ -358,6 +398,7 @@ Return ONLY valid JSON:
         "reply": reply,
         "action": "none",
         "changes": [],
+        "suggestions": raw_sug[:4] if raw_sug else _smart_suggestions(project, msg),
         "project": project,
         "audio_invalidated": False,
         "provider": provider,
