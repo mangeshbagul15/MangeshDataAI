@@ -1319,6 +1319,152 @@
   }
 
   /* ---- ENGINE: APACHE ICEBERG / DELTA TIME TRAVEL ---- */
+  /* ---- BATCH B-1: DATA SKEW & KEY SALTING SIMULATOR ---- */
+  function renderDataSkewSaltingSim(data, p) {
+    const salted = p >= 0.48;
+    const loads = salted
+      ? (Array.isArray(data.after_loads) ? data.after_loads : [42, 44, 40, 43])
+      : (Array.isArray(data.before_loads) ? data.before_loads : [12, 96, 15, 11]);
+    const names = Array.isArray(data.workers) ? data.workers : ["Worker 1", "Worker 2", "Worker 3", "Worker 4"];
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div class="clay-card" style="padding:16px 26px;border-radius:999px;text-align:center;font-size:23px;font-weight:900;background:${salted ? "linear-gradient(145deg,#5CE6BC,#24A982);color:#092B20;" : "linear-gradient(145deg,#FF5A4E,#C92A2A);color:#fff;"}">
+          ${esc(salted ? (data.after_banner || "🧂 SALTING APPLIED: key + _0..3 → Balanced Load ✓") : (data.before_banner || "⚠️ DATA SKEW! Worker 2 Hits 96% → OOM Crash!"))}
+        </div>
+        <div class="clay-card" style="background:linear-gradient(145deg,#13192B,#0B0F1A);border:3px solid ${salted ? "#5CE6BC" : "#FF6B57"};padding:26px 28px;color:#fff;display:flex;flex-direction:column;gap:18px;">
+          ${names.map((w, i) => {
+            const pct = loads[i] ?? 25;
+            const hot = pct >= 80;
+            const col = hot ? "#FF5A4E" : (salted ? "#5CE6BC" : "#38BDF8");
+            return `
+              <div style="display:grid;grid-template-columns:150px 1fr 110px;align-items:center;gap:16px;">
+                <span style="font-size:22px;font-weight:900;">${esc(w)}</span>
+                <div style="height:36px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;">
+                  <div style="width:${pct}%;height:100%;border-radius:999px;background:${col};box-shadow:${hot ? "0 0 22px #FF5A4E" : "none"};"></div>
+                </div>
+                <span style="font-size:22px;font-weight:900;color:${col};text-align:right;">${pct}%${hot ? " ✕" : (salted ? " ✓" : "")}</span>
+              </div>`;
+          }).join("")}
+        </div>
+        <div class="code-card" style="width:100%;padding:18px 24px;text-align:center;">
+          <div class="code-line active" style="font-size:23px;">${esc(data.code || 'salt_key = concat(user_id, "_", rand_0_to_3)')}</div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- BATCH B-2: EAGER RAM SPIKE (OOM) vs LAZY STREAMING ---- */
+  function renderMemoryVsLazySim(data, p) {
+    const eagerPct = Math.min(98, Math.round(25 + easeOutCubic(Math.min(1, p / 0.55)) * 73));
+    const lazyPct = Math.round(14 + 4 * Math.sin(p * Math.PI * 4));
+    const oom = eagerPct >= 88;
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:24px;">
+        <div class="clay-card" style="background:linear-gradient(145deg,#2A1418,#1B0D10);border:3px solid ${oom ? "#FF5A4E" : "#FF8E72"};padding:26px 28px;color:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:27px;font-weight:900;">${esc(data.eager_title || "🐼 Pandas Eager (read_csv)")}</span>
+            <span style="font-size:20px;font-weight:900;background:${oom ? "#FF5A4E" : "#FFD84D"};color:${oom ? "#fff" : "#231D08"};padding:6px 14px;border-radius:999px;">${oom ? "OOM CRASH ✕" : `${eagerPct}% RAM`}</span>
+          </div>
+          <div style="height:38px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;">
+            <div style="width:${eagerPct}%;height:100%;border-radius:999px;background:${oom ? "#FF5A4E" : "#FF8E72"};box-shadow:0 0 24px #FF5A4E;"></div>
+          </div>
+          <div style="margin-top:12px;font-size:20px;font-weight:800;color:#FECACA;">${esc(data.eager_note || "Loads entire 10 GB CSV into RAM at once!")}</div>
+        </div>
+        <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#0F3D35);border:3px solid #5CE6BC;padding:26px 28px;color:#fff;box-shadow:0 0 42px rgba(92,230,188,0.32);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:27px;font-weight:900;">${esc(data.lazy_title || "⚡ Polars Lazy (scan_csv)")}</span>
+            <span style="font-size:20px;font-weight:900;background:#5CE6BC;color:#092B20;padding:6px 14px;border-radius:999px;">${lazyPct}% RAM ✓</span>
+          </div>
+          <div style="height:38px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;">
+            <div style="width:${lazyPct}%;height:100%;border-radius:999px;background:#5CE6BC;box-shadow:0 0 20px #5CE6BC;"></div>
+          </div>
+          <div style="margin-top:12px;font-size:20px;font-weight:800;color:#B9F4E5;">${esc(data.lazy_note || "Streams chunks + pushes filters down • Flat RAM ✓")}</div>
+        </div>
+        <div class="clay-card clay-gold" style="padding:16px 26px;border-radius:999px;text-align:center;font-size:24px;font-weight:900;">
+          ${esc(data.footer || "10× faster & zero MemoryError on big files ✓")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- BATCH B-3: BATCH PILE-UP vs REAL-TIME STREAM ---- */
+  function renderBatchVsStreamSim(data, p) {
+    const pile = Math.min(6, Math.max(1, Math.ceil(p * 6)));
+    const offset = Math.round(((p * 3) % 1) * 78);
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:24px;">
+        <div class="clay-card" style="background:linear-gradient(145deg,#2A1418,#1B0D10);border:3px solid #FF8E72;padding:24px 26px;color:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <span style="font-size:26px;font-weight:900;">${esc(data.batch_title || "1. Hourly Batch Job")}</span>
+            <span style="font-size:18px;font-weight:900;background:#FF6B57;color:#fff;padding:6px 14px;border-radius:999px;">${esc(data.batch_lag || "60 min LAG")}</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            ${Array.from({ length: 6 }, (_, i) => `
+              <div style="flex:1;height:52px;border-radius:12px;background:${i < pile ? "#FF6B57" : "rgba(255,255,255,0.08)"};display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;">${i < pile ? "📦" : ""}</div>`).join("")}
+            <span style="font-size:22px;color:#FF9E8A;font-weight:900;white-space:nowrap;">⏳ Wait…</span>
+          </div>
+          <div style="margin-top:12px;font-size:19px;font-weight:800;color:#FECACA;">${esc(data.batch_note || "Events pile up until midnight cron runs!")}</div>
+        </div>
+        <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#0F3D35);border:3px solid #5CE6BC;padding:24px 26px;color:#fff;box-shadow:0 0 42px rgba(92,230,188,0.32);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <span style="font-size:26px;font-weight:900;">${esc(data.stream_title || "2. Real-Time Streaming")}</span>
+            <span style="font-size:18px;font-weight:900;background:#5CE6BC;color:#092B20;padding:6px 14px;border-radius:999px;">${esc(data.stream_lag || "2 sec LIVE ✓")}</span>
+          </div>
+          <div style="height:52px;border-radius:999px;background:rgba(92,230,188,0.14);border:2px solid #5CE6BC;position:relative;overflow:hidden;">
+            ${[0, 1, 2, 3].map(i => `<div style="position:absolute;top:10px;left:${(offset + i * 24) % 94}%;width:32px;height:32px;border-radius:50%;background:#FFD84D;box-shadow:0 0 16px #FFD84D;"></div>`).join("")}
+          </div>
+          <div style="margin-top:12px;font-size:19px;font-weight:800;color:#B9F4E5;">${esc(data.stream_note || "Every event processed continuously as it arrives ✓")}</div>
+        </div>
+        <div class="clay-card clay-mint" style="padding:16px 26px;border-radius:999px;text-align:center;font-size:23px;font-weight:900;">
+          ${esc(data.footer || "Reports → Batch • Fraud & Live Dashboards → Streaming ✓")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- BATCH B-4: SCD TYPE 1 (OVERWRITE) vs TYPE 2 (KEEP HISTORY) ---- */
+  function renderScdHistoryTimelineSim(data, p) {
+    const changed = p >= 0.38;
+    const entity = data.entity || "Amit";
+    const oldVal = data.old_val || "Mumbai";
+    const newVal = data.new_val || "Pune";
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div class="clay-card clay-gold" style="padding:14px 26px;border-radius:999px;text-align:center;font-size:23px;font-weight:900;">
+          ${esc(changed ? (data.event_after || `Event: ${entity} moved ${oldVal} → ${newVal}!`) : (data.event_before || `Initial Row: ${entity} lives in ${oldVal}`))}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <!-- Left: SCD Type 1 (Overwrite) -->
+          <div class="clay-card" style="background:linear-gradient(145deg,#2A1418,#1B0D10);border:3px solid #FF6B57;padding:22px;color:#fff;display:flex;flex-direction:column;gap:14px;">
+            <div style="text-align:center;">
+              <div style="font-size:25px;font-weight:900;color:#FF9E8A;">${esc(data.t1_title || "SCD Type 1")}</div>
+              <div style="font-size:17px;font-weight:800;color:#FECACA;">Overwrite in Place</div>
+            </div>
+            <div style="background:rgba(255,90,78,0.22);border:2px solid #FF6B57;border-radius:14px;padding:20px 14px;text-align:center;font-family:Consolas,monospace;font-size:21px;font-weight:900;">
+              ${esc(entity)} | ${esc(changed ? newVal : oldVal)}
+            </div>
+            <div style="text-align:center;font-size:18px;font-weight:900;color:#FF9E8A;margin-top:auto;">
+              ${esc(changed ? (data.t1_note || `✕ "${oldVal}" history LOST forever!`) : "1 row stored")}
+            </div>
+          </div>
+          <!-- Right: SCD Type 2 (Keep History) -->
+          <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#0F3D35);border:3px solid #5CE6BC;padding:22px;color:#fff;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 36px rgba(92,230,188,0.3);">
+            <div style="text-align:center;">
+              <div style="font-size:25px;font-weight:900;color:#7CF5D0;">${esc(data.t2_title || "SCD Type 2 ✓")}</div>
+              <div style="font-size:17px;font-weight:800;color:#B9F4E5;">Close Old + Insert New</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.1);border-radius:14px;padding:12px;font-family:Consolas,monospace;font-size:17px;font-weight:800;opacity:${changed ? "0.68" : "1"};">
+              ${esc(entity)} | ${esc(oldVal)} | <span style="color:${changed ? "#FF9E8A" : "#7CF5D0"};">active=${changed ? "FALSE" : "TRUE"}</span>
+            </div>
+            ${changed ? `
+              <div style="background:linear-gradient(145deg,#5CE6BC,#24A982);color:#092B20;border-radius:14px;padding:12px;font-family:Consolas,monospace;font-size:17px;font-weight:900;">
+                ${esc(entity)} | ${esc(newVal)} | active=TRUE ✓
+              </div>` : ""}
+            <div style="text-align:center;font-size:18px;font-weight:900;color:#7CF5D0;margin-top:auto;">
+              ${esc(changed ? (data.t2_note || "✓ Full Audit History Preserved!") : "Ready for version tracking")}
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
   /* ---- BATCH A-1: SQL JOIN ANIMATION (INNER / LEFT / RIGHT / FULL) ---- */
   function renderSqlJoinAnim(data, p) {
     const jtype = String(data.join_type || "LEFT").toUpperCase();
@@ -2696,6 +2842,7 @@
     "upi_geo_fraud_sim", "ledger_match_sim", "idempotency_sim", "bank_safety_shield",
     "rank_podium_sim", "group_vs_window_sim",
     "sql_join_anim", "pii_masking_lens_sim", "privatelink_vs_nat_sim", "warehouse_autoscale_sim", "xcom_vs_s3_sim",
+    "data_skew_salting_sim", "memory_vs_lazy_sim", "batch_vs_stream_sim", "scd_history_timeline_sim",
   ]);
 
   function renderBeat(beat, idx, p) {
@@ -2772,6 +2919,10 @@
       case "privatelink_vs_nat_sim": canvas.innerHTML = renderPrivatelinkVsNatSim(d, p); break;
       case "warehouse_autoscale_sim": canvas.innerHTML = renderWarehouseAutoscaleSim(d, p); break;
       case "xcom_vs_s3_sim": canvas.innerHTML = renderXcomVsS3Sim(d, p); break;
+      case "data_skew_salting_sim": canvas.innerHTML = renderDataSkewSaltingSim(d, p); break;
+      case "memory_vs_lazy_sim": canvas.innerHTML = renderMemoryVsLazySim(d, p); break;
+      case "batch_vs_stream_sim": canvas.innerHTML = renderBatchVsStreamSim(d, p); break;
+      case "scd_history_timeline_sim": canvas.innerHTML = renderScdHistoryTimelineSim(d, p); break;
       case "zero_downtime_deploy": canvas.innerHTML = renderZeroDowntimeDeploy(d, p); break;
       case "mcp_architecture": canvas.innerHTML = renderMcpArchitecture(d, p); break;
       case "vector_search": canvas.innerHTML = renderVectorSearch(d, p); break;

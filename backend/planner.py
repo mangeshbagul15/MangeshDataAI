@@ -156,7 +156,7 @@ Available CORE engines (62 genuinely distinct visual layouts):
 - Data Flow: vertical_stack, fork_join, s_curve, fan_out, swimlane, horizontal_pan
 - Code/Data: sql_table_sim, code_sql, code_python, data_table, json_tree, diff_compare, terminal_error
 - Data Eng: medallion_stack, dag_graph, er_schema, query_plan, cluster_shards, recon_gate, lineage_map, kafka_partitions, scd_type2, window_func
-- Sys Design: sequence, state_machine, load_balancer, rate_limiter, vpc_network, cdc_log, cache_miss, cache_pattern_sim, btree_index, index_race, dns_lookup, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, lakehouse_intro, schema_evolution, lakehouse_engines, spark_join_sim, snowflake_clone_sim, elt_pipeline_sim, upi_geo_fraud_sim, ledger_match_sim, idempotency_sim, bank_safety_shield, rank_podium_sim, group_vs_window_sim, sql_join_anim, pii_masking_lens_sim, privatelink_vs_nat_sim, warehouse_autoscale_sim, xcom_vs_s3_sim, zero_downtime_deploy
+- Sys Design: sequence, state_machine, load_balancer, rate_limiter, vpc_network, cdc_log, cache_miss, cache_pattern_sim, btree_index, index_race, dns_lookup, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, lakehouse_intro, schema_evolution, lakehouse_engines, spark_join_sim, snowflake_clone_sim, elt_pipeline_sim, upi_geo_fraud_sim, ledger_match_sim, idempotency_sim, bank_safety_shield, rank_podium_sim, group_vs_window_sim, sql_join_anim, pii_masking_lens_sim, privatelink_vs_nat_sim, warehouse_autoscale_sim, xcom_vs_s3_sim, data_skew_salting_sim, memory_vs_lazy_sim, batch_vs_stream_sim, scd_history_timeline_sim, zero_downtime_deploy
 - AI: agent_loop, rag_pipeline, mcp_architecture, vector_search, multi_agent_crew
 - Dev/Proof: flowchart, git_flow, timeline_race, metric_duel, saga_pattern, checklist_rules
 - Visual Charts: radial_hub, comparison_matrix, funnel_chart, pyramid_tier, kanban_board, kpi_quad, venn_overlap, heatmap_grid, step_stepper, quote_myth{banned_note}
@@ -802,15 +802,11 @@ def _build_local_plan(
             "subtitle": "Processing 10GB CSV in Python",
             "beats": [
                 {
-                    "id": "b1", "label": "01. 10GB CSV Battle", "engine": "metric_duel", "duration": b1 + 1,
-                    "spoken_text": "10GB CSV file pe Pandas single-thread mein hang ho jata hai, jabki Polars Rust engine se seconds mein uda deta hai!",
+                    "id": "b1", "label": "01. RAM Spike vs Lazy Stream", "engine": "memory_vs_lazy_sim", "duration": b1 + 2,
+                    "spoken_text": "10GB CSV file pe Pandas saara data RAM mein load karke crash ho jata hai, jabki Polars lazy stream se flat RAM mein uda deta hai!",
                     "highlight_word": "Polars",
-                    "visual_goal": "Pandas vs Polars runtime comparison",
-                    "data": {
-                        "tag": "PYTHON BENCHMARK", "headline": "10× FASTER ⚡",
-                        "left_label": "Pandas", "left_val": "48 sec", "left_sub": "single-thread RAM", "left_pct": 94,
-                        "right_label": "Polars", "right_val": "4.5 sec", "right_sub": "Rust + lazy ✓", "right_pct": 16,
-                    },
+                    "visual_goal": "Animated Pandas 98% RAM OOM spike vs Polars 18% flat lazy stream",
+                    "data": {},
                 },
                 {
                     "id": "b2", "label": "02. Lazy Polars Code", "engine": "code_python", "duration": b2,
@@ -1156,10 +1152,10 @@ def _build_local_plan(
             "subtitle": "Keep Full History in Your DWH",
             "beats": [
                 {
-                    "id": "b1", "label": "01. SCD Type 2 Table", "engine": "scd_type2", "duration": b1 + 2,
-                    "spoken_text": "Customer city Mumbai se Pune badli to Type 1 purana record overwrite karta hai — par Type 2 poori history save karta hai!",
-                    "highlight_word": "poori history",
-                    "visual_goal": "Live SCD Type 2 table with effective_from, effective_to, is_current",
+                    "id": "b1", "label": "01. Type 1 vs Type 2 Live", "engine": "scd_history_timeline_sim", "duration": b1 + 2,
+                    "spoken_text": "Customer city Mumbai se Pune badli to Type 1 overwrite karke history mita deta hai — par Type 2 purani row close karke nayi add karta hai!",
+                    "highlight_word": "Type 2",
+                    "visual_goal": "Side-by-side live SCD Type 1 overwrite vs Type 2 history timeline",
                     "data": {},
                 },
                 {
