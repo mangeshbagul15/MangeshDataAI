@@ -1452,6 +1452,28 @@
       </div>`;
   }
 
+  /* ---- ENGINE: CTA OUTRO CARD (FOLLOW / SAVE / COMMENT) ---- */
+  function renderCtaOutro(data, p) {
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:34px;text-align:center;">
+        <div class="clay-card clay-gold" style="padding:36px 56px;border-radius:46px;font-size:58px;font-weight:900;${popStyle(p, 0, 0.22)}">
+          ${esc(data.headline || "Save This Reel! 🔖")}
+        </div>
+        <div class="clay-card clay-white" style="width:760px;padding:34px 40px;display:flex;flex-direction:column;align-items:center;gap:14px;${popStyle(p, 0.1, 0.22)}">
+          <div style="font-size:44px;font-weight:900;color:#1D2436;">@MangeshDataAI</div>
+          <div style="font-size:26px;font-weight:700;color:#5A6278;">${esc(data.sub || "Daily Data Engineering, SQL & AI Reels")}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;">
+          <div class="clay-card clay-mint" style="padding:26px 14px;font-size:28px;font-weight:900;${popStyle(p, 0.18, 0.2)}">❤️ LIKE</div>
+          <div class="clay-card clay-sky" style="padding:26px 14px;font-size:28px;font-weight:900;${popStyle(p, 0.24, 0.2)}">🔖 SAVE</div>
+          <div class="clay-card" style="padding:26px 14px;font-size:28px;font-weight:900;background:linear-gradient(145deg,#FF8E72,#F24822);color:#fff;${popStyle(p, 0.3, 0.2)}">➕ FOLLOW</div>
+        </div>
+        <div class="clay-card" style="background:rgba(0,0,0,0.34);border:2px solid #FFD84D;padding:20px 38px;border-radius:999px;font-size:27px;font-weight:900;color:#FFD84D;${popStyle(p, 0.36, 0.2)}">
+          ${esc(data.comment_cta || '💬 Comment "CODE" for free repo link!')}
+        </div>
+      </div>`;
+  }
+
   function renderBeat(beat, idx, p) {
     document.getElementById("topTag").textContent = `● ${(beat.data?.tag || beat.engine || "REEL").toUpperCase().replace(/_/g, " ")}`;
     document.getElementById("topStep").textContent = `STEP ${idx + 1} / ${beats.length || 1}`;
@@ -1511,6 +1533,7 @@
       case "saga_pattern": canvas.innerHTML = renderSagaPattern(d, p); break;
       case "multi_agent_crew": canvas.innerHTML = renderMultiAgentCrew(d, p); break;
       case "viral_hook": canvas.innerHTML = renderViralHook(d, p); break;
+      case "cta_outro": canvas.innerHTML = renderCtaOutro(d, p); break;
       default: canvas.innerHTML = renderVerticalStack(d, p); break;
     }
   }
@@ -1520,11 +1543,23 @@
     const pct = (clamped / totalDur) * 100;
     document.getElementById("progressFill").style.width = pct.toFixed(2) + "%";
     const { beat, index, progress } = getBeatAt(clamped);
-    // Subtle alive camera zoom-in settle on every beat transition
+    // Smooth beat transition variety (zoom_punch / slide_left / slide_up / pop_bounce)
     const canvas = document.getElementById("canvas");
-    const camScale = (1.035 - 0.035 * easeOutCubic(progress / 0.35)).toFixed(4);
-    const camY = Math.round(Math.sin(clamped * 1.4) * 5);
-    canvas.style.transform = `translateY(${camY}px) scale(${camScale})`;
+    const tr = easeOutCubic(progress / 0.24);
+    const transMode = ["zoom_punch", "slide_left", "slide_up", "pop_bounce"][index % 4];
+    const driftY = Math.round(Math.sin(clamped * 1.4) * 5);
+    if (transMode === "slide_left") {
+      canvas.style.transform = `translateX(${Math.round((1 - tr) * 110)}px) translateY(${driftY}px)`;
+    } else if (transMode === "slide_up") {
+      canvas.style.transform = `translateY(${Math.round((1 - tr) * 90) + driftY}px)`;
+    } else if (transMode === "pop_bounce") {
+      const sc = (0.9 + 0.1 * tr).toFixed(4);
+      canvas.style.transform = `translateY(${driftY}px) scale(${sc})`;
+    } else {
+      const sc = (1.06 - 0.06 * tr).toFixed(4);
+      canvas.style.transform = `translateY(${driftY}px) scale(${sc})`;
+    }
+    canvas.style.opacity = Math.min(1, 0.35 + tr * 0.65).toFixed(3);
     renderBeat(beat, index, progress);
     renderKaraoke(clamped, beat);
   };

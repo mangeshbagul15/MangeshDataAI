@@ -131,6 +131,7 @@ def get_meta():
             "saga_pattern",
             "multi_agent_crew",
             "viral_hook",
+            "cta_outro",
             "rate_limiter",
             "cdc_log",
             "checklist_rules",
@@ -285,8 +286,17 @@ def api_render(req: RenderRequest):
     project["output_url"] = f"/outputs/{out_mp4.name}"
     cover_name = f"{out_mp4.stem}_cover.png"
     project["cover_url"] = f"/outputs/{cover_name}"
+    project["srt_url"] = f"/outputs/{out_mp4.stem}.srt"
+    project["meta_url"] = f"/outputs/{out_mp4.stem}_meta.json"
     save_json(proj_dir / "project.json", project)
-    return {"output_url": project["output_url"], "cover_url": project["cover_url"], "path": str(out_mp4), "project": project}
+    return {
+        "output_url": project["output_url"],
+        "cover_url": project["cover_url"],
+        "srt_url": project["srt_url"],
+        "meta_url": project["meta_url"],
+        "path": str(out_mp4),
+        "project": project,
+    }
 
 
 @app.get("/api/projects/{project_id}")

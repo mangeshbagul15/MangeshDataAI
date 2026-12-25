@@ -9,7 +9,44 @@ from typing import Any
 
 from playwright.sync_api import sync_playwright
 
-from .config import CAPTURES_DIR, ENGINES_DIR, LOGOS_DIR, MOOD_PALETTES, OUTPUTS_DIR, PROJECTS_DIR
+from .config import ASSETS_DIR, CAPTURES_DIR, ENGINES_DIR, LOGOS_DIR, MOOD_PALETTES, OUTPUTS_DIR, PROJECTS_DIR
+
+
+def _fmt_srt_time(sec: float) -> str:
+    ms = int(round(max(0.0, sec) * 1000))
+    h, ms = divmod(ms, 3_600_000)
+    m, ms = divmod(ms, 60_000)
+    s, ms = divmod(ms, 1000)
+    return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+
+
+def _export_srt(project: dict[str, Any], out_srt: Path) -> None:
+    lines: list[str] = []
+    for i, b in enumerate(project.get("beats", []), start=1):
+        txt = (b.get("spoken_text") or "").strip()
+        if not txt:
+            continue
+        lines.append(str(i))
+        lines.append(f"{_fmt_srt_time(float(b.get('start', 0)))} --> {_fmt_srt_time(float(b.get('end', 1)))}")
+        lines.append(txt)
+        lines.append("")
+    out_srt.write_text("\n".join(lines), encoding="utf-8")
+
+
+def _export_social_meta(project: dict[str, Any], out_meta: Path) -> None:
+    title = project.get("title") or project.get("topic") or "Tech Reel"
+    topic = project.get("topic") or title
+    meta = {
+        "youtube_title": f"{title} in 30 Seconds! #Shorts",
+        "instagram_caption": f"{topic}\n\nFollow @MangeshDataAI for daily Data Engineering, SQL, System Design & AI reels! 🚀\n\nComment 'CODE' for the GitHub repo link.",
+        "hashtags": [
+            "#DataEngineering", "#SQL", "#SystemDesign", "#AI", "#Python",
+            "#Kafka", "#Spark", "#Snowflake", "#TechReels", "#Shorts",
+            "#MangeshDataAI", "#SoftwareEngineering",
+        ],
+        "pinned_comment": "Aap next reel kis Data Engineering ya AI topic pe chahte ho? Comment karo! 👇",
+    }
+    out_meta.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 def _load_inline_logos() -> dict[str, dict[str, str]]:
@@ -52,8 +89,11 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15) -> Path:
         old.unlink(missing_ok=True)
 
     audio_path = proj_dir / "audio.mp3"
+    bg_music_path = ASSETS_DIR / "audio" / "tech_lofi_bed.mp3"
     out_mp4 = OUTPUTS_DIR / f"{project_id}.mp4"
     cover_png = OUTPUTS_DIR / f"{project_id}_cover.png"
+    out_srt = OUTPUTS_DIR / f"{project_id}.srt"
+    out_meta = OUTPUTS_DIR / f"{project_id}_meta.json"
 
     render_payload = json.loads(json.dumps(project))
     render_payload["palette_tokens"] = MOOD_PALETTES.get(
@@ -92,7 +132,16 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15) -> Path:
 
     frame_pattern = str(frames_dir / "frame_%05d.png")
     cmd = ["ffmpeg", "-y", "-framerate", str(fps), "-i", frame_pattern]
-    if audio_path.exists():
+    if audio_path.exists() and bg_music_path.exists():
+        # Mix voiceover (100%) with soft auto-ducked ambient tech bed (18%)
+        cmd += [
+            "-i", str(audio_path),
+            "-stream_loop", "-1", "-i", str(bg_music_path),
+            "-filter_complex", "[1:a]volume=1.0[vo];[2:a]volume=0.18[bg];[vo][bg]amix=inputs=2:duration=first:dropout_transition=2[aout]",
+            "-map", "0:v:0", "-map", "[aout]",
+            "-c:a", "aac", "-b:a", "192k", "-shortest",
+        ]
+    elif audio_path.exists():
         cmd += ["-i", str(audio_path), "-c:a", "aac", "-b:a", "192k", "-shortest"]
     cmd += [
         "-c:v", "libx264",
@@ -101,6 +150,8 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15) -> Path:
         str(out_mp4),
     ]
     subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    _export_srt(project, out_srt)
+    _export_social_meta(project, out_meta)
     return out_mp4
 
 
