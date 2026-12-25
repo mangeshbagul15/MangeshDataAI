@@ -22,6 +22,7 @@ except Exception:
     pass
 
 from backend.config import (
+    ASSETS_DIR,
     AVAILABLE_VOICES,
     DEFAULT_FPS,
     DEFAULT_RESOLUTION,
