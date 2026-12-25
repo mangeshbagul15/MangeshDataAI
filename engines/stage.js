@@ -178,7 +178,13 @@
 
   /* ---- ENGINE: S-CURVE (ZIG-ZAG PROGRESSIVE) ---- */
   function renderSCurve(data, p) {
-    const nodes = (data.nodes || []).slice(0, 4);
+    const rawNodes = (data.nodes || []).slice(0, 4);
+    const nodes = rawNodes.length ? rawNodes : [
+      { brand: "postgresql", title: "Raw Source", desc: "Ingest events & CSV" },
+      { brand: "databricks", title: "Bronze Table", desc: "Raw immutable layer" },
+      { brand: "spark", title: "Silver Clean", desc: "Dedup & schema fix" },
+      { brand: "snowflake", title: "Gold Analytics", desc: "BI-ready KPI marts" },
+    ];
     const active = Math.min(nodes.length - 1, Math.floor(p * nodes.length * 0.999));
     const coords = [
       { left: 10, top: 40 },
@@ -252,7 +258,11 @@
   /* ---- ENGINE: DATA TABLE ---- */
   function renderDataTable(data) {
     const headers = data.headers || ["id", "user", "amount"];
-    const rows = data.rows || [];
+    const rows = (data.rows && data.rows.length) ? data.rows : [
+      { cells: ["101", "Amit", "₹500"], state: "ok" },
+      { cells: ["101", "Amit", "₹500 dup"], state: "bad" },
+      { cells: ["102", "Neha", "₹900 ✓"], state: "good" },
+    ];
     const cols = `grid-template-columns:repeat(${headers.length}, 1fr);`;
     const headHtml = `<div class="dtable-row" style="${cols}background:rgba(255,255,255,0.14);color:#BFD4FF;">${headers.map(h => `<span>${esc(h)}</span>`).join("")}</div>`;
     const bodyHtml = rows.map(r => {
