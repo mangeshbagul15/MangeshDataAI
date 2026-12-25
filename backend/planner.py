@@ -218,6 +218,127 @@ def _build_local_plan(
             ],
         }
 
+    # Scenario 2B: Medallion / Lakehouse
+    if any(k in low for k in ["medallion", "bronze", "silver", "gold", "lakehouse", "delta"]):
+        return {
+            "title": "Medallion Architecture",
+            "subtitle": "Bronze → Silver → Gold Layers",
+            "beats": [
+                {"id": "b1", "label": "01. Bronze Raw", "engine": "medallion_stack", "duration": b1,
+                 "spoken_text": "Bronze layer mein raw data bina change kiye save hota hai.",
+                 "highlight_word": "Bronze layer", "visual_goal": "Bronze slab glowing", "data": {"active_layer": 0}},
+                {"id": "b2", "label": "02. Silver Clean", "engine": "medallion_stack", "duration": b2,
+                 "spoken_text": "Silver layer mein nulls, duplicates aur schema issues clean hote hain.",
+                 "highlight_word": "Silver layer", "visual_goal": "Silver slab glowing", "data": {"active_layer": 1}},
+                {"id": "b3", "label": "03. Gold Ready", "engine": "medallion_stack", "duration": b3,
+                 "spoken_text": "Gold layer mein business ready KPIs aur dashboards ke tables milte hain.",
+                 "highlight_word": "Gold layer", "visual_goal": "Gold slab glowing", "data": {"active_layer": 2}},
+                {"id": "b4", "label": "04. Lakehouse Flow", "engine": "s_curve", "duration": b4,
+                 "spoken_text": "Isse pipeline clean, debuggable aur fast banti hai! Follow karo.",
+                 "highlight_word": "fast", "visual_goal": "S-curve recap",
+                 "data": {"active_step": 2, "nodes": [
+                     {"brand": "postgresql", "title": "Raw CSV", "desc": "Ingest"},
+                     {"brand": "databricks", "title": "Bronze", "desc": "Raw Delta"},
+                     {"brand": "spark", "title": "Silver", "desc": "Clean & Dedup"},
+                     {"brand": "snowflake", "title": "Gold BI", "desc": "KPI Marts"},
+                 ]}},
+            ],
+        }
+
+    # Scenario 2C: Sequence / Caching / Redis
+    if any(k in low for k in ["sequence", "redis", "cache hit", "api latency", "caching"]):
+        return {
+            "title": "Redis Cache Hit Flow",
+            "subtitle": "How APIs Reply in 4ms",
+            "beats": [
+                {"id": "b1", "label": "01. API Request", "engine": "sequence", "duration": b1,
+                 "spoken_text": "Jab user profile mangta hai to API pehle Redis cache check karta hai.",
+                 "highlight_word": "Redis cache", "visual_goal": "Step 1 & 2 lifelines", "data": {"visible_steps": 2}},
+                {"id": "b2", "label": "02. Cache HIT!", "engine": "sequence", "duration": b2,
+                 "spoken_text": "Agar data Redis mein mil gaya to sirf 4 millisecond mein jawab aa jata hai!",
+                 "highlight_word": "4 millisecond", "visual_goal": "Cache HIT glowing yellow", "data": {"visible_steps": 3}},
+                {"id": "b3", "label": "03. Full Response", "engine": "sequence", "duration": b3,
+                 "spoken_text": "Database pe load zero aur app lightning fast!",
+                 "highlight_word": "zero", "visual_goal": "All 4 sequence steps visible", "data": {"visible_steps": 4}},
+                {"id": "b4", "label": "04. Latency Duel", "engine": "metric_duel", "duration": b4,
+                 "spoken_text": "DB query 180ms vs Redis 4ms! Follow karo aise system design reels ke liye.",
+                 "highlight_word": "4ms", "visual_goal": "180ms vs 4ms comparison",
+                 "data": {"tag": "CACHE IMPACT", "headline": "45× FASTER ⚡",
+                          "left_label": "Direct DB", "left_val": "180ms", "left_sub": "SQL query", "left_pct": 94,
+                          "right_label": "Redis Hit", "right_val": "4ms", "right_sub": "in-memory ✓", "right_pct": 14}},
+            ],
+        }
+
+    # Scenario 2D: Star Schema / ER Diagram
+    if any(k in low for k in ["star schema", "er diagram", "fact table", "data model", "dimension"]):
+        return {
+            "title": "Star Schema Explained",
+            "subtitle": "Fact + Dimension Tables",
+            "beats": [
+                {"id": "b1", "label": "01. Star Schema", "engine": "er_schema", "duration": b1 + b2,
+                 "spoken_text": "Star schema mein center mein fact orders aur charo taraf dimension tables hote hain.",
+                 "highlight_word": "fact orders", "visual_goal": "Star schema diagram", "data": {}},
+                {"id": "b2", "label": "02. Query Plan", "engine": "query_plan", "duration": b3,
+                 "spoken_text": "Joins kam hone ki wajah se analytics query super fast chalti hai.",
+                 "highlight_word": "super fast", "visual_goal": "Bottom-up execution plan", "data": {}},
+                {"id": "b3", "label": "03. Benchmark", "engine": "metric_duel", "duration": b4,
+                 "spoken_text": "Normalized 8 joins se 3 joins — BI dashboard instant!",
+                 "highlight_word": "instant", "visual_goal": "Speedup bars",
+                 "data": {"tag": "MODELING WIN", "headline": "5× FASTER BI",
+                          "left_label": "Normalized", "left_val": "8 joins", "left_sub": "slow", "left_pct": 90,
+                          "right_label": "Star Schema", "right_val": "3 joins", "right_sub": "fast ✓", "right_pct": 38}},
+            ],
+        }
+
+    # Scenario 2E: Airflow / dbt DAG
+    if any(k in low for k in ["airflow", "dag", "retry", "orchestrat", "workflow"]):
+        return {
+            "title": "Airflow DAG & Retry",
+            "subtitle": "Fault-Tolerant Pipelines",
+            "beats": [
+                {"id": "b1", "label": "01. Daily DAG", "engine": "dag_graph", "duration": b1 + b2,
+                 "spoken_text": "Airflow DAG mein agar koi task fail ho jaye to auto retry usse bacha leta hai.",
+                 "highlight_word": "auto retry", "visual_goal": "DAG with retry node", "data": {}},
+                {"id": "b2", "label": "02. Job Lifecycle", "engine": "state_machine", "duration": b3,
+                 "spoken_text": "Har task Pending se Running, phir Success ya Retry state mein jump karta hai.",
+                 "highlight_word": "Retry state", "visual_goal": "State machine transitions",
+                 "data": {"states": ["QUEUED", "RUNNING", "SUCCESS", "RETRY"], "events": ["trigger", "pass", "error"]}},
+                {"id": "b3", "label": "03. Reliability", "engine": "metric_duel", "duration": b4,
+                 "spoken_text": "Manual midnight fixes khatam! Follow karo DE tips ke liye.",
+                 "highlight_word": "khatam", "visual_goal": "Manual vs Automated uptime",
+                 "data": {"tag": "OPS WIN", "headline": "99.9% SLA",
+                          "left_label": "Manual Cron", "left_val": "88%", "left_sub": "fragile", "left_pct": 62,
+                          "right_label": "Airflow DAG", "right_val": "99.9%", "right_sub": "auto-heal ✓", "right_pct": 96}},
+            ],
+        }
+
+    # Scenario 2F: Data Skew / Spark Shards
+    if any(k in low for k in ["skew", "shuffle", "salting", "oom", "worker"]):
+        return {
+            "title": "Spark Data Skew Fix",
+            "subtitle": "Why 1 Worker Kills Your Job",
+            "beats": [
+                {"id": "b1", "label": "01. Skewed Cluster", "engine": "cluster_shards", "duration": b1 + b2,
+                 "spoken_text": "Data skew mein 96 percent load ek hi worker pe chala jata hai aur job crash hoti hai!",
+                 "highlight_word": "96 percent", "visual_goal": "Worker 2 overloaded red bar", "data": {}},
+                {"id": "b2", "label": "02. After Salting", "engine": "cluster_shards", "duration": b3,
+                 "spoken_text": "Salting lagate hi load charo workers mein equally divide ho jata hai.",
+                 "highlight_word": "equally divide", "visual_goal": "All 4 workers green balanced",
+                 "data": {"workers": [
+                     {"name": "Worker 1", "load": 42, "status": "ok"},
+                     {"name": "Worker 2", "load": 44, "status": "ok"},
+                     {"name": "Worker 3", "load": 40, "status": "ok"},
+                     {"name": "Worker 4", "load": 43, "status": "ok"},
+                 ]}},
+                {"id": "b3", "label": "03. Speedup", "engine": "metric_duel", "duration": b4,
+                 "spoken_text": "45 minute ka job ab 4 minute mein complete! Follow karo.",
+                 "highlight_word": "4 minute", "visual_goal": "45m vs 4m",
+                 "data": {"tag": "SPARK TUNING", "headline": "11× FASTER ⚡",
+                          "left_label": "Skewed", "left_val": "45 min", "left_sub": "OOM risk", "left_pct": 94,
+                          "right_label": "Salted", "right_val": "4 min", "right_sub": "balanced ✓", "right_pct": 16}},
+            ],
+        }
+
     # Scenario 2: Mixed Code + Sample Data + Output
     if any(k in low for k in ["duplicate", "dedup", "group by", "pyspark", "pandas", "code", "clean"]):
         is_py = any(k in low for k in ["pyspark", "spark", "python", "pandas"])

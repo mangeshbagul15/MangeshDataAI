@@ -91,6 +91,13 @@ def get_meta():
             "data_table",
             "metric_duel",
             "portal_walkthrough",
+            "sequence",
+            "er_schema",
+            "dag_graph",
+            "state_machine",
+            "query_plan",
+            "cluster_shards",
+            "medallion_stack",
         ],
     }
 

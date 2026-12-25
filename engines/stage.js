@@ -297,6 +297,204 @@
       </div>`;
   }
 
+  /* ---- ENGINE: SEQUENCE DIAGRAM (SYSTEM DESIGN) ---- */
+  function renderSequence(data, p) {
+    const actors = (data.actors || ["App", "API", "Redis"]).slice(0, 3);
+    const messages = data.messages || [
+      { from: 0, to: 1, text: "1. GET /user/42", badge: "REQ", state: "normal" },
+      { from: 1, to: 2, text: "2. Lookup key", badge: "CHECK", state: "normal" },
+      { from: 2, to: 1, text: "← HIT (4ms!)", badge: "⚡ FAST", state: "hit" },
+      { from: 1, to: 0, text: "← 200 JSON (12ms)", badge: "✓ OK", state: "ok" },
+    ];
+    const visibleCount = Math.max(1, Math.min(messages.length, data.visible_steps ?? Math.ceil(p * (messages.length + 0.2))));
+    const actorColors = ["#FF8E72", "#A494FF", "#56E0B5"];
+    const actorText = ["#FFFFFF", "#FFFFFF", "#0A2B21"];
+    const header = actors.map((a, i) =>
+      `<div class="clay-card" style="padding:20px 10px;text-align:center;font-size:30px;font-weight:900;background:${actorColors[i % 3]};color:${actorText[i % 3]};border-radius:24px;">${esc(a)}</div>`
+    ).join("");
+    const rows = messages.slice(0, visibleCount).map((m) => {
+      const bg = m.state === "hit" ? "#FFD84D" : (m.state === "ok" ? "#5CE6BC" : "rgba(255,255,255,0.14)");
+      const fg = m.state === "hit" ? "#231D08" : (m.state === "ok" ? "#092B20" : "#FFFFFF");
+      const padL = m.from === 1 || m.to === 2 ? "margin-left:140px;" : "";
+      const padR = m.to === 0 && m.from === 1 ? "margin-right:100px;" : "";
+      return `
+        <div class="clay-card" style="${padL}${padR}padding:24px 30px;border-radius:24px;background:${bg};color:${fg};display:flex;align-items:center;justify-content:space-between;font-size:28px;font-weight:900;">
+          <span>${esc(m.text)}</span>
+          <span style="font-size:22px;padding:6px 18px;border-radius:999px;background:rgba(0,0,0,0.14);">${esc(m.badge || "")}</span>
+        </div>`;
+    }).join("");
+    return `
+      <div style="width:910px;background:rgba(20,17,34,0.78);border-radius:36px;padding:36px;border:2px solid rgba(255,255,255,0.14);display:flex;flex-direction:column;gap:34px;box-shadow:0 26px 50px rgba(0,0,0,0.45);">
+        <div style="display:grid;grid-template-columns:repeat(${actors.length},1fr);gap:24px;">${header}</div>
+        <div style="display:flex;flex-direction:column;gap:26px;">${rows}</div>
+        <div style="text-align:center;font-size:25px;font-weight:800;color:#8CF5D3;">${esc(data.footer || "DB load skipped — 0 SQL queries!")}</div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: ER / STAR SCHEMA ---- */
+  function renderErSchema(data) {
+    const fact = data.fact || { name: "fact_orders", cols: "FK user_id • FK prod_id\nFK date_id • amount" };
+    const dims = data.dims || [
+      { name: "dim_user", cols: "PK user_id • city", color: "#5B47C7" },
+      { name: "dim_product", cols: "PK prod_id • category", color: "#1A8A64" },
+      { name: "dim_date", cols: "PK date_id • month", color: "#D9502F" },
+    ];
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:24px;">
+        <div class="clay-card clay-white" style="width:520px;padding:30px 34px;text-align:center;">
+          <div style="font-size:32px;font-weight:900;color:${dims[0]?.color || "#5B47C7"};">${esc(dims[0]?.name || "dim_user")}</div>
+          <div style="font-family:Consolas,monospace;font-size:23px;font-weight:700;color:#4E4960;margin-top:8px;">${esc(dims[0]?.cols || "")}</div>
+        </div>
+        <div style="font-size:28px;font-weight:900;color:#FFD84D;">│ 1 : N (PK → FK)</div>
+        <div class="clay-card clay-gold" style="width:700px;padding:38px 40px;text-align:center;transform:scale(1.04);">
+          <div style="font-size:40px;font-weight:900;">⭐ ${esc(fact.name)}</div>
+          <div style="font-family:Consolas,monospace;font-size:25px;font-weight:800;margin-top:12px;white-space:pre-line;line-height:1.5;">${esc(fact.cols)}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:34px;width:100%;margin-top:6px;">
+          ${dims.slice(1, 3).map((d) => `
+            <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+              <div style="font-size:24px;font-weight:900;color:#FFD84D;">1 : N ↓</div>
+              <div class="clay-card clay-white" style="width:100%;padding:28px 22px;text-align:center;">
+                <div style="font-size:30px;font-weight:900;color:${d.color || "#1A8A64"};">${esc(d.name)}</div>
+                <div style="font-family:Consolas,monospace;font-size:21px;font-weight:700;color:#4E4960;margin-top:8px;">${esc(d.cols)}</div>
+              </div>
+            </div>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: AIRFLOW / DBT DAG GRAPH ---- */
+  function renderDagGraph(data) {
+    const tasks = data.tasks || {
+      top: "extract_api",
+      mid_left: { name: "clean_users", state: "ok" },
+      mid_right: { name: "join_orders", state: "retry" },
+      bottom: "load_gold_dwh",
+    };
+    const stColor = (st) => st === "ok" ? "clay-mint" : (st === "retry" ? "clay-gold" : "clay-dim");
+    const stIcon = (st) => st === "ok" ? "✓" : (st === "retry" ? "↻" : "⏳");
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:26px;">
+        <div class="clay-card clay-mint" style="width:620px;padding:30px;text-align:center;font-size:34px;font-weight:900;">
+          ✓ ${esc(tasks.top)}
+        </div>
+        <div style="font-size:40px;font-weight:900;color:#8CF5D3;">↓</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:36px;width:100%;">
+          <div class="clay-card ${stColor(tasks.mid_left.state)}" style="padding:34px 20px;text-align:center;font-size:30px;font-weight:900;">
+            ${stIcon(tasks.mid_left.state)} ${esc(tasks.mid_left.name)}
+          </div>
+          <div class="clay-card ${stColor(tasks.mid_right.state)}" style="padding:34px 20px;text-align:center;font-size:30px;font-weight:900;">
+            ${stIcon(tasks.mid_right.state)} ${esc(tasks.mid_right.name)}
+          </div>
+        </div>
+        <div style="font-size:40px;font-weight:900;color:#FFD84D;">↓</div>
+        <div class="clay-card clay-dim" style="width:620px;padding:30px;text-align:center;font-size:34px;font-weight:800;">
+          ⏳ ${esc(tasks.bottom)}
+        </div>
+        <div style="padding:14px 32px;border-radius:999px;background:rgba(0,0,0,0.34);font-size:26px;font-weight:800;color:#FFE28A;">
+          ${esc(data.note || "Auto-retry #1 running...")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: STATE MACHINE / LIFECYCLE ---- */
+  function renderStateMachine(data) {
+    const s = data.states || ["PENDING", "PAID", "SHIPPED", "REFUND"];
+    const e = data.events || ["payment_ok", "dispatch", "timeout"];
+    return `
+      <div style="width:880px;display:flex;flex-direction:column;align-items:center;gap:26px;">
+        <div class="clay-card clay-dim" style="width:540px;padding:28px;border-radius:999px;text-align:center;font-size:34px;font-weight:800;">
+          ${esc(s[0])}
+        </div>
+        <div style="font-size:28px;font-weight:900;color:#FFD84D;">↓ ${esc(e[0])}</div>
+        <div class="clay-card clay-gold" style="width:640px;padding:36px;border-radius:999px;text-align:center;font-size:42px;font-weight:900;transform:scale(1.06);">
+          ● ${esc(s[1])} (ACTIVE)
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:42px;width:100%;margin-top:12px;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+            <div style="font-size:26px;font-weight:900;color:#8CF5D3;">${esc(e[1])} ↓</div>
+            <div class="clay-card clay-mint" style="width:100%;padding:32px;border-radius:999px;text-align:center;font-size:34px;font-weight:900;">${esc(s[2])}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+            <div style="font-size:26px;font-weight:900;color:#FFB8AB;">${esc(e[2])} ↓</div>
+            <div class="clay-card" style="width:100%;padding:32px;border-radius:999px;text-align:center;font-size:34px;font-weight:900;background:linear-gradient(145deg,#FF7E66,#D94330);color:#fff;">${esc(s[3])}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: QUERY EXECUTION PLAN (BOTTOM-UP) ---- */
+  function renderQueryPlan(data, p) {
+    const steps = data.steps || [
+      { op: "Aggregate (SUM)", rows: "12 rows", cost: "0.01s", state: "ok" },
+      { op: "Hash Join", rows: "42K rows", cost: "0.4s", state: "active" },
+      { op: "Filter (status='PAID')", rows: "200K rows", cost: "0.8s", state: "done" },
+      { op: "Seq Scan (orders)", rows: "10M rows", cost: "11.2s", state: "bad" },
+    ];
+    const items = steps.map((st, i) => {
+      const cls = st.state === "active" ? "clay-gold" : (st.state === "ok" ? "clay-mint" : (st.state === "bad" ? "" : "clay-white"));
+      const extra = st.state === "bad" ? "background:linear-gradient(145deg,#FF836B,#D6402E);color:#fff;" : "";
+      const w = 520 + i * 115;
+      return `
+        <div class="clay-card ${cls}" style="width:${Math.min(900, w)}px;padding:26px 34px;display:flex;justify-content:space-between;align-items:center;${extra}">
+          <span style="font-size:30px;font-weight:900;">${esc(st.op)}</span>
+          <span style="font-family:Consolas,monospace;font-size:24px;font-weight:900;padding:8px 18px;border-radius:999px;background:rgba(0,0,0,0.16);">${esc(st.rows)}</span>
+        </div>
+        ${i < steps.length - 1 ? `<div style="font-size:32px;font-weight:900;color:#FFD84D;">↑</div>` : ""}`;
+    }).join("");
+    return `<div style="display:flex;flex-direction:column;align-items:center;gap:12px;">${items}</div>`;
+  }
+
+  /* ---- ENGINE: CLUSTER SHARDS / DATA SKEW ---- */
+  function renderClusterShards(data) {
+    const workers = data.workers || [
+      { name: "Worker 1", load: 22, status: "ok" },
+      { name: "Worker 2", load: 96, status: "skew" },
+      { name: "Worker 3", load: 18, status: "ok" },
+      { name: "Worker 4", load: 20, status: "ok" },
+    ];
+    const rows = workers.map((w) => {
+      const isSkew = w.status === "skew" || w.load > 75;
+      const barBg = isSkew ? "linear-gradient(90deg,#FF7A66,#E03B28)" : "linear-gradient(90deg,#5CE6BC,#24A982)";
+      return `
+        <div class="clay-card clay-white" style="width:880px;padding:26px 32px;display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;justify-content:space-between;font-size:28px;font-weight:900;">
+            <span>${esc(w.name)}</span>
+            <span style="color:${isSkew ? "#D63826" : "#168F68"};">${w.load}% ${isSkew ? "🔥 SKEW!" : "✓"}</span>
+          </div>
+          <div style="height:34px;border-radius:999px;background:#E2E8EE;overflow:hidden;box-shadow:inset 2px 3px 6px rgba(0,0,0,0.16);">
+            <div style="width:${w.load}%;height:100%;border-radius:999px;background:${barBg};"></div>
+          </div>
+        </div>`;
+    }).join("");
+    return `<div style="display:flex;flex-direction:column;gap:24px;">${rows}</div>`;
+  }
+
+  /* ---- ENGINE: MEDALLION STACK (BRONZE / SILVER / GOLD) ---- */
+  function renderMedallionStack(data) {
+    const active = data.active_layer ?? 2;
+    const layers = [
+      { title: "🥇 GOLD LAYER", sub: "BI-Ready Aggregates & KPIs", bg: "linear-gradient(145deg,#FFE472,#F5B824)", fg: "#241D06" },
+      { title: "🥈 SILVER LAYER", sub: "Cleaned, Typed & Deduped", bg: "linear-gradient(145deg,#FFFFFF,#DCE4EE)", fg: "#1E2638" },
+      { title: "🥉 BRONZE LAYER", sub: "Raw Immutable Ingestion", bg: "linear-gradient(145deg,#F0B086,#C97A4B)", fg: "#FFFFFF" },
+    ];
+    return `
+      <div style="width:880px;display:flex;flex-direction:column;gap:34px;">
+        ${layers.map((l, idx) => {
+          const isAct = (2 - idx) === active;
+          const sc = isAct ? "transform:scale(1.06);box-shadow:0 0 56px rgba(255,216,77,0.55),0 26px 50px rgba(0,0,0,0.42);" : "opacity:0.84;";
+          return `
+            <div class="clay-card" style="padding:44px 46px;background:${l.bg};color:${l.fg};${sc}display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-size:40px;font-weight:900;">${l.title}</div>
+                <div style="font-size:25px;font-weight:700;opacity:0.82;margin-top:8px;">${l.sub}</div>
+              </div>
+              <div style="font-size:24px;font-weight:900;padding:12px 24px;border-radius:999px;background:rgba(0,0,0,0.16);">${isAct ? "● ACTIVE" : "LAYER"}</div>
+            </div>`;
+        }).join("")}
+      </div>`;
+  }
+
   function renderBeat(beat, idx, p) {
     document.getElementById("topTag").textContent = `● ${(beat.data?.tag || beat.engine || "REEL").toUpperCase().replace(/_/g, " ")}`;
     document.getElementById("topStep").textContent = `STEP ${idx + 1} / ${beats.length || 1}`;
@@ -314,6 +512,13 @@
       case "code_python": canvas.innerHTML = renderCode(d, p); break;
       case "metric_duel": canvas.innerHTML = renderMetricDuel(d, p); break;
       case "portal_walkthrough": canvas.innerHTML = renderPortalWalkthrough(d, p); break;
+      case "sequence": canvas.innerHTML = renderSequence(d, p); break;
+      case "er_schema": canvas.innerHTML = renderErSchema(d, p); break;
+      case "dag_graph": canvas.innerHTML = renderDagGraph(d, p); break;
+      case "state_machine": canvas.innerHTML = renderStateMachine(d, p); break;
+      case "query_plan": canvas.innerHTML = renderQueryPlan(d, p); break;
+      case "cluster_shards": canvas.innerHTML = renderClusterShards(d, p); break;
+      case "medallion_stack": canvas.innerHTML = renderMedallionStack(d, p); break;
       default: canvas.innerHTML = renderVerticalStack(d, p); break;
     }
   }

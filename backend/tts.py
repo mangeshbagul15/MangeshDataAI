@@ -1,4 +1,4 @@
-"""Edge-TTS voiceover generator with word-level Karaoke timestamps."""
+"""Edge-TTS voiceover generator with word-level Karaoke timestamps & retries."""
 from __future__ import annotations
 
 import asyncio
@@ -13,16 +13,8 @@ def _speed_to_rate(speed: float) -> str:
     return f"+{pct}%" if pct >= 0 else f"{pct}%"
 
 
-async def generate_tts_async(
-    text: str,
-    out_mp3: Path,
-    voice: str = "hi-IN-MadhurNeural",
-    speed: float = 1.0,
-) -> dict[str, Any]:
-    out_mp3.parent.mkdir(parents=True, exist_ok=True)
-    rate = _speed_to_rate(speed)
+async def _try_stream(text: str, voice: str, rate: str) -> tuple[bytes, list[dict[str, Any]]]:
     communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate)
-
     word_timings: list[dict[str, Any]] = []
     audio_bytes = bytearray()
 
@@ -31,7 +23,6 @@ async def generate_tts_async(
         if ctype == "audio":
             audio_bytes.extend(chunk["data"])
         elif ctype == "WordBoundary":
-            # offset & duration are in 100-nanosecond ticks
             start = chunk["offset"] / 10_000_000.0
             dur = chunk["duration"] / 10_000_000.0
             word_timings.append({
@@ -40,9 +31,46 @@ async def generate_tts_async(
                 "end": round(start + max(dur, 0.08), 3),
             })
 
-    out_mp3.write_bytes(bytes(audio_bytes))
+    return bytes(audio_bytes), word_timings
 
-    # Fallback duration estimation if WordBoundary wasn't emitted
+
+async def generate_tts_async(
+    text: str,
+    out_mp3: Path,
+    voice: str = "hi-IN-MadhurNeural",
+    speed: float = 1.0,
+) -> dict[str, Any]:
+    out_mp3.parent.mkdir(parents=True, exist_ok=True)
+    rate = _speed_to_rate(speed)
+
+    candidates = [voice]
+    for fallback in ("hi-IN-SwaraNeural", "en-IN-PrabhatNeural"):
+        if fallback not in candidates:
+            candidates.append(fallback)
+
+    audio_bytes = b""
+    word_timings: list[dict[str, Any]] = []
+    used_voice = voice
+    last_err: Exception | None = None
+
+    for v in candidates:
+        for attempt in range(2):
+            try:
+                audio_bytes, word_timings = await _try_stream(text, v, rate)
+                if audio_bytes:
+                    used_voice = v
+                    break
+            except Exception as e:
+                last_err = e
+                await asyncio.sleep(0.4)
+        if audio_bytes:
+            break
+
+    if not audio_bytes:
+        raise RuntimeError(f"Edge-TTS failed across {candidates}: {last_err}")
+
+    out_mp3.write_bytes(audio_bytes)
+
     words = [w for w in text.split() if w.strip()]
     if word_timings:
         total_duration = max(word_timings[-1]["end"] + 0.35, 1.0)
@@ -58,7 +86,7 @@ async def generate_tts_async(
 
     return {
         "audio_path": str(out_mp3),
-        "voice": voice,
+        "voice": used_voice,
         "speed": speed,
         "duration": round(total_duration, 3),
         "words": word_timings,
