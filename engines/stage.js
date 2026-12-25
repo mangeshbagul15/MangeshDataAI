@@ -74,7 +74,15 @@
       layer = document.createElement("div");
       layer.id = "mangeshVfxLayer";
       layer.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;transition:box-shadow 120ms linear;";
+      const particles = Array.from({ length: 10 }, (_, i) => {
+        const left = (8 + i * 9) % 96;
+        const size = 4 + (i % 3) * 2.5;
+        return `<div class="vfx-dot" data-i="${i}" style="position:absolute;left:${left}%;bottom:0;width:${size}px;height:${size}px;border-radius:50%;background:rgba(165,243,252,0.55);box-shadow:0 0 10px rgba(56,189,248,0.65);"></div>`;
+      }).join("");
       layer.innerHTML = `<div id="vfxGrid" style="position:absolute;inset:-40px;opacity:0.09;background-image:linear-gradient(rgba(255,255,255,0.35) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.35) 1px,transparent 1px);background-size:64px 64px;transform:perspective(900px) rotateX(28deg);"></div>
+        <div id="vfxParticles" style="position:absolute;inset:0;">${particles}</div>
+        <div id="vfxSheen" style="position:absolute;top:-20%;bottom:-20%;width:32%;background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,0.11) 50%,transparent 75%);transform:skewX(-18deg);"></div>
+        <div id="vfxRipple" style="position:absolute;left:50%;top:50%;width:240px;height:240px;margin-left:-120px;margin-top:-120px;border-radius:50%;border:4px solid #5CE6BC;opacity:0;transform:scale(0.4);"></div>
         <div id="vfxScanner" style="position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#5CE6BC,transparent);opacity:0.45;filter:blur(0.6px);"></div>`;
       document.body.prepend(layer);
     }
@@ -3757,33 +3765,65 @@
           ? "inset 0 0 90px rgba(92,230,188,0.20)"
           : "none";
     }
+    // Pro Polish: Floating ambient data particles
+    const dots = document.querySelectorAll("#vfxParticles .vfx-dot");
+    dots.forEach((dot, i) => {
+      const speed = 0.08 + (i % 4) * 0.025;
+      const yPct = ((clamped * speed + i * 0.13) % 1) * 105;
+      const xSway = Math.sin(clamped * 0.9 + i * 1.4) * 18;
+      dot.style.bottom = `${yPct.toFixed(1)}%`;
+      dot.style.transform = `translateX(${xSway.toFixed(1)}px)`;
+      dot.style.opacity = (0.22 + 0.35 * Math.sin(yPct / 105 * Math.PI)).toFixed(2);
+      dot.style.background = mood === "error" ? "rgba(255,110,96,0.72)" : mood === "success" ? "rgba(92,230,188,0.68)" : "rgba(165,243,252,0.58)";
+    });
+    // Pro Polish: Diagonal glass reflection sheen sweep once per beat
+    const sheen = document.getElementById("vfxSheen");
+    if (sheen) {
+      const sheenLeft = -45 + progress * 175;
+      sheen.style.left = `${sheenLeft.toFixed(1)}%`;
+    }
+    // Pro Polish: Expanding shockwave ripple ring on error / success moments
+    const ripple = document.getElementById("vfxRipple");
+    if (ripple) {
+      if (mood === "error" || mood === "success") {
+        const localR = mood === "error" ? (progress - 0.42) / 0.36 : (progress - 0.55) / 0.42;
+        const rT = Math.max(0, Math.min(1, localR));
+        ripple.style.borderColor = mood === "error" ? "#FF5A4E" : "#5CE6BC";
+        ripple.style.transform = `scale(${(0.5 + rT * 4.2).toFixed(2)})`;
+        ripple.style.opacity = ((1 - rT) * (mood === "error" ? 0.52 : 0.38)).toFixed(2);
+      } else {
+        ripple.style.opacity = "0";
+      }
+    }
 
-    // 8 Smooth Beat Transitions + Virtual 3D Camera (perspective + tilt + dynamic focus zoom + micro-shake)
+    // 8 Smooth Beat Transitions + Virtual 3D Camera (perspective + tilt + directional pan + focus zoom + error shake)
     const canvas = document.getElementById("canvas");
     const tr = easeOutBack(progress / 0.28);
     const transMode = ["zoom_punch", "slide_left", "slide_up", "pop_bounce", "slide_right", "zoom_out", "tilt_in", "fade_glow"][index % 8];
     const driftY = Math.round(Math.sin(clamped * 1.4) * 5);
     const focusZoom = 1 + Math.sin(progress * Math.PI) * 0.036;
+    const camPanX = Math.round((progress - 0.5) * -18);
     const camRotY = (Math.sin(clamped * 0.7 + index) * 2.4).toFixed(2);
     const camRotX = (Math.cos(clamped * 0.55 + index) * 1.6).toFixed(2);
     const errShake = mood === "error" ? Math.round(Math.sin(clamped * 54) * 5) : 0;
+    const panAndShake = camPanX + errShake;
     const camPrefix = `perspective(1400px) rotateX(${camRotX}deg) rotateY(${camRotY}deg) `;
     if (transMode === "slide_left") {
-      canvas.style.transform = `${camPrefix}translateX(${Math.round((1 - tr) * 110) + errShake}px) translateY(${driftY}px) scale(${focusZoom.toFixed(4)})`;
+      canvas.style.transform = `${camPrefix}translateX(${Math.round((1 - tr) * 110) + panAndShake}px) translateY(${driftY}px) scale(${focusZoom.toFixed(4)})`;
     } else if (transMode === "slide_right") {
-      canvas.style.transform = `${camPrefix}translateX(${Math.round((1 - tr) * -110) + errShake}px) translateY(${driftY}px) scale(${focusZoom.toFixed(4)})`;
+      canvas.style.transform = `${camPrefix}translateX(${Math.round((1 - tr) * -110) + panAndShake}px) translateY(${driftY}px) scale(${focusZoom.toFixed(4)})`;
     } else if (transMode === "slide_up") {
-      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${Math.round((1 - tr) * 90) + driftY}px) scale(${focusZoom.toFixed(4)})`;
+      canvas.style.transform = `${camPrefix}translateX(${panAndShake}px) translateY(${Math.round((1 - tr) * 90) + driftY}px) scale(${focusZoom.toFixed(4)})`;
     } else if (transMode === "pop_bounce") {
-      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px) scale(${((0.88 + 0.12 * tr) * focusZoom).toFixed(4)})`;
+      canvas.style.transform = `${camPrefix}translateX(${panAndShake}px) translateY(${driftY}px) scale(${((0.88 + 0.12 * tr) * focusZoom).toFixed(4)})`;
     } else if (transMode === "zoom_out") {
-      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px) scale(${((1.1 - 0.1 * tr) * focusZoom).toFixed(4)})`;
+      canvas.style.transform = `${camPrefix}translateX(${panAndShake}px) translateY(${driftY}px) scale(${((1.1 - 0.1 * tr) * focusZoom).toFixed(4)})`;
     } else if (transMode === "tilt_in") {
-      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px) rotate(${((1 - tr) * -3.5).toFixed(2)}deg) scale(${((0.94 + 0.06 * tr) * focusZoom).toFixed(4)})`;
+      canvas.style.transform = `${camPrefix}translateX(${panAndShake}px) translateY(${driftY}px) rotate(${((1 - tr) * -3.5).toFixed(2)}deg) scale(${((0.94 + 0.06 * tr) * focusZoom).toFixed(4)})`;
     } else if (transMode === "fade_glow") {
-      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px) scale(${focusZoom.toFixed(4)})`;
+      canvas.style.transform = `${camPrefix}translateX(${panAndShake}px) translateY(${driftY}px) scale(${focusZoom.toFixed(4)})`;
     } else {
-      canvas.style.transform = `${camPrefix}translateX(${errShake}px) translateY(${driftY}px) scale(${((1.06 - 0.06 * tr) * focusZoom).toFixed(4)})`;
+      canvas.style.transform = `${camPrefix}translateX(${panAndShake}px) translateY(${driftY}px) scale(${((1.06 - 0.06 * tr) * focusZoom).toFixed(4)})`;
     }
     canvas.style.opacity = Math.min(1, 0.32 + Math.min(1, tr) * 0.68).toFixed(3);
     renderBeat(beat, index, progress);
