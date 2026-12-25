@@ -8,6 +8,7 @@ LOGOS_DIR = BASE_DIR / "assets" / "logos"
 LOGOS_DIR.mkdir(parents=True, exist_ok=True)
 
 BRAND_SPECS = [
+    # Existing Data / Cloud / AI
     ("postgresql", "PostgreSQL", ["postgres", "pg", "oltp", "rdbms"], "#EEF5FF",
      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg"),
     ("kafka", "Apache Kafka", ["kafka", "streaming", "event", "cdc", "broker"], "#F7F5F2",
@@ -20,8 +21,6 @@ BRAND_SPECS = [
      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg"),
     ("airflow", "Apache Airflow", ["airflow", "dag", "orchestrator", "scheduler"], "#EEFCFF",
      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/apacheairflow/apacheairflow-original.svg"),
-    ("dbt", "dbt", ["dbt", "transform", "medallion", "silver", "gold"], "#FFF2EC",
-     "https://cdn.simpleicons.org/dbt/FF694B"),
     ("databricks", "Databricks", ["databricks", "delta", "lakehouse", "unity"], "#FFF1EE",
      "https://cdn.simpleicons.org/databricks/FF3621"),
     ("python", "Python", ["python", "py", "pandas", "script"], "#EEF6FF",
@@ -36,8 +35,6 @@ BRAND_SPECS = [
      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg"),
     ("kubernetes", "Kubernetes", ["kubernetes", "k8s", "cluster"], "#EDF3FF",
      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kubernetes/kubernetes-plain.svg"),
-    ("aws", "AWS", ["aws", "s3", "glue", "redshift", "lambda"], "#FFF6EB",
-     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg"),
     ("gcp", "Google Cloud", ["gcp", "bigquery", "cloud", "gcs"], "#EDF5FF",
      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/googlecloud/googlecloud-original.svg"),
     ("gemini", "Google Gemini", ["gemini", "ai", "llm", "aistudio"], "#F2EEFF",
@@ -48,6 +45,58 @@ BRAND_SPECS = [
      "https://cdn.simpleicons.org/apacheflink/E6526F"),
     ("mysql", "MySQL", ["mysql", "sql", "database", "table"], "#EEF6FC",
      "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg"),
+
+    # Phase 5: AI / ML
+    ("openai", "OpenAI", ["openai", "gpt", "chatgpt"], "#F2F4F3",
+     "https://cdn.simpleicons.org/openai/111827"),
+    ("anthropic", "Anthropic", ["anthropic", "claude"], "#FAF3EB",
+     "https://cdn.simpleicons.org/anthropic/D97757"),
+    ("huggingface", "Hugging Face", ["huggingface", "hf", "transformers"], "#FFFBE8",
+     "https://cdn.simpleicons.org/huggingface/FFD21E"),
+    ("pytorch", "PyTorch", ["pytorch", "torch", "deep learning"], "#FFF2EE",
+     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pytorch/pytorch-original.svg"),
+    ("tensorflow", "TensorFlow", ["tensorflow", "tf", "ml"], "#FFF6EB",
+     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tensorflow/tensorflow-original.svg"),
+    ("langchain", "LangChain", ["langchain", "agent", "rag"], "#EEFBF5",
+     "https://cdn.simpleicons.org/langchain/1C3C3C"),
+    ("jupyter", "Jupyter", ["jupyter", "notebook"], "#FFF4EE",
+     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jupyter/jupyter-original.svg"),
+
+    # Phase 5: Data / Observability / BI
+    ("grafana", "Grafana", ["grafana", "monitoring", "metrics"], "#FFF5EB",
+     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/grafana/grafana-original.svg"),
+    ("prometheus", "Prometheus", ["prometheus", "alerts", "observability"], "#FFF1EE",
+     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/prometheus/prometheus-original.svg"),
+    ("elasticsearch", "Elasticsearch", ["elasticsearch", "elastic", "search"], "#EEFAF9",
+     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/elasticsearch/elasticsearch-original.svg"),
+    ("superset", "Apache Superset", ["superset", "bi", "dashboard"], "#EEFCFF",
+     "https://cdn.simpleicons.org/apachesuperset/20A7C9"),
+    ("trino", "Trino", ["trino", "presto", "federated"], "#F6EEFF",
+     "https://cdn.simpleicons.org/trino/DD00A1"),
+    ("pandas", "Pandas", ["pandas", "dataframe"], "#EEF2FF",
+     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pandas/pandas-original.svg"),
+    ("numpy", "NumPy", ["numpy", "array", "matrix"], "#EEF6FF",
+     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/numpy/numpy-original.svg"),
+
+    # Phase 5: Backend / DevOps / Frontend
+    ("terraform", "Terraform", ["terraform", "iac", "infra"], "#F3EFFF",
+     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/terraform/terraform-original.svg"),
+    ("nginx", "NGINX", ["nginx", "proxy", "gateway"], "#EEFAF2",
+     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nginx/nginx-original.svg"),
+    ("fastapi", "FastAPI", ["fastapi", "api", "uvicorn"], "#EEFAF6",
+     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg"),
+    ("nodejs", "Node.js", ["nodejs", "node", "js"], "#EFFAF0",
+     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg"),
+    ("react", "React", ["react", "jsx", "frontend"], "#EDF9FF",
+     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg"),
+    ("typescript", "TypeScript", ["typescript", "ts"], "#EDF4FF",
+     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg"),
+    ("linux", "Linux", ["linux", "ubuntu", "bash", "shell"], "#F8F6EE",
+     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/linux/linux-original.svg"),
+    ("gitlab", "GitLab", ["gitlab", "ci"], "#FFF2EE",
+     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/gitlab/gitlab-original.svg"),
+    ("postman", "Postman", ["postman", "rest"], "#FFF3EE",
+     "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postman/postman-original.svg"),
 ]
 
 
@@ -66,7 +115,7 @@ def main():
                     print(f"[OK] {key}.svg")
                     ok_count += 1
                 else:
-                    print(f"[SKIP] {key}: non-SVG response")
+                    print(f"[SKIP] {key}: non-SVG")
                     continue
             except Exception as e:
                 print(f"[WARN] {key}: {e}")

@@ -188,5 +188,220 @@
       "table"
     ],
     "tint": "#EEF6FC"
+  },
+  "anthropic": {
+    "label": "Anthropic",
+    "file": "anthropic.svg",
+    "aliases": [
+      "anthropic",
+      "claude"
+    ],
+    "tint": "#FAF3EB"
+  },
+  "huggingface": {
+    "label": "Hugging Face",
+    "file": "huggingface.svg",
+    "aliases": [
+      "huggingface",
+      "hf",
+      "transformers"
+    ],
+    "tint": "#FFFBE8"
+  },
+  "pytorch": {
+    "label": "PyTorch",
+    "file": "pytorch.svg",
+    "aliases": [
+      "pytorch",
+      "torch",
+      "deep learning"
+    ],
+    "tint": "#FFF2EE"
+  },
+  "tensorflow": {
+    "label": "TensorFlow",
+    "file": "tensorflow.svg",
+    "aliases": [
+      "tensorflow",
+      "tf",
+      "ml"
+    ],
+    "tint": "#FFF6EB"
+  },
+  "langchain": {
+    "label": "LangChain",
+    "file": "langchain.svg",
+    "aliases": [
+      "langchain",
+      "agent",
+      "rag"
+    ],
+    "tint": "#EEFBF5"
+  },
+  "jupyter": {
+    "label": "Jupyter",
+    "file": "jupyter.svg",
+    "aliases": [
+      "jupyter",
+      "notebook"
+    ],
+    "tint": "#FFF4EE"
+  },
+  "grafana": {
+    "label": "Grafana",
+    "file": "grafana.svg",
+    "aliases": [
+      "grafana",
+      "monitoring",
+      "metrics"
+    ],
+    "tint": "#FFF5EB"
+  },
+  "prometheus": {
+    "label": "Prometheus",
+    "file": "prometheus.svg",
+    "aliases": [
+      "prometheus",
+      "alerts",
+      "observability"
+    ],
+    "tint": "#FFF1EE"
+  },
+  "elasticsearch": {
+    "label": "Elasticsearch",
+    "file": "elasticsearch.svg",
+    "aliases": [
+      "elasticsearch",
+      "elastic",
+      "search"
+    ],
+    "tint": "#EEFAF9"
+  },
+  "superset": {
+    "label": "Apache Superset",
+    "file": "superset.svg",
+    "aliases": [
+      "superset",
+      "bi",
+      "dashboard"
+    ],
+    "tint": "#EEFCFF"
+  },
+  "trino": {
+    "label": "Trino",
+    "file": "trino.svg",
+    "aliases": [
+      "trino",
+      "presto",
+      "federated"
+    ],
+    "tint": "#F6EEFF"
+  },
+  "pandas": {
+    "label": "Pandas",
+    "file": "pandas.svg",
+    "aliases": [
+      "pandas",
+      "dataframe"
+    ],
+    "tint": "#EEF2FF"
+  },
+  "numpy": {
+    "label": "NumPy",
+    "file": "numpy.svg",
+    "aliases": [
+      "numpy",
+      "array",
+      "matrix"
+    ],
+    "tint": "#EEF6FF"
+  },
+  "terraform": {
+    "label": "Terraform",
+    "file": "terraform.svg",
+    "aliases": [
+      "terraform",
+      "iac",
+      "infra"
+    ],
+    "tint": "#F3EFFF"
+  },
+  "nginx": {
+    "label": "NGINX",
+    "file": "nginx.svg",
+    "aliases": [
+      "nginx",
+      "proxy",
+      "gateway"
+    ],
+    "tint": "#EEFAF2"
+  },
+  "fastapi": {
+    "label": "FastAPI",
+    "file": "fastapi.svg",
+    "aliases": [
+      "fastapi",
+      "api",
+      "uvicorn"
+    ],
+    "tint": "#EEFAF6"
+  },
+  "nodejs": {
+    "label": "Node.js",
+    "file": "nodejs.svg",
+    "aliases": [
+      "nodejs",
+      "node",
+      "js"
+    ],
+    "tint": "#EFFAF0"
+  },
+  "react": {
+    "label": "React",
+    "file": "react.svg",
+    "aliases": [
+      "react",
+      "jsx",
+      "frontend"
+    ],
+    "tint": "#EDF9FF"
+  },
+  "typescript": {
+    "label": "TypeScript",
+    "file": "typescript.svg",
+    "aliases": [
+      "typescript",
+      "ts"
+    ],
+    "tint": "#EDF4FF"
+  },
+  "linux": {
+    "label": "Linux",
+    "file": "linux.svg",
+    "aliases": [
+      "linux",
+      "ubuntu",
+      "bash",
+      "shell"
+    ],
+    "tint": "#F8F6EE"
+  },
+  "gitlab": {
+    "label": "GitLab",
+    "file": "gitlab.svg",
+    "aliases": [
+      "gitlab",
+      "ci"
+    ],
+    "tint": "#FFF2EE"
+  },
+  "postman": {
+    "label": "Postman",
+    "file": "postman.svg",
+    "aliases": [
+      "postman",
+      "rest"
+    ],
+    "tint": "#FFF3EE"
   }
 }

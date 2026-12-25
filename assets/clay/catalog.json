@@ -8,5 +8,20 @@
   "bolt": { "label": "Lightning", "emoji": "⚡", "tags": ["fast", "speed", "spark", "realtime", "stream", "boost"] },
   "chart": { "label": "Dashboard", "emoji": "📊", "tags": ["bi", "dashboard", "report", "metric", "analytics", "chart"] },
   "database": { "label": "Database", "emoji": "🗄️", "tags": ["db", "database", "sql", "table", "oltp", "rows"] },
-  "warehouse": { "label": "Warehouse", "emoji": "🏛️", "tags": ["warehouse", "dwh", "olap", "mart", "gold", "snowflake"] }
+  "warehouse": { "label": "Warehouse", "emoji": "🏛️", "tags": ["warehouse", "dwh", "olap", "mart", "gold", "snowflake"] },
+  "shield": { "label": "Shield", "emoji": "🛡️", "tags": ["defense", "firewall", "ddos", "protect", "rbac", "policy"] },
+  "pipeline": { "label": "Pipeline", "emoji": "🚰", "tags": ["etl", "elt", "flow", "ingest", "pipe", "stream"] },
+  "api": { "label": "API Plug", "emoji": "🔌", "tags": ["api", "rest", "graphql", "endpoint", "webhook", "json"] },
+  "cloud": { "label": "Cloud", "emoji": "☁️", "tags": ["cloud", "s3", "gcs", "azure", "bucket", "serverless"] },
+  "bug": { "label": "Bug", "emoji": "🐛", "tags": ["bug", "debug", "crash", "exception", "trace", "issue"] },
+  "rocket": { "label": "Rocket", "emoji": "🚀", "tags": ["launch", "deploy", "release", "scale", "growth", "fast"] },
+  "key": { "label": "Key / Token", "emoji": "🔑", "tags": ["key", "pk", "fk", "token", "jwt", "secret", "oauth"] },
+  "search": { "label": "Search", "emoji": "🔍", "tags": ["search", "scan", "lookup", "index", "query", "find"] },
+  "filter": { "label": "Filter", "emoji": "🧹", "tags": ["filter", "clean", "dedup", "sanitize", "where", "prune"] },
+  "brain": { "label": "AI Brain", "emoji": "🧠", "tags": ["ai", "ml", "llm", "agent", "rag", "embedding", "model"] },
+  "cpu": { "label": "CPU / Compute", "emoji": "💻", "tags": ["cpu", "gpu", "compute", "worker", "node", "memory"] },
+  "network": { "label": "Network", "emoji": "🌐", "tags": ["http", "dns", "cdn", "proxy", "routing", "mesh"] },
+  "fire": { "label": "Hot / Spike", "emoji": "🔥", "tags": ["spike", "hot", "traffic", "overload", "trending", "viral"] },
+  "target": { "label": "Target / Goal", "emoji": "🎯", "tags": ["goal", "kpi", "accuracy", "precision", "result", "exact"] },
+  "trophy": { "label": "Trophy / Win", "emoji": "🏆", "tags": ["win", "best", "benchmark", "winner", "faster", "record"] }
 }

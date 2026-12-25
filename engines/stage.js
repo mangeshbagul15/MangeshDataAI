@@ -641,6 +641,166 @@
       </div>`;
   }
 
+  /* ---- ENGINE: SWIMLANE ARCHITECTURE ---- */
+  function renderSwimlane(data) {
+    const lanes = data.lanes || [
+      { zone: "INGEST", item: "Kafka + Debezium", brand: "kafka", state: "ok" },
+      { zone: "PROCESS", item: "PySpark Transform", brand: "spark", state: "active" },
+      { zone: "STORE", item: "Snowflake Gold", brand: "snowflake", state: "next" },
+      { zone: "SERVE", item: "Superset BI", brand: "superset", state: "next" },
+    ];
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;gap:24px;">
+        ${lanes.map((l) => {
+          const cls = l.state === "active" ? "clay-gold" : (l.state === "ok" ? "clay-mint" : "clay-white");
+          return `
+            <div style="display:grid;grid-template-columns:210px 1fr;gap:18px;align-items:center;">
+              <div style="padding:26px 16px;border-radius:26px;background:rgba(0,0,0,0.3);text-align:center;font-size:24px;font-weight:900;letter-spacing:1px;color:#FFD84D;">${esc(l.zone)}</div>
+              <div class="clay-card ${cls}" style="padding:24px 30px;display:flex;align-items:center;gap:22px;">
+                ${logoTile(l.brand, 76)}
+                <span style="font-size:32px;font-weight:900;">${esc(l.item)}</span>
+              </div>
+            </div>`;
+        }).join("")}
+      </div>`;
+  }
+
+  /* ---- ENGINE: HORIZONTAL PAN (WIDE PIPELINE) ---- */
+  function renderHorizontalPan(data, p) {
+    const nodes = data.nodes || [
+      { brand: "postgresql", title: "Postgres", desc: "OLTP Source" },
+      { brand: "kafka", title: "Kafka", desc: "Event Queue" },
+      { brand: "spark", title: "Spark", desc: "Clean & Join" },
+      { brand: "snowflake", title: "Snowflake", desc: "Gold DWH" },
+    ];
+    const shift = Math.round(p * 620);
+    return `
+      <div style="width:920px;height:600px;overflow:hidden;border-radius:40px;background:rgba(0,0,0,0.22);border:2px solid rgba(255,255,255,0.16);display:flex;align-items:center;">
+        <div style="display:flex;align-items:center;gap:28px;padding:0 60px;transform:translateX(-${shift}px);">
+          ${nodes.map((n, i) => `
+            <div class="clay-card ${i === Math.min(nodes.length - 1, Math.floor(p * nodes.length)) ? "clay-gold" : "clay-white"}" style="width:360px;flex-shrink:0;padding:36px 28px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;">
+              ${logoTile(n.brand, 94)}
+              <div style="font-size:34px;font-weight:900;">${esc(n.title)}</div>
+              <div style="font-size:22px;font-weight:700;opacity:0.78;">${esc(n.desc)}</div>
+            </div>
+            ${i < nodes.length - 1 ? `<div style="font-size:48px;font-weight:900;color:#FFD84D;flex-shrink:0;">→</div>` : ""}
+          `).join("")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: JSON TREE / API PAYLOAD ---- */
+  function renderJsonTree(data) {
+    const lines = data.lines || [
+      '{',
+      '  "event": "order_created",',
+      '  "order_id": 9042,',
+      '  "amount": 1499,',
+      '  "status": "PAID"',
+      '}',
+    ];
+    const active = data.active_line ?? 4;
+    return `
+      <div class="code-card" style="width:900px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid rgba(255,255,255,0.12);">
+          <span style="font-size:26px;font-weight:900;color:#7CF5D0;">{ } ${esc(data.title || "payload.json")}</span>
+          <span style="font-size:20px;font-weight:800;color:#FFD84D;">200 OK</span>
+        </div>
+        ${lines.map((ln, i) => `<div class="code-line ${i === active ? "active" : ""}" style="font-size:32px;">${esc(ln)}</div>`).join("")}
+      </div>`;
+  }
+
+  /* ---- ENGINE: TERMINAL ERROR → FIX ---- */
+  function renderTerminalError(data) {
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;gap:30px;">
+        <div class="clay-card" style="background:linear-gradient(145deg,#3A161A,#240E12);border:3px solid #FF6B52;padding:34px;font-family:Consolas,monospace;color:#FFD0C7;">
+          <div style="font-size:24px;font-weight:900;color:#FF7A66;margin-bottom:14px;">✕ ${esc(data.err_title || "ERROR • OutOfMemoryError")}</div>
+          <div style="font-size:26px;line-height:1.55;">${esc(data.err_body || "Java heap space at Spark Executor #2\nShuffle partition size: 18.4 GB")}</div>
+        </div>
+        <div style="text-align:center;font-size:40px;font-weight:900;color:#7CF5D0;">↓ FIX</div>
+        <div class="clay-card clay-mint" style="padding:34px;font-family:Consolas,monospace;">
+          <div style="font-size:24px;font-weight:900;margin-bottom:10px;">✓ ${esc(data.fix_title || "SOLVED")}</div>
+          <div style="font-size:27px;font-weight:900;line-height:1.5;">${esc(data.fix_body || "spark.sql.shuffle.partitions = 400\nrepartition('salt_key')")}</div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: DIFF COMPARE (OLD vs NEW CODE) ---- */
+  function renderDiffCompare(data) {
+    const oldLines = data.old_lines || ["- SELECT * FROM orders", "- WHERE YEAR(order_date) = 2026;"];
+    const newLines = data.new_lines || ["+ SELECT id, amount FROM orders", "+ WHERE order_date >= '2026-01-01';"];
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;gap:28px;font-family:Consolas,monospace;">
+        <div class="clay-card" style="background:#3A1B20;border:2px solid #FF6B52;padding:30px;">
+          <div style="font-size:22px;font-weight:900;color:#FF9E8A;margin-bottom:12px;">OLD (SLOW ❌)</div>
+          ${oldLines.map(l => `<div style="font-size:28px;color:#FFD7CE;padding:8px 0;">${esc(l)}</div>`).join("")}
+        </div>
+        <div class="clay-card" style="background:#10382C;border:2px solid #5CE6BC;padding:30px;">
+          <div style="font-size:22px;font-weight:900;color:#7CF5D0;margin-bottom:12px;">NEW (FAST ✓)</div>
+          ${newLines.map(l => `<div style="font-size:28px;color:#B2FFE6;font-weight:800;padding:8px 0;">${esc(l)}</div>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: RATE LIMITER / TOKEN BUCKET ---- */
+  function renderRateLimiter(data) {
+    const fill = data.fill_pct ?? 85;
+    const blocked = data.blocked ?? 42;
+    return `
+      <div style="width:880px;display:flex;flex-direction:column;align-items:center;gap:34px;">
+        <div class="clay-card clay-white" style="width:620px;padding:36px;text-align:center;">
+          <div style="font-size:26px;font-weight:900;color:#524E66;margin-bottom:20px;">🪣 TOKEN BUCKET (100 req/min)</div>
+          <div style="height:260px;width:100%;border-radius:30px;background:#E5E9F0;position:relative;overflow:hidden;box-shadow:inset 4px 6px 14px rgba(0,0,0,0.16);">
+            <div style="position:absolute;bottom:0;left:0;right:0;height:${fill}%;background:linear-gradient(to top,#F26341,#FFD84D);"></div>
+            <div style="position:relative;z-index:2;padding-top:95px;font-size:56px;font-weight:900;color:#231D08;">${fill}%</div>
+          </div>
+        </div>
+        <div class="clay-card" style="background:linear-gradient(145deg,#FF7E66,#D63826);color:#fff;padding:24px 48px;font-size:34px;font-weight:900;">
+          🛑 429 TOO MANY REQUESTS (${blocked})
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: CDC / WAL BINLOG STREAM ---- */
+  function renderCdcLog(data) {
+    const events = data.events || [
+      { op: "INSERT", row: "id=101, amt=500", bg: "#1E9E75", fg: "#fff" },
+      { op: "UPDATE", row: "id=101, amt=750", bg: "#FFD84D", fg: "#231D08" },
+      { op: "DELETE", row: "id=89, expired", bg: "#E04836", fg: "#fff" },
+    ];
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;gap:24px;">
+        <div style="text-align:center;font-size:30px;font-weight:900;color:#8CF5D3;">📜 Database WAL / Binlog Stream</div>
+        ${events.map((ev) => `
+          <div class="clay-card" style="background:${ev.bg};color:${ev.fg};padding:30px 36px;display:flex;justify-content:space-between;align-items:center;font-family:Consolas,monospace;">
+            <span style="font-size:30px;font-weight:900;">${esc(ev.op)}</span>
+            <span style="font-size:28px;font-weight:800;">${esc(ev.row)}</span>
+          </div>`).join("")}
+      </div>`;
+  }
+
+  /* ---- ENGINE: CHECKLIST / GOLDEN RULES ---- */
+  function renderChecklistRules(data, p) {
+    const rules = data.rules || [
+      "Always partition large tables by date",
+      "Avoid SELECT * in production queries",
+      "Add data quality checks (dbt tests)",
+      "Monitor query cost & skew daily",
+    ];
+    const active = Math.min(rules.length - 1, data.active_idx ?? Math.floor(p * rules.length));
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;gap:24px;">
+        ${rules.map((r, i) => `
+          <div class="clay-card ${i === active ? "clay-gold" : (i < active ? "clay-mint" : "clay-white")}" style="padding:30px 34px;display:flex;align-items:center;gap:24px;${i === active ? "transform:scale(1.04);" : ""}">
+            <div style="width:68px;height:68px;border-radius:20px;background:rgba(0,0,0,0.14);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;flex-shrink:0;">
+              ${i < active ? "✓" : i + 1}
+            </div>
+            <div style="font-size:30px;font-weight:900;line-height:1.3;">${esc(r)}</div>
+          </div>`).join("")}
+      </div>`;
+  }
+
   function renderBeat(beat, idx, p) {
     document.getElementById("topTag").textContent = `● ${(beat.data?.tag || beat.engine || "REEL").toUpperCase().replace(/_/g, " ")}`;
     document.getElementById("topStep").textContent = `STEP ${idx + 1} / ${beats.length || 1}`;
@@ -670,6 +830,14 @@
       case "timeline_race": canvas.innerHTML = renderTimelineRace(d, p); break;
       case "load_balancer": canvas.innerHTML = renderLoadBalancer(d, p); break;
       case "fan_out": canvas.innerHTML = renderFanOut(d, p); break;
+      case "swimlane": canvas.innerHTML = renderSwimlane(d, p); break;
+      case "horizontal_pan": canvas.innerHTML = renderHorizontalPan(d, p); break;
+      case "json_tree": canvas.innerHTML = renderJsonTree(d, p); break;
+      case "terminal_error": canvas.innerHTML = renderTerminalError(d, p); break;
+      case "diff_compare": canvas.innerHTML = renderDiffCompare(d, p); break;
+      case "rate_limiter": canvas.innerHTML = renderRateLimiter(d, p); break;
+      case "cdc_log": canvas.innerHTML = renderCdcLog(d, p); break;
+      case "checklist_rules": canvas.innerHTML = renderChecklistRules(d, p); break;
       default: canvas.innerHTML = renderVerticalStack(d, p); break;
     }
   }
