@@ -20,6 +20,34 @@
       .replace(/>/g, "&gt;");
   }
 
+  /* Subtle living motion helpers */
+  function easeOutCubic(x) {
+    const t = Math.max(0, Math.min(1, x));
+    return 1 - Math.pow(1 - t, 3);
+  }
+  function popStyle(p, delay = 0, span = 0.28) {
+    const local = easeOutCubic((p - delay) / Math.max(span, 0.05));
+    const y = Math.round((1 - local) * 44);
+    const sc = (0.88 + 0.12 * local).toFixed(3);
+    const op = Math.max(0, Math.min(1, local * 1.15)).toFixed(3);
+    return `opacity:${op};transform:translateY(${y}px) scale(${sc});`;
+  }
+  function resolveBrand(n) {
+    const title = String(n?.title || "").toLowerCase();
+    const raw = String(n?.brand || "").toLowerCase();
+    if (raw && logos[raw]) {
+      // Override if title explicitly names a different cached logo (e.g. title="LangChain", brand="python")
+      for (const k of Object.keys(logos)) {
+        if (k.length >= 3 && title.includes(k) && k !== raw) return k;
+      }
+      return raw;
+    }
+    for (const k of Object.keys(logos)) {
+      if (k.length >= 3 && title.includes(k)) return k;
+    }
+    return raw;
+  }
+
   function logoTile(brandKey, size = 92) {
     const key = String(brandKey || "").toLowerCase();
     const meta = logos[key];
@@ -58,7 +86,7 @@
       .join("");
   }
 
-  /* ---- ENGINE: VERTICAL STACK ---- */
+  /* ---- ENGINE: VERTICAL STACK (Progressive Active Step + Traveling Packet!) ---- */
   function renderVerticalStack(data, p) {
     const rawNodes = (data.nodes || []).slice(0, 4);
     const nodes = rawNodes.length ? rawNodes : [
@@ -67,22 +95,27 @@
       { brand: "spark", title: "Stream Processor", desc: "Clean, join & enrich" },
       { brand: "snowflake", title: "Analytics DWH", desc: "BI-ready Gold tables" },
     ];
-    const active = Math.min(nodes.length - 1, data.active_step ?? Math.floor(p * nodes.length));
+    // Animate active node progressively across the beat window
+    const active = Math.min(nodes.length - 1, Math.floor(p * nodes.length * 0.999));
     const pkt = data.packet || "12,400 rows/s";
+    const pktPct = Math.round(((p * nodes.length) % 1) * 76);
     const items = nodes.map((n, i) => {
       const stateCls = i === active ? "clay-gold" : (i < active ? "clay-white" : "clay-dim");
       const badgeBg = i === active ? "background:#241D06;color:#FFE169" : (i < active ? "background:#1E9E75;color:#fff" : "background:rgba(0,0,0,0.22);color:#fff");
       const badgeTxt = i === active ? "● ACTIVE" : (i < active ? "✓ DONE" : "⏳ NEXT");
-      const scale = i === active ? "transform:scale(1.04);" : "";
+      const scale = i === active ? 1.04 : 1.0;
+      const entry = easeOutCubic((p - i * 0.08) / 0.28);
+      const ty = Math.round((1 - entry) * 40);
+      const op = Math.max(0.1, Math.min(1, entry * 1.2)).toFixed(3);
       const pipe = i < nodes.length - 1
-        ? `<div style="position:relative;height:76px;display:flex;align-items:center;justify-content:center;">
+        ? `<div style="position:relative;height:78px;display:flex;align-items:center;justify-content:center;">
              <div style="width:14px;height:100%;border-radius:99px;background:${i < active ? "linear-gradient(#7CF5D0,#FFE066)" : "rgba(255,255,255,0.26)"};"></div>
-            ${i === Math.max(0, active - 1) ? `<div style="position:absolute;background:#fff;color:#152D47;font-family:Consolas,monospace;font-size:21px;font-weight:900;padding:8px 22px;border-radius:999px;white-space:nowrap;box-shadow:0 10px 22px rgba(0,0,0,0.34);">${esc(pkt)}</div>` : ""}
+             ${i === active ? `<div style="position:absolute;top:${pktPct}%;background:#fff;color:#152D47;font-family:Consolas,monospace;font-size:21px;font-weight:900;padding:8px 22px;border-radius:999px;white-space:nowrap;box-shadow:0 10px 22px rgba(0,0,0,0.34);">${esc(pkt)}</div>` : ""}
            </div>`
         : "";
       return `
-        <div class="clay-card ${stateCls}" style="width:860px;padding:28px 36px;display:flex;align-items:center;gap:24px;${scale}">
-          ${logoTile(n.brand, 92)}
+        <div class="clay-card ${stateCls}" style="width:860px;padding:28px 36px;display:flex;align-items:center;gap:24px;opacity:${op};transform:translateY(${ty}px) scale(${(scale * (0.9 + 0.1 * entry)).toFixed(3)});">
+          ${logoTile(resolveBrand(n), 92)}
           <div style="flex:1;min-width:0;">
             <div style="font-size:35px;font-weight:900;">${esc(n.title)}</div>
             <div style="font-size:22px;font-weight:600;opacity:0.78;margin-top:4px;">${esc(n.desc || "")}</div>
@@ -239,8 +272,8 @@
         : ['SELECT user_id, COUNT(*) AS orders', 'FROM orders_clean', 'GROUP BY user_id', 'ORDER BY orders DESC;']
     );
     const fileName = data.file || (isPy ? "pipeline.py" : "query.sql");
-    const active = data.active_line ?? Math.min(lines.length - 1, Math.floor(p * lines.length));
-    const codeHtml = lines.map((ln, i) => `<div class="code-line ${i === active ? "active" : ""}">${esc(ln)}</div>`).join("");
+    const active = Math.min(lines.length - 1, Math.floor(p * lines.length * 0.999));
+    const codeHtml = lines.map((ln, i) => `<div class="code-line ${i === active ? "active" : ""}" style="${popStyle(p, i * 0.06, 0.25)}">${esc(ln)}</div>`).join("");
     const inRows = (data.input_rows || []).map(r => `<div style="display:grid;grid-template-columns:repeat(${r.length},1fr);font-size:23px;font-weight:700;padding:8px 0;">${r.map(c => `<span>${esc(c)}</span>`).join("")}</div>`).join("");
     const outRows = (data.output_rows || []).map(r => `<div style="display:grid;grid-template-columns:repeat(${r.length},1fr);font-size:23px;font-weight:800;padding:8px 0;color:#8CF5D3;">${r.map(c => `<span>${esc(c)}</span>`).join("")}</div>`).join("");
     return `
@@ -257,13 +290,14 @@
       </div>`;
   }
 
-  /* ---- ENGINE: METRIC DUEL (BEFORE vs AFTER) ---- */
-  function renderMetricDuel(data) {
-    const lh = Math.max(80, Math.round(((data.left_pct ?? 90) / 100) * 440));
-    const rh = Math.max(80, Math.round(((data.right_pct ?? 20) / 100) * 440));
+  /* ---- ENGINE: METRIC DUEL (ANIMATED GROWING BARS!) ---- */
+  function renderMetricDuel(data, p) {
+    const grow = easeOutCubic(p / 0.55);
+    const lh = Math.max(48, Math.round((((data.left_pct ?? 90) / 100) * 440) * grow));
+    const rh = Math.max(48, Math.round((((data.right_pct ?? 20) / 100) * 440) * grow));
     return `
       <div style="width:880px;display:flex;flex-direction:column;align-items:center;gap:48px;">
-        <div class="clay-card clay-gold" style="padding:26px 56px;font-size:52px;font-weight:900;text-align:center;">
+        <div class="clay-card clay-gold" style="padding:26px 56px;font-size:52px;font-weight:900;text-align:center;${popStyle(p, 0, 0.3)}">
           ${esc(data.headline || "10× FASTER ⚡")}
         </div>
         <div style="display:flex;align-items:flex-end;justify-content:center;gap:90px;height:560px;width:100%;">
@@ -912,7 +946,7 @@
       </div>`;
   }
 
-  /* ---- ENGINE: AI AGENT LOOP (REASON → ACT → OBSERVE) ---- */
+  /* ---- ENGINE: AI AGENT LOOP (REASON → ACT → OBSERVE PROGRESSIVE!) ---- */
   function renderAgentLoop(data, p) {
     const steps = data.steps || [
       { label: "USER GOAL", title: "Analyze sales drop", icon: "🎯" },
@@ -920,14 +954,15 @@
       { label: "TOOL CALL", title: "Run Query on DWH", icon: "🔧" },
       { label: "OBSERVE & REPLY", title: "Verified Answer ✓", icon: "✅" },
     ];
-    const active = Math.min(steps.length - 1, data.active_step ?? Math.floor(p * steps.length));
+    const active = Math.min(steps.length - 1, Math.floor(p * steps.length * 0.999));
     return `
       <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:26px;">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;width:100%;">
           ${steps.slice(0, 4).map((st, i) => {
             const cls = i === active ? "clay-gold" : (i < active ? "clay-mint" : "clay-white");
+            const bob = i === active ? Math.round(Math.sin(p * Math.PI * 6) * 6) : 0;
             return `
-              <div class="clay-card ${cls}" style="padding:36px 26px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;${i === active ? "transform:scale(1.06);" : ""}">
+              <div class="clay-card ${cls}" style="padding:36px 26px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;${popStyle(p, i * 0.08, 0.25)}transform:translateY(${bob}px) scale(${i === active ? 1.06 : 1});">
                 <div style="font-size:52px;">${st.icon || "⚡"}</div>
                 <div style="font-size:19px;font-weight:900;opacity:0.7;">0${i + 1} • ${esc(st.label)}</div>
                 <div style="font-size:28px;font-weight:900;line-height:1.25;">${esc(st.title)}</div>
@@ -990,6 +1025,11 @@
     const pct = (clamped / totalDur) * 100;
     document.getElementById("progressFill").style.width = pct.toFixed(2) + "%";
     const { beat, index, progress } = getBeatAt(clamped);
+    // Subtle alive camera zoom-in settle on every beat transition
+    const canvas = document.getElementById("canvas");
+    const camScale = (1.035 - 0.035 * easeOutCubic(progress / 0.35)).toFixed(4);
+    const camY = Math.round(Math.sin(clamped * 1.4) * 5);
+    canvas.style.transform = `translateY(${camY}px) scale(${camScale})`;
     renderBeat(beat, index, progress);
     renderKaraoke(clamped, beat);
   };
