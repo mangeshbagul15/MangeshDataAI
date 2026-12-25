@@ -336,13 +336,15 @@ def load_inline_logos() -> dict[str, dict[str, str]]:
 
 
 @st.cache_data
-def load_stage_bundles() -> tuple[str, str, str, str, str]:
+def load_stage_bundles() -> tuple[str, str, str, str, str, str, str]:
     stage_html = (ENGINES_DIR / "stage.html").read_text(encoding="utf-8")
     presets_js = (ENGINES_DIR / "presets_200.js").read_text(encoding="utf-8") if (ENGINES_DIR / "presets_200.js").exists() else ""
     domain_js = (ENGINES_DIR / "domain_presets_200.js").read_text(encoding="utf-8") if (ENGINES_DIR / "domain_presets_200.js").exists() else ""
     packs_js = (ENGINES_DIR / "category_packs_1400.js").read_text(encoding="utf-8") if (ENGINES_DIR / "category_packs_1400.js").exists() else ""
+    clay_topos_js = (ENGINES_DIR / "clay_topologies_500.js").read_text(encoding="utf-8") if (ENGINES_DIR / "clay_topologies_500.js").exists() else ""
+    clay_core_js = (ENGINES_DIR / "clay_core_pack_200.js").read_text(encoding="utf-8") if (ENGINES_DIR / "clay_core_pack_200.js").exists() else ""
     stage_js = (ENGINES_DIR / "stage.js").read_text(encoding="utf-8")
-    return stage_html, presets_js, domain_js, packs_js, stage_js
+    return stage_html, presets_js, domain_js, packs_js, clay_topos_js, clay_core_js, stage_js
 
 
 def build_asset_grid_html(logos: dict[str, dict[str, str]], query: str) -> str:
@@ -397,7 +399,7 @@ def build_asset_grid_html(logos: dict[str, dict[str, str]], query: str) -> str:
 
 
 def build_stage_html(project: dict, preview_time: float = 0.8) -> str:
-    stage_html, presets_js, domain_js, packs_js, stage_js = load_stage_bundles()
+    stage_html, presets_js, domain_js, packs_js, clay_topos_js, clay_core_js, stage_js = load_stage_bundles()
     logos = load_inline_logos()
     payload = dict(project)
     payload["palette_tokens"] = MOOD_PALETTES.get(
@@ -412,6 +414,8 @@ def build_stage_html(project: dict, preview_time: float = 0.8) -> str:
             f"<script>{presets_js}</script>\n"
             f"<script>{domain_js}</script>\n"
             f"<script>{packs_js}</script>\n"
+            f"<script>{clay_topos_js}</script>\n"
+            f"<script>{clay_core_js}</script>\n"
             f"<script>{stage_js}</script>\n"
             f"<script>setTimeout(()=>window.seekToFrame({preview_time:.2f}), 60);</script>"
         ),
