@@ -98,7 +98,7 @@ Topic: {topic}
 Pre-written script (if provided, keep narration faithful): {prewritten or "None"}
 Target duration: {target_duration} seconds.
 Available brand keys: {brands_avail}
-Available engines (40): vertical_stack, fork_join, s_curve, fan_out, swimlane, horizontal_pan, sql_table_sim, code_sql, code_python, data_table, json_tree, diff_compare, terminal_error, metric_duel, portal_walkthrough, sequence, er_schema, dag_graph, state_machine, query_plan, cluster_shards, medallion_stack, recon_gate, lineage_map, vpc_network, agent_loop, cache_miss, kafka_partitions, scd_type2, window_func, btree_index, dns_lookup, rag_pipeline, rate_limiter, cdc_log, checklist_rules, flowchart, git_flow, timeline_race, load_balancer.
+Available engines (46): vertical_stack, fork_join, s_curve, fan_out, swimlane, horizontal_pan, sql_table_sim, code_sql, code_python, data_table, json_tree, diff_compare, terminal_error, metric_duel, portal_walkthrough, sequence, er_schema, dag_graph, state_machine, query_plan, cluster_shards, medallion_stack, recon_gate, lineage_map, vpc_network, agent_loop, cache_miss, kafka_partitions, scd_type2, window_func, btree_index, dns_lookup, rag_pipeline, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, zero_downtime_deploy, rate_limiter, cdc_log, checklist_rules, flowchart, git_flow, timeline_race, load_balancer.
 Use a 4-beat storytelling arc: (1) Hook/Problem -> (2) Architecture/Mechanism -> (3) Proof/Code/Fix -> (4) Result/CTA.
 
 Return ONLY valid JSON with this exact shape. NEVER leave "data" empty — populate realistic, topic-specific values matching the engine schema!

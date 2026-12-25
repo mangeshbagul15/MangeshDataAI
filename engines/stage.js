@@ -1146,6 +1146,155 @@
       </div>`;
   }
 
+  /* ---- ENGINE: CQRS PATTERN (WRITE vs READ SPLIT) ---- */
+  function renderCqrsPattern(data, p) {
+    return `
+      <div style="width:920px;display:flex;flex-direction:column;gap:26px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+          <div class="clay-card clay-gold" style="padding:30px 24px;text-align:center;${popStyle(p, 0, 0.25)}">
+            <div style="font-size:20px;font-weight:900;opacity:0.72;">COMMANDS (WRITE)</div>
+            <div style="font-size:32px;font-weight:900;margin:12px 0;">POST /order</div>
+            <div style="display:flex;justify-content:center;margin:10px 0;">${logoTile("postgresql", 70)}</div>
+            <div style="font-size:22px;font-weight:700;">Normalized Write DB</div>
+          </div>
+          <div class="clay-card clay-mint" style="padding:30px 24px;text-align:center;${popStyle(p, 0.14, 0.25)}">
+            <div style="font-size:20px;font-weight:900;opacity:0.72;">QUERIES (READ)</div>
+            <div style="font-size:32px;font-weight:900;margin:12px 0;">GET /orders</div>
+            <div style="display:flex;justify-content:center;margin:10px 0;">${logoTile("redis", 70)}</div>
+            <div style="font-size:22px;font-weight:700;">Fast Read Projection</div>
+          </div>
+        </div>
+        <div style="text-align:center;font-size:32px;font-weight:900;color:#FFD84D;">↙ &nbsp;&nbsp; Async Event Sync &nbsp;&nbsp; ↘</div>
+        <div class="clay-card clay-white" style="padding:26px 34px;display:flex;align-items:center;justify-content:center;gap:22px;${popStyle(p, 0.28, 0.25)}">
+          ${logoTile("kafka", 74)}
+          <div>
+            <div style="font-size:31px;font-weight:900;">Event Bus (Kafka)</div>
+            <div style="font-size:22px;opacity:0.76;">Decouples write load from 100k read QPS!</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: CIRCUIT BREAKER (RESILIENCE) ---- */
+  function renderCircuitBreaker(data, p) {
+    const active = Math.min(2, Math.floor(p * 3 * 0.999));
+    const states = [
+      { name: "CLOSED ✓", desc: "Traffic flows normally", bg: "linear-gradient(145deg,#5CE6BC,#24A982)", fg: "#092B20" },
+      { name: "OPEN 🛑", desc: "Errors > 50% • Fail fast!", bg: "linear-gradient(145deg,#FF7E66,#D63826)", fg: "#FFFFFF" },
+      { name: "HALF-OPEN ⏳", desc: "Test 10% canary requests", bg: "linear-gradient(145deg,#FFE472,#F5B824)", fg: "#241D06" },
+    ];
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;gap:26px;">
+        ${states.map((s, i) => `
+          <div class="clay-card" style="padding:36px 40px;background:${s.bg};color:${s.fg};display:flex;justify-content:space-between;align-items:center;${popStyle(p, i * 0.1, 0.25)}${i === active ? "transform:scale(1.05);box-shadow:0 0 48px rgba(255,216,77,0.52);" : "opacity:0.78;"}">
+            <div>
+              <div style="font-size:38px;font-weight:900;">${s.name}</div>
+              <div style="font-size:24px;font-weight:700;opacity:0.86;margin-top:6px;">${s.desc}</div>
+            </div>
+            <div style="font-size:22px;font-weight:900;padding:10px 22px;border-radius:999px;background:rgba(0,0,0,0.16);">${i === active ? "● NOW" : "STATE"}</div>
+          </div>`).join("")}
+      </div>`;
+  }
+
+  /* ---- ENGINE: CONSISTENT HASHING RING ---- */
+  function renderConsistentHashing(data, p) {
+    const angle = Math.round(p * 260);
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:34px;">
+        <div style="position:relative;width:540px;height:540px;border-radius:50%;border:18px solid rgba(124,245,208,0.45);box-shadow:0 0 48px rgba(124,245,208,0.22),inset 0 0 40px rgba(0,0,0,0.22);display:flex;align-items:center;justify-content:center;">
+          <div style="text-align:center;">
+            <div style="font-size:26px;font-weight:900;color:#FFD84D;">HASH RING</div>
+            <div style="font-size:21px;font-weight:700;opacity:0.82;margin-top:6px;">hash(key) % 360°</div>
+          </div>
+          <div class="clay-card clay-white" style="position:absolute;top:-38px;left:50%;transform:translateX(-50%);padding:16px 26px;font-size:24px;font-weight:900;">Node A</div>
+          <div class="clay-card clay-mint" style="position:absolute;right:-58px;top:50%;transform:translateY(-50%);padding:16px 26px;font-size:24px;font-weight:900;">Node B</div>
+          <div class="clay-card clay-sky" style="position:absolute;bottom:-38px;left:50%;transform:translateX(-50%);padding:16px 26px;font-size:24px;font-weight:900;">Node C</div>
+          <div class="clay-card clay-gold" style="position:absolute;left:-58px;top:50%;transform:translateY(-50%);padding:16px 26px;font-size:24px;font-weight:900;">Node D</div>
+          <div style="position:absolute;inset:-9px;transform:rotate(${angle}deg);">
+            <div style="width:42px;height:42px;border-radius:50%;background:#FFD84D;margin:0 auto;box-shadow:0 0 26px #FFD84D;"></div>
+          </div>
+        </div>
+        <div class="clay-card" style="padding:20px 38px;background:rgba(0,0,0,0.34);font-size:26px;font-weight:900;color:#8CF5D3;">
+          Adding 1 node moves only 1/N keys! ✓
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: BLOOM FILTER (PROBABILISTIC LOOKUP) ---- */
+  function renderBloomFilter(data, p) {
+    const bits = [0, 1, 0, 1, 1, 0, 1, 0];
+    const hi = [1, 3, 6];
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:34px;">
+        <div class="clay-card clay-white" style="padding:26px 46px;font-size:34px;font-weight:900;${popStyle(p, 0, 0.25)}">
+          Key: "user_9981" → 3 Hashes
+        </div>
+        <div style="font-size:34px;font-weight:900;color:#FFD84D;">↓ check bit array ↓</div>
+        <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:14px;width:100%;">
+          ${bits.map((b, i) => {
+            const hit = hi.includes(i);
+            const bg = hit ? (b === 1 ? "#24A982" : "#E04836") : "rgba(255,255,255,0.18)";
+            return `<div class="clay-card" style="padding:36px 0;text-align:center;font-size:40px;font-weight:900;background:${bg};color:#fff;${hit ? "transform:scale(1.1);box-shadow:0 0 26px rgba(255,216,77,0.6);" : ""}">${b}</div>`;
+          }).join("")}
+        </div>
+        <div class="clay-card clay-mint" style="padding:26px 42px;font-size:30px;font-weight:900;${popStyle(p, 0.28, 0.25)}">
+          Bit = 0 found? Skip 100GB disk read! ⚡
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: APACHE ICEBERG / DELTA TIME TRAVEL ---- */
+  function renderIcebergSnapshot(data, p) {
+    const active = Math.min(2, Math.floor(p * 3 * 0.999));
+    const snaps = [
+      { v: "Snapshot v1", rows: "1.0M rows", ts: "10:00 AM" },
+      { v: "Snapshot v2", rows: "1.2M rows", ts: "12:00 PM" },
+      { v: "Snapshot v3", rows: "0 rows (BAD DROP!)", ts: "02:00 PM" },
+    ];
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;gap:24px;">
+        ${snaps.map((s, i) => `
+          <div class="clay-card ${i === 1 ? "clay-mint" : (i === 2 ? "" : "clay-white")}" style="padding:30px 36px;display:flex;justify-content:space-between;align-items:center;${i === 2 ? "background:linear-gradient(145deg,#FF7E66,#D63826);color:#fff;" : ""}${popStyle(p, i * 0.1, 0.25)}${i === active ? "transform:scale(1.04);" : ""}">
+            <div>
+              <div style="font-size:33px;font-weight:900;">🧊 ${s.v}</div>
+              <div style="font-size:23px;font-weight:700;opacity:0.84;margin-top:4px;">${s.ts} • ${s.rows}</div>
+            </div>
+            <div style="font-size:21px;font-weight:900;padding:10px 20px;border-radius:999px;background:rgba(0,0,0,0.16);">${i === 1 ? "ROLLBACK ✓" : (i === 2 ? "CORRUPT" : "OLD")}</div>
+          </div>`).join("")}
+        <div class="code-card" style="width:100%;padding:22px 28px;">
+          <div class="code-line active" style="font-size:26px;">SELECT * FROM orders VERSION AS OF 2;</div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: ZERO-DOWNTIME CANARY / BLUE-GREEN DEPLOY ---- */
+  function renderZeroDowntimeDeploy(data, p) {
+    const greenPct = Math.round(10 + easeOutCubic(p) * 90);
+    const bluePct = 100 - greenPct;
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;gap:30px;">
+        <div class="clay-card clay-sky" style="padding:32px 36px;display:flex;flex-direction:column;gap:16px;">
+          <div style="display:flex;justify-content:space-between;font-size:32px;font-weight:900;">
+            <span>🔵 Blue (v1.0 Old)</span><span>${bluePct}%</span>
+          </div>
+          <div style="height:40px;border-radius:999px;background:rgba(0,0,0,0.16);overflow:hidden;">
+            <div style="width:${bluePct}%;height:100%;border-radius:999px;background:#FFFFFF;"></div>
+          </div>
+        </div>
+        <div class="clay-card clay-mint" style="padding:32px 36px;display:flex;flex-direction:column;gap:16px;">
+          <div style="display:flex;justify-content:space-between;font-size:32px;font-weight:900;">
+            <span>🟢 Green (v2.0 New)</span><span>${greenPct}%</span>
+          </div>
+          <div style="height:40px;border-radius:999px;background:rgba(0,0,0,0.16);overflow:hidden;">
+            <div style="width:${greenPct}%;height:100%;border-radius:999px;background:#FFD84D;"></div>
+          </div>
+        </div>
+        <div style="text-align:center;font-size:34px;font-weight:900;color:#FFD84D;">
+          ✓ 0 Seconds Downtime • Instant Rollback Ready!
+        </div>
+      </div>`;
+  }
+
   function renderBeat(beat, idx, p) {
     document.getElementById("topTag").textContent = `● ${(beat.data?.tag || beat.engine || "REEL").toUpperCase().replace(/_/g, " ")}`;
     document.getElementById("topStep").textContent = `STEP ${idx + 1} / ${beats.length || 1}`;
@@ -1194,6 +1343,12 @@
       case "btree_index": canvas.innerHTML = renderBtreeIndex(d, p); break;
       case "dns_lookup": canvas.innerHTML = renderDnsLookup(d, p); break;
       case "rag_pipeline": canvas.innerHTML = renderRagPipeline(d, p); break;
+      case "cqrs_pattern": canvas.innerHTML = renderCqrsPattern(d, p); break;
+      case "circuit_breaker": canvas.innerHTML = renderCircuitBreaker(d, p); break;
+      case "consistent_hashing": canvas.innerHTML = renderConsistentHashing(d, p); break;
+      case "bloom_filter": canvas.innerHTML = renderBloomFilter(d, p); break;
+      case "iceberg_snapshot": canvas.innerHTML = renderIcebergSnapshot(d, p); break;
+      case "zero_downtime_deploy": canvas.innerHTML = renderZeroDowntimeDeploy(d, p); break;
       default: canvas.innerHTML = renderVerticalStack(d, p); break;
     }
   }
