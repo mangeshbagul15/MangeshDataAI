@@ -478,6 +478,7 @@
       const frame = document.getElementById("stageFrame");
       const stageHtml = await fetch("/engines/stage.html").then(r => r.text());
       const presetsJs = await fetch("/engines/presets_200.js").then(r => r.ok ? r.text() : "");
+      const domainJs = await fetch("/engines/domain_presets_200.js").then(r => r.ok ? r.text() : "");
       const stageJs = await fetch("/engines/stage.js").then(r => r.text());
       const inlineLogos = {};
       for (const [k, v] of Object.entries(allLogos)) {
@@ -494,7 +495,7 @@
       };
       frame.srcdoc = stageHtml.replace(
         "<!--__STAGE_SCRIPT__-->",
-        `<script>window.__PROJECT__ = ${JSON.stringify(payload)};<\/script><script>${presetsJs}<\/script><script>${stageJs}<\/script>`
+        `<script>window.__PROJECT__ = ${JSON.stringify(payload)};<\/script><script>${presetsJs}<\/script><script>${domainJs}<\/script><script>${stageJs}<\/script>`
       );
       setTimeout(() => scrub(currentTime), 180);
     }
