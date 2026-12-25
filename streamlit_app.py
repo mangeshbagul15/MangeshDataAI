@@ -579,14 +579,18 @@ with col_right:
         x1, x2 = st.columns(2)
         with x1:
             res_keys = list(EXPORT_RESOLUTIONS.keys())
+            default_res = DEFAULT_RESOLUTION if is_local else "480p"
             res_key = st.selectbox(
                 "Export Resolution",
                 res_keys,
-                index=res_keys.index(DEFAULT_RESOLUTION),
+                index=res_keys.index(default_res),
                 format_func=lambda k: EXPORT_RESOLUTIONS[k]["label"],
             )
         with x2:
-            fps = st.selectbox("Export FPS", [10, 15, 30], index=1, format_func=lambda f: f"{f} FPS")
+            fps = st.selectbox("Export FPS", [10, 15, 30], index=(1 if is_local else 0), format_func=lambda f: f"{f} FPS")
+
+        if not is_local and res_key in ("4k", "1440p"):
+            st.caption("⚠️ Cloud free tier (1 GB RAM) मध्ये `4K / 1440p` crash होऊ शकतो — `480p` किंवा `720p` वापरा.")
 
         render_clicked = st.button(
             f"🎬 Render & Export MP4 ({res_key.upper()})",
@@ -599,6 +603,7 @@ with col_right:
             with st.spinner("Generating voiceover..."):
                 try:
                     out_mp3 = PROJECTS_DIR / proj["id"] / "audio.mp3"
+                    out_mp3.parent.mkdir(parents=True, exist_ok=True)
                     res = generate_tts(proj["full_script"], out_mp3, voice=voice, speed=speed)
                     st.audio(str(out_mp3), format="audio/mp3")
                     st.success(f"TTS Ready: {res['voice']} ({res['duration']:.1f}s)")
@@ -606,29 +611,55 @@ with col_right:
                     st.error(f"TTS error: {e}")
 
         if render_clicked:
-            if is_local:
-                with st.spinner(f"Rendering {EXPORT_RESOLUTIONS[res_key]['label']} MP4 @ {fps} FPS (Playwright + FFmpeg)..."):
+            if shutil.which("ffmpeg") is None:
+                st.error("FFmpeg not found on this server. Streamlit Cloud is installing `packages.txt` — please reboot the app from Manage app → Reboot app.")
+            else:
+                with st.spinner(f"Rendering {EXPORT_RESOLUTIONS[res_key]['label']} MP4 @ {fps} FPS..."):
                     try:
+                        from backend.config import OUTPUTS_DIR
                         from backend.renderer import render_project_mp4
+
                         pdir = PROJECTS_DIR / proj["id"]
                         pdir.mkdir(parents=True, exist_ok=True)
+                        # Ensure Edge-TTS voiceover exists before render (same as Local Studio!)
+                        audio_mp3 = pdir / "audio.mp3"
+                        if not audio_mp3.exists() and proj.get("full_script"):
+                            tts_res = generate_tts(proj["full_script"], audio_mp3, voice=voice, speed=speed)
+                            proj["words"] = tts_res["words"]
+                            proj["target_duration"] = tts_res["duration"]
                         save_json(pdir / "project.json", proj)
+
                         mp4 = render_project_mp4(proj, fps=fps, resolution=res_key)
-                        st.success(f"Rendered: {mp4.name}")
-                        st.download_button(
-                            f"⬇ Download MP4 ({res_key.upper()})",
-                            data=mp4.read_bytes(),
-                            file_name=mp4.name,
-                            mime="video/mp4",
-                            use_container_width=True,
-                        )
+                        st.session_state["last_export"] = {
+                            "mp4": str(mp4),
+                            "cover": str(OUTPUTS_DIR / f"{proj['id']}_cover.png"),
+                            "srt": str(OUTPUTS_DIR / f"{proj['id']}.srt"),
+                            "meta": str(OUTPUTS_DIR / f"{proj['id']}_meta.json"),
+                            "res": res_key.upper(),
+                        }
+                        st.success(f"✓ Ready: {mp4.name}")
                     except Exception as e:
                         st.error(f"Render error: {e}")
-            else:
-                st.info(
-                    f"Cloud preview mode (`{EXPORT_RESOLUTIONS[res_key]['label']}` selected): "
-                    "Streamlit Cloud has no FFmpeg binary for MP4 encoding. Download `project.json` below and run `python run.py` locally for MP4 export."
+
+        if "last_export" in st.session_state:
+            exp = st.session_state["last_export"]
+            mp4_p = Path(exp["mp4"])
+            if mp4_p.exists():
+                st.download_button(
+                    f"⬇ Download MP4 ({exp['res']})",
+                    data=mp4_p.read_bytes(),
+                    file_name=mp4_p.name,
+                    mime="video/mp4",
+                    use_container_width=True,
                 )
+                d1, d2, d3 = st.columns(3)
+                cov_p, srt_p, meta_p = Path(exp["cover"]), Path(exp["srt"]), Path(exp["meta"])
+                if cov_p.exists():
+                    d1.download_button("🖼 Cover", data=cov_p.read_bytes(), file_name=cov_p.name, mime="image/png", use_container_width=True)
+                if srt_p.exists():
+                    d2.download_button("💬 SRT", data=srt_p.read_bytes(), file_name=srt_p.name, mime="text/plain", use_container_width=True)
+                if meta_p.exists():
+                    d3.download_button("📋 Meta", data=meta_p.read_bytes(), file_name=meta_p.name, mime="application/json", use_container_width=True)
 
 # CENTER COLUMN: Live 9:16 Stage Phone Frame + Scrubber
 with col_mid:

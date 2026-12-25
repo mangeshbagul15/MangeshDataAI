@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import json
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -89,6 +90,18 @@ def _inline_capture_data_urls(project: dict[str, Any]) -> None:
                 data["image_data_url"] = f"data:image/{mime};base64,{b64}"
 
 
+def _launch_chromium(p):
+    """Launch Playwright Chromium, falling back to system Chromium on Streamlit Cloud."""
+    args = ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"]
+    try:
+        return p.chromium.launch(args=args)
+    except Exception:
+        for exe in (shutil.which("chromium"), shutil.which("chromium-browser"), "/usr/bin/chromium", "/usr/bin/chromium-browser"):
+            if exe and Path(exe).exists():
+                return p.chromium.launch(executable_path=exe, args=args)
+        raise
+
+
 def render_project_mp4(project: dict[str, Any], fps: int = 15, resolution: str = DEFAULT_RESOLUTION) -> Path:
     res_key = resolution.lower() if resolution and resolution.lower() in EXPORT_RESOLUTIONS else DEFAULT_RESOLUTION
     res_cfg = EXPORT_RESOLUTIONS[res_key]
@@ -132,7 +145,7 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15, resolution: str =
     )
 
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = _launch_chromium(p)
         page = browser.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=scale_factor)
         page.set_content(injected, wait_until="load")
         page.wait_for_timeout(200)
@@ -194,7 +207,7 @@ def capture_public_portal(url: str, out_name: str | None = None) -> dict[str, An
     out_path = CAPTURES_DIR / safe_name
 
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = _launch_chromium(p)
         page = browser.new_page(viewport={"width": 430, "height": 760}, device_scale_factor=2)
         page.goto(url, wait_until="networkidle", timeout=30000)
         page.wait_for_timeout(2000)
