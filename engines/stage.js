@@ -327,7 +327,7 @@
       <div style="width:900px;display:flex;flex-direction:column;gap:28px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <span style="font-size:34px;font-weight:900;color:${isPruned ? "#8CF5D3" : "#FFD0C7"};">
-            ${isPruned ? "Partition Pruning ✅" : "Full Table Scan ❌"}
+            ${isPruned ? "Partition Pruning ✓" : "Full Table Scan ✕"}
           </span>
           <span style="padding:10px 24px;border-radius:999px;font-size:26px;font-weight:900;background:${isPruned ? "#24A982" : "#E04836"};">
             ${esc(data.size || (isPruned ? "2 GB" : "100 GB"))}
@@ -397,26 +397,28 @@
       </div>`;
   }
 
-  /* ---- ENGINE: METRIC DUEL (ANIMATED GROWING BARS!) ---- */
+  /* ---- ENGINE: METRIC DUEL (ANIMATED GROWING BARS — ZERO OVERFLOW) ---- */
   function renderMetricDuel(data, p) {
     const grow = easeOutCubic(p / 0.55);
-    const lh = Math.max(48, Math.round((((data.left_pct ?? 90) / 100) * 440) * grow));
-    const rh = Math.max(48, Math.round((((data.right_pct ?? 20) / 100) * 440) * grow));
+    const lMin = data.left_sub ? 108 : 56;
+    const rMin = data.right_sub ? 108 : 56;
+    const lh = Math.max(lMin, Math.round((((data.left_pct ?? 85) / 100) * 400) * grow));
+    const rh = Math.max(rMin, Math.round((((data.right_pct ?? 35) / 100) * 400) * grow));
     return `
-      <div style="width:880px;display:flex;flex-direction:column;align-items:center;gap:48px;">
-        <div class="clay-card clay-gold" style="padding:26px 56px;font-size:52px;font-weight:900;text-align:center;${popStyle(p, 0, 0.3)}">
-          ${esc(data.headline || "10× FASTER ⚡")}
+      <div style="width:880px;display:flex;flex-direction:column;align-items:center;gap:42px;">
+        <div class="clay-card clay-gold" style="padding:24px 52px;font-size:48px;font-weight:900;text-align:center;${popStyle(p, 0, 0.3)}">
+          ${esc(data.headline || data.title || "10× FASTER")}
         </div>
-        <div style="display:flex;align-items:flex-end;justify-content:center;gap:90px;height:560px;width:100%;">
+        <div style="display:flex;align-items:flex-end;justify-content:center;gap:80px;height:520px;width:100%;">
           <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
-            <div style="font-size:44px;font-weight:900;color:#FFD0C7;">${esc(data.left_val || "₹500")}</div>
-            <div class="clay-card" style="width:230px;height:${lh}px;background:linear-gradient(to top,#D84330,#FF8A70);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;">${esc(data.left_sub || "")}</div>
-            <div style="font-size:30px;font-weight:800;">${esc(data.left_label || "Before")}</div>
+            <div style="font-size:42px;font-weight:900;color:#FFD0C7;text-align:center;">${esc(data.left_val || "Before")}</div>
+            <div class="clay-card" style="width:260px;height:${lh}px;padding:12px 16px;text-align:center;line-height:1.25;background:linear-gradient(to top,#D84330,#FF8A70);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;">${esc(data.left_sub || "")}</div>
+            <div style="font-size:28px;font-weight:800;text-align:center;">${esc(data.left_label || "Before")}</div>
           </div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
-            <div style="font-size:44px;font-weight:900;color:#8CF5D3;">${esc(data.right_val || "₹10")}</div>
-            <div class="clay-card clay-mint" style="width:230px;height:${rh}px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;">${esc(data.right_sub || "")}</div>
-            <div style="font-size:30px;font-weight:800;color:#8CF5D3;">${esc(data.right_label || "After ✓")}</div>
+            <div style="font-size:42px;font-weight:900;color:#8CF5D3;text-align:center;">${esc(data.right_val || "After")}</div>
+            <div class="clay-card clay-mint" style="width:260px;height:${rh}px;padding:12px 16px;text-align:center;line-height:1.25;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;">${esc(data.right_sub || "")}</div>
+            <div style="font-size:28px;font-weight:800;color:#8CF5D3;text-align:center;">${esc(data.right_label || "After ✓")}</div>
           </div>
         </div>
       </div>`;
@@ -3722,24 +3724,26 @@
       </div>`;
   }
 
-  /* ---- ENGINE: CTA OUTRO CARD (FOLLOW / SAVE / COMMENT) ---- */
+  /* ---- ENGINE: CTA OUTRO CARD (FOLLOW / SAVE / COMMENT — ZERO MISSING GLYPHS) ---- */
   function renderCtaOutro(data, p) {
+    const head = data.headline || data.heading || "Save This Reel!";
+    const sub = data.sub || data.subheading || "Daily Data Engineering, SQL & AI Reels";
     return `
       <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:34px;text-align:center;">
-        <div class="clay-card clay-gold" style="padding:36px 56px;border-radius:46px;font-size:58px;font-weight:900;${popStyle(p, 0, 0.22)}">
-          ${esc(data.headline || "Save This Reel! 🔖")}
+        <div class="clay-card clay-gold" style="padding:36px 56px;border-radius:46px;font-size:56px;font-weight:900;${popStyle(p, 0, 0.22)}">
+          ${esc(head)}
         </div>
         <div class="clay-card clay-white" style="width:760px;padding:34px 40px;display:flex;flex-direction:column;align-items:center;gap:14px;${popStyle(p, 0.1, 0.22)}">
-          <div style="font-size:44px;font-weight:900;color:#1D2436;">@MangeshDataAI</div>
-          <div style="font-size:26px;font-weight:700;color:#5A6278;">${esc(data.sub || "Daily Data Engineering, SQL & AI Reels")}</div>
+          <div style="font-size:44px;font-weight:900;color:#1D2436;">${esc(data.handle || "@MangeshDataAI")}</div>
+          <div style="font-size:26px;font-weight:700;color:#5A6278;">${esc(sub)}</div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;">
-          <div class="clay-card clay-mint" style="padding:26px 14px;font-size:28px;font-weight:900;${popStyle(p, 0.18, 0.2)}">❤️ LIKE</div>
-          <div class="clay-card clay-sky" style="padding:26px 14px;font-size:28px;font-weight:900;${popStyle(p, 0.24, 0.2)}">🔖 SAVE</div>
-          <div class="clay-card" style="padding:26px 14px;font-size:28px;font-weight:900;background:linear-gradient(145deg,#FF8E72,#F24822);color:#fff;${popStyle(p, 0.3, 0.2)}">➕ FOLLOW</div>
+          <div class="clay-card clay-mint" style="padding:26px 14px;font-size:28px;font-weight:900;${popStyle(p, 0.18, 0.2)}">♥ LIKE</div>
+          <div class="clay-card clay-sky" style="padding:26px 14px;font-size:28px;font-weight:900;${popStyle(p, 0.24, 0.2)}">★ SAVE</div>
+          <div class="clay-card" style="padding:26px 14px;font-size:28px;font-weight:900;background:linear-gradient(145deg,#FF8E72,#F24822);color:#fff;${popStyle(p, 0.3, 0.2)}">+ FOLLOW</div>
         </div>
         <div class="clay-card" style="background:rgba(0,0,0,0.34);border:2px solid #FFD84D;padding:20px 38px;border-radius:999px;font-size:27px;font-weight:900;color:#FFD84D;${popStyle(p, 0.36, 0.2)}">
-          ${esc(data.comment_cta || '💬 Comment "CODE" for free repo link!')}
+          ${esc(data.comment_cta || '>> Comment "CODE" for free repo link!')}
         </div>
       </div>`;
   }

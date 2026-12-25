@@ -687,7 +687,7 @@ def _build_local_plan(
             ],
         }
 
-    # Scenario 0N: OLTP vs OLAP (VS Comparison)
+    # Scenario 0N: OLTP vs OLAP (VS Comparison — 100% Matched Visuals!)
     if ("oltp" in low and "olap" in low):
         return {
             "title": "OLTP vs OLAP Explained",
@@ -696,11 +696,11 @@ def _build_local_plan(
                 {
                     "id": "b1", "label": "01. VS Hook", "engine": "metric_duel", "duration": b1,
                     "spoken_text": "OLTP aur OLAP mein asli farak kya hai? Ek fast daily transactions chalata hai, doosra crore rows pe analytics!",
-                    "highlight_word": "OLTP aur OLAP", "visual_goal": "OLTP vs OLAP head-to-head duel",
+                    "highlight_word": "OLTP aur OLAP", "visual_goal": "OLTP vs OLAP balanced head-to-head duel",
                     "data": {
-                        "tag": "VS COMPARISON",
-                        "left_label": "OLTP (App DB)", "left_val": "Row-Based", "left_sub": "Fast Writes • 1ms",
-                        "right_label": "OLAP (DWH)", "right_val": "Columnar", "right_sub": "Heavy Scans • TB",
+                        "headline": "OLTP vs OLAP",
+                        "left_label": "OLTP (App DB)", "left_val": "Row-Based", "left_sub": "1ms Writes", "left_pct": 72,
+                        "right_label": "OLAP (DWH)", "right_val": "Columnar", "right_sub": "TB Scans", "right_pct": 72,
                     },
                 },
                 {
@@ -710,23 +710,37 @@ def _build_local_plan(
                     "data": {
                         "cols": ["Feature", "OLTP", "OLAP"],
                         "rows": [
-                            ["Purpose", "App CRUD Writes", "BI & Analytics"],
-                            ["Storage", "Row-oriented", "Columnar Parquet ✓"],
-                            ["Schema", "3NF Normalized", "Star / Snowflake"],
-                            ["Examples", "Postgres, MySQL", "Snowflake, BigQuery"],
+                            ["Purpose", "App Writes", "BI Analytics"],
+                            ["Storage", "Row-based", "Columnar ✓"],
+                            ["Schema", "3NF Norm.", "Star Schema"],
+                            ["Tools", "Postgres", "Snowflake"],
                         ],
                     },
                 },
                 {
-                    "id": "b3", "label": "03. Real Example", "engine": "sql_table_sim", "duration": b3,
+                    "id": "b3", "label": "03. Real Flow", "engine": "clay_bridge_tunnel", "duration": b3,
                     "spoken_text": "UPI payment insert OLTP mein hota hai, aur shaam ki monthly revenue report OLAP warehouse se nikalti hai!",
-                    "highlight_word": "revenue report", "visual_goal": "Live SQL workload example", "data": {},
+                    "highlight_word": "revenue report", "visual_goal": "Live OLTP to OLAP sync bridge",
+                    "data": {
+                        "title": "OLTP App → OLAP Warehouse",
+                        "left_title": "OLTP (LIVE APP)",
+                        "right_title": "OLAP (ANALYTICS)",
+                        "tunnel_label": "ETL / CDC SYNC",
+                        "left_nodes": [
+                            {"name": "UPI Payment", "brand": "clay_upi", "sub": "Fast Insert"},
+                            {"name": "Postgres DB", "brand": "clay_sql_db", "sub": "3NF Rows"},
+                        ],
+                        "right_nodes": [
+                            {"name": "Snowflake", "brand": "clay_data_warehouse", "sub": "Columnar"},
+                            {"name": "BI Report", "brand": "clay_dashboard", "sub": "Monthly Rev"},
+                        ],
+                    },
                 },
                 {
                     "id": "b4", "label": "04. Rule of Thumb", "engine": "cta_outro", "duration": b4,
                     "spoken_text": "App chalane ke liye OLTP, insights nikalne ke liye OLAP — kabhi mix mat karo! Follow MangeshDataAI.",
                     "highlight_word": "mix mat karo", "visual_goal": "Clean rule-of-thumb CTA",
-                    "data": {"heading": "Never Mix Both!", "subheading": "OLTP for Apps • OLAP for Analytics", "cta": "Follow @MangeshDataAI"},
+                    "data": {"headline": "Never Mix Both!", "sub": "OLTP for Apps • OLAP for Analytics"},
                 },
             ],
         }
