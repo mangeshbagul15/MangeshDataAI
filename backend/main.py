@@ -17,9 +17,11 @@ from .config import (
     AVAILABLE_VOICES,
     CAPTURES_DIR,
     CLAY_DIR,
+    DEFAULT_FPS,
     DEFAULT_RESOLUTION,
     DEFAULT_VOICE,
     ENGINES_DIR,
+    EXPORT_FPS_OPTIONS,
     EXPORT_RESOLUTIONS,
     HISTORY_FILE,
     LOGOS_DIR,
@@ -99,6 +101,8 @@ def get_meta():
         "default_voice": DEFAULT_VOICE,
         "resolutions": EXPORT_RESOLUTIONS,
         "default_resolution": DEFAULT_RESOLUTION,
+        "fps_options": EXPORT_FPS_OPTIONS,
+        "default_fps": DEFAULT_FPS,
         "history": load_json(HISTORY_FILE, {}),
         "engines": ALL_ENGINES,
     }
@@ -260,7 +264,7 @@ def api_render(req: RenderRequest):
         project["target_duration"] = tts_res["duration"]
         project["audio_url"] = f"/projects/{pid}/audio.mp3"
 
-    fps = max(10, min(30, int(req.fps)))
+    fps = max(10, min(60, int(req.fps)))
     res_key = req.resolution.lower() if req.resolution.lower() in EXPORT_RESOLUTIONS else DEFAULT_RESOLUTION
     out_mp4 = render_project_mp4(project, fps=fps, resolution=res_key)
     project["resolution"] = res_key

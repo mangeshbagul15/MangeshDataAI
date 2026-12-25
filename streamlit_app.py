@@ -23,9 +23,11 @@ except Exception:
 
 from backend.config import (
     AVAILABLE_VOICES,
+    DEFAULT_FPS,
     DEFAULT_RESOLUTION,
     DEFAULT_VOICE,
     ENGINES_DIR,
+    EXPORT_FPS_OPTIONS,
     EXPORT_RESOLUTIONS,
     LOGOS_DIR,
     MOOD_PALETTES,
@@ -685,10 +687,11 @@ with col_right:
                     format_func=lambda k: EXPORT_RESOLUTIONS[k]["label"],
                 )
             with x2:
-                fps = st.selectbox("Export FPS", [10, 15, 30], index=(1 if is_local else 0), format_func=lambda f: f"{f} FPS")
+                default_fps_idx = EXPORT_FPS_OPTIONS.index(DEFAULT_FPS) if is_local else 0
+                fps = st.selectbox("Export FPS", EXPORT_FPS_OPTIONS, index=default_fps_idx, format_func=lambda f: f"{f} FPS")
 
-            if not is_local and res_key in ("4k", "1440p"):
-                st.caption("⚠️ Cloud free tier (1 GB RAM) मध्ये `4K / 1440p` crash होऊ शकतो — `480p` किंवा `720p` वापरा.")
+            if not is_local and (res_key in ("4k", "1440p") or fps == 60):
+                st.caption("⚠️ Cloud free tier (1 GB RAM) मध्ये `4K / 1440p / 60 FPS` हळू किंवा crash होऊ शकतो — `480p / 10–15 FPS` वापरा.")
 
             render_clicked = st.button(
                 f"🎬 Render & Export MP4 ({res_key.upper()})",

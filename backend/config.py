@@ -173,3 +173,6 @@ EXPORT_RESOLUTIONS = {
     "720p": {"label": "720p HD (720×1280)", "width": 720, "height": 1280, "scale_factor": 1},
     "480p": {"label": "480p SD (480×854)", "width": 480, "height": 854, "scale_factor": 1},
 }
+
+DEFAULT_FPS = 15
+EXPORT_FPS_OPTIONS = [10, 15, 30, 60]
