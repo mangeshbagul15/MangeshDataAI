@@ -1319,6 +1319,211 @@
   }
 
   /* ---- ENGINE: APACHE ICEBERG / DELTA TIME TRAVEL ---- */
+  /* ---- BATCH A-1: SQL JOIN ANIMATION (INNER / LEFT / RIGHT / FULL) ---- */
+  function renderSqlJoinAnim(data, p) {
+    const jtype = String(data.join_type || "LEFT").toUpperCase();
+    const matched = p >= 0.35;
+    const leftRows = Array.isArray(data.left_rows) && data.left_rows.length ? data.left_rows : [
+      { id: "101", label: "Amit", ok: true },
+      { id: "102", label: "Neha", ok: true },
+      { id: "103", label: "Raj", ok: false },
+    ];
+    const rightRows = Array.isArray(data.right_rows) && data.right_rows.length ? data.right_rows : [
+      { id: "101", label: "₹500", ok: true },
+      { id: "102", label: "₹900", ok: true },
+      { id: "104", label: "₹300", ok: false },
+    ];
+    const rowY = [40, 120, 200];
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div class="clay-card clay-gold" style="padding:14px 26px;border-radius:999px;text-align:center;font-size:25px;font-weight:900;">
+          ${esc(data.title || `${jtype} JOIN — Live Row Matching`)}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 120px 1fr;align-items:center;">
+          <!-- Left Table -->
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="text-align:center;font-size:22px;font-weight:900;color:#7CF5D0;background:rgba(92,230,188,0.14);padding:8px;border-radius:12px;">${esc(data.left_title || "users (LEFT)")}</div>
+            ${leftRows.map(r => {
+              const drop = matched && !r.ok && (jtype === "INNER" || jtype === "RIGHT");
+              const warn = matched && !r.ok && !drop;
+              return `<div class="clay-card" style="height:66px;padding:0 18px;display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:900;background:${drop ? "rgba(30,41,59,0.4)" : (warn ? "linear-gradient(145deg,#FFE472,#F5B824)" : "linear-gradient(145deg,#F8FAFC,#E2E8F0)")};color:${drop ? "#64748B" : "#0F172A"};opacity:${drop ? "0.35" : "1"};${drop ? "text-decoration:line-through;" : ""}">
+                <span>#${esc(r.id)}</span><span>${esc(r.label)}</span>
+              </div>`;
+            }).join("")}
+          </div>
+          <!-- Center Match Lines -->
+          <svg width="120" height="240" viewBox="0 0 120 240" style="margin-top:44px;">
+            ${[0, 1].map(i => `<path d="M 4 ${rowY[i]} L 116 ${rowY[i]}" fill="none" stroke="${matched ? "#5CE6BC" : "rgba(148,163,184,0.3)"}" stroke-width="${matched ? 7 : 3}" stroke-linecap="round"/>`).join("")}
+            ${matched && jtype !== "INNER" ? `<text x="60" y="206" text-anchor="middle" fill="#FF9E8A" font-size="18" font-weight="900">NULL</text>` : ""}
+          </svg>
+          <!-- Right Table -->
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="text-align:center;font-size:22px;font-weight:900;color:#93C5FD;background:rgba(56,189,248,0.14);padding:8px;border-radius:12px;">${esc(data.right_title || "orders (RIGHT)")}</div>
+            ${rightRows.map(r => {
+              const drop = matched && !r.ok && (jtype === "INNER" || jtype === "LEFT");
+              const warn = matched && !r.ok && !drop;
+              return `<div class="clay-card" style="height:66px;padding:0 18px;display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:900;background:${drop ? "rgba(30,41,59,0.4)" : (warn ? "linear-gradient(145deg,#FFE472,#F5B824)" : "linear-gradient(145deg,#E0F2FE,#BAE6FD)")};color:${drop ? "#64748B" : "#0C4A6E"};opacity:${drop ? "0.35" : "1"};${drop ? "text-decoration:line-through;" : ""}">
+                <span>#${esc(r.id)}</span><span>${esc(r.label)}</span>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>
+        <div class="clay-card clay-mint" style="padding:16px 26px;border-radius:999px;text-align:center;font-size:23px;font-weight:900;">
+          ${esc(data.note || (jtype === "INNER" ? "Only matching IDs kept (101, 102) ✓" : (jtype === "LEFT" ? "All LEFT kept • Unmatched #103 gets NULL ✓" : "Both sides kept with NULLs where unmatched ✓")))}
+        </div>
+      </div>`;
+  }
+
+  /* ---- BATCH A-2: PII MASKING & ROW-LEVEL SECURITY LENS ---- */
+  function renderPiiMaskingLensSim(data, p) {
+    const masked = p >= 0.45;
+    const rows = Array.isArray(data.rows) && data.rows.length ? data.rows : [
+      { name: "Amit", email: "amit@bank.in", mask: "a***@bank.in", region: "West", allowed: true },
+      { name: "Neha", email: "neha@bank.in", mask: "n***@bank.in", region: "West", allowed: true },
+      { name: "Raj", email: "raj@bank.in", mask: "r***@bank.in", region: "North", allowed: false },
+    ];
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="clay-card ${!masked ? "clay-gold" : "clay-white"}" style="padding:16px;text-align:center;font-size:23px;font-weight:900;opacity:${!masked ? "1" : "0.5"};">
+            ${esc(data.admin_role || "👑 ADMIN (Full View)")}
+          </div>
+          <div class="clay-card ${masked ? "clay-mint" : "clay-white"}" style="padding:16px;text-align:center;font-size:23px;font-weight:900;opacity:${masked ? "1" : "0.5"};box-shadow:${masked ? "0 0 34px rgba(92,230,188,0.5)" : "none"};">
+            ${esc(data.restricted_role || "🔒 ANALYST (Masked + RLS)")}
+          </div>
+        </div>
+        <div class="dtable" style="width:100%;">
+          <div class="dtable-row" style="grid-template-columns:0.8fr 1.6fr 0.8fr;background:rgba(255,255,255,0.16);color:#FFD84D;font-size:24px;">
+            <span>User</span><span>${masked ? "Masked Email 🔒" : "Raw Email ⚠️"}</span><span>Region</span>
+          </div>
+          ${rows.map(r => {
+            const hideRls = masked && r.allowed === false;
+            return `<div class="dtable-row" style="grid-template-columns:0.8fr 1.6fr 0.8fr;font-size:25px;opacity:${hideRls ? "0.24" : "1"};${hideRls ? "text-decoration:line-through;background:rgba(255,90,78,0.12);" : ""}">
+              <span>${esc(r.name)}</span>
+              <span style="font-family:Consolas,monospace;color:${masked ? "#7CF5D0" : "#FF9E8A"};font-weight:900;">${esc(masked ? r.mask : r.email)}</span>
+              <span>${esc(hideRls ? "HIDDEN ✕" : r.region)}</span>
+            </div>`;
+          }).join("")}
+        </div>
+        <div class="clay-card" style="background:linear-gradient(145deg,#1E1B3A,#141226);border:2px solid #5CE6BC;padding:18px 26px;text-align:center;font-size:23px;font-weight:900;color:#7CF5D0;">
+          ${esc(masked ? (data.rls_note || "🔒 PII Hidden + North Region Blocked by Row-Level Security ✓") : (data.raw_note || "⚠️ Same table — switching role applies policies automatically!"))}
+        </div>
+      </div>`;
+  }
+
+  /* ---- BATCH A-3: PRIVATELINK vs NAT GATEWAY ---- */
+  function renderPrivatelinkVsNatSim(data, p) {
+    const showPl = p >= 0.45;
+    const pktX = Math.round(60 + ((p * 2) % 1) * 760);
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:24px;">
+        <!-- Top: NAT Gateway (Public Internet) -->
+        <div class="clay-card" style="background:linear-gradient(145deg,#2A1418,#1B0D10);border:3px solid ${!showPl ? "#FF6B57" : "rgba(255,107,87,0.35)"};padding:24px 26px;color:#fff;opacity:${showPl ? "0.65" : "1"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <span style="font-size:26px;font-weight:900;">${esc(data.nat_title || "1. NAT Gateway Route")}</span>
+            <span style="font-size:18px;font-weight:900;background:#FF5A4E;color:#fff;padding:6px 14px;border-radius:999px;">${esc(data.nat_cost || "HIGH EGRESS 💸")}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 80px 1.2fr 80px 1fr;align-items:center;text-align:center;font-size:19px;font-weight:900;">
+            <div style="background:rgba(255,255,255,0.12);padding:16px 8px;border-radius:14px;">${esc(data.src_label || "Private App")}</div>
+            <span style="color:#FF8E72;font-size:26px;">→</span>
+            <div style="background:rgba(255,90,78,0.28);border:2px dashed #FF6B57;padding:16px 8px;border-radius:14px;color:#FECACA;">${esc(data.nat_mid || "🌐 Public Internet")}</div>
+            <span style="color:#FF8E72;font-size:26px;">→</span>
+            <div style="background:rgba(255,255,255,0.12);padding:16px 8px;border-radius:14px;">${esc(data.dst_label || "S3 / Snowflake")}</div>
+          </div>
+        </div>
+        <!-- Bottom: PrivateLink (AWS Backbone) -->
+        <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#0F3D35);border:3px solid #5CE6BC;padding:24px 26px;color:#fff;transform:scale(${showPl ? "1.02" : "0.98"});box-shadow:${showPl ? "0 0 44px rgba(92,230,188,0.4)" : "none"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <span style="font-size:26px;font-weight:900;">${esc(data.pl_title || "2. AWS PrivateLink Route")}</span>
+            <span style="font-size:18px;font-weight:900;background:#5CE6BC;color:#092B20;padding:6px 14px;border-radius:999px;">${esc(data.pl_cost || "LOW COST • SAFE ✓")}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 80px 1.2fr 80px 1fr;align-items:center;text-align:center;font-size:19px;font-weight:900;">
+            <div style="background:rgba(92,230,188,0.18);border:2px solid #5CE6BC;padding:16px 8px;border-radius:14px;">${esc(data.src_label || "Private App")}</div>
+            <span style="color:#7CF5D0;font-size:26px;">⇒</span>
+            <div style="background:rgba(92,230,188,0.28);border:2px solid #5CE6BC;padding:16px 8px;border-radius:14px;color:#D1FAE5;">${esc(data.pl_mid || "🔒 Private Backbone")}</div>
+            <span style="color:#7CF5D0;font-size:26px;">⇒</span>
+            <div style="background:rgba(92,230,188,0.18);border:2px solid #5CE6BC;padding:16px 8px;border-radius:14px;">${esc(data.dst_label || "S3 / Snowflake")}</div>
+          </div>
+          <div style="margin-top:14px;background:rgba(255,255,255,0.08);height:12px;border-radius:999px;position:relative;overflow:hidden;">
+            <div style="position:absolute;left:${Math.min(88, Math.round(pktX / 10))}%;top:0;width:80px;height:12px;border-radius:999px;background:#FFD84D;box-shadow:0 0 16px #FFD84D;"></div>
+          </div>
+        </div>
+        <div class="clay-card clay-mint" style="padding:16px 26px;border-radius:999px;text-align:center;font-size:23px;font-weight:900;">
+          ${esc(data.note || "Private IP only • Zero public exposure & lower egress bill ✓")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- BATCH A-4: WAREHOUSE AUTOSCALE & AUTO-SUSPEND ---- */
+  function renderWarehouseAutoscaleSim(data, p) {
+    const phase = p < 0.34 ? 0 : (p < 0.7 ? 1 : 2);
+    const states = [
+      { title: "1. Traffic Spike Hits", size: "XS → L", q: "18 queries queued", credits: "8 cr/hr", bar: 86, col: "#FF8E72" },
+      { title: "2. Multi-Cluster Clears Load", size: "2× Clusters", q: "0 queued • Fast!", credits: "16 cr/hr", bar: 100, col: "#FFD84D" },
+      { title: "3. Idle 60s → AUTO-SUSPEND", size: "SUSPENDED", q: "0 queries", credits: "0 cr/hr ✓", bar: 4, col: "#5CE6BC" },
+    ];
+    const st = states[phase];
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
+          ${states.map((s, i) => `
+            <div class="clay-card ${i === phase ? (i === 2 ? "clay-mint" : "clay-gold") : "clay-white"}" style="padding:18px 12px;text-align:center;opacity:${i === phase ? "1" : "0.52"};transform:scale(${i === phase ? "1.05" : "0.97"});">
+              <div style="font-size:17px;font-weight:900;">${esc(s.title)}</div>
+              <div style="font-size:26px;font-weight:900;margin-top:8px;">${esc(s.size)}</div>
+              <div style="font-size:16px;font-weight:800;margin-top:6px;">${esc(s.credits)}</div>
+            </div>`).join("")}
+        </div>
+        <div class="clay-card" style="background:linear-gradient(145deg,#13192B,#0B0F1A);border:3px solid ${st.col};padding:26px 28px;color:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:26px;font-weight:900;">${esc(data.meter_label || "Compute / Credit Burn")}</span>
+            <span style="font-size:28px;font-weight:900;color:${st.col};">${esc(st.credits)}</span>
+          </div>
+          <div style="height:36px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;">
+            <div style="width:${st.bar}%;height:100%;border-radius:999px;background:${st.col};box-shadow:0 0 22px ${st.col};"></div>
+          </div>
+          <div style="margin-top:14px;font-size:22px;font-weight:800;color:#CBD5E1;text-align:center;">${esc(st.q)}</div>
+        </div>
+        <div class="code-card" style="width:100%;padding:18px 24px;text-align:center;">
+          <div class="code-line active" style="font-size:24px;">${esc(data.sql || "ALTER WAREHOUSE bi_wh SET AUTO_SUSPEND = 60 AUTO_RESUME = TRUE;")}</div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- BATCH A-5: AIRFLOW XCOM TRAP vs S3 URI POINTER ---- */
+  function renderXcomVsS3Sim(data, p) {
+    const good = p >= 0.45;
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:24px;">
+        <!-- Bad: Push DataFrame into XCom -->
+        <div class="clay-card" style="background:linear-gradient(145deg,#2A1418,#1B0D10);border:3px solid ${!good ? "#FF5A4E" : "rgba(255,90,78,0.35)"};padding:24px 26px;color:#fff;opacity:${good ? "0.6" : "1"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:26px;font-weight:900;">${esc(data.bad_title || "✕ Push Full DataFrame to XCom")}</span>
+            <span style="font-size:18px;font-weight:900;background:#FF5A4E;color:#fff;padding:6px 14px;border-radius:999px;">OOM CRASH</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 70px 1.2fr;align-items:center;text-align:center;gap:10px;font-size:21px;font-weight:900;">
+            <div style="background:rgba(255,90,78,0.25);padding:18px 10px;border-radius:14px;">${esc(data.bad_payload || "📦 5 GB DataFrame")}</div>
+            <span style="font-size:28px;color:#FF8E72;">→</span>
+            <div style="background:#FF5A4E;padding:18px 10px;border-radius:14px;">${esc(data.bad_result || "🗄 Airflow DB Choked!")}</div>
+          </div>
+        </div>
+        <!-- Good: Write to S3, Pass Tiny URI -->
+        <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#0F3D35);border:3px solid #5CE6BC;padding:24px 26px;color:#fff;transform:scale(${good ? "1.02" : "0.98"});box-shadow:${good ? "0 0 42px rgba(92,230,188,0.4)" : "none"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:26px;font-weight:900;">${esc(data.good_title || "✓ Data in S3 • Only URI in XCom")}</span>
+            <span style="font-size:18px;font-weight:900;background:#5CE6BC;color:#092B20;padding:6px 14px;border-radius:999px;">42 BYTES ✓</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 70px 1.2fr;align-items:center;text-align:center;gap:10px;font-size:21px;font-weight:900;">
+            <div style="background:rgba(92,230,188,0.2);border:2px solid #5CE6BC;padding:18px 10px;border-radius:14px;font-family:Consolas,monospace;font-size:18px;">${esc(data.good_payload || "s3://lake/dt.parquet")}</div>
+            <span style="font-size:28px;color:#7CF5D0;">→</span>
+            <div style="background:linear-gradient(145deg,#5CE6BC,#24A982);color:#092B20;padding:18px 10px;border-radius:14px;">${esc(data.good_result || "🗄 DB Fast & Clean ✓")}</div>
+          </div>
+        </div>
+        <div class="clay-card clay-gold" style="padding:16px 26px;border-radius:999px;text-align:center;font-size:23px;font-weight:900;">
+          ${esc(data.note || "Rule: Big data in Object Storage • Tiny pointers in XCom ✓")}
+        </div>
+      </div>`;
+  }
+
   /* ---- SQL VISUAL 1: OLYMPIC PODIUM TIE ANIMATION (ROW_NUMBER vs RANK vs DENSE_RANK) ---- */
   function renderRankPodiumSim(data, p) {
     const step = p < 0.28 ? 1 : (p < 0.56 ? 2 : 3);
@@ -2490,6 +2695,7 @@
     "spark_join_sim", "snowflake_clone_sim", "index_race", "cache_pattern_sim", "elt_pipeline_sim",
     "upi_geo_fraud_sim", "ledger_match_sim", "idempotency_sim", "bank_safety_shield",
     "rank_podium_sim", "group_vs_window_sim",
+    "sql_join_anim", "pii_masking_lens_sim", "privatelink_vs_nat_sim", "warehouse_autoscale_sim", "xcom_vs_s3_sim",
   ]);
 
   function renderBeat(beat, idx, p) {
@@ -2561,6 +2767,11 @@
       case "bank_safety_shield": canvas.innerHTML = renderBankSafetyShield(d, p); break;
       case "rank_podium_sim": canvas.innerHTML = renderRankPodiumSim(d, p); break;
       case "group_vs_window_sim": canvas.innerHTML = renderGroupVsWindowSim(d, p); break;
+      case "sql_join_anim": canvas.innerHTML = renderSqlJoinAnim(d, p); break;
+      case "pii_masking_lens_sim": canvas.innerHTML = renderPiiMaskingLensSim(d, p); break;
+      case "privatelink_vs_nat_sim": canvas.innerHTML = renderPrivatelinkVsNatSim(d, p); break;
+      case "warehouse_autoscale_sim": canvas.innerHTML = renderWarehouseAutoscaleSim(d, p); break;
+      case "xcom_vs_s3_sim": canvas.innerHTML = renderXcomVsS3Sim(d, p); break;
       case "zero_downtime_deploy": canvas.innerHTML = renderZeroDowntimeDeploy(d, p); break;
       case "mcp_architecture": canvas.innerHTML = renderMcpArchitecture(d, p); break;
       case "vector_search": canvas.innerHTML = renderVectorSearch(d, p); break;

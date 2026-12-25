@@ -156,7 +156,7 @@ Available CORE engines (62 genuinely distinct visual layouts):
 - Data Flow: vertical_stack, fork_join, s_curve, fan_out, swimlane, horizontal_pan
 - Code/Data: sql_table_sim, code_sql, code_python, data_table, json_tree, diff_compare, terminal_error
 - Data Eng: medallion_stack, dag_graph, er_schema, query_plan, cluster_shards, recon_gate, lineage_map, kafka_partitions, scd_type2, window_func
-- Sys Design: sequence, state_machine, load_balancer, rate_limiter, vpc_network, cdc_log, cache_miss, cache_pattern_sim, btree_index, index_race, dns_lookup, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, lakehouse_intro, schema_evolution, lakehouse_engines, spark_join_sim, snowflake_clone_sim, elt_pipeline_sim, upi_geo_fraud_sim, ledger_match_sim, idempotency_sim, bank_safety_shield, rank_podium_sim, group_vs_window_sim, zero_downtime_deploy
+- Sys Design: sequence, state_machine, load_balancer, rate_limiter, vpc_network, cdc_log, cache_miss, cache_pattern_sim, btree_index, index_race, dns_lookup, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, lakehouse_intro, schema_evolution, lakehouse_engines, spark_join_sim, snowflake_clone_sim, elt_pipeline_sim, upi_geo_fraud_sim, ledger_match_sim, idempotency_sim, bank_safety_shield, rank_podium_sim, group_vs_window_sim, sql_join_anim, pii_masking_lens_sim, privatelink_vs_nat_sim, warehouse_autoscale_sim, xcom_vs_s3_sim, zero_downtime_deploy
 - AI: agent_loop, rag_pipeline, mcp_architecture, vector_search, multi_agent_crew
 - Dev/Proof: flowchart, git_flow, timeline_race, metric_duel, saga_pattern, checklist_rules
 - Visual Charts: radial_hub, comparison_matrix, funnel_chart, pyramid_tier, kanban_board, kpi_quad, venn_overlap, heatmap_grid, step_stepper, quote_myth{banned_note}
@@ -1041,15 +1041,11 @@ def _build_local_plan(
             "subtitle": "Auto-Suspend & Right-Sizing",
             "beats": [
                 {
-                    "id": "b1", "label": "01. Idle Credit Leak", "engine": "metric_duel", "duration": b1 + 1,
-                    "spoken_text": "Snowflake warehouse idle chalte hue bhi credits jalata rehta hai — auto-suspend 60 second zaroor lagao!",
+                    "id": "b1", "label": "01. Auto-Scale & Suspend", "engine": "warehouse_autoscale_sim", "duration": b1 + 2,
+                    "spoken_text": "Snowflake warehouse load aane par scale up hota hai, aur 60 second idle hote hi auto-suspend hokar 0 credits bill karta hai!",
                     "highlight_word": "auto-suspend",
-                    "visual_goal": "Idle warehouse credit burn vs auto-suspend",
-                    "data": {
-                        "tag": "SNOWFLAKE FINOPS", "headline": "SAVE CREDITS 💰",
-                        "left_label": "Always On", "left_val": "24 hrs", "left_sub": "idle credit burn", "left_pct": 95,
-                        "right_label": "Auto-Suspend", "right_val": "60 sec", "right_sub": "stops billing ✓", "right_pct": 22,
-                    },
+                    "visual_goal": "Animated XS -> L -> 2x Clusters -> 60s AUTO-SUSPEND (0 credits)",
+                    "data": {},
                 },
                 {
                     "id": "b2", "label": "02. Exact Warehouse SQL", "engine": "code_sql", "duration": b2,
@@ -1102,18 +1098,11 @@ def _build_local_plan(
             "subtitle": "Never Push DataFrames in XCom!",
             "beats": [
                 {
-                    "id": "b1", "label": "01. XCom Trap vs S3", "engine": "comparison_matrix", "duration": b1 + 1,
-                    "spoken_text": "Airflow XCom sirf chhote metadata ke liye hai — bada DataFrame bhejne se metadata DB crash ho jata hai!",
+                    "id": "b1", "label": "01. XCom Trap vs S3 Pointer", "engine": "xcom_vs_s3_sim", "duration": b1 + 2,
+                    "spoken_text": "Airflow XCom mein bada DataFrame push karne se metadata DB crash hota hai — S3 pe likho aur sirf tiny URI bhejo!",
                     "highlight_word": "metadata DB",
-                    "visual_goal": "XCom vs S3 pass-through comparison",
-                    "data": {
-                        "cols": ["Pattern", "Direct XCom", "S3 URI + XCom"],
-                        "rows": [
-                            ["Payload", "Full DataFrame ✕", "s3://path.parquet ✓"],
-                            ["Size", "KBs limit", "TB safe ✓"],
-                            ["DB Health", "Bloats / Crashes", "Clean & Fast ✓"],
-                        ],
-                    },
+                    "visual_goal": "Animated 5GB DataFrame choking Airflow DB vs 42-byte S3 URI pointer",
+                    "data": {},
                 },
                 {
                     "id": "b2", "label": "02. Dynamic Task Mapping", "engine": "dag_graph", "duration": b2,
@@ -1232,19 +1221,11 @@ def _build_local_plan(
             "subtitle": "Protect Customer Data by Role",
             "beats": [
                 {
-                    "id": "b1", "label": "01. Role-Based View", "engine": "comparison_matrix", "duration": b1 + 2,
-                    "spoken_text": "Analyst ko email aur phone plain text mein kabhi mat dikhao — Dynamic Masking se role ke hisaab se data hide karo!",
+                    "id": "b1", "label": "01. Role-Based Masking Lens", "engine": "pii_masking_lens_sim", "duration": b1 + 2,
+                    "spoken_text": "Analyst ko email aur phone plain text mein kabhi mat dikhao — Dynamic Masking aur RLS se role ke hisaab se data hide karo!",
                     "highlight_word": "Dynamic Masking",
-                    "visual_goal": "Same table viewed by Admin vs Analyst with masked PII",
-                    "data": {
-                        "cols": ["Column", "Admin Role", "Analyst Role"],
-                        "rows": [
-                            ["email", "amit@bank.in", "a***@bank.in 🔒"],
-                            ["phone", "9820012345", "XXXXXX2345 🔒"],
-                            ["pan_no", "ABCDE1234F", "XXXXX1234F 🔒"],
-                            ["region", "ALL Regions", "West Only (RLS)"],
-                        ],
-                    },
+                    "visual_goal": "Animated same table switching from Admin full view to Analyst masked + RLS view",
+                    "data": {},
                 },
                 {
                     "id": "b2", "label": "02. Masking Policy SQL", "engine": "code_sql", "duration": b2,
@@ -1297,10 +1278,10 @@ def _build_local_plan(
             "subtitle": "Cut Egress Cost & Stay Private",
             "beats": [
                 {
-                    "id": "b1", "label": "01. Private Network Path", "engine": "vpc_network", "duration": b1 + 1,
-                    "spoken_text": "Private subnet se S3 ya Snowflake access karne ke liye NAT Gateway traffic public internet pe bhejta hai aur mehenga padta hai!",
-                    "highlight_word": "public internet",
-                    "visual_goal": "VPC private subnet routing diagram",
+                    "id": "b1", "label": "01. PrivateLink vs NAT Route", "engine": "privatelink_vs_nat_sim", "duration": b1 + 2,
+                    "spoken_text": "NAT Gateway traffic public internet pe bhejta hai aur mehenga padta hai — PrivateLink traffic ko backbone mein private rakhta hai!",
+                    "highlight_word": "PrivateLink",
+                    "visual_goal": "Animated packet flowing NAT public internet vs PrivateLink private backbone",
                     "data": {},
                 },
                 {
