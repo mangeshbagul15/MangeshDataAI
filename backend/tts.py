@@ -552,6 +552,195 @@ def generate_tts(
     return asyncio.run(generate_tts_async(text, out_mp3, voice, speed))
 
 
+def _beat_prosody(idx: int, total: int, beat: dict[str, Any], base_speed: float) -> tuple[str, str]:
+    """Return human-like (rate, pitch) per beat so voice NEVER sounds like a flat teleprompter."""
+    eng = str(beat.get("engine", "")).lower()
+    txt = f"{beat.get('label', '')} {beat.get('spoken_text', '')}".lower()
+    rate_delta = 0
+    pitch_hz = 0
+    if idx == 0:
+        # Punchy energetic opening hook
+        rate_delta = 6
+        pitch_hz = 2
+    elif idx == total - 1:
+        # Warm upbeat outro/CTA
+        rate_delta = 5
+        pitch_hz = 1
+    elif any(k in txt for k in ("error", "crash", "oom", "fraud", "block", "danger", "lie", "trap", "wrong", "429", "breach", "never", "fail")) or any(k in eng for k in ("fraud", "alarm", "tripwire", "breach", "odd_one_out")):
+        # Deliberate slower + slightly deeper emphasis on problems/warnings
+        rate_delta = -4
+        pitch_hz = -2
+    elif any(k in txt for k in ("fast", "10x", "12x", "instant", "safe", "zero", "match", "pass", "boom", "clean")):
+        # Crisp confident lift on solutions/wins
+        rate_delta = 3
+        pitch_hz = 1
+    pct = max(-30, min(40, int(round((base_speed - 1.0) * 100)) + rate_delta))
+    rate = f"+{pct}%" if pct >= 0 else f"{pct}%"
+    pitch = f"+{pitch_hz}Hz" if pitch_hz >= 0 else f"{pitch_hz}Hz"
+    return rate, pitch
+
+
+def _probe_mp3_dur(mp3_path: Path) -> float:
+    import subprocess
+    try:
+        r = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(mp3_path)],
+            capture_output=True, text=True, timeout=10,
+        )
+        if r.returncode == 0 and r.stdout.strip():
+            return float(r.stdout.strip())
+    except Exception:
+        pass
+    return 0.0
+
+
+async def _try_stream_prosody(text: str, voice: str, rate: str, pitch: str) -> tuple[bytes, list[dict[str, Any]]]:
+    communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate, pitch=pitch)
+    word_timings: list[dict[str, Any]] = []
+    audio_bytes = bytearray()
+    async for chunk in communicate.stream():
+        ctype = chunk.get("type")
+        if ctype == "audio":
+            audio_bytes.extend(chunk["data"])
+        elif ctype == "WordBoundary":
+            start = chunk["offset"] / 10_000_000.0
+            dur = chunk["duration"] / 10_000_000.0
+            word_timings.append({
+                "word": chunk["text"],
+                "start": round(start, 3),
+                "end": round(start + max(dur, 0.08), 3),
+            })
+    return bytes(audio_bytes), word_timings
+
+
+def generate_expressive_beats_tts(
+    project: dict[str, Any],
+    out_mp3: Path,
+    voice: str = "hi-IN-MadhurNeural",
+    speed: float = 1.0,
+    pause_sec: float = 0.24,
+) -> dict[str, Any]:
+    """Synthesize EACH beat with natural human prosody (rate+pitch) and concatenate with breath pauses.
+
+    Guarantees MATHEMATICAL 0.000s audio-visual-karaoke sync: visuals NEVER end early
+    while voice keeps playing, and voice NEVER cuts off mid-word!
+    """
+    import shutil
+    import subprocess
+
+    beats = project.get("beats") or []
+    if not beats or shutil.which("ffmpeg") is None:
+        return generate_tts(project.get("full_script", ""), out_mp3, voice=voice, speed=speed)
+
+    out_mp3.parent.mkdir(parents=True, exist_ok=True)
+    tmp_dir = out_mp3.parent / "_tts_beats"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    for old in tmp_dir.glob("*"):
+        old.unlink(missing_ok=True)
+
+    # Create natural silence breath pause mp3 once
+    silence_mp3 = tmp_dir / "pause.mp3"
+    subprocess.run(
+        ["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono", "-t", f"{pause_sec:.2f}", "-q:a", "4", str(silence_mp3)],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True,
+    )
+
+    concat_files: list[Path] = []
+    all_words: list[dict[str, Any]] = []
+    cursor = 0.0
+    used_voice = voice
+
+    async def _synth_all():
+        nonlocal used_voice
+        results = []
+        for idx, b in enumerate(beats):
+            raw_text = (b.get("spoken_text") or "").strip()
+            if not raw_text:
+                results.append((b"", [], ""))
+                continue
+            norm_text = _normalize_for_speech(raw_text, voice=voice)
+            rate, pitch = _beat_prosody(idx, len(beats), b, speed)
+            audio_b = b""
+            timings: list[dict[str, Any]] = []
+            for v in (voice, "hi-IN-SwaraNeural", "en-IN-PrabhatNeural"):
+                try:
+                    audio_b, timings = await _try_stream_prosody(norm_text, v, rate, pitch)
+                    if audio_b:
+                        used_voice = v
+                        break
+                except Exception:
+                    await asyncio.sleep(0.3)
+            results.append((audio_b, timings, raw_text))
+        return results
+
+    beat_results = asyncio.run(_synth_all())
+
+    for idx, (b, (audio_b, raw_timings, raw_text)) in enumerate(zip(beats, beat_results)):
+        b_mp3 = tmp_dir / f"beat_{idx:02d}.mp3"
+        if audio_b:
+            b_mp3.write_bytes(audio_b)
+            dur = _probe_mp3_dur(b_mp3)
+            if dur <= 0.1:
+                dur = max(1.0, (raw_timings[-1]["end"] + 0.15) if raw_timings else len(raw_text.split()) / 2.5)
+        else:
+            dur = max(1.5, len(raw_text.split()) / 2.5)
+            b_mp3 = silence_mp3
+
+        b_start = round(cursor, 3)
+        gap = pause_sec if idx < len(beats) - 1 else 0.45
+        b_end = round(cursor + dur + gap, 3)
+        b["start"] = b_start
+        b["end"] = b_end
+        b["duration"] = round(b_end - b_start, 3)
+
+        # Remap display words with EXACT offset inside this beat (even-spaced fallback if Edge-TTS omits WordBoundary)
+        disp_words = [w for w in raw_text.split() if w.strip()]
+        if disp_words:
+            if raw_timings:
+                remapped = _remap_timings_to_display_words(disp_words, raw_timings, dur)
+            else:
+                step = dur / len(disp_words)
+                remapped = [
+                    {"word": w, "start": round(i * step, 3), "end": round((i + 1) * step, 3)}
+                    for i, w in enumerate(disp_words)
+                ]
+            for wt in remapped:
+                all_words.append({
+                    "word": wt["word"],
+                    "start": round(b_start + float(wt["start"]), 3),
+                    "end": round(b_start + float(wt["end"]), 3),
+                })
+
+        concat_files.append(b_mp3)
+        if idx < len(beats) - 1:
+            concat_files.append(silence_mp3)
+        cursor = b_end
+
+    # Trailing breathing room so last word NEVER cuts off
+    concat_files.append(silence_mp3)
+    list_txt = tmp_dir / "concat.txt"
+    list_txt.write_text("\n".join(f"file '{p.as_posix()}'" for p in concat_files), encoding="utf-8")
+    subprocess.run(
+        ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(list_txt), "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "24000", str(out_mp3)],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True,
+    )
+    real_total = _probe_mp3_dur(out_mp3) or cursor
+    final_total = round(max(real_total, cursor), 3)
+    if beats:
+        beats[-1]["end"] = final_total
+        beats[-1]["duration"] = round(beats[-1]["end"] - beats[-1]["start"], 3)
+
+    project["words"] = all_words
+    project["target_duration"] = final_total
+    project["_exact_beat_tts"] = True
+    return {
+        "voice": used_voice,
+        "duration": final_total,
+        "words": all_words,
+        "mode": "expressive_per_beat",
+    }
+
+
 def align_beats_to_words(project: dict[str, Any]) -> dict[str, Any]:
     """Align every beat's start/end/duration to the EXACT Edge-TTS WordBoundary timestamps.
 

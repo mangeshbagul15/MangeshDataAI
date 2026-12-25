@@ -2238,13 +2238,28 @@ def match_3d_assets(topic: str, style_id: str, limit: int = 8) -> list[str]:
 
 
 def _upgrade_generic_beats(beats: list[dict[str, Any]], topic: str, domain: str, style_id: str) -> list[dict[str, Any]]:
-    """Ensure zero generic/repeated engines by upgrading to unique live-animated topic-matched clay engines."""
+    """Ensure zero generic/repeated engines AND rotate opening hook engine against recent history."""
     generic_set = {"vertical_stack", "horizontal_pan", "step_stepper", "fork_join", "s_curve", "fan_out", "swimlane"}
+    # Read last 2 reels' opening hook engine to stop repeating the same hook visual!
+    recent_hooks: set[str] = set()
+    try:
+        hist = load_json(HISTORY_FILE, [])
+        if isinstance(hist, list):
+            for entry in hist[-2:]:
+                engs = entry.get("engines") or []
+                if engs:
+                    recent_hooks.add(str(engs[0]))
+    except Exception:
+        pass
     seen: set[str] = set()
-    for b in beats:
+    for i, b in enumerate(beats):
         eng = str(b.get("engine", ""))
-        if not eng or eng in generic_set or eng in seen:
-            smart = pick_smart_clay_engine(f"{topic} {b.get('spoken_text', '')}", domain, exclude=seen)
+        need_swap = (not eng) or (eng in generic_set) or (eng in seen)
+        # If the opening hook matches a recent reel's hook and is a generic duel/hook, rotate it cleanly!
+        if i == 0 and eng in recent_hooks and eng in {"viral_hook", "metric_duel", "quote_myth"}:
+            need_swap = True
+        if need_swap:
+            smart = pick_smart_clay_engine(f"{topic} {b.get('spoken_text', '')}", domain, exclude=(seen | (recent_hooks if i == 0 else set())))
             b["engine"] = smart
             eng = smart
             b.setdefault("data", {})

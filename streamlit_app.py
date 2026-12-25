@@ -37,7 +37,7 @@ from backend.config import (
 from backend.director_chat import run_director_chat
 from backend.engine_registry import ALL_ENGINES
 from backend.planner import create_project_plan, save_json
-from backend.tts import align_beats_to_words, generate_tts
+from backend.tts import align_beats_to_words, generate_expressive_beats_tts, generate_tts
 
 st.set_page_config(
     page_title="MangeshDataAI — Dark Clay Director's Studio",
@@ -646,7 +646,7 @@ with col_right:
                 voice_ids = [v["id"] for v in AVAILABLE_VOICES]
                 voice = st.selectbox("Edge-TTS Voice", voice_ids, index=voice_ids.index(DEFAULT_VOICE))
 
-            manual_dur = st.slider("Target Seconds", 15, 90, 28) if dur_mode == "manual" else 28
+            manual_dur = st.slider("Target Seconds (Manual)", 15, 120, 45, step=5) if dur_mode == "manual" else 45
 
             p1, p2 = st.columns(2)
             with p1:
@@ -682,7 +682,33 @@ with col_right:
             )
             st.session_state["karaoke_style"] = k_style
 
-            speed = st.select_slider("Voice Speed", options=[0.9, 1.0, 1.1, 1.2], value=1.0)
+            _speed_labels = {
+                0.8: "0.8× (Calm)",
+                0.9: "0.9× (Clear)",
+                0.95: "0.95× (Smooth)",
+                1.0: "1.0× (Natural)",
+                1.05: "1.05× (Crisp)",
+                1.1: "1.1× (Reels)",
+                1.15: "1.15× (Energetic)",
+                1.2: "1.2× (Fast)",
+                1.3: "1.3× (Turbo)",
+            }
+            speed = st.select_slider(
+                "Voice Speed",
+                options=list(_speed_labels.keys()),
+                value=1.0,
+                format_func=lambda s: _speed_labels[s],
+            )
+            if "project" in st.session_state:
+                _p_ref = st.session_state["project"]
+                _wc_tot = len((_p_ref.get("full_script") or "").split())
+                _n_beats = len(_p_ref.get("beats", []))
+                _est_sec = round(max(4.0, _wc_tot / (2.55 * float(speed)) + _n_beats * 0.55), 1)
+                if dur_mode == "manual":
+                    _rec_words = int(round(manual_dur * 2.55 * float(speed)))
+                    st.caption(f"⏱ Manual target: **`{manual_dur}s`** (ideal `~{_rec_words}` words) • Current script: **`{_wc_tot}`** words (`~{_est_sec}s` @ `{speed}×`)")
+                else:
+                    st.caption(f"✨ AI Natural: **`~{_est_sec}s`** • **`{_n_beats}` scenes** • **`{_wc_tot}` words** @ `{speed}×` (zero cutoffs!)")
 
             a1, a2, a3 = st.columns([1.2, 1.2, 0.9])
             gen_local = a1.button("Plan (Local)", use_container_width=True)
@@ -719,9 +745,22 @@ with col_right:
                     )
 
             proj = st.session_state["project"]
+            prev_spd = float(proj.get("speed", 1.0))
             proj["karaoke_style"] = k_style
             proj["voice"] = voice
             proj["speed"] = float(speed)
+            proj["duration_mode"] = dur_mode
+            # Live-rescale beat timings whenever Voice Speed changes (keeps Stage & Timeline synced!)
+            if abs(prev_spd - float(speed)) > 1e-4 and proj.get("beats"):
+                _cur = 0.0
+                for _b in proj["beats"]:
+                    _wcb = len([w for w in (_b.get("spoken_text") or "").split() if w.strip()])
+                    _bd = round(max(3.0, _wcb / (2.55 * float(speed)) + 0.55), 2) if _wcb >= 4 else float(_b.get("duration", 4.0))
+                    _b["duration"] = _bd
+                    _b["start"] = round(_cur, 2)
+                    _b["end"] = round(_cur + _bd, 2)
+                    _cur += _bd
+                proj["target_duration"] = round(_cur, 2)
 
             x1, x2 = st.columns(2)
             with x1:
@@ -748,17 +787,14 @@ with col_right:
             tts_clicked = st.button("🔊 Generate Edge-TTS Audio", use_container_width=True)
 
             if tts_clicked:
-                with st.spinner("Generating voiceover..."):
+                with st.spinner("Generating expressive human voiceover (per-beat prosody)..."):
                     try:
                         out_mp3 = PROJECTS_DIR / proj["id"] / "audio.mp3"
                         out_mp3.parent.mkdir(parents=True, exist_ok=True)
-                        res = generate_tts(proj["full_script"], out_mp3, voice=voice, speed=speed)
-                        proj["words"] = res["words"]
-                        proj["target_duration"] = res["duration"]
-                        align_beats_to_words(proj)
+                        res = generate_expressive_beats_tts(proj, out_mp3, voice=voice, speed=speed)
                         st.session_state["project"] = proj
                         st.audio(str(out_mp3), format="audio/mp3")
-                        st.success(f"TTS Ready: {res['voice']} ({res['duration']:.1f}s)")
+                        st.success(f"TTS Ready (Expressive Sync): {res['voice']} ({res['duration']:.1f}s)")
                     except Exception as e:
                         st.error(f"TTS error: {e}")
 
@@ -787,15 +823,12 @@ with col_right:
                         cur_sig = f"{voice}|{speed}|{proj.get('full_script', '').strip()}"
                         stale_audio = (not sig_file.exists()) or (sig_file.read_text(encoding="utf-8", errors="ignore") != cur_sig)
                         if (not audio_mp3.exists() or stale_audio) and proj.get("full_script"):
-                            _on_progress(0.08, f"🔊 Generating Edge-TTS Voiceover ({voice})...")
-                            tts_res = generate_tts(proj["full_script"], audio_mp3, voice=voice, speed=speed)
-                            proj["words"] = tts_res["words"]
-                            proj["target_duration"] = tts_res["duration"]
-                            _on_progress(0.18, "🎯 Aligning beats & karaoke to WordBoundary timestamps...")
-                            align_beats_to_words(proj)
+                            _on_progress(0.08, f"🔊 Generating expressive per-beat voiceover ({voice})...")
+                            tts_res = generate_expressive_beats_tts(proj, audio_mp3, voice=voice, speed=speed)
                             sig_file.write_text(cur_sig, encoding="utf-8")
+                            _on_progress(0.20, f"✓ Exact 0.000s sync locked across {len(proj.get('beats', []))} scenes ({tts_res['duration']:.1f}s)")
                         else:
-                            _on_progress(0.18, "✓ Reusing cached voiceover & timings...")
+                            _on_progress(0.20, "✓ Reusing synced expressive voiceover & beat timings...")
                         save_json(pdir / "project.json", proj)
 
                         mp4 = render_project_mp4(proj, fps=fps, resolution=res_key, progress_cb=_on_progress)

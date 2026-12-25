@@ -143,7 +143,8 @@ def render_project_mp4(
     out_meta = OUTPUTS_DIR / f"{project_id}_meta.json"
 
     render_payload = json.loads(json.dumps(project))
-    align_beats_to_words(render_payload)
+    if not render_payload.get("_exact_beat_tts"):
+        align_beats_to_words(render_payload)
     # CRITICAL FIX: Probe REAL audio.mp3 duration so FFmpeg -shortest NEVER cuts off voice mid-word!
     real_audio_dur = 0.0
     if audio_path.exists():
