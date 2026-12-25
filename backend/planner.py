@@ -687,6 +687,93 @@ def _build_local_plan(
             ],
         }
 
+    # Scenario 0K: Tech Interview & Quiz Prep (uses interview_pack_12.js!)
+    if any(k in low for k in ["quiz", "mcq", "interview", "mock test", "odd one out", "two truths"]):
+        return {
+            "title": "DE Interview Rapid Quiz",
+            "subtitle": "Test Your SQL & Pipeline Skills",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. MCQ Quiz", "engine": "mcq_quiz", "duration": b1,
+                    "spoken_text": "Quick interview check! Kaunsa SQL join duplicate rows avoid karke clean grain rakhta hai? Comment mein answer do!",
+                    "highlight_word": "SQL join", "visual_goal": "4-option MCQ quiz with reveal", "data": {},
+                },
+                {
+                    "id": "b2", "label": "02. Fill in the Blank", "engine": "fill_in_blank", "duration": b2,
+                    "spoken_text": "Blank mein sahi window function fill karo — ROW_NUMBER har department mein unique rank deta hai!",
+                    "highlight_word": "ROW_NUMBER", "visual_goal": "SQL blank fill animation", "data": {},
+                },
+                {
+                    "id": "b3", "label": "03. Odd One Out", "engine": "odd_one_out", "duration": b3,
+                    "spoken_text": "Parquet, ORC, Avro aur JSON mein odd one out kaunsa hai? JSON text format hai, baaki sab binary big-data formats!",
+                    "highlight_word": "JSON", "visual_goal": "Odd one out pop-out card", "data": {},
+                },
+                {
+                    "id": "b4", "label": "04. Senior Answer", "engine": "roleplay_split", "duration": b4,
+                    "spoken_text": "Interviewer aur senior candidate dono ka crisp answer save kar lo! Follow MangeshDataAI.",
+                    "highlight_word": "save", "visual_goal": "Interviewer vs candidate roleplay", "data": {},
+                },
+            ],
+        }
+
+    # Scenario 0L: AI Agents & RAG Reliability (uses pipeline_ai_pack_12.js!)
+    if any(k in low for k in ["rag", "hallucination", "guardrail", "context window", "prompt injection"]):
+        return {
+            "title": "Enterprise RAG & Guardrails",
+            "subtitle": "Stop Hallucinations in Production",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Chunk Radar", "engine": "rag_chunk_radar", "duration": b1,
+                    "spoken_text": "Production RAG mein top-K cosine similarity se sirf relevant chunks hi LLM ko bheje jaate hain!",
+                    "highlight_word": "top-K", "visual_goal": "RAG top-K retrieval scores", "data": {},
+                },
+                {
+                    "id": "b2", "label": "02. Context Meter", "engine": "context_window_meter", "duration": b2,
+                    "spoken_text": "Context window 80 percent bhar jaaye toh purani history prune karo taaki token cost aur latency control rahe!",
+                    "highlight_word": "prune", "visual_goal": "Context window token meter", "data": {},
+                },
+                {
+                    "id": "b3", "label": "03. Prompt Guardrail", "engine": "guardrail_tripwire", "duration": b3,
+                    "spoken_text": "Jailbreak ya PII dump attempt aate hi guardrail tripwire turant safe refusal return karta hai!",
+                    "highlight_word": "guardrail", "visual_goal": "Prompt injection blocked", "data": {},
+                },
+                {
+                    "id": "b4", "label": "04. Citation Audit", "engine": "hallucination_audit_pin", "duration": b4,
+                    "spoken_text": "Har claim ko source citation pin se verify karo — tabhi AI trustworthy banta hai! Follow karo.",
+                    "highlight_word": "citation", "visual_goal": "Verified citation vs unsupported claim", "data": {},
+                },
+            ],
+        }
+
+    # Scenario 0M: Pipeline Failures, Compaction & DLQ (uses pipeline_ai_pack_12.js!)
+    if any(k in low for k in ["small file", "compaction", "sla breach", "dlq", "dead letter", "retry jitter", "zombie task", "schema drift"]):
+        return {
+            "title": "Bulletproof Data Pipelines",
+            "subtitle": "Compaction, Backoff & DLQ",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Small File Fix", "engine": "small_file_pileup", "duration": b1,
+                    "spoken_text": "10 hazaar chhoti 2 MB files query slow kar deti hain — compaction se 20 clean Parquet files mein 12x speed milti hai!",
+                    "highlight_word": "12x speed", "visual_goal": "Small file pileup vs compaction", "data": {},
+                },
+                {
+                    "id": "b2", "label": "02. SLA Guard", "engine": "sla_countdown_bar", "duration": b2,
+                    "spoken_text": "SLA countdown 60 percent cross karte hi warning aur breach par PagerDuty auto-escalate ho jaata hai!",
+                    "highlight_word": "PagerDuty", "visual_goal": "SLA countdown breach bar", "data": {},
+                },
+                {
+                    "id": "b3", "label": "03. Retry Jitter", "engine": "retry_jitter_wave", "duration": b3,
+                    "spoken_text": "API fail hone par exponential backoff plus random jitter thundering herd crash rokta hai!",
+                    "highlight_word": "jitter", "visual_goal": "Exponential backoff wave", "data": {},
+                },
+                {
+                    "id": "b4", "label": "04. DLQ Isolation", "engine": "dlq_magnet_routing", "duration": b4,
+                    "spoken_text": "Ek corrupt message ko Dead Letter Queue mein isolate karo taaki poori pipeline kabhi na ruke! Follow karo.",
+                    "highlight_word": "Dead Letter Queue", "visual_goal": "DLQ isolates corrupt event", "data": {},
+                },
+            ],
+        }
+
     # Scenario 0D: PySpark Broadcast Join vs Sort Merge Join
     if any(k in low for k in ["broadcast join", "sort merge", "smj", "spark join"]) or (
         "spark" in low and "join" in low

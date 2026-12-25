@@ -139,8 +139,26 @@
       return;
     }
 
-    // Use real Edge-TTS word timings inside beat window when available
-    let activeIdx = Math.floor(((t - (beat.start || 0)) / Math.max((beat.end || totalDur) - (beat.start || 0), 0.2)) * words.length);
+    // Use real Edge-TTS WordBoundary timings when available for 0.00s karaoke precision
+    const allTimings = Array.isArray(project.words) && project.words.length
+      ? project.words
+      : (Array.isArray(project.word_timings) && project.word_timings.length ? project.word_timings : []);
+    let activeIdx = -1;
+    if (allTimings.length) {
+      const bStart = Number(beat.start || 0) - 0.08;
+      const bEnd = Number(beat.end || totalDur) + 0.08;
+      const beatTimings = allTimings.filter((wt) => Number(wt.start) >= bStart && Number(wt.start) <= bEnd);
+      if (beatTimings.length >= 2) {
+        let localIdx = 0;
+        for (let i = 0; i < beatTimings.length; i++) {
+          if (t >= Number(beatTimings[i].start)) localIdx = i;
+        }
+        activeIdx = Math.round((localIdx / Math.max(1, beatTimings.length - 1)) * (words.length - 1));
+      }
+    }
+    if (activeIdx < 0) {
+      activeIdx = Math.floor(((t - (beat.start || 0)) / Math.max((beat.end || totalDur) - (beat.start || 0), 0.2)) * words.length);
+    }
     activeIdx = Math.max(0, Math.min(words.length - 1, activeIdx));
 
     const kMap = {
