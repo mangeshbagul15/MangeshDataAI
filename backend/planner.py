@@ -444,6 +444,249 @@ def _build_local_plan(
             ],
         }
 
+    # Scenario 0E: Real-Time 3D Data Pipeline (Kafka + Spark + Snowflake)
+    if any(k in low for k in ["real-time pipeline", "realtime pipeline", "packet flow", "data packet", "streaming pipeline"]) or (
+        "kafka" in low and ("snowflake" in low or "spark" in low)
+    ):
+        return {
+            "title": "Real-Time Data Pipeline",
+            "subtitle": "Zero-Loss Streaming Architecture",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. 3D Packet Flow", "engine": "live_packet_pipeline_sim", "duration": b1 + 2,
+                    "spoken_text": "Real-time pipeline mein Postgres DB se JSON packets Kafka bus aur Spark ETL hokar Snowflake tak live flow hote hain!",
+                    "highlight_word": "live flow",
+                    "visual_goal": "Animated 3D packet flow from Postgres to Snowflake",
+                    "data": {
+                        "title": "Real-Time Data Packet Flow (3D Stage)",
+                        "packet_label": "JSON",
+                        "flow_msg": "● STREAMING JSON PACKETS (12.4k msg/s)",
+                        "error_msg": "⚠ PACKET DROP / RETRYING (Backoff 200ms)",
+                        "ok_msg": "✓ ALL PACKETS COMMITTED — 0 LOSS",
+                        "simulate_error": True,
+                        "nodes": [
+                            {"name": "Postgres DB", "role": "OLTP Source", "icon": "💾"},
+                            {"name": "Kafka Bus", "role": "Stream Buffer", "icon": "⚡"},
+                            {"name": "Spark ETL", "role": "Transform", "icon": "🔥"},
+                            {"name": "Snowflake", "role": "Warehouse", "icon": "❄️"},
+                        ],
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. Batch vs Stream", "engine": "batch_vs_stream_sim", "duration": b2,
+                    "spoken_text": "Batch job raat ko 1 baar chalti hai, par streaming seconds mein fraud aur dashboard dono live update karti hai!",
+                    "highlight_word": "seconds",
+                    "visual_goal": "Batch hourly vs streaming real-time comparison",
+                    "data": {},
+                },
+                {
+                    "id": "b3", "label": "03. Save & Follow", "engine": "cta_outro", "duration": b3,
+                    "spoken_text": "Aise hi visual Data Engineering aur System Design explainers ke liye MangeshDataAI follow karo!",
+                    "highlight_word": "follow",
+                    "visual_goal": "Clean CTA outro",
+                    "data": {"heading": "Save This Pipeline!", "subheading": "Visual DE & System Design", "cta": "Follow @MangeshDataAI"},
+                },
+            ],
+        }
+
+    # Scenario 0F: CAP Theorem & Double-Entry Bank Ledger
+    if any(k in low for k in ["cap theorem", "double entry", "double-entry", "double debit"]):
+        return {
+            "title": "CAP Theorem & Bank Ledger",
+            "subtitle": "Zero Double-Debit Architecture",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. CAP Tradeoff", "engine": "cap_theorem_sim", "duration": b1 + 1,
+                    "spoken_text": "Network split aane par CAP theorem ke hisaab se bank system CP mode choose karta hai — stale balance kabhi allow nahi hota!",
+                    "highlight_word": "CP mode",
+                    "visual_goal": "Interactive CAP theorem CP vs AP trade-off",
+                    "data": {
+                        "title": "Network Split Detected! Choose 2 of 3",
+                        "cp_mode": "CP Mode: Bank Ledger / Spanner",
+                        "ap_mode": "AP Mode: Cassandra / DynamoDB",
+                        "cp_note": "CP: Zero stale reads, blocks writes during split",
+                        "ap_note": "AP: Always responds, may serve slightly stale data",
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. Idempotency Guard", "engine": "idempotency_sim", "duration": b2,
+                    "spoken_text": "Slow internet pe user do baar Pay dabaye toh same idempotency key duplicate request turant block kar deti hai!",
+                    "highlight_word": "idempotency key",
+                    "visual_goal": "Double tap UPI blocked by idempotency key",
+                    "data": {},
+                },
+                {
+                    "id": "b3", "label": "03. Double-Entry Ledger", "engine": "double_entry_ledger_sim", "duration": b3,
+                    "spoken_text": "Aur double-entry ledger mein har debit ka exact equal credit row banta hai — isliye balance hamesha match rehta hai!",
+                    "highlight_word": "double-entry",
+                    "visual_goal": "Debit equals Credit immutable ledger rows",
+                    "data": {},
+                },
+                {
+                    "id": "b4", "label": "04. Banking Shields", "engine": "bank_safety_shield", "duration": b4,
+                    "spoken_text": "CP consistency, idempotency key aur double-entry ledger — yahi banking ko bulletproof banate hain! Follow karo.",
+                    "highlight_word": "bulletproof",
+                    "visual_goal": "3-shield summary",
+                    "data": {"tag": "BANK SAFETY RULES"},
+                },
+            ],
+        }
+
+    # Scenario 0G: Zero Trust Security, OAuth JWT & Rate Limiting
+    if any(k in low for k in ["zero trust", "mtls", "oauth", "jwt", "rate limit", "token bucket"]):
+        return {
+            "title": "Zero Trust & API Security",
+            "subtitle": "mTLS, JWT & Rate Limiting",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Zero Trust Mesh", "engine": "zero_trust_mesh_sim", "duration": b1 + 1,
+                    "spoken_text": "Zero Trust mein private VPC ke andar bhi har hop par mTLS certificate aur SPIFFE ID verify hoti hai!",
+                    "highlight_word": "mTLS",
+                    "visual_goal": "East-West mTLS verification flow",
+                    "data": {
+                        "title": "Zero Trust: Never Trust, Always Verify",
+                        "subtitle": "Every East-West hop checks mTLS + IAM policy",
+                        "nodes": [
+                            {"name": "API Gateway", "badge": "mTLS Cert ✓"},
+                            {"name": "Payment Svc", "badge": "SPIFFE ID ✓"},
+                            {"name": "Core Ledger", "badge": "Policy Allow ✓"},
+                        ],
+                        "footer": "🔒 Lateral Movement Blocked Even Inside Private VPC",
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. OAuth2 + JWT", "engine": "oauth_jwt_flow_sim", "duration": b2,
+                    "spoken_text": "User login ke baad server short-lived signed JWT token deta hai jo har API call pe verify hota hai!",
+                    "highlight_word": "JWT",
+                    "visual_goal": "OAuth2 + JWT authentication flow",
+                    "data": {},
+                },
+                {
+                    "id": "b3", "label": "03. Rate Limit Bucket", "engine": "rate_limit_bucket_sim", "duration": b3,
+                    "spoken_text": "Aur bot traffic rokne ke liye Token Bucket limit cross hote hi 429 Too Many Requests return karta hai!",
+                    "highlight_word": "429",
+                    "visual_goal": "Token bucket emptying to 429 blocked",
+                    "data": {},
+                },
+            ],
+        }
+
+    # Scenario 0H: Python Generator vs List Memory & GIL
+    if any(k in low for k in ["generator", "yield", "gil", "multiprocessing"]) and "python" in low:
+        return {
+            "title": "Python Memory & Speed",
+            "subtitle": "Generators, yield & GIL Fix",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. List vs Generator", "engine": "python_generator_vs_list_sim", "duration": b1 + 1,
+                    "spoken_text": "10 million rows ko list mein load karoge toh 3.2 GB RAM mein OOM crash hoga, par yield generator sirf 1.2 MB leta hai!",
+                    "highlight_word": "1.2 MB",
+                    "visual_goal": "List RAM spike vs Generator O(1) streaming",
+                    "data": {},
+                },
+                {
+                    "id": "b2", "label": "02. GIL vs Multiprocess", "engine": "python_gil_vs_mp_sim", "duration": b2,
+                    "spoken_text": "CPU-heavy tasks mein Python GIL ek core tak limited rehta hai; multiprocessing saare cores parallel chalata hai!",
+                    "highlight_word": "multiprocessing",
+                    "visual_goal": "Single-core GIL vs multi-core processes",
+                    "data": {},
+                },
+                {
+                    "id": "b3", "label": "03. Clean Python Fix", "engine": "code_python", "duration": b3,
+                    "spoken_text": "Bas list brackets ki jagah yield use karo aur huge CSV files bina crash ke process karo!",
+                    "highlight_word": "yield",
+                    "visual_goal": "Streaming CSV Python generator snippet",
+                    "data": {
+                        "tag": "PYTHON O(1) RAM", "file": "stream_csv.py",
+                        "lines": [
+                            "def read_rows(path):",
+                            "    with open(path) as f:",
+                            "        for line in f:",
+                            "            yield line.strip().split(',')",
+                        ],
+                        "active_line": 3,
+                        "input_title": "LIST MODE",
+                        "input_rows": [["10M Rows", "3.2 GB OOM ✕"]],
+                        "output_title": "GENERATOR MODE",
+                        "output_rows": [["1 Row at a time", "1.2 MB ✓"]],
+                    },
+                },
+            ],
+        }
+
+    # Scenario 0I: Warehouse Partition Pruning vs Clustering
+    if any(k in low for k in ["partition pruning", "clustering", "full table scan", "micro-partition", "micro partition"]):
+        return {
+            "title": "Partition Pruning & Cost",
+            "subtitle": "Stop Full Table Scans Forever",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Full Scan vs Pruned", "engine": "partition_vs_cluster_sim", "duration": b1 + 2,
+                    "spoken_text": "Bina partition filter ke warehouse poori 12 blocks scan karta hai, par date partition se sirf 2 blocks read hote hain — 84% sasta!",
+                    "highlight_word": "84% sasta",
+                    "visual_goal": "12 blocks full scan vs 2 blocks pruned",
+                    "data": {},
+                },
+                {
+                    "id": "b2", "label": "02. Autoscale Credits", "engine": "warehouse_autoscale_sim", "duration": b2,
+                    "spoken_text": "Sahi clustering aur auto-suspend lagao taaki idle warehouse credits waste na kare!",
+                    "highlight_word": "auto-suspend",
+                    "visual_goal": "Warehouse auto-scaling and cost control",
+                    "data": {},
+                },
+                {
+                    "id": "b3", "label": "03. SQL Best Practice", "engine": "code_sql", "duration": b3,
+                    "spoken_text": "Query mein hamesha partition column pe direct filter lagao — function wrap mat karo! Follow karo.",
+                    "highlight_word": "direct filter",
+                    "visual_goal": "Sargable date filter SQL",
+                    "data": {
+                        "tag": "SNOWFLAKE / BQ", "file": "pruning.sql",
+                        "lines": [
+                            "-- BAD: disables partition pruning",
+                            "WHERE YEAR(order_dt) = 2026;",
+                            "-- GOOD: prunes 10 of 12 blocks",
+                            "WHERE order_dt >= '2026-01-01';",
+                        ],
+                        "active_line": 3,
+                        "input_title": "BAD QUERY",
+                        "input_rows": [["12/12 blocks", "$4.80 ✕"]],
+                        "output_title": "PRUNED QUERY",
+                        "output_rows": [["2/12 blocks", "$0.08 ✓"]],
+                    },
+                },
+            ],
+        }
+
+    # Scenario 0J: Airflow Dynamic Mapping & Deferrable Sensors
+    if any(k in low for k in ["dynamic task", "dynamic mapping", "deferrable", "airflow sensor", ".expand("]):
+        return {
+            "title": "Airflow 2.x Power Tricks",
+            "subtitle": "Dynamic Mapping & Deferrable Sensors",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Dynamic .expand()", "engine": "airflow_dynamic_mapping_sim", "duration": b1 + 1,
+                    "spoken_text": "Ek loop task mein fail hone par saari files rerun hoti hain; dot expand se har file alag parallel task banti hai!",
+                    "highlight_word": "parallel task",
+                    "visual_goal": "Static loop vs Airflow .expand() mapping",
+                    "data": {},
+                },
+                {
+                    "id": "b2", "label": "02. Sensor vs Deferrable", "engine": "airflow_sensor_vs_defer_sim", "duration": b2,
+                    "spoken_text": "Classic sensor worker slot block rakhta hai, par deferrable operator triggerer pe shift karke slot turant free karta hai!",
+                    "highlight_word": "free",
+                    "visual_goal": "Blocked worker vs deferrable triggerer",
+                    "data": {},
+                },
+                {
+                    "id": "b3", "label": "03. XCom vs S3", "engine": "xcom_vs_s3_sim", "duration": b3,
+                    "spoken_text": "Aur bade DataFrame kabhi XCom mein mat bhejo — S3 path pass karo taaki metadata DB crash na ho!",
+                    "highlight_word": "S3 path",
+                    "visual_goal": "Keep large data in S3, pass URI via XCom",
+                    "data": {},
+                },
+            ],
+        }
+
     # Scenario 0D: PySpark Broadcast Join vs Sort Merge Join
     if any(k in low for k in ["broadcast join", "sort merge", "smj", "spark join"]) or (
         "spark" in low and "join" in low
