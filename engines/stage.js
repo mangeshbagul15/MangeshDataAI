@@ -60,7 +60,13 @@
 
   /* ---- ENGINE: VERTICAL STACK ---- */
   function renderVerticalStack(data, p) {
-    const nodes = (data.nodes || []).slice(0, 4);
+    const rawNodes = (data.nodes || []).slice(0, 4);
+    const nodes = rawNodes.length ? rawNodes : [
+      { brand: "postgresql", title: "Source Events", desc: "Raw records captured" },
+      { brand: "kafka", title: "Kafka Broker", desc: "Distributed commit log" },
+      { brand: "spark", title: "Stream Processor", desc: "Clean, join & enrich" },
+      { brand: "snowflake", title: "Analytics DWH", desc: "BI-ready Gold tables" },
+    ];
     const active = Math.min(nodes.length - 1, data.active_step ?? Math.floor(p * nodes.length));
     const pkt = data.packet || "12,400 rows/s";
     const items = nodes.map((n, i) => {
@@ -225,8 +231,14 @@
   }
 
   /* ---- ENGINE: CODE (SQL / PYTHON) + INPUT/OUTPUT ---- */
-  function renderCode(data, p) {
-    const lines = data.lines || [];
+  function renderCode(data, p, engineName) {
+    const isPy = engineName === "code_python";
+    const lines = (data.lines && data.lines.length) ? data.lines : (
+      isPy
+        ? ['from kafka import KafkaProducer', 'producer = KafkaProducer(bootstrap="localhost")', 'producer.send("orders", b\'{"id": 101}\')', 'producer.flush()']
+        : ['SELECT user_id, COUNT(*) AS orders', 'FROM orders_clean', 'GROUP BY user_id', 'ORDER BY orders DESC;']
+    );
+    const fileName = data.file || (isPy ? "pipeline.py" : "query.sql");
     const active = data.active_line ?? Math.min(lines.length - 1, Math.floor(p * lines.length));
     const codeHtml = lines.map((ln, i) => `<div class="code-line ${i === active ? "active" : ""}">${esc(ln)}</div>`).join("");
     const inRows = (data.input_rows || []).map(r => `<div style="display:grid;grid-template-columns:repeat(${r.length},1fr);font-size:23px;font-weight:700;padding:8px 0;">${r.map(c => `<span>${esc(c)}</span>`).join("")}</div>`).join("");
@@ -236,7 +248,7 @@
         ${inRows ? `<div style="width:900px;background:rgba(20,17,34,0.82);border-radius:26px;padding:20px 30px;border:2px solid rgba(255,255,255,0.14);"><div style="font-size:22px;font-weight:900;color:#9EB8FF;margin-bottom:6px;">${esc(data.input_title || "INPUT")}</div>${inRows}</div>` : ""}
         <div class="code-card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid rgba(255,255,255,0.1);">
-            <span style="font-size:24px;font-weight:900;color:#A494FF;">${esc(data.file || "query.sql")}</span>
+            <span style="font-size:24px;font-weight:900;color:#A494FF;">${esc(fileName)}</span>
             <span style="font-size:20px;font-weight:800;color:#7CF5D0;">● ACTIVE LINE</span>
           </div>
           ${codeHtml}
@@ -942,7 +954,7 @@
       case "sql_table_sim": canvas.innerHTML = renderSqlTableSim(d, p); break;
       case "data_table": canvas.innerHTML = renderDataTable(d, p); break;
       case "code_sql":
-      case "code_python": canvas.innerHTML = renderCode(d, p); break;
+      case "code_python": canvas.innerHTML = renderCode(d, p, beat.engine); break;
       case "metric_duel": canvas.innerHTML = renderMetricDuel(d, p); break;
       case "portal_walkthrough": canvas.innerHTML = renderPortalWalkthrough(d, p); break;
       case "sequence": canvas.innerHTML = renderSequence(d, p); break;

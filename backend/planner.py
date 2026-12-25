@@ -101,23 +101,35 @@ Available brand keys: {brands_avail}
 Available engines (33): vertical_stack, fork_join, s_curve, fan_out, swimlane, horizontal_pan, sql_table_sim, code_sql, code_python, data_table, json_tree, diff_compare, terminal_error, metric_duel, portal_walkthrough, sequence, er_schema, dag_graph, state_machine, query_plan, cluster_shards, medallion_stack, recon_gate, lineage_map, vpc_network, agent_loop, rate_limiter, cdc_log, checklist_rules, flowchart, git_flow, timeline_race, load_balancer.
 Use a 4-beat storytelling arc: (1) Hook/Problem -> (2) Architecture/Mechanism -> (3) Proof/Code/Fix -> (4) Result/CTA.
 
-Return ONLY valid JSON with this exact shape:
+Return ONLY valid JSON with this exact shape. NEVER leave "data" empty — populate realistic, topic-specific values matching the engine schema!
 {{
-  "title": "short catchy title",
+  "title": "short catchy title (max 34 chars)",
   "subtitle": "short subtitle",
   "beats": [
     {{
       "id": "b1",
       "label": "01. Hook",
       "engine": "metric_duel",
-      "duration": 6,
+      "duration": 5,
       "spoken_text": "Hinglish narration sentence",
       "highlight_word": "key word",
       "visual_goal": "what viewer sees",
-      "data": {{}}
+      "data": {{ ...exact fields for that engine... }}
     }}
   ]
 }}
+
+Engine "data" schemas (MUST fill with topic-specific values!):
+- metric_duel: {{"tag":"SHORT TAG","headline":"e.g. 10x FASTER","left_label":"Option A","left_val":"1M/s","left_sub":"detail","left_pct":90,"right_label":"Option B","right_val":"50K/s","right_sub":"detail","right_pct":35}}
+- vertical_stack / s_curve: {{"active_step":2,"packet":"short flow label","nodes":[{{"brand":"kafka","title":"Node 1","desc":"short desc"}},{{"brand":"spark","title":"Node 2","desc":"short desc"}},{{"brand":"snowflake","title":"Node 3","desc":"short desc"}}]}}
+- fan_out: {{"hub":{{"brand":"kafka","title":"Hub","sub":"1 stream -> 4"}},"targets":[{{"brand":"snowflake","title":"DWH"}},{{"brand":"redis","title":"Cache"}},{{"brand":"spark","title":"ML"}},{{"brand":"gcp","title":"BI"}}]}}
+- code_python / code_sql: {{"file":"producer.py or query.sql","lines":["line 1","line 2","line 3","line 4"],"active_line":2,"input_title":"INPUT","input_rows":[["col1","col2"]],"output_title":"OUTPUT","output_rows":[["val1","val2"]]}}
+- data_table: {{"title":"table_name","status":"badge","headers":["c1","c2","c3"],"rows":[{{"cells":["a","b","c"],"state":"ok"}},{{"cells":["d","e","f"],"state":"bad"}}]}}
+- diff_compare: {{"old_lines":["- old line"],"new_lines":["+ new line"]}}
+- checklist_rules: {{"rules":["Rule 1","Rule 2","Rule 3","Rule 4"]}}
+- sequence: {{"actors":["Client","API","Broker"],"messages":[{{"from":0,"to":1,"text":"1. Send msg","badge":"REQ","state":"normal"}},{{"from":1,"to":2,"text":"2. Push topic","badge":"ACK","state":"hit"}}],"footer":"summary"}}
+- recon_gate: {{"gate_pass":false,"checks":[{{"label":"Row Count","src":"100K","tgt":"99.8K","ok":false}}]}}
+- agent_loop: {{"active_step":2,"steps":[{{"label":"GOAL","title":"...","icon":"🎯"}},{{"label":"PLAN","title":"...","icon":"🧠"}},{{"label":"TOOL","title":"...","icon":"🔧"}},{{"label":"REPLY","title":"...","icon":"✅"}}]}}
 Create 4 beats whose durations sum to ~{target_duration} seconds.
 """
 
