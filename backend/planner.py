@@ -156,7 +156,7 @@ Available CORE engines (62 genuinely distinct visual layouts):
 - Data Flow: vertical_stack, fork_join, s_curve, fan_out, swimlane, horizontal_pan
 - Code/Data: sql_table_sim, code_sql, code_python, data_table, json_tree, diff_compare, terminal_error
 - Data Eng: medallion_stack, dag_graph, er_schema, query_plan, cluster_shards, recon_gate, lineage_map, kafka_partitions, scd_type2, window_func
-- Sys Design: sequence, state_machine, load_balancer, rate_limiter, vpc_network, cdc_log, cache_miss, cache_pattern_sim, btree_index, index_race, dns_lookup, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, lakehouse_intro, schema_evolution, lakehouse_engines, spark_join_sim, snowflake_clone_sim, elt_pipeline_sim, zero_downtime_deploy
+- Sys Design: sequence, state_machine, load_balancer, rate_limiter, vpc_network, cdc_log, cache_miss, cache_pattern_sim, btree_index, index_race, dns_lookup, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, lakehouse_intro, schema_evolution, lakehouse_engines, spark_join_sim, snowflake_clone_sim, elt_pipeline_sim, upi_geo_fraud_sim, ledger_match_sim, idempotency_sim, bank_safety_shield, zero_downtime_deploy
 - AI: agent_loop, rag_pipeline, mcp_architecture, vector_search, multi_agent_crew
 - Dev/Proof: flowchart, git_flow, timeline_race, metric_duel, saga_pattern, checklist_rules
 - Visual Charts: radial_hub, comparison_matrix, funnel_chart, pyramid_tier, kanban_board, kpi_quad, venn_overlap, heatmap_grid, step_stepper, quote_myth{banned_note}
@@ -197,6 +197,12 @@ Engine "data" schemas (MUST fill with topic-specific values!):
 - sequence: {{"actors":["Client","API","Broker"],"messages":[{{"from":0,"to":1,"text":"1. Send msg","badge":"REQ","state":"normal"}},{{"from":1,"to":2,"text":"2. Push topic","badge":"ACK","state":"hit"}}],"footer":"summary"}}
 - recon_gate: {{"gate_pass":false,"checks":[{{"label":"Row Count","src":"100K","tgt":"99.8K","ok":false}}]}}
 - agent_loop: {{"active_step":2,"steps":[{{"label":"GOAL","title":"...","icon":"🎯"}},{{"label":"PLAN","title":"...","icon":"🧠"}},{{"label":"TOOL","title":"...","icon":"🔧"}},{{"label":"REPLY","title":"...","icon":"✅"}}]}}
+- upi_geo_fraud_sim (ANY anomaly/2-location check): {{"header":"...","loc_a":"...","time_a":"...","action_a":"...","sub_a":"...","loc_b":"...","time_b":"...","action_b":"...","sub_b":"...","jump_label":"...","risk_title":"...","risk_start":15,"risk_end":94,"hold_text":"..."}}
+- ledger_match_sim (ANY 2-system row match/recon): {{"left_title":"System A","right_title":"System B","mid_title":"MATCH?","rows":[{{"id":"ID #1","left":"val","right":"val","state":"ok","label":"MATCH ✓"}},{{"id":"ID #2","left":"val","right":"MISSING","state":"bad","label":"MISSING ✕"}}],"bad_summary":"..."}}
+- idempotency_sim (ANY duplicate-request/retry guard): {{"tap1_title":"...","tap1_key":"key: X","tap1_result":"...","tap2_title":"...","tap2_key":"key: X","tap2_result":"...","bad_title":"...","bad_val":"...","good_title":"...","good_val":"..."}}
+- bank_safety_shield (ANY 3-layer guard summary): {{"start_label":"...","shields":[{{"ico":"🛡️","t":"...","s":"..."}},{{"ico":"🔑","t":"...","s":"..."}},{{"ico":"⚖️","t":"...","s":"..."}}],"end_label":"..."}}
+- schema_evolution: {{"map_title":"...","id_col":"id","old_col":"old","new_col":"new","added_col":"extra","old_file":"old.parquet","new_file":"new.parquet","rows":[["1","A"]],"new_row":["2","B","val ✓"]}}
+- elt_pipeline_sim: {{"stages":[{{"brand":"airflow","title":"1. Step","sub":"...","badge":"..."}}]}}
 Create 4 beats whose durations sum to ~{target_duration} seconds.
 """
 
