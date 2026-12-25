@@ -1206,12 +1206,12 @@
             <div style="font-size:26px;font-weight:900;color:#FFD84D;">HASH RING</div>
             <div style="font-size:21px;font-weight:700;opacity:0.82;margin-top:6px;">hash(key) % 360°</div>
           </div>
-          <div class="clay-card clay-white" style="position:absolute;top:-38px;left:50%;transform:translateX(-50%);padding:16px 26px;font-size:24px;font-weight:900;">Node A</div>
-          <div class="clay-card clay-mint" style="position:absolute;right:-58px;top:50%;transform:translateY(-50%);padding:16px 26px;font-size:24px;font-weight:900;">Node B</div>
-          <div class="clay-card clay-sky" style="position:absolute;bottom:-38px;left:50%;transform:translateX(-50%);padding:16px 26px;font-size:24px;font-weight:900;">Node C</div>
-          <div class="clay-card clay-gold" style="position:absolute;left:-58px;top:50%;transform:translateY(-50%);padding:16px 26px;font-size:24px;font-weight:900;">Node D</div>
-          <div style="position:absolute;inset:-9px;transform:rotate(${angle}deg);">
-            <div style="width:42px;height:42px;border-radius:50%;background:#FFD84D;margin:0 auto;box-shadow:0 0 26px #FFD84D;"></div>
+          <div class="clay-card clay-white" style="position:absolute;top:-42px;left:50%;transform:translateX(-50%);padding:16px 26px;font-size:24px;font-weight:900;z-index:5;">Node A</div>
+          <div class="clay-card clay-mint" style="position:absolute;right:-68px;top:50%;transform:translateY(-50%);padding:16px 26px;font-size:24px;font-weight:900;z-index:5;">Node B</div>
+          <div class="clay-card clay-sky" style="position:absolute;bottom:-42px;left:50%;transform:translateX(-50%);padding:16px 26px;font-size:24px;font-weight:900;z-index:5;">Node C</div>
+          <div class="clay-card clay-gold" style="position:absolute;left:-68px;top:50%;transform:translateY(-50%);padding:16px 26px;font-size:24px;font-weight:900;z-index:5;">Node D</div>
+          <div style="position:absolute;inset:24px;transform:rotate(${angle}deg);z-index:2;">
+            <div style="width:38px;height:38px;border-radius:50%;background:#FFD84D;margin:0 auto;box-shadow:0 0 28px #FFD84D;"></div>
           </div>
         </div>
         <div class="clay-card" style="padding:20px 38px;background:rgba(0,0,0,0.34);font-size:26px;font-weight:900;color:#8CF5D3;">
@@ -1222,23 +1222,26 @@
 
   /* ---- ENGINE: BLOOM FILTER (PROBABILISTIC LOOKUP) ---- */
   function renderBloomFilter(data, p) {
-    const bits = [0, 1, 0, 1, 1, 0, 1, 0];
+    const bits = [0, 1, 0, 1, 1, 0, 0, 0];
     const hi = [1, 3, 6];
     return `
       <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:34px;">
-        <div class="clay-card clay-white" style="padding:26px 46px;font-size:34px;font-weight:900;${popStyle(p, 0, 0.25)}">
-          Key: "user_9981" → 3 Hashes
+        <div class="clay-card clay-white" style="padding:26px 46px;font-size:34px;font-weight:900;${popStyle(p, 0, 0.2)}">
+          Key: "user_9981" → Hashes [1, 3, 6]
         </div>
         <div style="font-size:34px;font-weight:900;color:#FFD84D;">↓ check bit array ↓</div>
         <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:14px;width:100%;">
           ${bits.map((b, i) => {
             const hit = hi.includes(i);
             const bg = hit ? (b === 1 ? "#24A982" : "#E04836") : "rgba(255,255,255,0.18)";
-            return `<div class="clay-card" style="padding:36px 0;text-align:center;font-size:40px;font-weight:900;background:${bg};color:#fff;${hit ? "transform:scale(1.1);box-shadow:0 0 26px rgba(255,216,77,0.6);" : ""}">${b}</div>`;
+            return `<div class="clay-card" style="padding:32px 0;text-align:center;font-size:40px;font-weight:900;background:${bg};color:#fff;${hit ? "transform:scale(1.1);box-shadow:0 0 26px rgba(255,216,77,0.65);" : ""}">
+              <div>${b}</div>
+              <div style="font-size:16px;font-weight:800;opacity:0.78;margin-top:4px;">#${i}</div>
+            </div>`;
           }).join("")}
         </div>
-        <div class="clay-card clay-mint" style="padding:26px 42px;font-size:30px;font-weight:900;${popStyle(p, 0.28, 0.25)}">
-          Bit = 0 found? Skip 100GB disk read! ⚡
+        <div class="clay-card" style="background:linear-gradient(145deg,#FF7E66,#D63826);color:#fff;padding:24px 42px;font-size:30px;font-weight:900;${popStyle(p, 0.2, 0.2)}">
+          Bit #6 = 0! Skip 100GB disk read ⚡
         </div>
       </div>`;
   }
@@ -1328,21 +1331,21 @@
   /* ---- ENGINE: VECTOR SEARCH / EMBEDDING SPACE ---- */
   function renderVectorSearch(data, p) {
     const dots = [
-      { x: 46, y: 40, label: "QUERY", col: "#FFD84D", hit: true, big: true },
-      { x: 60, y: 31, label: "Doc #1 (0.94)", col: "#5CE6BC", hit: true },
-      { x: 34, y: 51, label: "Doc #2 (0.91)", col: "#5CE6BC", hit: true },
-      { x: 54, y: 56, label: "Doc #3 (0.87)", col: "#5CE6BC", hit: true },
-      { x: 16, y: 18, label: "off-topic", col: "rgba(255,255,255,0.28)", hit: false },
-      { x: 80, y: 78, label: "noise", col: "rgba(255,255,255,0.28)", hit: false },
+      { x: 48, y: 46, label: "QUERY", col: "#FFD84D", hit: true, big: true },
+      { x: 63, y: 31, label: "Doc #1 (0.94)", col: "#5CE6BC", hit: true },
+      { x: 31, y: 58, label: "Doc #2 (0.91)", col: "#5CE6BC", hit: true },
+      { x: 62, y: 63, label: "Doc #3 (0.87)", col: "#5CE6BC", hit: true },
+      { x: 16, y: 18, label: "off-topic", col: "rgba(255,255,255,0.3)", hit: false },
+      { x: 83, y: 82, label: "noise", col: "rgba(255,255,255,0.3)", hit: false },
     ];
     return `
       <div style="width:900px;display:flex;flex-direction:column;gap:26px;">
-        <div style="position:relative;width:100%;height:640px;border-radius:38px;background:rgba(16,14,30,0.72);border:2px solid rgba(124,245,208,0.4);box-shadow:0 24px 48px rgba(0,0,0,0.42);">
-          <div style="position:absolute;left:46%;top:42%;width:330px;height:330px;border-radius:50%;transform:translate(-50%,-50%);border:4px dashed #FFD84D;background:rgba(255,216,77,0.08);"></div>
+        <div style="position:relative;width:100%;height:660px;border-radius:38px;background:rgba(16,14,30,0.78);border:2px solid rgba(124,245,208,0.45);box-shadow:0 24px 48px rgba(0,0,0,0.42);">
+          <div style="position:absolute;left:48%;top:48%;width:410px;height:410px;border-radius:50%;transform:translate(-50%,-50%);border:4px dashed #FFD84D;background:rgba(255,216,77,0.08);"></div>
           ${dots.map((d, i) => `
-            <div style="position:absolute;left:${d.x}%;top:${d.y}%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;${popStyle(p, i * 0.06, 0.25)}">
-              <div style="width:${d.big ? 46 : 30}px;height:${d.big ? 46 : 30}px;border-radius:50%;background:${d.col};box-shadow:${d.hit ? `0 0 24px ${d.col}` : "none"};"></div>
-              <span style="font-family:Consolas,monospace;font-size:${d.big ? 22 : 19}px;font-weight:900;color:${d.hit ? "#fff" : "rgba(255,255,255,0.5)"};white-space:nowrap;">${d.label}</span>
+            <div style="position:absolute;left:${d.x}%;top:${d.y}%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;${popStyle(p, i * 0.04, 0.2)}">
+              <div style="width:${d.big ? 48 : 32}px;height:${d.big ? 48 : 32}px;border-radius:50%;background:${d.col};box-shadow:${d.hit ? `0 0 26px ${d.col}` : "none"};"></div>
+              <span style="font-family:Consolas,monospace;font-size:${d.big ? 26 : 23}px;font-weight:900;color:${d.hit ? "#FFFFFF" : "rgba(255,255,255,0.55)"};white-space:nowrap;text-shadow:0 3px 8px rgba(0,0,0,0.7);">${d.label}</span>
             </div>`).join("")}
         </div>
         <div class="clay-card clay-mint" style="padding:22px 36px;text-align:center;font-size:29px;font-weight:900;">
@@ -1382,19 +1385,19 @@
     ];
     return `
       <div style="width:920px;display:flex;flex-direction:column;align-items:center;gap:28px;">
-        <div class="clay-card clay-gold" style="width:660px;padding:28px 36px;text-align:center;font-size:35px;font-weight:900;${popStyle(p, 0, 0.25)}">
+        <div class="clay-card clay-gold" style="width:660px;padding:28px 36px;text-align:center;font-size:35px;font-weight:900;${popStyle(p, 0, 0.16)}">
           🧠 Manager Agent (Planner)
         </div>
         <div style="font-size:34px;font-weight:900;color:#7CF5D0;">↙ &nbsp;&nbsp; Parallel Crew &nbsp;&nbsp; ↘</div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;">
           ${crew.map((c, i) => `
-            <div class="clay-card ${i === active ? "clay-gold" : "clay-white"}" style="padding:30px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;${popStyle(p, 0.12 + i * 0.08, 0.25)}${i === active ? "transform:scale(1.06);" : ""}">
+            <div class="clay-card ${i === active ? "clay-gold" : "clay-white"}" style="padding:30px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;${popStyle(p, 0.05 + i * 0.05, 0.18)}${i === active ? "transform:scale(1.06);" : ""}">
               <div style="font-size:50px;">${c.ico}</div>
               <div style="font-size:27px;font-weight:900;">${c.role}</div>
               <div style="font-size:20px;font-weight:700;opacity:0.78;">${c.task}</div>
             </div>`).join("")}
         </div>
-        <div class="clay-card clay-mint" style="width:680px;padding:24px 36px;text-align:center;font-size:31px;font-weight:900;${popStyle(p, 0.36, 0.25)}">
+        <div class="clay-card clay-mint" style="width:680px;padding:24px 36px;text-align:center;font-size:31px;font-weight:900;${popStyle(p, 0.22, 0.18)}">
           ✓ Merged &amp; Verified Final Answer!
         </div>
       </div>`;
