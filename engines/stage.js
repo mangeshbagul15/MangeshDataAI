@@ -495,6 +495,152 @@
       </div>`;
   }
 
+  /* ---- ENGINE: FLOWCHART / DECISION TREE ---- */
+  function renderFlowchart(data) {
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:28px;">
+        <div class="clay-card clay-white" style="width:540px;padding:28px;text-align:center;font-size:32px;font-weight:900;">
+          ${esc(data.start || "Incoming Request")}
+        </div>
+        <div style="font-size:36px;font-weight:900;color:#FFD84D;">↓</div>
+        <div class="clay-card clay-gold" style="width:620px;padding:42px 34px;text-align:center;font-size:34px;font-weight:900;border-radius:42px;transform:scale(1.04);">
+          ◆ ${esc(data.condition || "is_valid == True ?")}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;width:100%;margin-top:8px;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+            <div style="font-size:26px;font-weight:900;color:#8CF5D3;">TRUE ✓ ↓</div>
+            <div class="clay-card clay-mint" style="width:100%;padding:32px 24px;text-align:center;font-size:29px;font-weight:900;">
+              ${esc(data.yes || "Load Gold Table")}
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+            <div style="font-size:26px;font-weight:900;color:#FFB8AB;">FALSE ✕ ↓</div>
+            <div class="clay-card" style="width:100%;padding:32px 24px;text-align:center;font-size:29px;font-weight:900;background:linear-gradient(145deg,#FF7E66,#D94330);color:#fff;">
+              ${esc(data.no || "Dead Letter Queue")}
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: GIT BRANCH / CI-CD FLOW ---- */
+  function renderGitFlow(data) {
+    const checks = data.checks || [
+      { name: "Lint & SQLFluff", ok: true },
+      { name: "Unit Tests (24/24)", ok: true },
+      { name: "dbt Build (Staging)", ok: true },
+      { name: "Deploy Prod ✓", ok: true },
+    ];
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;gap:28px;">
+        <div class="clay-card clay-white" style="padding:28px 34px;display:flex;align-items:center;gap:24px;">
+          ${logoTile("github", 84)}
+          <div>
+            <div style="font-size:32px;font-weight:900;">${esc(data.branch || "feat/partition-fix → main")}</div>
+            <div style="font-size:22px;font-weight:700;color:#524E66;">Pull Request #42 • CI/CD Checks</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          ${checks.map((c, i) => `
+            <div class="clay-card ${i === checks.length - 1 ? "clay-gold" : "clay-mint"}" style="padding:24px 34px;display:flex;justify-content:space-between;align-items:center;font-size:30px;font-weight:900;">
+              <span>${c.ok ? "✓" : "✕"} ${esc(c.name)}</span>
+              <span style="font-size:22px;padding:8px 20px;border-radius:999px;background:rgba(0,0,0,0.14);">${i === checks.length - 1 ? "MERGED" : "PASS"}</span>
+            </div>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: TIMELINE / GANTT RACE ---- */
+  function renderTimelineRace(data, p) {
+    const prog = Math.max(0.25, Math.min(1, p * 1.25));
+    const seqW = Math.round(92 * prog);
+    const parW = Math.round(32 * prog);
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;gap:36px;">
+        <div class="clay-card clay-white" style="padding:34px;display:flex;flex-direction:column;gap:20px;">
+          <div style="display:flex;justify-content:space-between;font-size:30px;font-weight:900;">
+            <span>🐢 Sequential Jobs</span>
+            <span style="color:#D84330;">${esc(data.seq_time || "12.0 sec")}</span>
+          </div>
+          <div style="height:56px;border-radius:999px;background:#E5E9EF;overflow:hidden;">
+            <div style="width:${seqW}%;height:100%;border-radius:999px;background:linear-gradient(90deg,#FF8A70,#D84330);"></div>
+          </div>
+        </div>
+        <div class="clay-card clay-gold" style="padding:34px;display:flex;flex-direction:column;gap:20px;">
+          <div style="display:flex;justify-content:space-between;font-size:30px;font-weight:900;">
+            <span>⚡ Parallel / Async</span>
+            <span>${esc(data.par_time || "3.0 sec")}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="height:26px;border-radius:999px;background:rgba(0,0,0,0.12);overflow:hidden;"><div style="width:${parW}%;height:100%;border-radius:999px;background:#1E9E75;"></div></div>
+            <div style="height:26px;border-radius:999px;background:rgba(0,0,0,0.12);overflow:hidden;"><div style="width:${Math.min(100, parW + 8)}%;height:100%;border-radius:999px;background:#2E8EE6;"></div></div>
+            <div style="height:26px;border-radius:999px;background:rgba(0,0,0,0.12);overflow:hidden;"><div style="width:${Math.max(18, parW - 4)}%;height:100%;border-radius:999px;background:#7662EC;"></div></div>
+          </div>
+        </div>
+        <div style="text-align:center;font-size:38px;font-weight:900;color:#FFD84D;">
+          ${esc(data.headline || "4× FASTER WITH PARALLELISM ⚡")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: LOAD BALANCER ---- */
+  function renderLoadBalancer(data) {
+    const nodes = data.nodes || [
+      { name: "Node A", pct: 48, state: "ok" },
+      { name: "Node B", pct: 0, state: "down" },
+      { name: "Node C", pct: 52, state: "ok" },
+    ];
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:34px;">
+        <div class="clay-card clay-gold" style="width:660px;padding:30px;text-align:center;font-size:34px;font-weight:900;">
+          ⚖️ Load Balancer • Auto-Route
+        </div>
+        <div style="font-size:36px;font-weight:900;color:#8CF5D3;">↙ &nbsp;&nbsp; ✕ &nbsp;&nbsp; ↘</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;width:100%;">
+          ${nodes.map((n) => {
+            const down = n.state === "down";
+            const cls = down ? "" : "clay-mint";
+            const style = down ? "background:linear-gradient(145deg,#FF7E66,#C93828);color:#fff;opacity:0.85;" : "";
+            return `
+              <div class="clay-card ${cls}" style="padding:34px 18px;text-align:center;${style}">
+                <div style="font-size:30px;font-weight:900;">${esc(n.name)}</div>
+                <div style="font-size:44px;font-weight:900;margin:14px 0;">${down ? "DOWN" : n.pct + "%"}</div>
+                <div style="font-size:21px;font-weight:800;">${down ? "traffic skipped" : "healthy ✓"}</div>
+              </div>`;
+          }).join("")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: FAN-OUT (1 HUB → 4 CONSUMERS) ---- */
+  function renderFanOut(data) {
+    const hub = data.hub || { brand: "kafka", title: "Kafka Events", sub: "1 stream → 4 consumers" };
+    const targets = data.targets || [
+      { brand: "snowflake", title: "Snowflake DWH" },
+      { brand: "redis", title: "Redis Cache" },
+      { brand: "spark", title: "Spark ML" },
+      { brand: "gcp", title: "BigQuery BI" },
+    ];
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:38px;">
+        <div class="clay-card clay-gold" style="width:740px;padding:34px 40px;display:flex;align-items:center;gap:26px;">
+          ${logoTile(hub.brand, 96)}
+          <div>
+            <div style="font-size:38px;font-weight:900;">${esc(hub.title)}</div>
+            <div style="font-size:24px;font-weight:700;opacity:0.78;">${esc(hub.sub)}</div>
+          </div>
+        </div>
+        <div style="font-size:38px;font-weight:900;color:#8CF5D3;">↙ &nbsp;&nbsp; ↓ &nbsp;&nbsp; ↓ &nbsp;&nbsp; ↘</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;width:100%;">
+          ${targets.slice(0, 4).map((t) => `
+            <div class="clay-card clay-white" style="padding:30px 26px;display:flex;align-items:center;gap:20px;">
+              ${logoTile(t.brand, 76)}
+              <div style="font-size:28px;font-weight:900;">${esc(t.title)}</div>
+            </div>`).join("")}
+        </div>
+      </div>`;
+  }
+
   function renderBeat(beat, idx, p) {
     document.getElementById("topTag").textContent = `● ${(beat.data?.tag || beat.engine || "REEL").toUpperCase().replace(/_/g, " ")}`;
     document.getElementById("topStep").textContent = `STEP ${idx + 1} / ${beats.length || 1}`;
@@ -519,6 +665,11 @@
       case "query_plan": canvas.innerHTML = renderQueryPlan(d, p); break;
       case "cluster_shards": canvas.innerHTML = renderClusterShards(d, p); break;
       case "medallion_stack": canvas.innerHTML = renderMedallionStack(d, p); break;
+      case "flowchart": canvas.innerHTML = renderFlowchart(d, p); break;
+      case "git_flow": canvas.innerHTML = renderGitFlow(d, p); break;
+      case "timeline_race": canvas.innerHTML = renderTimelineRace(d, p); break;
+      case "load_balancer": canvas.innerHTML = renderLoadBalancer(d, p); break;
+      case "fan_out": canvas.innerHTML = renderFanOut(d, p); break;
       default: canvas.innerHTML = renderVerticalStack(d, p); break;
     }
   }

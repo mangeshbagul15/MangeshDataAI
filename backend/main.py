@@ -85,6 +85,7 @@ def get_meta():
             "vertical_stack",
             "fork_join",
             "s_curve",
+            "fan_out",
             "sql_table_sim",
             "code_sql",
             "code_python",
@@ -98,6 +99,10 @@ def get_meta():
             "query_plan",
             "cluster_shards",
             "medallion_stack",
+            "flowchart",
+            "git_flow",
+            "timeline_race",
+            "load_balancer",
         ],
     }
 

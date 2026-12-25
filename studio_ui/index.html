@@ -340,11 +340,13 @@
             <span class="font-mono text-[#9E98B3]">${b.start}–${b.end}s</span>
           </div>
           <div class="text-[11px] text-[#CFC9E2] truncate">${b.spoken_text}</div>
-          <div class="flex justify-between items-center pt-1">
+          <div class="flex justify-between items-center pt-1 gap-1">
             <select onclick="event.stopPropagation()" onchange="swapEngine(${i}, this.value)"
-                    class="bg-[#2B2738] text-[10px] font-bold text-[#7CF5D0] rounded px-1.5 py-0.5">
+                    class="bg-[#2B2738] text-[10px] font-bold text-[#7CF5D0] rounded px-1.5 py-0.5 flex-1 min-w-0">
               ${(meta.engines || []).map(e => `<option value="${e}" ${e === b.engine ? "selected" : ""}>${e}</option>`).join("")}
             </select>
+            <button onclick="event.stopPropagation(); regenerateBeat(${i})" title="Regenerate this beat visual"
+                    class="tap px-2 py-0.5 rounded bg-[#3B3354] text-[#FFD84D] text-[10px] font-black shrink-0">↻</button>
           </div>
         </div>
       `).join("");
@@ -354,6 +356,18 @@
       currentProject.beats[idx].engine = newEngine;
       await pushProjectToStage();
       scrub(currentProject.beats[idx].start + 0.1);
+    }
+
+    async function regenerateBeat(idx) {
+      if (!currentProject || !meta.engines?.length) return;
+      const cur = currentProject.beats[idx].engine;
+      const list = meta.engines.filter(e => e !== cur && e !== "portal_walkthrough");
+      const next = list[Math.floor(Math.random() * list.length)] || "vertical_stack";
+      currentProject.beats[idx].engine = next;
+      renderTimeline();
+      await pushProjectToStage();
+      scrub(currentProject.beats[idx].start + 0.1);
+      setStatus(`Beat ${idx + 1} visual → ${next}`, "#FFD84D");
     }
 
     async function useCaptureInBeat(fileName) {
