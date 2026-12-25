@@ -1660,7 +1660,7 @@
       </div>`;
   }
 
-  const presets = Object.assign({}, window.__PRESETS_200__ || {}, window.__DOMAIN_PRESETS_200__ || {});
+  const presets = Object.assign({}, window.__PRESETS_200__ || {}, window.__DOMAIN_PRESETS_200__ || {}, window.__CATEGORY_PACKS_1400__ || {});
 
   function renderBeat(beat, idx, p) {
     const preset = presets[beat.engine];

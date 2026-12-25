@@ -1,0 +1,12 @@
+{
+  "total_pack_engines": 1400,
+  "categories": {
+    "hooks_outros": 200,
+    "data_flow": 200,
+    "code_data": 200,
+    "data_engineering": 200,
+    "system_design": 200,
+    "ai_strategy": 200,
+    "software_dev": 200
+  }
+}
