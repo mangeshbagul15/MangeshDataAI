@@ -801,6 +801,133 @@
       </div>`;
   }
 
+  /* ---- ENGINE: RECONCILIATION / DATA QUALITY GATE ---- */
+  function renderReconGate(data) {
+    const checks = data.checks || [
+      { label: "Row Count Match", src: "1,000,450", tgt: "1,000,450", ok: true },
+      { label: "Total Amount SUM", src: "₹48.2L", tgt: "₹48.2L", ok: true },
+      { label: "Null Primary Keys", src: "0", tgt: "0", ok: true },
+    ];
+    const allOk = checks.every(c => c.ok);
+    const gatePass = data.gate_pass ?? allOk;
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;gap:24px;">
+        <div class="clay-card ${gatePass ? "clay-mint" : ""}" style="padding:26px 36px;display:flex;justify-content:space-between;align-items:center;${gatePass ? "" : "background:linear-gradient(145deg,#FF7E66,#D63826);color:#fff;"}">
+          <span style="font-size:34px;font-weight:900;">${gatePass ? "🟢 RECON GATE: OPEN" : "🛑 RECON GATE: BLOCKED"}</span>
+          <span style="font-size:22px;font-weight:900;padding:8px 20px;border-radius:999px;background:rgba(0,0,0,0.16);">${gatePass ? "PROMOTE ✓" : "STOPPED"}</span>
+        </div>
+        ${checks.map(c => `
+          <div class="clay-card clay-white" style="padding:26px 32px;display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:28px;font-weight:900;color:#1D2436;">${esc(c.label)}</span>
+              <span style="font-size:22px;font-weight:900;padding:6px 18px;border-radius:999px;background:${c.ok ? "#D8F7EC" : "#FFE2DD"};color:${c.ok ? "#127A58" : "#C93322"};">${c.ok ? "✓ MATCH" : "✕ MISMATCH"}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-family:Consolas,monospace;font-size:26px;font-weight:800;color:#454C61;">
+              <span>SRC: ${esc(c.src)}</span>
+              <span>TGT: ${esc(c.tgt)}</span>
+            </div>
+          </div>`).join("")}
+      </div>`;
+  }
+
+  /* ---- ENGINE: COLUMN / TABLE LINEAGE MAP (BLAST RADIUS) ---- */
+  function renderLineageMap(data) {
+    const chain = data.chain || [
+      { stage: "RAW SOURCE", table: "orders_raw.amt", state: "changed" },
+      { stage: "STAGING (dbt)", table: "stg_orders.net_amt", state: "impact" },
+      { stage: "GOLD MART", table: "rev_mart.daily_rev", state: "impact" },
+      { stage: "BI DASHBOARD", table: "Exec Revenue KPI", state: "alert" },
+    ];
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:16px;">
+        <div style="padding:12px 28px;border-radius:999px;background:rgba(0,0,0,0.34);font-size:24px;font-weight:900;color:#FFD84D;margin-bottom:6px;">
+          ${esc(data.note || "🔍 Column Change Blast Radius")}
+        </div>
+        ${chain.map((n, i) => {
+          const isSrc = n.state === "changed";
+          const isAlert = n.state === "alert";
+          const cls = isSrc ? "clay-gold" : (isAlert ? "" : "clay-white");
+          const extra = isAlert ? "background:linear-gradient(145deg,#FF7E66,#D63826);color:#fff;" : "";
+          const badge = isSrc ? "CHANGED" : (isAlert ? "⚠️ IMPACTED" : "DOWNSTREAM");
+          return `
+            <div class="clay-card ${cls}" style="width:860px;padding:28px 36px;display:flex;justify-content:space-between;align-items:center;${extra}">
+              <div>
+                <div style="font-size:19px;font-weight:900;opacity:0.7;">${esc(n.stage)}</div>
+                <div style="font-family:Consolas,monospace;font-size:32px;font-weight:900;margin-top:4px;">${esc(n.table)}</div>
+              </div>
+              <div style="padding:10px 22px;border-radius:999px;font-size:20px;font-weight:900;background:rgba(0,0,0,0.14);">${badge}</div>
+            </div>
+            ${i < chain.length - 1 ? `<div style="font-size:36px;font-weight:900;color:#FFD84D;">↓</div>` : ""}`;
+        }).join("")}
+      </div>`;
+  }
+
+  /* ---- ENGINE: VPC NETWORK & SECURITY BOUNDARIES ---- */
+  function renderVpcNetwork(data) {
+    return `
+      <div style="width:920px;display:flex;flex-direction:column;align-items:center;gap:22px;">
+        <div class="clay-card clay-white" style="width:540px;padding:22px 32px;text-align:center;font-size:32px;font-weight:900;">
+          🌐 ${esc(data.entry || "Internet / Users")}
+        </div>
+        <div style="font-size:32px;font-weight:900;color:#7CF5D0;">↓ HTTPS (TLS)</div>
+        <div style="width:100%;border-radius:42px;border:4px dashed #7CF5D0;background:rgba(15,45,60,0.58);padding:26px;display:flex;flex-direction:column;gap:22px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0 8px;">
+            <span style="font-size:24px;font-weight:900;color:#7CF5D0;">${esc(data.vpc_name || "🔒 CLOUD VPC (10.0.0.0/16)")}</span>
+            <span style="font-size:20px;font-weight:800;color:#FFD84D;">SG Firewall ✓</span>
+          </div>
+          <div class="clay-card clay-sky" style="padding:26px 32px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:20px;font-weight:900;opacity:0.76;">PUBLIC SUBNET</div>
+              <div style="font-size:31px;font-weight:900;">${esc(data.public_node || "API Gateway / Load Balancer")}</div>
+            </div>
+            <div style="font-size:34px;">🛡️</div>
+          </div>
+          <div style="text-align:center;font-size:28px;font-weight:900;color:#FFD84D;">↓ Private Link Only</div>
+          <div style="border-radius:32px;border:3px solid #FFD84D;background:rgba(255,216,77,0.12);padding:24px;display:flex;flex-direction:column;gap:18px;">
+            <div style="font-size:22px;font-weight:900;color:#FFD84D;">🔐 PRIVATE SUBNET (No Public IP)</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+              <div class="clay-card clay-gold" style="padding:24px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;">
+                ${logoTile(data.app_brand || "spark", 70)}
+                <div style="font-size:25px;font-weight:900;">${esc(data.app_node || "Compute")}</div>
+              </div>
+              <div class="clay-card clay-mint" style="padding:24px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;">
+                ${logoTile(data.db_brand || "postgresql", 70)}
+                <div style="font-size:25px;font-weight:900;">${esc(data.db_node || "Database")}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: AI AGENT LOOP (REASON → ACT → OBSERVE) ---- */
+  function renderAgentLoop(data, p) {
+    const steps = data.steps || [
+      { label: "USER GOAL", title: "Analyze sales drop", icon: "🎯" },
+      { label: "LLM PLAN", title: "Pick SQL Tool", icon: "🧠" },
+      { label: "TOOL CALL", title: "Run Query on DWH", icon: "🔧" },
+      { label: "OBSERVE & REPLY", title: "Verified Answer ✓", icon: "✅" },
+    ];
+    const active = Math.min(steps.length - 1, data.active_step ?? Math.floor(p * steps.length));
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:26px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;width:100%;">
+          ${steps.slice(0, 4).map((st, i) => {
+            const cls = i === active ? "clay-gold" : (i < active ? "clay-mint" : "clay-white");
+            return `
+              <div class="clay-card ${cls}" style="padding:36px 26px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;${i === active ? "transform:scale(1.06);" : ""}">
+                <div style="font-size:52px;">${st.icon || "⚡"}</div>
+                <div style="font-size:19px;font-weight:900;opacity:0.7;">0${i + 1} • ${esc(st.label)}</div>
+                <div style="font-size:28px;font-weight:900;line-height:1.25;">${esc(st.title)}</div>
+              </div>`;
+          }).join("")}
+        </div>
+        <div class="clay-card" style="padding:20px 42px;background:rgba(0,0,0,0.34);border:2px solid #FFD84D;border-radius:999px;font-size:27px;font-weight:900;color:#FFD84D;">
+          ↻ Loop runs until goal is verified!
+        </div>
+      </div>`;
+  }
+
   function renderBeat(beat, idx, p) {
     document.getElementById("topTag").textContent = `● ${(beat.data?.tag || beat.engine || "REEL").toUpperCase().replace(/_/g, " ")}`;
     document.getElementById("topStep").textContent = `STEP ${idx + 1} / ${beats.length || 1}`;
@@ -838,6 +965,10 @@
       case "rate_limiter": canvas.innerHTML = renderRateLimiter(d, p); break;
       case "cdc_log": canvas.innerHTML = renderCdcLog(d, p); break;
       case "checklist_rules": canvas.innerHTML = renderChecklistRules(d, p); break;
+      case "recon_gate": canvas.innerHTML = renderReconGate(d, p); break;
+      case "lineage_map": canvas.innerHTML = renderLineageMap(d, p); break;
+      case "vpc_network": canvas.innerHTML = renderVpcNetwork(d, p); break;
+      case "agent_loop": canvas.innerHTML = renderAgentLoop(d, p); break;
       default: canvas.innerHTML = renderVerticalStack(d, p); break;
     }
   }

@@ -96,7 +96,8 @@ Topic: {topic}
 Pre-written script (if provided, keep narration faithful): {prewritten or "None"}
 Target duration: {target_duration} seconds.
 Available brand keys: {brands_avail}
-Available engines: vertical_stack, fork_join, s_curve, sql_table_sim, code_sql, code_python, data_table, metric_duel
+Available engines (33): vertical_stack, fork_join, s_curve, fan_out, swimlane, horizontal_pan, sql_table_sim, code_sql, code_python, data_table, json_tree, diff_compare, terminal_error, metric_duel, portal_walkthrough, sequence, er_schema, dag_graph, state_machine, query_plan, cluster_shards, medallion_stack, recon_gate, lineage_map, vpc_network, agent_loop, rate_limiter, cdc_log, checklist_rules, flowchart, git_flow, timeline_race, load_balancer.
+Use a 4-beat storytelling arc: (1) Hook/Problem -> (2) Architecture/Mechanism -> (3) Proof/Code/Fix -> (4) Result/CTA.
 
 Return ONLY valid JSON with this exact shape:
 {{
@@ -336,6 +337,91 @@ def _build_local_plan(
                  "data": {"tag": "SPARK TUNING", "headline": "11× FASTER ⚡",
                           "left_label": "Skewed", "left_val": "45 min", "left_sub": "OOM risk", "left_pct": 94,
                           "right_label": "Salted", "right_val": "4 min", "right_sub": "balanced ✓", "right_pct": 16}},
+            ],
+        }
+
+    # Scenario 2G: Recon Gate / Data Quality Reconciliation
+    if any(k in low for k in ["recon", "reconcil", "mismatch", "row count", "data quality", "dq gate"]):
+        return {
+            "title": "Data Recon Gate",
+            "subtitle": "Never Promote Bad Data to Gold",
+            "beats": [
+                {"id": "b1", "label": "01. Silent Data Loss", "engine": "recon_gate", "duration": b1 + b2,
+                 "spoken_text": "Migration ke baad agar row count match na ho to recon gate turant pipeline rok deta hai!",
+                 "highlight_word": "recon gate", "visual_goal": "Blocked mismatch gate",
+                 "data": {"gate_pass": False, "checks": [
+                     {"label": "Row Count Match", "src": "1,000,450", "tgt": "999,820", "ok": False},
+                     {"label": "Total Amount SUM", "src": "₹48.2L", "tgt": "₹47.9L", "ok": False},
+                     {"label": "Null Primary Keys", "src": "0", "tgt": "14", "ok": False},
+                 ]}},
+                {"id": "b2", "label": "02. All Checks Pass", "engine": "recon_gate", "duration": b3,
+                 "spoken_text": "Bug fix hone ke baad jab count, sum aur nulls match hon tabhi Gold table open hota hai!",
+                 "highlight_word": "Gold table", "visual_goal": "Green open recon gate", "data": {"gate_pass": True}},
+                {"id": "b3", "label": "03. Golden Rules", "engine": "checklist_rules", "duration": b4,
+                 "spoken_text": "Finance pipelines mein recon gate zaroor lagao! Follow karo.",
+                 "highlight_word": "zaroor", "visual_goal": "Data quality checklist",
+                 "data": {"rules": ["Check source vs target row count", "Compare SUM / Hash checksums", "Block Gold load on mismatch", "Alert Slack/Teams automatically"]}},
+            ],
+        }
+
+    # Scenario 2H: Lineage Map / Blast Radius
+    if any(k in low for k in ["lineage", "blast radius", "upstream", "downstream", "schema change", "column"]):
+        return {
+            "title": "Data Lineage & Impact",
+            "subtitle": "Track Column Blast Radius",
+            "beats": [
+                {"id": "b1", "label": "01. Blast Radius", "engine": "lineage_map", "duration": b1 + b2,
+                 "spoken_text": "Ek raw column change hone se kaunse tables aur BI dashboards tootenge, lineage turant dikhata hai!",
+                 "highlight_word": "lineage", "visual_goal": "Lineage map blast radius", "data": {}},
+                {"id": "b2", "label": "02. Safe Diff Check", "engine": "diff_compare", "duration": b3,
+                 "spoken_text": "Deploy se pehle SQL diff aur staging check zaroor run karo.",
+                 "highlight_word": "SQL diff", "visual_goal": "Old vs new column SQL",
+                 "data": {"old_lines": ["- SELECT amt FROM orders_raw"], "new_lines": ["+ SELECT COALESCE(net_amt, amt) AS net_amt"]}},
+                {"id": "b3", "label": "03. CI/CD Guard", "engine": "git_flow", "duration": b4,
+                 "spoken_text": "Automated checks se production safe! Follow karo aise DE tips ke liye.",
+                 "highlight_word": "production safe", "visual_goal": "PR CI checks", "data": {}},
+            ],
+        }
+
+    # Scenario 2I: VPC Network / Cloud Security
+    if any(k in low for k in ["vpc", "subnet", "firewall", "private endpoint", "security group", "nat"]):
+        return {
+            "title": "Cloud VPC Security",
+            "subtitle": "Public vs Private Subnets",
+            "beats": [
+                {"id": "b1", "label": "01. VPC Boundaries", "engine": "vpc_network", "duration": b1 + b2,
+                 "spoken_text": "Production database ko kabhi public subnet mein mat rakho — hamesha private subnet mein lock karo!",
+                 "highlight_word": "private subnet", "visual_goal": "Nested VPC Clay diagram", "data": {}},
+                {"id": "b2", "label": "02. Traffic Rules", "engine": "flowchart", "duration": b3,
+                 "spoken_text": "Sirf verified HTTPS traffic API Gateway se andar jata hai, baki sab block!",
+                 "highlight_word": "block", "visual_goal": "Firewall decision flow",
+                 "data": {"start": "Incoming Traffic", "condition": "Valid TLS + SG Rule?", "yes": "Allow Private Link", "no": "DROP (403)"}},
+                {"id": "b3", "label": "03. Checklist", "engine": "checklist_rules", "duration": b4,
+                 "spoken_text": "Security first architecture! Follow karo system design reels ke liye.",
+                 "highlight_word": "Security first", "visual_goal": "Security checklist",
+                 "data": {"rules": ["Keep DB in Private Subnet", "Allow only least-privilege SG", "Use Private Link / VPC Peering", "Audit all access logs"]}},
+            ],
+        }
+
+    # Scenario 2J: AI Agent Loop / MCP / RAG
+    if any(k in low for k in ["agent", "mcp", "rag", "tool call", "gemini agent", "langchain", "llm loop"]):
+        return {
+            "title": "How AI Agents Work",
+            "subtitle": "Reason → Tool Call → Observe",
+            "beats": [
+                {"id": "b1", "label": "01. Goal & Plan", "engine": "agent_loop", "duration": b1,
+                 "spoken_text": "AI agent sirf jawab nahi deta — wo goal samajhkar plan banata hai!",
+                 "highlight_word": "plan", "visual_goal": "Agent loop step 1-2", "data": {"active_step": 1}},
+                {"id": "b2", "label": "02. Tool Execution", "engine": "agent_loop", "duration": b2,
+                 "spoken_text": "Phir wo khud SQL ya API tool call karke real data lekar aata hai!",
+                 "highlight_word": "tool call", "visual_goal": "Agent loop step 3", "data": {"active_step": 2}},
+                {"id": "b3", "label": "03. JSON Payload", "engine": "json_tree", "duration": b3,
+                 "spoken_text": "Result verify karke structured JSON mein final answer return karta hai!",
+                 "highlight_word": "JSON", "visual_goal": "Structured tool response",
+                 "data": {"title": "tool_result.json", "active_line": 2, "lines": ["{", '  "tool": "run_sql",', '  "rows": 142,', '  "status": "verified"', "}"]}},
+                {"id": "b4", "label": "04. Verified Answer", "engine": "agent_loop", "duration": b4,
+                 "spoken_text": "Aise autonomous AI agents kaam 10x fast karte hain! Follow karo.",
+                 "highlight_word": "10x fast", "visual_goal": "Agent loop completed", "data": {"active_step": 3}},
             ],
         }
 

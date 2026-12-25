@@ -203,9 +203,10 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button onclick="generatePlan(false)" class="tap btn-lav py-2.5 rounded-2xl text-xs font-extrabold">✨ Generate Plan</button>
-          <button onclick="generateVoice()" class="tap btn-sky py-2.5 rounded-2xl text-xs font-extrabold">🔊 Generate TTS</button>
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button onclick="generatePlan(false)" class="tap btn-lav py-2.5 rounded-2xl text-[11px] font-extrabold">Plan (Local)</button>
+          <button onclick="generatePlan(true)" class="tap btn-coral py-2.5 rounded-2xl text-[11px] font-extrabold">✨ AI Plan</button>
+          <button onclick="generateVoice()" class="tap btn-sky py-2.5 rounded-2xl text-[11px] font-extrabold">🔊 TTS</button>
         </div>
         <audio id="ttsAudio" controls class="w-full h-8 hidden"></audio>
 
