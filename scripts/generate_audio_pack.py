@@ -91,6 +91,26 @@ def main():
     ])
     print("OK:", pulse_out)
 
+    # 9. Soft shutter snap (for before/after reveals)
+    shutter_out = AUDIO_DIR / "soft_shutter.wav"
+    run_ffmpeg([
+        "-f", "lavfi", "-i", "anoisesrc=color=white:amplitude=0.3:d=0.09:r=44100",
+        "-af", "bandpass=f=2200:width_type=h:w=900,afade=t=in:st=0:d=0.01,afade=t=out:st=0.03:d=0.06",
+        str(shutter_out),
+    ])
+    print("OK:", shutter_out)
+
+    # 10. Calm focus ambient bed (60s loopable, great for SQL/Coding deep-dives)
+    focus_out = AUDIO_DIR / "ambient_focus_bed.mp3"
+    run_ffmpeg([
+        "-f", "lavfi", "-i",
+        "aevalsrc=0.14*sin(2*PI*146.83*t)+0.11*sin(2*PI*220.00*t)+0.09*sin(2*PI*261.63*t)*sin(2*PI*0.18*t):s=44100:d=60",
+        "-af", "lowpass=f=380,volume=0.30,afade=t=in:st=0:d=2,afade=t=out:st=58:d=2",
+        "-b:a", "128k",
+        str(focus_out),
+    ])
+    print("OK:", focus_out)
+
 
 if __name__ == "__main__":
     main()

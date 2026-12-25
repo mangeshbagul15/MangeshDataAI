@@ -1319,6 +1319,173 @@
   }
 
   /* ---- ENGINE: APACHE ICEBERG / DELTA TIME TRAVEL ---- */
+  /* ---- MILESTONE 100-1: SHARDING vs REPLICATION ---- */
+  function renderShardingVsReplicationSim(data, p) {
+    const showShard = p >= 0.45;
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div class="clay-card" style="background:linear-gradient(145deg,#13192B,#0B0F1A);border:3px solid #38BDF8;padding:24px 26px;color:#fff;opacity:${showShard ? "0.72" : "1"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:26px;font-weight:900;">${esc(data.rep_title || "1. Read Replication (Scale Reads)")}</span>
+            <span style="font-size:17px;font-weight:900;background:#38BDF8;color:#062033;padding:6px 14px;border-radius:999px;">SAME DATA COPIES</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 60px 1fr 1fr;gap:10px;align-items:center;text-align:center;font-size:19px;font-weight:900;">
+            <div style="background:linear-gradient(145deg,#FFE472,#F5B824);color:#231D08;padding:16px 8px;border-radius:14px;">Primary<br/><small>(Writes)</small></div>
+            <span style="font-size:26px;color:#38BDF8;">→</span>
+            <div style="background:rgba(56,189,248,0.2);border:2px solid #38BDF8;padding:16px 8px;border-radius:14px;">Replica 1<br/><small>(Reads)</small></div>
+            <div style="background:rgba(56,189,248,0.2);border:2px solid #38BDF8;padding:16px 8px;border-radius:14px;">Replica 2<br/><small>(Reads)</small></div>
+          </div>
+        </div>
+        <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#0F3D35);border:3px solid #5CE6BC;padding:24px 26px;color:#fff;transform:scale(${showShard ? "1.02" : "0.98"});box-shadow:${showShard ? "0 0 42px rgba(92,230,188,0.38)" : "none"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:26px;font-weight:900;">${esc(data.shard_title || "2. Horizontal Sharding (Scale Writes)")}</span>
+            <span style="font-size:17px;font-weight:900;background:#5CE6BC;color:#092B20;padding:6px 14px;border-radius:999px;">SPLIT BY KEY ✓</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;text-align:center;font-size:20px;font-weight:900;">
+            <div style="background:rgba(92,230,188,0.2);border:2px solid #5CE6BC;padding:18px 8px;border-radius:14px;">Shard 1<br/><small style="color:#7CF5D0;">Users A – I</small></div>
+            <div style="background:rgba(92,230,188,0.2);border:2px solid #5CE6BC;padding:18px 8px;border-radius:14px;">Shard 2<br/><small style="color:#7CF5D0;">Users J – R</small></div>
+            <div style="background:rgba(92,230,188,0.2);border:2px solid #5CE6BC;padding:18px 8px;border-radius:14px;">Shard 3<br/><small style="color:#7CF5D0;">Users S – Z</small></div>
+          </div>
+        </div>
+        <div class="clay-card clay-gold" style="padding:14px 26px;border-radius:999px;text-align:center;font-size:23px;font-weight:900;">
+          ${esc(data.footer || "Read heavy → Replicas • Huge writes/TB → Shards ✓")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- MILESTONE 100-2: OAUTH2 + JWT AUTH FLOW ---- */
+  function renderOauthJwtFlowSim(data, p) {
+    const step = Math.min(2, Math.floor(p * 3 * 0.999));
+    const steps = Array.isArray(data.steps) && data.steps.length === 3 ? data.steps : [
+      { t: "1. User Logs In → Auth Server", s: "Verify password + MFA", b: "LOGIN", c: "#38BDF8" },
+      { t: "2. Server Issues Signed JWT", s: "header.payload.signature", b: "TOKEN", c: "#FFD84D" },
+      { t: "3. API Validates Signature", s: "Zero DB lookup • Stateless ✓", b: "200 OK", c: "#5CE6BC" },
+    ];
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:20px;">
+        ${steps.map((st, i) => `
+          <div class="clay-card" style="padding:24px 28px;border:3px solid ${i <= step ? st.c : "rgba(255,255,255,0.12)"};background:${i === step ? st.c : "rgba(19,25,43,0.86)"};color:${i === step ? "#0F172A" : "#E2E8F0"};display:flex;justify-content:space-between;align-items:center;opacity:${i <= step ? "1" : "0.42"};">
+            <div>
+              <div style="font-size:26px;font-weight:900;">${esc(st.t)}</div>
+              <div style="font-family:Consolas,monospace;font-size:19px;font-weight:800;opacity:0.86;margin-top:4px;">${esc(st.s)}</div>
+            </div>
+            <span style="font-size:17px;font-weight:900;background:rgba(0,0,0,0.18);padding:7px 14px;border-radius:999px;white-space:nowrap;">${esc(st.b)}</span>
+          </div>`).join("")}
+        <div class="clay-card clay-mint" style="padding:16px 26px;border-radius:999px;text-align:center;font-size:23px;font-weight:900;">
+          ${esc(data.footer || "Tamper with 1 byte → Signature fails → 401 Blocked 🔒")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- MILESTONE 100-3: PYTHON GIL vs MULTIPROCESSING ---- */
+  function renderPythonGilVsMpSim(data, p) {
+    const mp = p >= 0.45;
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:24px;">
+        <div class="clay-card" style="background:linear-gradient(145deg,#2A1418,#1B0D10);border:3px solid ${!mp ? "#FF6B57" : "rgba(255,107,87,0.35)"};padding:24px 26px;color:#fff;opacity:${mp ? "0.65" : "1"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:26px;font-weight:900;">${esc(data.gil_title || "1. Threading + GIL (1 Core Only)")}</span>
+            <span style="font-size:18px;font-weight:900;background:#FF5A4E;padding:6px 14px;border-radius:999px;">${esc(data.gil_badge || "25% CPU ✕")}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center;font-size:19px;font-weight:900;">
+            ${[100, 0, 0, 0].map((v, i) => `<div style="padding:20px 8px;border-radius:14px;background:${v ? "#FF5A4E" : "rgba(255,255,255,0.08)"};color:${v ? "#fff" : "#64748B"};">Core ${i + 1}<br/>${v ? "BUSY" : "IDLE"}</div>`).join("")}
+          </div>
+        </div>
+        <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#0F3D35);border:3px solid #5CE6BC;padding:24px 26px;color:#fff;transform:scale(${mp ? "1.02" : "0.98"});box-shadow:${mp ? "0 0 42px rgba(92,230,188,0.38)" : "none"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:26px;font-weight:900;">${esc(data.mp_title || "2. multiprocessing (All 4 Cores)")}</span>
+            <span style="font-size:18px;font-weight:900;background:#5CE6BC;color:#092B20;padding:6px 14px;border-radius:999px;">${esc(data.mp_badge || "100% CPU ✓")}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center;font-size:19px;font-weight:900;">
+            ${[0, 1, 2, 3].map(i => `<div style="padding:20px 8px;border-radius:14px;background:linear-gradient(145deg,#5CE6BC,#24A982);color:#092B20;">Core ${i + 1}<br/>RUN ✓</div>`).join("")}
+          </div>
+        </div>
+        <div class="clay-card clay-gold" style="padding:14px 26px;border-radius:999px;text-align:center;font-size:23px;font-weight:900;">
+          ${esc(data.footer || "I/O bound → asyncio • CPU heavy → multiprocessing ✓")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- MILESTONE 100-4: AIRFLOW POKE SENSOR vs DEFERRABLE TRIGGERER ---- */
+  function renderAirflowSensorVsDeferSim(data, p) {
+    const defer = p >= 0.45;
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:24px;">
+        <div class="clay-card" style="background:linear-gradient(145deg,#2A1418,#1B0D10);border:3px solid ${!defer ? "#FF6B57" : "rgba(255,107,87,0.35)"};padding:24px 26px;color:#fff;opacity:${defer ? "0.62" : "1"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:25px;font-weight:900;">${esc(data.bad_title || "1. Classic Sensor (mode='poke')")}</span>
+            <span style="font-size:17px;font-weight:900;background:#FF5A4E;padding:6px 14px;border-radius:999px;">SLOT LOCKED ✕</span>
+          </div>
+          <div style="background:rgba(255,90,78,0.22);border:2px solid #FF6B57;padding:18px;border-radius:14px;text-align:center;font-size:21px;font-weight:900;color:#FECACA;">
+            ${esc(data.bad_msg || "Worker Slot #1 stuck sleeping 30 min waiting for S3 file!")}
+          </div>
+        </div>
+        <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#0F3D35);border:3px solid #5CE6BC;padding:24px 26px;color:#fff;transform:scale(${defer ? "1.02" : "0.98"});box-shadow:${defer ? "0 0 42px rgba(92,230,188,0.38)" : "none"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:25px;font-weight:900;">${esc(data.good_title || "2. Deferrable Operator (Async)")}</span>
+            <span style="font-size:17px;font-weight:900;background:#5CE6BC;color:#092B20;padding:6px 14px;border-radius:999px;">SLOT FREE ✓</span>
+          </div>
+          <div style="background:rgba(92,230,188,0.2);border:2px solid #5CE6BC;padding:18px;border-radius:14px;text-align:center;font-size:21px;font-weight:900;color:#D1FAE5;">
+            ${esc(data.good_msg || "Worker freed immediately • Triggerer wakes task when file lands ✓")}
+          </div>
+        </div>
+        <div class="clay-card clay-gold" style="padding:14px 26px;border-radius:999px;text-align:center;font-size:23px;font-weight:900;">
+          ${esc(data.footer || "Save Airflow worker slots & cut cloud cost dramatically ✓")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- MILESTONE 100-5: SQL NORMALIZATION (FLAT -> 3NF) ---- */
+  function renderSqlNormalizationSim(data, p) {
+    const split = p >= 0.45;
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div class="clay-card" style="background:linear-gradient(145deg,#2A1418,#1B0D10);border:3px solid ${!split ? "#FF6B57" : "rgba(255,107,87,0.35)"};padding:22px 24px;color:#fff;opacity:${split ? "0.6" : "1"};">
+          <div style="font-size:23px;font-weight:900;color:#FF9E8A;margin-bottom:10px;">${esc(data.bad_title || "✕ Unnormalized Flat Table (Duplicate Addr)")}</div>
+          <div style="font-family:Consolas,monospace;font-size:19px;font-weight:800;line-height:1.65;color:#FECACA;">
+            ${esc(data.r1 || "101 | Amit | Mumbai | Order #1")}<br/>
+            ${esc(data.r2 || "101 | Amit | Mumbai | Order #2")}<br/>
+            ${esc(data.r3 || "101 | Amit | Mumbai | Order #3  ← repeated 3×!")}
+          </div>
+        </div>
+        <div style="text-align:center;font-size:28px;font-weight:900;color:#FFD84D;">↓ Normalize to 3NF ↓</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;transform:scale(${split ? "1.02" : "0.97"});">
+          <div class="clay-card clay-mint" style="padding:20px;font-family:Consolas,monospace;">
+            <div style="font-size:20px;font-weight:900;margin-bottom:8px;">${esc(data.t1_title || "customers (PK: id)")}</div>
+            <div style="font-size:19px;font-weight:800;">${esc(data.t1_row || "101 | Amit | Mumbai ✓")}</div>
+          </div>
+          <div class="clay-card clay-gold" style="padding:20px;font-family:Consolas,monospace;">
+            <div style="font-size:20px;font-weight:900;margin-bottom:8px;">${esc(data.t2_title || "orders (FK: cust_id)")}</div>
+            <div style="font-size:18px;font-weight:800;line-height:1.5;">${esc(data.t2_rows || "#1→101  •  #2→101  •  #3→101")}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- MILESTONE 100-6: RATE LIMIT TOKEN BUCKET ---- */
+  function renderRateLimitBucketSim(data, p) {
+    const empty = p >= 0.55;
+    const tokens = empty ? 0 : Math.max(1, 5 - Math.floor(p * 8));
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div class="clay-card" style="background:linear-gradient(145deg,#13192B,#0B0F1A);border:3px solid ${empty ? "#FF5A4E" : "#5CE6BC"};padding:28px;color:#fff;text-align:center;">
+          <div style="font-size:26px;font-weight:900;margin-bottom:16px;">${esc(data.title || "API Token Bucket (Limit: 5 req / sec)")}</div>
+          <div style="display:flex;justify-content:center;gap:14px;margin-bottom:18px;">
+            ${Array.from({ length: 5 }, (_, i) => `
+              <div style="width:66px;height:66px;border-radius:50%;background:${i < tokens ? "linear-gradient(145deg,#FFE472,#F5B824)" : "rgba(255,255,255,0.08)"};border:3px solid ${i < tokens ? "#FFD84D" : "rgba(255,255,255,0.2)"};display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#231D08;">
+                ${i < tokens ? "●" : ""}
+              </div>`).join("")}
+          </div>
+          <div style="font-size:24px;font-weight:900;color:${empty ? "#FF9E8A" : "#7CF5D0"};">
+            Tokens Left: ${tokens} / 5
+          </div>
+        </div>
+        <div class="clay-card" style="padding:22px 28px;border-radius:999px;text-align:center;font-size:28px;font-weight:900;background:${empty ? "linear-gradient(145deg,#FF5A4E,#C92A2A);color:#fff;" : "linear-gradient(145deg,#5CE6BC,#24A982);color:#092B20;"}">
+          ${empty ? esc(data.block_msg || "🛑 429 TOO MANY REQUESTS — BLOCKED!") : esc(data.ok_msg || "✓ 200 OK — Token Consumed")}
+        </div>
+      </div>`;
+  }
+
   /* ---- EXPANSION 1: CTE vs NESTED SUBQUERY ---- */
   function renderCteVsSubquerySim(data, p) {
     const clean = p >= 0.45;
@@ -3140,6 +3307,7 @@
     "data_skew_salting_sim", "memory_vs_lazy_sim", "batch_vs_stream_sim", "scd_history_timeline_sim",
     "cohort_retention_sim", "ab_test_split_sim", "double_entry_ledger_sim", "serverless_event_sim", "async_vs_sync_sim",
     "cte_vs_subquery_sim", "star_vs_snowflake_sim", "tls_handshake_sim", "snowpipe_ingest_sim",
+    "sharding_vs_replication_sim", "oauth_jwt_flow_sim", "python_gil_vs_mp_sim", "airflow_sensor_vs_defer_sim", "sql_normalization_sim", "rate_limit_bucket_sim",
   ]);
 
   function renderBeat(beat, idx, p) {
@@ -3230,6 +3398,12 @@
       case "star_vs_snowflake_sim": canvas.innerHTML = renderStarVsSnowflakeSim(d, p); break;
       case "tls_handshake_sim": canvas.innerHTML = renderTlsHandshakeSim(d, p); break;
       case "snowpipe_ingest_sim": canvas.innerHTML = renderSnowpipeIngestSim(d, p); break;
+      case "sharding_vs_replication_sim": canvas.innerHTML = renderShardingVsReplicationSim(d, p); break;
+      case "oauth_jwt_flow_sim": canvas.innerHTML = renderOauthJwtFlowSim(d, p); break;
+      case "python_gil_vs_mp_sim": canvas.innerHTML = renderPythonGilVsMpSim(d, p); break;
+      case "airflow_sensor_vs_defer_sim": canvas.innerHTML = renderAirflowSensorVsDeferSim(d, p); break;
+      case "sql_normalization_sim": canvas.innerHTML = renderSqlNormalizationSim(d, p); break;
+      case "rate_limit_bucket_sim": canvas.innerHTML = renderRateLimitBucketSim(d, p); break;
       case "zero_downtime_deploy": canvas.innerHTML = renderZeroDowntimeDeploy(d, p); break;
       case "mcp_architecture": canvas.innerHTML = renderMcpArchitecture(d, p); break;
       case "vector_search": canvas.innerHTML = renderVectorSearch(d, p); break;

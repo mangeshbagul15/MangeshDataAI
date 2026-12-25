@@ -2573,5 +2573,101 @@
       "otel",
       "opentelemetry"
     ]
+  },
+  "openai": {
+    "label": "OpenAI",
+    "file": "openai.svg",
+    "aliases": [
+      "openai",
+      "gpt",
+      "chatgpt",
+      "llm",
+      "ai"
+    ],
+    "tint": "#ECFDF5"
+  },
+  "langgraph": {
+    "label": "LangGraph",
+    "file": "langgraph.svg",
+    "aliases": [
+      "langgraph",
+      "langchain",
+      "agent",
+      "workflow",
+      "graph"
+    ],
+    "tint": "#EEF2FF"
+  },
+  "crewai": {
+    "label": "CrewAI",
+    "file": "crewai.svg",
+    "aliases": [
+      "crewai",
+      "multi-agent",
+      "agents",
+      "crew",
+      "ai"
+    ],
+    "tint": "#FFF1F2"
+  },
+  "pinecone": {
+    "label": "Pinecone",
+    "file": "pinecone.svg",
+    "aliases": [
+      "pinecone",
+      "vector",
+      "vectordb",
+      "embeddings",
+      "rag"
+    ],
+    "tint": "#ECFEFF"
+  },
+  "qdrant": {
+    "label": "Qdrant",
+    "file": "qdrant.svg",
+    "aliases": [
+      "qdrant",
+      "vector",
+      "vectordb",
+      "search",
+      "rag"
+    ],
+    "tint": "#FEF2F2"
+  },
+  "chromadb": {
+    "label": "ChromaDB",
+    "file": "chromadb.svg",
+    "aliases": [
+      "chromadb",
+      "chroma",
+      "vector",
+      "embeddings",
+      "rag"
+    ],
+    "tint": "#FFFBEB"
+  },
+  "minio": {
+    "label": "MinIO",
+    "file": "minio.svg",
+    "aliases": [
+      "minio",
+      "object-storage",
+      "s3",
+      "lakehouse",
+      "storage"
+    ],
+    "tint": "#FFF1F2"
+  },
+  "ray": {
+    "label": "Ray",
+    "file": "ray.svg",
+    "aliases": [
+      "ray",
+      "distributed",
+      "python",
+      "ml",
+      "compute"
+    ],
+    "tint": "#EFF6FF"
   }
 }
