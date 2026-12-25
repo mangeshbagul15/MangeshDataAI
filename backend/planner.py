@@ -74,17 +74,21 @@ def pick_non_repeating_flow_layout() -> str:
     return candidates[0] if candidates else FLOW_LAYOUTS[0]
 
 
-def record_history(project_id: str, topic: str, palette: str, layout: str) -> None:
-    history = load_json(HISTORY_FILE, {"recent_palettes": [], "recent_flow_layouts": [], "projects": []})
+def record_history(project_id: str, topic: str, palette: str, layout: str, engines_used: list[str] | None = None) -> None:
+    history = load_json(HISTORY_FILE, {"recent_palettes": [], "recent_flow_layouts": [], "recent_engines": [], "projects": []})
     history.setdefault("recent_palettes", []).append(palette)
     history["recent_palettes"] = history["recent_palettes"][-10:]
     history.setdefault("recent_flow_layouts", []).append(layout)
     history["recent_flow_layouts"] = history["recent_flow_layouts"][-10:]
+    if engines_used:
+        history.setdefault("recent_engines", []).extend(engines_used)
+        history["recent_engines"] = history["recent_engines"][-12:]
     history.setdefault("projects", []).insert(0, {
         "id": project_id,
         "topic": topic,
         "palette": palette,
         "layout": layout,
+        "engines": engines_used or [],
         "created_at": int(time.time()),
     })
     history["projects"] = history["projects"][:30]
@@ -100,19 +104,34 @@ def _try_llm_plan(topic: str, target_duration: int, prewritten: str) -> dict[str
     if not any([gemini_key, groq_key, openrouter_key, mistral_key, claude_key]):
         return None
 
+    history = load_json(HISTORY_FILE, {"recent_engines": []})
+    banned_engines = list(dict.fromkeys(e for e in history.get("recent_engines", [])[-8:] if e not in ("viral_hook", "cta_outro")))
+    banned_note = (
+        f"\nCRITICAL ANTI-REPETITION BAN: Do NOT use these recently used engines: {banned_engines}. "
+        f"Pick COMPLETELY DIFFERENT engines from the 62-engine catalog that visually represent this exact topic!"
+    ) if banned_engines else ""
+
     brands_avail = list(load_logo_catalog().keys())
     prompt = f"""You are a Visual Director for 9:16 vertical Claymorphism tech reels in Hinglish.
 Current year: 2026 (NEVER say 2024 or 2025!).
 Topic: {topic}
 Pre-written script (if provided, keep narration faithful): {prewritten or "None"}
 Target duration: {target_duration} seconds.
-Available brand keys: {brands_avail}
-Available engines (52): viral_hook, cta_outro, vertical_stack, fork_join, s_curve, fan_out, swimlane, horizontal_pan, sql_table_sim, code_sql, code_python, data_table, json_tree, diff_compare, terminal_error, metric_duel, portal_walkthrough, sequence, er_schema, dag_graph, state_machine, query_plan, cluster_shards, medallion_stack, recon_gate, lineage_map, vpc_network, agent_loop, cache_miss, kafka_partitions, scd_type2, window_func, btree_index, dns_lookup, rag_pipeline, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, zero_downtime_deploy, mcp_architecture, vector_search, saga_pattern, multi_agent_crew, rate_limiter, cdc_log, checklist_rules, flowchart, git_flow, timeline_race, load_balancer.
-Use a 4-beat scroll-stopper arc: (1) viral_hook (MUST stop scrolling in 1.5s!) -> (2) Architecture/Mechanism -> (3) Proof/Code/Fix -> (4) Result/CTA.
+Available brand keys (sample): {brands_avail[:80]}
+Available CORE engines (62 genuinely distinct visual layouts):
+- Hooks/Outros: viral_hook, cta_outro
+- Data Flow: vertical_stack, fork_join, s_curve, fan_out, swimlane, horizontal_pan
+- Code/Data: sql_table_sim, code_sql, code_python, data_table, json_tree, diff_compare, terminal_error
+- Data Eng: medallion_stack, dag_graph, er_schema, query_plan, cluster_shards, recon_gate, lineage_map, kafka_partitions, scd_type2, window_func
+- Sys Design: sequence, state_machine, load_balancer, rate_limiter, vpc_network, cdc_log, cache_miss, btree_index, dns_lookup, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, zero_downtime_deploy
+- AI: agent_loop, rag_pipeline, mcp_architecture, vector_search, multi_agent_crew
+- Dev/Proof: flowchart, git_flow, timeline_race, metric_duel, saga_pattern, checklist_rules
+- Visual Charts: radial_hub, comparison_matrix, funnel_chart, pyramid_tier, kanban_board, kpi_quad, venn_overlap, heatmap_grid, step_stepper, quote_myth{banned_note}
+Match EVERY beat's engine to what the voice actually explains — do NOT default to vertical_stack/code_sql/metric_duel!
 STRICT QUALITY RULES:
-- In viral_hook: ONLY use VS mode (left_brand/right_brand) if BOTH brands exist verbatim in Available brand keys above. For concepts like GDPR/DPDP/Security, use Shock mode (kicker, hero, headline, cta) instead!
-- Factuality: For Security/Compliance topics, NEVER claim fake speedups like "masking makes queries 10x faster". Use recon_gate, kpi_quad, checklist_rules, or cta_outro for Beat 4 instead of metric_duel.
-- Only use metric_duel when comparing real speed/cost/throughput numbers, and make left_pct/right_pct visually proportional to the actual values.
+- In viral_hook: ONLY use VS mode (left_brand/right_brand) if BOTH brands exist verbatim in Available brand keys above. Otherwise use Shock mode (kicker, hero, headline, cta) OR start with quote_myth / terminal_error / heatmap_grid!
+- Factuality: For Security/Compliance topics, NEVER claim fake speedups. Use recon_gate, kpi_quad, checklist_rules, vpc_network, or cta_outro!
+- Populate REAL topic-specific data inside EVERY beat's "data" object. Never leave "data": {{}}.
 
 Return ONLY valid JSON with this exact shape. NEVER leave "data" empty — populate realistic, topic-specific values matching the engine schema!
 {{
@@ -685,5 +704,5 @@ def create_project_plan(
         "output_url": None,
     }
 
-    record_history(project_id, topic, chosen_palette, chosen_flow)
+    record_history(project_id, topic, chosen_palette, chosen_flow, [b.get("engine", "") for b in beats])
     return project
