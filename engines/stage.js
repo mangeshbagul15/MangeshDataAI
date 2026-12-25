@@ -3886,7 +3886,7 @@
       </div>`;
   }
 
-  const presets = Object.assign({}, window.__PRESETS_200__ || {}, window.__DOMAIN_PRESETS_200__ || {}, window.__CATEGORY_PACKS_1400__ || {});
+  const presets = Object.assign({}, window.__PRESETS_200__ || {}, window.__DOMAIN_PRESETS_200__ || {}, window.__CATEGORY_PACKS_1400__ || {}, window.__CLAY_TOPOLOGIES_500__ || {});
 
   const CORE_PRIORITY_ENGINES = new Set([
     "lakehouse_intro", "iceberg_snapshot", "schema_evolution", "lakehouse_engines",
