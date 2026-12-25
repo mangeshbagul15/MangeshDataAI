@@ -31,6 +31,7 @@ from backend.config import (
     MOOD_PALETTES,
     PROJECTS_DIR,
 )
+from backend.director_chat import run_director_chat
 from backend.engine_registry import ALL_ENGINES
 from backend.planner import create_project_plan, save_json
 from backend.tts import generate_tts
@@ -455,6 +456,15 @@ if "active_tpl" not in st.session_state:
     st.session_state["active_tpl"] = "Before vs After"
 if "karaoke_style" not in st.session_state:
     st.session_state["karaoke_style"] = "pill"
+if "chat_history" not in st.session_state:
+    st.session_state["chat_history"] = [
+        {
+            "role": "assistant",
+            "content": "नमस्कार! मी तुमचा **AI Video Director** आहे. तुम्ही **Summary** विचारू शकता किंवा थेट बदल सांगू शकता — उदा. *\"OLED dark kar\"*, *\"Beat 1 hook punchy kar\"*, *\"Beat 2 la kafka_partitions lav\"*.",
+        }
+    ]
+if "undo_stack" not in st.session_state:
+    st.session_state["undo_stack"] = []
 
 logos = load_inline_logos()
 is_local = local_render_available()
@@ -514,186 +524,241 @@ with col_left:
                 st.session_state["force_replan"] = True
                 st.rerun()
 
-# RIGHT COLUMN: Inspector & Voice (evaluated before center stage so controls update stage immediately)
+# RIGHT COLUMN: Inspector & Voice / AI Director Chat Tabs (Option B)
 with col_right:
     with st.container(border=True):
-        st.markdown(
-            '<div class="panel-head"><span class="panel-title">Inspector & Voice</span>'
-            '<span class="panel-badge">Auto Anti-Repeat</span></div>',
-            unsafe_allow_html=True,
-        )
-        topic = st.text_area(
-            "Topic / Scenario",
-            key="topic_input",
-            height=74,
-            placeholder="e.g. Apache Kafka vs RabbitMQ in Data Engineering",
-        )
-        with st.expander("Pre-written Script (Optional — 0 LLM calls)", expanded=False):
-            prewritten = st.text_area(
-                "Script",
-                value="",
-                height=68,
-                label_visibility="collapsed",
-                placeholder="Paste your exact Hindi/English reel script here...",
+        tab_ctrl, tab_chat = st.tabs(["⚙ Controls", "💬 AI Chat"])
+
+        with tab_ctrl:
+            st.markdown(
+                '<div class="panel-head"><span class="panel-title">Inspector & Voice</span>'
+                '<span class="panel-badge">Auto Anti-Repeat</span></div>',
+                unsafe_allow_html=True,
             )
-
-        r1, r2 = st.columns(2)
-        with r1:
-            dur_mode = st.selectbox(
-                "Duration Mode",
-                ["ai_decide", "manual"],
-                format_func=lambda x: "✨ AI Decide" if x == "ai_decide" else "⏱ Manual",
+            topic = st.text_area(
+                "Topic / Scenario",
+                key="topic_input",
+                height=74,
+                placeholder="e.g. Apache Kafka vs RabbitMQ in Data Engineering",
             )
-        with r2:
-            voice_ids = [v["id"] for v in AVAILABLE_VOICES]
-            voice = st.selectbox("Edge-TTS Voice", voice_ids, index=voice_ids.index(DEFAULT_VOICE))
-
-        manual_dur = st.slider("Target Seconds", 15, 90, 28) if dur_mode == "manual" else 28
-
-        p1, p2 = st.columns(2)
-        with p1:
-            pal_mode = st.selectbox(
-                "Palette Mode",
-                ["dark", "color", "auto"],
-                format_func=lambda x: {"dark": "🖤 Dark (OLED)", "color": "🎨 Color", "auto": "✨ Mix"}[x],
-            )
-        with p2:
-            pal_choices = [
-                k for k, v in MOOD_PALETTES.items()
-                if pal_mode == "auto"
-                or (pal_mode == "dark" and v.get("mode") == "dark")
-                or (pal_mode == "color" and v.get("mode", "color") != "dark")
-            ]
-            chosen_pal = st.selectbox("Palette Override", ["Auto (No Repeat)"] + pal_choices)
-
-        k_map = {
-            "pill": "Clay Pill",
-            "bounce": "Bounce",
-            "glow": "Glow",
-            "underline": "Line",
-            "gradient": "Grad",
-            "neon": "Neon",
-            "mint": "Mint",
-            "sticker": "Sticker",
-        }
-        k_style = st.selectbox(
-            "Karaoke Style",
-            list(k_map.keys()),
-            index=list(k_map.keys()).index(st.session_state["karaoke_style"]),
-            format_func=lambda x: k_map[x],
-        )
-        st.session_state["karaoke_style"] = k_style
-
-        speed = st.select_slider("Voice Speed", options=[0.9, 1.0, 1.1, 1.2], value=1.0)
-
-        a1, a2 = st.columns(2)
-        gen_local = a1.button("Plan (Local)", use_container_width=True)
-        gen_ai = a2.button("✨ AI Plan", use_container_width=True)
-
-        # Build / Refresh Project Plan
-        force_replan = st.session_state.pop("force_replan", False)
-        if gen_local or gen_ai or force_replan or "project" not in st.session_state:
-            with st.spinner("Directing storyboard..."):
-                st.session_state["project"] = create_project_plan(
-                    topic=topic.strip() or "Modern Data Pipeline",
-                    prewritten_script=prewritten.strip(),
-                    duration_mode=dur_mode,
-                    manual_duration=manual_dur,
-                    voice=voice,
-                    speed=speed,
-                    karaoke_style=k_style,
-                    palette=None if chosen_pal.startswith("Auto") else chosen_pal,
-                    palette_mode=pal_mode,
-                    use_ai=bool(gen_ai),
+            with st.expander("Pre-written Script (Optional — 0 LLM calls)", expanded=False):
+                prewritten = st.text_area(
+                    "Script",
+                    value="",
+                    height=68,
+                    label_visibility="collapsed",
+                    placeholder="Paste your exact Hindi/English reel script here...",
                 )
 
-        proj = st.session_state["project"]
-        proj["karaoke_style"] = k_style
+            r1, r2 = st.columns(2)
+            with r1:
+                dur_mode = st.selectbox(
+                    "Duration Mode",
+                    ["ai_decide", "manual"],
+                    format_func=lambda x: "✨ AI Decide" if x == "ai_decide" else "⏱ Manual",
+                )
+            with r2:
+                voice_ids = [v["id"] for v in AVAILABLE_VOICES]
+                voice = st.selectbox("Edge-TTS Voice", voice_ids, index=voice_ids.index(DEFAULT_VOICE))
 
-        x1, x2 = st.columns(2)
-        with x1:
-            res_keys = list(EXPORT_RESOLUTIONS.keys())
-            default_res = DEFAULT_RESOLUTION if is_local else "480p"
-            res_key = st.selectbox(
-                "Export Resolution",
-                res_keys,
-                index=res_keys.index(default_res),
-                format_func=lambda k: EXPORT_RESOLUTIONS[k]["label"],
+            manual_dur = st.slider("Target Seconds", 15, 90, 28) if dur_mode == "manual" else 28
+
+            p1, p2 = st.columns(2)
+            with p1:
+                pal_mode = st.selectbox(
+                    "Palette Mode",
+                    ["dark", "color", "auto"],
+                    format_func=lambda x: {"dark": "🖤 Dark (OLED)", "color": "🎨 Color", "auto": "✨ Mix"}[x],
+                )
+            with p2:
+                pal_choices = [
+                    k for k, v in MOOD_PALETTES.items()
+                    if pal_mode == "auto"
+                    or (pal_mode == "dark" and v.get("mode") == "dark")
+                    or (pal_mode == "color" and v.get("mode", "color") != "dark")
+                ]
+                chosen_pal = st.selectbox("Palette Override", ["Auto (No Repeat)"] + pal_choices)
+
+            k_map = {
+                "pill": "Clay Pill",
+                "bounce": "Bounce",
+                "glow": "Glow",
+                "underline": "Line",
+                "gradient": "Grad",
+                "neon": "Neon",
+                "mint": "Mint",
+                "sticker": "Sticker",
+            }
+            k_style = st.selectbox(
+                "Karaoke Style",
+                list(k_map.keys()),
+                index=list(k_map.keys()).index(st.session_state["karaoke_style"]),
+                format_func=lambda x: k_map[x],
             )
-        with x2:
-            fps = st.selectbox("Export FPS", [10, 15, 30], index=(1 if is_local else 0), format_func=lambda f: f"{f} FPS")
+            st.session_state["karaoke_style"] = k_style
 
-        if not is_local and res_key in ("4k", "1440p"):
-            st.caption("⚠️ Cloud free tier (1 GB RAM) मध्ये `4K / 1440p` crash होऊ शकतो — `480p` किंवा `720p` वापरा.")
+            speed = st.select_slider("Voice Speed", options=[0.9, 1.0, 1.1, 1.2], value=1.0)
 
-        render_clicked = st.button(
-            f"🎬 Render & Export MP4 ({res_key.upper()})",
-            use_container_width=True,
-            type="primary",
-        )
-        tts_clicked = st.button("🔊 Generate Edge-TTS Audio", use_container_width=True)
+            a1, a2 = st.columns(2)
+            gen_local = a1.button("Plan (Local)", use_container_width=True)
+            gen_ai = a2.button("✨ AI Plan", use_container_width=True)
 
-        if tts_clicked:
-            with st.spinner("Generating voiceover..."):
-                try:
-                    out_mp3 = PROJECTS_DIR / proj["id"] / "audio.mp3"
-                    out_mp3.parent.mkdir(parents=True, exist_ok=True)
-                    res = generate_tts(proj["full_script"], out_mp3, voice=voice, speed=speed)
-                    st.audio(str(out_mp3), format="audio/mp3")
-                    st.success(f"TTS Ready: {res['voice']} ({res['duration']:.1f}s)")
-                except Exception as e:
-                    st.error(f"TTS error: {e}")
+            # Build / Refresh Project Plan
+            force_replan = st.session_state.pop("force_replan", False)
+            if gen_local or gen_ai or force_replan or "project" not in st.session_state:
+                with st.spinner("Directing storyboard..."):
+                    st.session_state["project"] = create_project_plan(
+                        topic=topic.strip() or "Modern Data Pipeline",
+                        prewritten_script=prewritten.strip(),
+                        duration_mode=dur_mode,
+                        manual_duration=manual_dur,
+                        voice=voice,
+                        speed=speed,
+                        karaoke_style=k_style,
+                        palette=None if chosen_pal.startswith("Auto") else chosen_pal,
+                        palette_mode=pal_mode,
+                        use_ai=bool(gen_ai),
+                    )
 
-        if render_clicked:
-            if shutil.which("ffmpeg") is None:
-                st.error("FFmpeg not found on this server. Streamlit Cloud is installing `packages.txt` — please reboot the app from Manage app → Reboot app.")
-            else:
-                with st.spinner(f"Rendering {EXPORT_RESOLUTIONS[res_key]['label']} MP4 @ {fps} FPS..."):
+            proj = st.session_state["project"]
+            proj["karaoke_style"] = k_style
+
+            x1, x2 = st.columns(2)
+            with x1:
+                res_keys = list(EXPORT_RESOLUTIONS.keys())
+                default_res = DEFAULT_RESOLUTION if is_local else "480p"
+                res_key = st.selectbox(
+                    "Export Resolution",
+                    res_keys,
+                    index=res_keys.index(default_res),
+                    format_func=lambda k: EXPORT_RESOLUTIONS[k]["label"],
+                )
+            with x2:
+                fps = st.selectbox("Export FPS", [10, 15, 30], index=(1 if is_local else 0), format_func=lambda f: f"{f} FPS")
+
+            if not is_local and res_key in ("4k", "1440p"):
+                st.caption("⚠️ Cloud free tier (1 GB RAM) मध्ये `4K / 1440p` crash होऊ शकतो — `480p` किंवा `720p` वापरा.")
+
+            render_clicked = st.button(
+                f"🎬 Render & Export MP4 ({res_key.upper()})",
+                use_container_width=True,
+                type="primary",
+            )
+            tts_clicked = st.button("🔊 Generate Edge-TTS Audio", use_container_width=True)
+
+            if tts_clicked:
+                with st.spinner("Generating voiceover..."):
                     try:
-                        from backend.config import OUTPUTS_DIR
-                        from backend.renderer import render_project_mp4
-
-                        pdir = PROJECTS_DIR / proj["id"]
-                        pdir.mkdir(parents=True, exist_ok=True)
-                        # Ensure Edge-TTS voiceover exists before render (same as Local Studio!)
-                        audio_mp3 = pdir / "audio.mp3"
-                        if not audio_mp3.exists() and proj.get("full_script"):
-                            tts_res = generate_tts(proj["full_script"], audio_mp3, voice=voice, speed=speed)
-                            proj["words"] = tts_res["words"]
-                            proj["target_duration"] = tts_res["duration"]
-                        save_json(pdir / "project.json", proj)
-
-                        mp4 = render_project_mp4(proj, fps=fps, resolution=res_key)
-                        st.session_state["last_export"] = {
-                            "mp4": str(mp4),
-                            "cover": str(OUTPUTS_DIR / f"{proj['id']}_cover.png"),
-                            "srt": str(OUTPUTS_DIR / f"{proj['id']}.srt"),
-                            "meta": str(OUTPUTS_DIR / f"{proj['id']}_meta.json"),
-                            "res": res_key.upper(),
-                        }
-                        st.success(f"✓ Ready: {mp4.name}")
+                        out_mp3 = PROJECTS_DIR / proj["id"] / "audio.mp3"
+                        out_mp3.parent.mkdir(parents=True, exist_ok=True)
+                        res = generate_tts(proj["full_script"], out_mp3, voice=voice, speed=speed)
+                        st.audio(str(out_mp3), format="audio/mp3")
+                        st.success(f"TTS Ready: {res['voice']} ({res['duration']:.1f}s)")
                     except Exception as e:
-                        st.error(f"Render error: {e}")
+                        st.error(f"TTS error: {e}")
 
-        if "last_export" in st.session_state:
-            exp = st.session_state["last_export"]
-            mp4_p = Path(exp["mp4"])
-            if mp4_p.exists():
-                st.download_button(
-                    f"⬇ Download MP4 ({exp['res']})",
-                    data=mp4_p.read_bytes(),
-                    file_name=mp4_p.name,
-                    mime="video/mp4",
-                    use_container_width=True,
-                )
-                d1, d2, d3 = st.columns(3)
-                cov_p, srt_p, meta_p = Path(exp["cover"]), Path(exp["srt"]), Path(exp["meta"])
-                if cov_p.exists():
-                    d1.download_button("🖼 Cover", data=cov_p.read_bytes(), file_name=cov_p.name, mime="image/png", use_container_width=True)
-                if srt_p.exists():
-                    d2.download_button("💬 SRT", data=srt_p.read_bytes(), file_name=srt_p.name, mime="text/plain", use_container_width=True)
-                if meta_p.exists():
-                    d3.download_button("📋 Meta", data=meta_p.read_bytes(), file_name=meta_p.name, mime="application/json", use_container_width=True)
+            if render_clicked:
+                if shutil.which("ffmpeg") is None:
+                    st.error("FFmpeg not found on this server. Streamlit Cloud is installing `packages.txt` — please reboot the app from Manage app → Reboot app.")
+                else:
+                    with st.spinner(f"Rendering {EXPORT_RESOLUTIONS[res_key]['label']} MP4 @ {fps} FPS..."):
+                        try:
+                            from backend.config import OUTPUTS_DIR
+                            from backend.renderer import render_project_mp4
+
+                            pdir = PROJECTS_DIR / proj["id"]
+                            pdir.mkdir(parents=True, exist_ok=True)
+                            audio_mp3 = pdir / "audio.mp3"
+                            if not audio_mp3.exists() and proj.get("full_script"):
+                                tts_res = generate_tts(proj["full_script"], audio_mp3, voice=voice, speed=speed)
+                                proj["words"] = tts_res["words"]
+                                proj["target_duration"] = tts_res["duration"]
+                            save_json(pdir / "project.json", proj)
+
+                            mp4 = render_project_mp4(proj, fps=fps, resolution=res_key)
+                            st.session_state["last_export"] = {
+                                "mp4": str(mp4),
+                                "cover": str(OUTPUTS_DIR / f"{proj['id']}_cover.png"),
+                                "srt": str(OUTPUTS_DIR / f"{proj['id']}.srt"),
+                                "meta": str(OUTPUTS_DIR / f"{proj['id']}_meta.json"),
+                                "res": res_key.upper(),
+                            }
+                            st.success(f"✓ Ready: {mp4.name}")
+                        except Exception as e:
+                            st.error(f"Render error: {e}")
+
+            if "last_export" in st.session_state:
+                exp = st.session_state["last_export"]
+                mp4_p = Path(exp["mp4"])
+                if mp4_p.exists():
+                    st.download_button(
+                        f"⬇ Download MP4 ({exp['res']})",
+                        data=mp4_p.read_bytes(),
+                        file_name=mp4_p.name,
+                        mime="video/mp4",
+                        use_container_width=True,
+                    )
+                    d1, d2, d3 = st.columns(3)
+                    cov_p, srt_p, meta_p = Path(exp["cover"]), Path(exp["srt"]), Path(exp["meta"])
+                    if cov_p.exists():
+                        d1.download_button("🖼 Cover", data=cov_p.read_bytes(), file_name=cov_p.name, mime="image/png", use_container_width=True)
+                    if srt_p.exists():
+                        d2.download_button("💬 SRT", data=srt_p.read_bytes(), file_name=srt_p.name, mime="text/plain", use_container_width=True)
+                    if meta_p.exists():
+                        d3.download_button("📋 Meta", data=meta_p.read_bytes(), file_name=meta_p.name, mime="application/json", use_container_width=True)
+
+        with tab_chat:
+            ch1, ch2 = st.columns([2.2, 1.0])
+            ch1.markdown('<span class="panel-title">💬 AI Director (Live Edit)</span>', unsafe_allow_html=True)
+            if ch2.button("↩ Undo", use_container_width=True, disabled=not bool(st.session_state["undo_stack"])):
+                st.session_state["project"] = st.session_state["undo_stack"].pop()
+                st.session_state["chat_history"].append({"role": "assistant", "content": "↩ आधीच्या storyboard version वर परत आलो."})
+                st.rerun()
+
+            chat_box = st.container(height=345)
+            with chat_box:
+                for m in st.session_state["chat_history"]:
+                    with st.chat_message(m["role"]):
+                        st.markdown(m["content"])
+
+            qc1, qc2 = st.columns(2)
+            pending_msg = None
+            if qc1.button("Summary दे", use_container_width=True):
+                pending_msg = "Summary de ya reel madhe kay banavlay?"
+            if qc2.button("OLED Dark कर", use_container_width=True):
+                pending_msg = "Palette OLED dark kar"
+            qc3, qc4 = st.columns(2)
+            if qc3.button("Hook punchy कर", use_container_width=True):
+                pending_msg = "Beat 1 hook ajun punchy ani catchy kar"
+            if qc4.button("Suggest सुधारणा", use_container_width=True):
+                pending_msg = "Yat ajun kay sudharna karta yeil suggest kar"
+
+            with st.form("director_chat_form", clear_on_submit=True):
+                fc1, fc2 = st.columns([3.2, 1.0])
+                typed_msg = fc1.text_input("Message", placeholder="विचारा किंवा बदल सांगा...", label_visibility="collapsed")
+                sent = fc2.form_submit_button("Send", use_container_width=True)
+                if sent and typed_msg.strip():
+                    pending_msg = typed_msg.strip()
+
+            if pending_msg:
+                st.session_state["chat_history"].append({"role": "user", "content": pending_msg})
+                with st.spinner("AI Director thinking..."):
+                    res = run_director_chat(
+                        st.session_state["project"],
+                        pending_msg,
+                        st.session_state["chat_history"][:-1],
+                    )
+                reply_txt = res["reply"]
+                if res.get("action") == "update" and res.get("project"):
+                    st.session_state["undo_stack"].append(json.loads(json.dumps(st.session_state["project"])))
+                    st.session_state["project"] = res["project"]
+                    if res.get("audio_invalidated"):
+                        (PROJECTS_DIR / res["project"]["id"] / "audio.mp3").unlink(missing_ok=True)
+                        reply_txt += f"\n\n*(Updated via `{res['provider']}` • Audio will refresh on next Render)*"
+                    else:
+                        reply_txt += f"\n\n*(Updated via `{res['provider']}`)*"
+                st.session_state["chat_history"].append({"role": "assistant", "content": reply_txt})
+                st.rerun()
 
 # CENTER COLUMN: Live 9:16 Stage Phone Frame + Scrubber
 with col_mid:

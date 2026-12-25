@@ -136,9 +136,16 @@
         </div>
       </main>
 
-      <!-- RIGHT: Inspector & Controls -->
+      <!-- RIGHT: Inspector & Controls / AI Director Chat Tabs -->
       <section class="lg:col-span-4 d-card p-3.5 space-y-3">
-        <h2 class="text-xs font-extrabold uppercase tracking-wider text-white">Inspector & Controls</h2>
+        <div class="flex items-center justify-between gap-2">
+          <div class="grid grid-cols-2 gap-1.5 flex-1 d-inset p-1 rounded-2xl">
+            <button id="tabControlsBtn" onclick="switchRightTab('controls')" class="tap btn-lav py-1.5 rounded-xl text-[11px] font-extrabold">⚙ Controls</button>
+            <button id="tabChatBtn" onclick="switchRightTab('chat')" class="tap py-1.5 rounded-xl text-[11px] font-extrabold text-[#B6B0C9]">💬 AI Chat</button>
+          </div>
+        </div>
+
+        <div id="controlsPanel" class="space-y-3">
 
         <div class="space-y-1.5">
           <label class="text-[11px] font-bold text-[#9E98B3]">Topic / Scenario</label>
@@ -241,6 +248,31 @@
         <button onclick="renderMP4()" class="tap btn-mint w-full py-3 rounded-2xl text-xs font-black tracking-wide">
           🎬 Render & Export MP4
         </button>
+        </div>
+
+        <!-- AI DIRECTOR CHAT PANEL (Option B) -->
+        <div id="chatPanel" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-[#56E0B5]">💬 AI Director (Live Edit + Summary)</span>
+            <button id="undoChatBtn" onclick="undoLastChat()" disabled class="tap px-2.5 py-1 rounded-lg bg-[#2D293A] text-[10px] font-bold text-[#CFC9E2] disabled:opacity-40">↩ Undo</button>
+          </div>
+          <div id="chatLog" class="d-inset p-2.5 space-y-2 h-[330px] overflow-y-auto text-[11px]">
+            <div class="bg-[#2D293A] text-[#E6E2F2] rounded-xl p-2.5 leading-relaxed">
+              नमस्कार! मी तुमचा <b>AI Video Director</b> आहे. तुम्ही <b>Summary</b> विचारू शकता किंवा थेट बदल सांगू शकता — उदा. <i>"OLED dark kar"</i>, <i>"Beat 1 hook punchy kar"</i>, <i>"Beat 2 la kafka_partitions lav"</i>.
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="quickChat('Summary de ya reel madhe kay banavlay?')" class="tap px-2 py-1 rounded-lg bg-[#2D293A] text-[10px] font-bold text-[#CFC9E2]">Summary दे</button>
+            <button onclick="quickChat('Beat 1 hook ajun punchy ani catchy kar')" class="tap px-2 py-1 rounded-lg bg-[#2D293A] text-[10px] font-bold text-[#CFC9E2]">Hook punchy कर</button>
+            <button onclick="quickChat('Palette OLED dark kar')" class="tap px-2 py-1 rounded-lg bg-[#2D293A] text-[10px] font-bold text-[#CFC9E2]">OLED Dark कर</button>
+            <button onclick="quickChat('Yat ajun kay sudharna karta yeil suggest kar')" class="tap px-2 py-1 rounded-lg bg-[#2D293A] text-[10px] font-bold text-[#CFC9E2]">Suggest सुधारणा</button>
+          </div>
+          <div class="flex gap-1.5">
+            <input id="chatInput" type="text" onkeydown="if(event.key==='Enter') sendDirectorChat()" placeholder="विचारा किंवा बदल सांगा..."
+                   class="d-inset flex-1 px-3 py-2 text-xs text-white placeholder-[#7F7996] focus:outline-none" />
+            <button onclick="sendDirectorChat()" class="tap btn-coral px-3.5 py-2 rounded-xl text-xs font-black">Send</button>
+          </div>
+        </div>
       </section>
     </div>
 
@@ -621,6 +653,87 @@
       if (data.srt_url) document.getElementById("srtLink").href = data.srt_url;
       if (data.meta_url) document.getElementById("metaLink").href = data.meta_url;
       setStatus(`✓ ${resolution.toUpperCase()} MP4 Ready: ` + data.output_url, "#56E0B5");
+    }
+
+    // --- AI Director Chat (Live Edit + Undo) ---
+    let chatHistory = [];
+    let undoStack = [];
+
+    function switchRightTab(tab) {
+      const isChat = tab === "chat";
+      document.getElementById("controlsPanel").classList.toggle("hidden", isChat);
+      document.getElementById("chatPanel").classList.toggle("hidden", !isChat);
+      document.getElementById("tabControlsBtn").className = isChat ? "tap py-1.5 rounded-xl text-[11px] font-extrabold text-[#B6B0C9]" : "tap btn-lav py-1.5 rounded-xl text-[11px] font-extrabold";
+      document.getElementById("tabChatBtn").className = isChat ? "tap btn-mint py-1.5 rounded-xl text-[11px] font-extrabold" : "tap py-1.5 rounded-xl text-[11px] font-extrabold text-[#B6B0C9]";
+    }
+
+    function appendChatBubble(role, text, meta) {
+      const log = document.getElementById("chatLog");
+      const wrap = document.createElement("div");
+      wrap.className = role === "user"
+        ? "bg-[#4A3CB3] text-white rounded-xl p-2.5 ml-6 leading-relaxed"
+        : "bg-[#2D293A] text-[#E6E2F2] rounded-xl p-2.5 mr-4 leading-relaxed";
+      const safe = String(text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+      wrap.innerHTML = safe + (meta ? `<div class="mt-1 text-[9px] text-[#56E0B5] font-bold">${meta}</div>` : "");
+      log.appendChild(wrap);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function quickChat(text) {
+      document.getElementById("chatInput").value = text;
+      sendDirectorChat();
+    }
+
+    async function sendDirectorChat() {
+      if (!currentProject) await generatePlan(false);
+      const inp = document.getElementById("chatInput");
+      const msg = inp.value.trim();
+      if (!msg) return;
+      inp.value = "";
+      appendChatBubble("user", msg);
+      setStatus("AI Director thinking...", "#FFD84D");
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ project: currentProject, message: msg, history: chatHistory }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        appendChatBubble("assistant", "Error: " + (data.detail || "Chat failed"));
+        setStatus("Chat error", "#FF6B52");
+        return;
+      }
+      chatHistory.push({ role: "user", content: msg });
+      chatHistory.push({ role: "assistant", content: data.reply });
+      if (data.action === "update" && data.project) {
+        undoStack.push(JSON.parse(JSON.stringify(currentProject)));
+        document.getElementById("undoChatBtn").disabled = false;
+        currentProject = data.project;
+        document.getElementById("scrubber").max = currentProject.target_duration || 42;
+        renderTimeline();
+        await pushProjectToStage();
+        const tag = data.audio_invalidated ? `Updated via ${data.provider} • TTS will refresh on Render` : `Updated via ${data.provider}`;
+        appendChatBubble("assistant", data.reply, tag);
+        setStatus("✓ AI Director updated Live Stage!", "#56E0B5");
+      } else {
+        appendChatBubble("assistant", data.reply, data.provider);
+        setStatus("AI Director replied", "#56E0B5");
+      }
+    }
+
+    async function undoLastChat() {
+      if (!undoStack.length) return;
+      currentProject = undoStack.pop();
+      document.getElementById("undoChatBtn").disabled = undoStack.length === 0;
+      renderTimeline();
+      await pushProjectToStage();
+      await fetch("/api/save-project", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ project: currentProject }),
+      });
+      appendChatBubble("assistant", "↩ आधीच्या storyboard version वर परत आलो.");
+      setStatus("Undone last AI edit", "#FFD84D");
     }
 
     init();

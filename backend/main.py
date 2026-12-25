@@ -28,6 +28,7 @@ from .config import (
     PROJECTS_DIR,
     UI_DIR,
 )
+from .director_chat import run_director_chat
 from .engine_registry import ALL_ENGINES
 from .planner import create_project_plan, load_json, save_json
 from .renderer import capture_public_portal, render_project_mp4
@@ -73,6 +74,12 @@ class CaptureRequest(BaseModel):
 
 class SaveProjectRequest(BaseModel):
     project: dict[str, Any]
+
+
+class ChatRequest(BaseModel):
+    project: dict[str, Any]
+    message: str
+    history: list[dict[str, str]] = []
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -211,6 +218,23 @@ def api_save_project(req: SaveProjectRequest):
     proj_dir.mkdir(parents=True, exist_ok=True)
     save_json(proj_dir / "project.json", project)
     return {"saved": True, "project": project}
+
+
+@app.post("/api/chat")
+def api_chat(req: ChatRequest):
+    if not req.message.strip():
+        raise HTTPException(status_code=400, detail="Message is required")
+    res = run_director_chat(req.project, req.message, req.history)
+    if res.get("action") == "update" and res.get("project"):
+        proj = res["project"]
+        pid = proj.get("id")
+        if pid:
+            proj_dir = PROJECTS_DIR / pid
+            proj_dir.mkdir(parents=True, exist_ok=True)
+            if res.get("audio_invalidated"):
+                (proj_dir / "audio.mp3").unlink(missing_ok=True)
+            save_json(proj_dir / "project.json", proj)
+    return res
 
 
 @app.post("/api/render")
