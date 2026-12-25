@@ -203,7 +203,7 @@ Engine "data" schemas (MUST fill with topic-specific values!):
 - bank_safety_shield (ANY 3-layer guard summary): {{"start_label":"...","shields":[{{"ico":"🛡️","t":"...","s":"..."}},{{"ico":"🔑","t":"...","s":"..."}},{{"ico":"⚖️","t":"...","s":"..."}}],"end_label":"..."}}
 - schema_evolution: {{"map_title":"...","id_col":"id","old_col":"old","new_col":"new","added_col":"extra","old_file":"old.parquet","new_file":"new.parquet","rows":[["1","A"]],"new_row":["2","B","val ✓"]}}
 - elt_pipeline_sim: {{"stages":[{{"brand":"airflow","title":"1. Step","sub":"...","badge":"..."}}]}}
-Create as many beats as this topic NATURALLY needs (3 to 7 beats — NEVER force a fixed 4 beats!).
+Create as many scenes as this topic NATURALLY needs (4 to 12+ scenes — NO fixed cap, NEVER force 4 steps or cut the explanation short!).
 - Simple quick tip: 3 beats (short & punchy).
 - Comparison / interview concept: 4 to 5 beats.
 - Deep architecture / real-world bank or cloud pipeline: 5 to 7 beats.
@@ -687,7 +687,7 @@ def _build_local_plan(
             ],
         }
 
-    # Scenario 0N: OLTP vs OLAP (VS Comparison — 100% Matched Visuals!)
+    # Scenario 0N: OLTP vs OLAP (6 Complete Unhurried Scenes — Never Rushed!)
     if ("oltp" in low and "olap" in low):
         return {
             "title": "OLTP vs OLAP Explained",
@@ -695,7 +695,7 @@ def _build_local_plan(
             "beats": [
                 {
                     "id": "b1", "label": "01. VS Hook", "engine": "metric_duel", "duration": b1,
-                    "spoken_text": "OLTP aur OLAP mein asli farak kya hai? Ek fast daily transactions chalata hai, doosra crore rows pe analytics!",
+                    "spoken_text": "OLTP aur OLAP mein asli farak kya hai? Ek fast daily app transactions chalata hai, doosra crore rows pe deep analytics!",
                     "highlight_word": "OLTP aur OLAP", "visual_goal": "OLTP vs OLAP balanced head-to-head duel",
                     "data": {
                         "headline": "OLTP vs OLAP",
@@ -704,9 +704,19 @@ def _build_local_plan(
                     },
                 },
                 {
-                    "id": "b2", "label": "02. Key Differences", "engine": "comparison_matrix", "duration": b2,
-                    "spoken_text": "OLTP PostgreSQL ya MySQL jaise normalized 3NF tables rakhta hai; OLAP Snowflake ya BigQuery mein star schema pe aggregate queries udaata hai!",
-                    "highlight_word": "normalized", "visual_goal": "OLTP vs OLAP comparison matrix",
+                    "id": "b2", "label": "02. OLTP Internals", "engine": "sql_normalization_sim", "duration": b2,
+                    "spoken_text": "OLTP mein Postgres ya MySQL jaise normalized 3NF tables hote hain, taaki har insert aur update instant aur duplicate-free rahe!",
+                    "highlight_word": "3NF", "visual_goal": "Normalized OLTP tables for fast writes", "data": {},
+                },
+                {
+                    "id": "b3", "label": "03. OLAP Internals", "engine": "partition_vs_cluster_sim", "duration": b2,
+                    "spoken_text": "Wahi OLAP warehouse Snowflake ya BigQuery mein columnar parquet aur partition pruning use karta hai, isliye TB scan bhi sasta aur fast hota hai!",
+                    "highlight_word": "partition pruning", "visual_goal": "OLAP columnar partition pruning scan", "data": {},
+                },
+                {
+                    "id": "b4", "label": "04. Key Differences", "engine": "comparison_matrix", "duration": b2,
+                    "spoken_text": "Short mein dekho: OLTP row-based aur normalized hai app CRUD ke liye; OLAP columnar aur star schema hai BI dashboards ke liye!",
+                    "highlight_word": "star schema", "visual_goal": "OLTP vs OLAP comparison matrix",
                     "data": {
                         "cols": ["Feature", "OLTP", "OLAP"],
                         "rows": [
@@ -718,9 +728,9 @@ def _build_local_plan(
                     },
                 },
                 {
-                    "id": "b3", "label": "03. Real Flow", "engine": "clay_bridge_tunnel", "duration": b3,
-                    "spoken_text": "UPI payment insert OLTP mein hota hai, aur shaam ki monthly revenue report OLAP warehouse se nikalti hai!",
-                    "highlight_word": "revenue report", "visual_goal": "Live OLTP to OLAP sync bridge",
+                    "id": "b5", "label": "05. Live Sync Flow", "engine": "clay_bridge_tunnel", "duration": b3,
+                    "spoken_text": "Real life mein UPI payment OLTP mein save hota hai, phir ETL ya CDC se sync hokar shaam ki revenue report OLAP se nikalti hai!",
+                    "highlight_word": "CDC", "visual_goal": "Live OLTP to OLAP sync bridge",
                     "data": {
                         "title": "OLTP App → OLAP Warehouse",
                         "left_title": "OLTP (LIVE APP)",
@@ -737,8 +747,8 @@ def _build_local_plan(
                     },
                 },
                 {
-                    "id": "b4", "label": "04. Rule of Thumb", "engine": "cta_outro", "duration": b4,
-                    "spoken_text": "App chalane ke liye OLTP, insights nikalne ke liye OLAP — kabhi mix mat karo! Follow MangeshDataAI.",
+                    "id": "b6", "label": "06. Rule of Thumb", "engine": "cta_outro", "duration": b4,
+                    "spoken_text": "App chalane ke liye OLTP, aur insights nikalne ke liye OLAP — dono ko kabhi mix mat karo! Save aur follow karo MangeshDataAI.",
                     "highlight_word": "mix mat karo", "visual_goal": "Clean rule-of-thumb CTA",
                     "data": {"headline": "Never Mix Both!", "sub": "OLTP for Apps • OLAP for Analytics"},
                 },

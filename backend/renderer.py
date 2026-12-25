@@ -144,6 +144,23 @@ def render_project_mp4(
 
     render_payload = json.loads(json.dumps(project))
     align_beats_to_words(render_payload)
+    # CRITICAL FIX: Probe REAL audio.mp3 duration so FFmpeg -shortest NEVER cuts off voice mid-word!
+    real_audio_dur = 0.0
+    if audio_path.exists():
+        try:
+            pr = subprocess.run(
+                ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(audio_path)],
+                capture_output=True, text=True, timeout=10,
+            )
+            if pr.returncode == 0 and pr.stdout.strip():
+                real_audio_dur = float(pr.stdout.strip())
+        except Exception:
+            real_audio_dur = 0.0
+    last_beat_end = max((float(b.get("end", 0)) for b in render_payload.get("beats", [])), default=0.0)
+    full_dur = max(float(render_payload.get("target_duration", 10.0)), last_beat_end, real_audio_dur + 0.65 if real_audio_dur > 0 else 0.0, 2.0)
+    render_payload["target_duration"] = round(full_dur, 3)
+    if render_payload.get("beats"):
+        render_payload["beats"][-1]["end"] = round(full_dur, 3)
     render_payload["palette_tokens"] = MOOD_PALETTES.get(
         render_payload.get("palette", "ocean_teal"), MOOD_PALETTES["ocean_teal"]
     )
