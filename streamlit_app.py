@@ -483,11 +483,20 @@ if "chat_suggestions" not in st.session_state:
         "Yat ajun kay sudharna karta yeil suggest kar",
     ]
 
+from backend.engine_registry import CORE_ENGINES
+from backend.tts import _TECH_PHRASE_MAP
+
 logos = load_inline_logos()
 is_local = local_render_available()
 mode_badge = "Local • 1080×1920 MP4" if is_local else "Cloud Preview • 1080×1920"
 
-# --- Top Studio Header (Exact Option 3 Feel) ---
+# Compute 100% live real-time counts (zero hardcoded numbers!)
+_dark_count = sum(1 for v in MOOD_PALETTES.values() if v.get("mode") == "dark" or "dark" in str(v.get("label", "")).lower() or "obsidian" in str(v.get("label", "")).lower() or "midnight" in str(v.get("label", "")).lower() or "oled" in str(v.get("label", "")).lower())
+_color_count = max(0, len(MOOD_PALETTES) - _dark_count)
+_audio_dir = ASSETS_DIR / "audio"
+_audio_count = len([p for p in _audio_dir.iterdir() if p.is_file()]) if _audio_dir.exists() else 0
+
+# --- Top Studio Header (100% Live Real-Time Dynamic Pills) ---
 st.markdown(
     f"""
     <div class="clay-topbar">
@@ -495,14 +504,15 @@ st.markdown(
         <div class="clay-play-icon">▶</div>
         <div>
           <div class="clay-title">MangeshDataAI — Dark Clay Director's Studio</div>
-          <div class="clay-sub">OPTION 3 • PRO VIDEO EDITOR FEEL • Playwright + CSS-3D Clay + Edge-TTS + FFmpeg</div>
+          <div class="clay-sub">PRO VIDEO EDITOR • Playwright + CSS-3D Clay + Edge-TTS + FFmpeg</div>
         </div>
       </div>
       <div class="clay-pills">
         <span class="pill-mint">● {mode_badge}</span>
-        <span class="pill-lav">{len(ALL_ENGINES):,} Engines</span>
-        <span class="pill-dark">{len(logos)} SVGs</span>
-        <span class="pill-dark">{len(MOOD_PALETTES)} Palettes (10 Dark • 25 Color)</span>
+        <span class="pill-lav">{len(CORE_ENGINES):,} Core • {len(ALL_ENGINES):,} Total</span>
+        <span class="pill-dark">{len(logos):,} SVGs</span>
+        <span class="pill-dark">{len(_TECH_PHRASE_MAP):,} TTS • {_audio_count} Audio</span>
+        <span class="pill-dark">{len(MOOD_PALETTES)} Palettes ({_dark_count} Dark • {_color_count} Color)</span>
       </div>
     </div>
     """,
