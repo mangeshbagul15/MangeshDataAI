@@ -87,7 +87,9 @@ def _try_llm_plan(topic: str, target_duration: int, prewritten: str) -> dict[str
     gemini_key = os.getenv("GEMINI_API_KEY")
     groq_key = os.getenv("GROQ_API_KEY")
     openrouter_key = os.getenv("OPENROUTER_API_KEY")
-    if not (gemini_key or groq_key or openrouter_key):
+    mistral_key = os.getenv("MISTRAL_API_KEY")
+    claude_key = os.getenv("CLAUDE_API_KEY") or os.getenv("CLAUDE_API_KEY_1")
+    if not any([gemini_key, groq_key, openrouter_key, mistral_key, claude_key]):
         return None
 
     brands_avail = list(load_logo_catalog().keys())
@@ -118,40 +120,70 @@ Return ONLY valid JSON with this exact shape:
 }}
 Create 4 beats whose durations sum to ~{target_duration} seconds.
 """
-    try:
-        with httpx.Client(timeout=25) as client:
-            if gemini_key:
-                r = client.post(
-                    f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_key}",
-                    json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json"}},
-                )
-                r.raise_for_status()
-                raw = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-            elif groq_key:
-                r = client.post(
-                    "https://api.groq.com/openai/v1/chat/completions",
-                    headers={"Authorization": f"Bearer {groq_key}"},
-                    json={"model": "llama-3.3-70b-versatile", "messages": [{"role": "user", "content": prompt}], "response_format": {"type": "json_object"}},
-                )
-                r.raise_for_status()
-                raw = r.json()["choices"][0]["message"]["content"]
-            else:
-                r = client.post(
-                    "https://openrouter.ai/api/v1/chat/completions",
-                    headers={"Authorization": f"Bearer {openrouter_key}"},
-                    json={"model": "google/gemini-2.5-flash", "messages": [{"role": "user", "content": prompt}]},
-                )
-                r.raise_for_status()
-                raw = r.json()["choices"][0]["message"]["content"]
 
-        match = re.search(r"\{.*\}", raw, re.DOTALL)
-        if not match:
-            return None
-        parsed = json.loads(match.group(0))
-        if isinstance(parsed.get("beats"), list) and parsed["beats"]:
-            return parsed
-    except Exception:
-        return None
+    providers = []
+    if groq_key:
+        providers.append(("groq", groq_key))
+    if gemini_key:
+        providers.append(("gemini", gemini_key))
+    if openrouter_key:
+        providers.append(("openrouter", openrouter_key))
+    if mistral_key:
+        providers.append(("mistral", mistral_key))
+    if claude_key:
+        providers.append(("claude", claude_key))
+
+    with httpx.Client(timeout=25) as client:
+        for name, key in providers:
+            try:
+                if name == "gemini":
+                    r = client.post(
+                        f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={key}",
+                        json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json"}},
+                    )
+                    r.raise_for_status()
+                    raw = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+                elif name == "groq":
+                    r = client.post(
+                        "https://api.groq.com/openai/v1/chat/completions",
+                        headers={"Authorization": f"Bearer {key}"},
+                        json={"model": "llama-3.3-70b-versatile", "messages": [{"role": "user", "content": prompt}], "response_format": {"type": "json_object"}},
+                    )
+                    r.raise_for_status()
+                    raw = r.json()["choices"][0]["message"]["content"]
+                elif name == "openrouter":
+                    r = client.post(
+                        "https://openrouter.ai/api/v1/chat/completions",
+                        headers={"Authorization": f"Bearer {key}"},
+                        json={"model": "google/gemini-2.5-flash", "messages": [{"role": "user", "content": prompt}]},
+                    )
+                    r.raise_for_status()
+                    raw = r.json()["choices"][0]["message"]["content"]
+                elif name == "mistral":
+                    r = client.post(
+                        "https://api.mistral.ai/v1/chat/completions",
+                        headers={"Authorization": f"Bearer {key}"},
+                        json={"model": "mistral-small-latest", "messages": [{"role": "user", "content": prompt}], "response_format": {"type": "json_object"}},
+                    )
+                    r.raise_for_status()
+                    raw = r.json()["choices"][0]["message"]["content"]
+                else:
+                    r = client.post(
+                        "https://api.anthropic.com/v1/messages",
+                        headers={"x-api-key": key, "anthropic-version": "2023-06-01"},
+                        json={"model": "claude-3-5-haiku-latest", "max_tokens": 1200, "messages": [{"role": "user", "content": prompt}]},
+                    )
+                    r.raise_for_status()
+                    raw = r.json()["content"][0]["text"]
+
+                match = re.search(r"\{.*\}", raw, re.DOTALL)
+                if match:
+                    parsed = json.loads(match.group(0))
+                    if isinstance(parsed.get("beats"), list) and parsed["beats"]:
+                        parsed["_provider"] = name
+                        return parsed
+            except Exception:
+                continue
     return None
 
 
@@ -589,7 +621,7 @@ def create_project_plan(
     chosen_flow = pick_non_repeating_flow_layout()
 
     plan_core = _try_llm_plan(topic, target_dur, prewritten_script) if use_ai else None
-    source = "llm" if plan_core else "local_director"
+    source = f"llm:{plan_core.pop('_provider', 'ai')}" if plan_core else "local_director"
     if not plan_core:
         plan_core = _build_local_plan(topic, target_dur, chosen_flow, prewritten_script)
 
