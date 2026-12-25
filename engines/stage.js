@@ -41,22 +41,31 @@
   }
   function flowPacketSVG(p, color = "#5CE6BC", label = "") {
     const pct = Math.max(0, Math.min(1, p));
-    const x = (pct * 100).toFixed(2);
-    const dashOffset = ((1 - pct) * 260).toFixed(1);
+    const dashOffset = ((1 - pct) * 320).toFixed(1);
+    const pkts = [0, -0.14, -0.28].map((off, idx) => {
+      const q = (pct + off + 1) % 1;
+      const cx = (24 + q * 892).toFixed(1);
+      const r = idx === 0 ? 12 : idx === 1 ? 8 : 5.5;
+      const op = idx === 0 ? 1 : idx === 1 ? 0.65 : 0.38;
+      return `
+        <circle cx="${cx}" cy="24" r="${r + 6}" fill="${color}" opacity="${(op * 0.25).toFixed(2)}"/>
+        <circle cx="${cx}" cy="24" r="${r}" fill="${color}" opacity="${op}" filter="url(#fxGlow)"/>
+        <circle cx="${cx}" cy="24" r="${(r * 0.42).toFixed(1)}" fill="#FFFFFF" opacity="${op}"/>`;
+    }).join("");
+    const leadX = (24 + pct * 892).toFixed(1);
     return `
-      <svg viewBox="0 0 940 34" style="width:100%;height:34px;overflow:visible;display:block;">
+      <svg viewBox="0 0 940 48" style="width:100%;height:48px;overflow:visible;display:block;">
         <defs>
-          <filter id="fxGlow" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="4" result="b"/>
+          <filter id="fxGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="5" result="b"/>
             <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
           </filter>
         </defs>
-        <line x1="20" y1="17" x2="920" y2="17" stroke="rgba(255,255,255,0.16)" stroke-width="5" stroke-linecap="round"/>
-        <line x1="20" y1="17" x2="920" y2="17" stroke="${color}" stroke-width="5" stroke-linecap="round"
-              stroke-dasharray="20 18" stroke-dashoffset="${dashOffset}" opacity="0.72"/>
-        <circle cx="${(20 + pct * 900).toFixed(1)}" cy="17" r="10" fill="${color}" filter="url(#fxGlow)"/>
-        <circle cx="${(20 + pct * 900).toFixed(1)}" cy="17" r="4.5" fill="#FFFFFF"/>
-        ${label ? `<text x="${(20 + pct * 900).toFixed(1)}" y="5" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800" font-family="Inter,sans-serif">${esc(label)}</text>` : ""}
+        <line x1="24" y1="24" x2="916" y2="24" stroke="rgba(255,255,255,0.14)" stroke-width="7" stroke-linecap="round"/>
+        <line x1="24" y1="24" x2="916" y2="24" stroke="${color}" stroke-width="6" stroke-linecap="round"
+              stroke-dasharray="26 20" stroke-dashoffset="${dashOffset}" opacity="0.78"/>
+        ${pkts}
+        ${label ? `<rect x="${(Number(leadX) - 28).toFixed(1)}" y="-4" width="56" height="19" rx="9" fill="${color}"/><text x="${leadX}" y="9" text-anchor="middle" fill="#071324" font-size="11" font-weight="900" font-family="Inter,sans-serif">${esc(label)}</text>` : ""}
       </svg>`;
   }
   function ensureVfxLayer() {
@@ -1508,15 +1517,15 @@
       </div>`;
   }
 
-  /* ---- 3D MOTION VFX SHOWCASE: LIVE PACKET PIPELINE ---- */
+  /* ---- 3D MOTION VFX SHOWCASE: LIVE PACKET PIPELINE (v2 Multi-Packet Arcs) ---- */
   function renderLivePacketPipelineSim(data, p) {
     const nodes = Array.isArray(data.nodes) && data.nodes.length >= 3 ? data.nodes.slice(0, 4) : [
-      { name: "Postgres DB", role: "Source", icon: "🗄️" },
+      { name: "Postgres DB", role: "Source", icon: "💾" },
       { name: "Kafka Bus", role: "Stream", icon: "⚡" },
       { name: "Spark ETL", role: "Transform", icon: "🔥" },
       { name: "Snowflake", role: "Warehouse", icon: "❄️" },
     ];
-    const hasErr = Boolean(data.simulate_error !== false) && p >= 0.56 && p <= 0.78;
+    const hasErr = Boolean(data.simulate_error !== false) && p >= 0.54 && p <= 0.78;
     const pktColor = hasErr ? "#FF5A4E" : p >= 0.8 ? "#5CE6BC" : "#38BDF8";
     const statusText = hasErr
       ? (data.error_msg || "⚠ PACKET DROP / RETRYING (Backoff 200ms)")
@@ -1524,27 +1533,37 @@
         ? (data.ok_msg || "✓ ALL PACKETS COMMITTED — 0 LOSS")
         : (data.flow_msg || "● STREAMING JSON PACKETS (12.4k msg/s)");
     const activeIdx = Math.min(nodes.length - 1, Math.floor(p * nodes.length));
-    const shakeX = hasErr ? Math.round(Math.sin(p * 120) * 6) : 0;
+    const shakeX = hasErr ? Math.round(Math.sin(p * 120) * 7) : 0;
+    const arcX1 = 120, arcX2 = 820;
+    const dotX = (arcX1 + p * (arcX2 - arcX1)).toFixed(1);
+    const arcY = (48 - Math.sin(p * Math.PI) * 34).toFixed(1);
     return `
-      <div style="width:940px;display:flex;flex-direction:column;gap:22px;transform:perspective(1200px) rotateX(4deg);">
-        <div class="clay-card" style="background:linear-gradient(145deg,#0B1120,#111827);border:3px solid ${pktColor};padding:22px 26px;color:#fff;text-align:center;box-shadow:0 0 ${hasErr ? "42px rgba(255,90,78,0.42)" : "30px rgba(56,189,248,0.28)"};">
-          <div style="font-size:26px;font-weight:900;">${esc(data.title || "Real-Time Data Packet Flow (3D Stage)")}</div>
-          <div style="font-size:17px;font-weight:800;color:${pktColor};margin-top:6px;">${esc(statusText)}</div>
+      <div style="width:940px;display:flex;flex-direction:column;gap:24px;transform:perspective(1250px) rotateX(5deg);">
+        <div class="clay-card" style="background:linear-gradient(145deg,#0B1120,#111827);border:3px solid ${pktColor};padding:26px 28px;color:#fff;text-align:center;box-shadow:0 0 ${hasErr ? "48px rgba(255,90,78,0.48)" : "34px rgba(56,189,248,0.32)"};">
+          <div style="font-size:28px;font-weight:900;">${esc(data.title || "Real-Time Data Packet Flow (3D Stage)")}</div>
+          <div style="font-size:19px;font-weight:900;color:${pktColor};margin-top:8px;">${esc(statusText)}</div>
         </div>
+        <svg viewBox="0 0 940 58" style="width:100%;height:58px;overflow:visible;margin:-8px 0 -14px;">
+          <path d="M120 50 Q 470 -18 820 50" fill="none" stroke="${pktColor}" stroke-width="4" stroke-dasharray="14 12" stroke-dashoffset="${((1 - p) * 280).toFixed(1)}" opacity="0.65"/>
+          <circle cx="${dotX}" cy="${arcY}" r="14" fill="${pktColor}" opacity="0.28"/>
+          <circle cx="${dotX}" cy="${arcY}" r="8" fill="${pktColor}"/>
+          <circle cx="${dotX}" cy="${arcY}" r="3.5" fill="#FFFFFF"/>
+        </svg>
         <div style="display:grid;grid-template-columns:repeat(${nodes.length},1fr);gap:16px;transform:translateX(${shakeX}px);">
           ${nodes.map((n, i) => {
             const isNow = i === activeIdx;
             const isDone = i < activeIdx;
             const borderCol = hasErr && isNow ? "#FF5A4E" : isNow ? pktColor : isDone ? "#5CE6BC" : "rgba(255,255,255,0.18)";
-            return `<div class="clay-card" style="padding:22px 14px;text-align:center;color:#fff;background:${isNow ? "linear-gradient(145deg,#172554,#0F172A)" : "#111827"};border:3px solid ${borderCol};transform:translateY(${isNow ? "-8px" : "0"}) scale(${isNow ? "1.06" : "0.97"});box-shadow:${isNow ? `0 18px 36px rgba(0,0,0,0.45), 0 0 26px ${borderCol}66` : "0 10px 20px rgba(0,0,0,0.3)"};">
-              <div style="font-size:34px;margin-bottom:8px;">${esc(n.icon || "📦")}</div>
-              <div style="font-size:20px;font-weight:900;">${esc(n.name)}</div>
-              <div style="font-size:14px;font-weight:800;opacity:0.78;margin-top:4px;">${esc(n.role || "Node")}</div>
-              <div style="font-size:13px;font-weight:900;margin-top:10px;padding:4px 10px;border-radius:999px;display:inline-block;background:${isDone || (isNow && !hasErr) ? "#5CE6BC;color:#092B20;" : hasErr && isNow ? "#FF5A4E;color:#fff;" : "rgba(255,255,255,0.12);color:#CBD5E1;"}">${hasErr && isNow ? "ERROR ✕" : isDone ? "SENT ✓" : isNow ? "ACTIVE ●" : "WAIT"}</div>
+            const icon = n.icon === "🗄️" ? "💾" : (n.icon || "📦");
+            return `<div class="clay-card" style="padding:28px 14px;text-align:center;color:#fff;background:${isNow ? "linear-gradient(145deg,#172554,#0F172A)" : "#111827"};border:3px solid ${borderCol};transform:translateY(${isNow ? "-10px" : "0"}) scale(${isNow ? "1.07" : "0.96"});box-shadow:${isNow ? `0 22px 42px rgba(0,0,0,0.48), 0 0 30px ${borderCol}77` : "0 10px 20px rgba(0,0,0,0.3)"};">
+              <div style="font-size:40px;margin-bottom:10px;">${esc(icon)}</div>
+              <div style="font-size:21px;font-weight:900;">${esc(n.name)}</div>
+              <div style="font-size:15px;font-weight:800;opacity:0.8;margin-top:4px;">${esc(n.role || "Node")}</div>
+              <div style="font-size:14px;font-weight:900;margin-top:12px;padding:5px 12px;border-radius:999px;display:inline-block;background:${isDone || (isNow && !hasErr) ? "#5CE6BC;color:#092B20;" : hasErr && isNow ? "#FF5A4E;color:#fff;" : "rgba(255,255,255,0.12);color:#CBD5E1;"}">${hasErr && isNow ? "ERROR ✕" : isDone ? "SENT ✓" : isNow ? "ACTIVE ●" : "WAIT"}</div>
             </div>`;
           }).join("")}
         </div>
-        <div class="clay-card" style="background:#0B1120;border:2px solid rgba(255,255,255,0.14);padding:14px 20px;">
+        <div class="clay-card" style="background:#0B1120;border:2px solid rgba(255,255,255,0.16);padding:18px 22px;">
           ${flowPacketSVG(p, pktColor, data.packet_label || (hasErr ? "RETRY" : "PKT"))}
         </div>
       </div>`;
@@ -1612,6 +1631,7 @@
         <div class="clay-card" style="padding:18px 24px;border-radius:999px;text-align:center;font-size:23px;font-weight:900;background:${apMode ? "#38BDF8;color:#082F49;" : "#FDE047;color:#1F2937;"}">
           ${apMode ? esc(data.ap_note || "AP: Always responds, may serve slightly stale data") : esc(data.cp_note || "CP: Zero stale reads, blocks writes during split")}
         </div>
+        <div style="padding:0 12px;">${flowPacketSVG(p, apMode ? "#38BDF8" : "#FDE047", apMode ? "AP" : "CP")}</div>
       </div>`;
   }
 
@@ -1668,6 +1688,7 @@
         <div class="clay-card" style="padding:18px 24px;border-radius:999px;text-align:center;font-size:22px;font-weight:900;background:linear-gradient(145deg,#5CE6BC,#24A982);color:#092B20;">
           ${esc(data.footer || "🔒 Lateral Movement Blocked Even Inside Private VPC")}
         </div>
+        <div style="padding:0 12px;">${flowPacketSVG(p, "#5CE6BC", "mTLS")}</div>
       </div>`;
   }
 
