@@ -38,16 +38,49 @@ def load_logo_catalog() -> dict[str, Any]:
     return load_json(LOGOS_DIR / "catalog.json", {})
 
 
+_GENERIC_ALIASES = {
+    "database", "data", "api", "app", "web", "cloud", "server", "client",
+    "code", "tool", "tools", "dev", "devtool", "framework", "library",
+    "language", "programming", "scripting", "runtime", "platform", "service",
+    "engine", "storage", "cache", "queue", "broker", "stream", "streaming",
+    "analytics", "testing", "monitoring", "security", "network", "design",
+    "mobile", "desktop", "frontend", "backend", "fullstack", "database",
+    "sql", "nosql", "orm", "ci", "cd", "cicd", "devops", "cloudnative",
+    "container", "orchestration", "visualization", "chart", "ui", "ux",
+    "apache", "google", "microsoft", "aws", "amazon", "meta", "ibm", "oracle",
+}
+
+
 def match_brands(text: str, max_count: int = 5) -> list[str]:
     catalog = load_logo_catalog()
     low = text.lower()
-    found: list[str] = []
+    scored: list[tuple[int, str]] = []
     for key, meta in catalog.items():
-        if key in low or any(re.search(rf"\b{re.escape(a)}\b", low) for a in meta.get("aliases", [])):
-            found.append(key)
-        if len(found) >= max_count:
-            break
-    return found
+        if key in _GENERIC_ALIASES or len(key) < 2:
+            continue
+        pos = -1
+        m = re.search(rf"\b{re.escape(key)}\b", low)
+        if m:
+            pos = m.start()
+        else:
+            label = (meta.get("label") or "").lower().strip()
+            if label and label not in _GENERIC_ALIASES and len(label) >= 3:
+                ml = re.search(rf"\b{re.escape(label)}\b", low)
+                if ml:
+                    pos = ml.start()
+            if pos == -1:
+                for a in meta.get("aliases", []):
+                    al = a.lower().strip()
+                    if len(al) < 3 or al in _GENERIC_ALIASES:
+                        continue
+                    ma = re.search(rf"\b{re.escape(al)}\b", low)
+                    if ma:
+                        pos = ma.start()
+                        break
+        if pos >= 0:
+            scored.append((pos, key))
+    scored.sort(key=lambda x: x[0])
+    return [k for _, k in scored[:max_count]]
 
 
 def pick_non_repeating_palette(requested: str | None = None, palette_mode: str = "auto") -> str:

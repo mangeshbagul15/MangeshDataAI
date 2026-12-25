@@ -41,11 +41,14 @@ st.markdown(
     """
     <style>
       .stApp { background: #1B1924; color: #F2EFF9; }
+      .block-container { padding-top: 1.8rem !important; max-width: 1380px; }
       section[data-testid="stSidebar"] { background: #24212E; }
       div[data-testid="stMetric"] {
-        background: #2D293A; border-radius: 18px; padding: 12px 16px;
-        box-shadow: 6px 8px 18px rgba(0,0,0,0.34);
+        background: #2D293A; border-radius: 20px; padding: 14px 18px;
+        box-shadow: 8px 10px 22px rgba(0,0,0,0.38), inset 1px 1px 3px rgba(255,255,255,0.07);
+        border: 1px solid rgba(255,255,255,0.06);
       }
+      div[data-testid="stMetric"] [data-testid="stMetricValue"] { font-size: 1.7rem !important; }
       .stButton > button {
         border-radius: 16px; font-weight: 800; border: none;
       }
@@ -116,10 +119,10 @@ def local_render_available() -> bool:
 # Header
 st.markdown("### 🎬 MangeshDataAI — Dark Clay Director's Studio")
 c1, c2, c3, c4 = st.columns(4)
-c1.metric("Clay Engines", len(ALL_ENGINES))
-c2.metric("Official SVGs", len(load_inline_logos()))
-c3.metric("Palettes", f"{len(MOOD_PALETTES)} (10 Dark + 25 Color)")
-c4.metric("Mode", "Local + Cloud" if local_render_available() else "Cloud Preview")
+c1.metric("Clay Engines", f"{len(ALL_ENGINES):,}")
+c2.metric("Official SVGs", f"{len(load_inline_logos())}")
+c3.metric("Palettes", f"{len(MOOD_PALETTES)}", "10 Dark • 25 Color")
+c4.metric("Mode", "Local" if local_render_available() else "Cloud", "MP4 Ready" if local_render_available() else "Preview + TTS")
 
 # Sidebar Controls
 with st.sidebar:
