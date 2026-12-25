@@ -1123,7 +1123,7 @@
 
   /* ---- ENGINE: SQL WINDOW FUNCTION (SLIDING WINDOW) ---- */
   function renderWindowFunc(data, p) {
-    const cols = Array.isArray(data.cols) && data.cols.length === 3 ? data.cols : ["Day", "Amount", "ROW_NUM"];
+    const cols = Array.isArray(data.cols) && data.cols.length >= 3 ? data.cols : ["Day", "Amount", "ROW_NUM"];
     const rows = Array.isArray(data.rows) && data.rows.length ? data.rows : [
       { c1: "Mon", c2: "₹100", c3: "#1" },
       { c1: "Tue", c2: "₹250", c3: "#2" },
@@ -1131,20 +1131,29 @@
       { c1: "Thu", c2: "₹400", c3: "#4" },
     ];
     const active = Math.min(rows.length - 1, Math.floor(p * rows.length * 0.999));
+    const grid = cols.length === 5 ? "1.1fr 1fr 0.7fr 0.75fr 0.85fr" : `repeat(${cols.length},1fr)`;
     return `
-      <div style="width:900px;display:flex;flex-direction:column;gap:22px;">
-        <div class="code-card" style="width:100%;padding:22px 28px;">
-          <div style="font-size:27px;font-weight:900;color:#FFD84D;">${esc(data.sql || "ROW_NUMBER() OVER (ORDER BY dt)")}</div>
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div class="code-card" style="width:100%;padding:22px 26px;">
+          <div style="font-size:25px;font-weight:900;color:#FFD84D;text-align:center;">${esc(data.sql || "ROW_NUMBER() OVER (ORDER BY dt)")}</div>
         </div>
         <div class="dtable" style="width:100%;">
-          <div class="dtable-row" style="grid-template-columns:repeat(3,1fr);background:rgba(255,255,255,0.14);color:#BFD4FF;">
+          <div class="dtable-row" style="grid-template-columns:${grid};background:rgba(255,255,255,0.16);color:#BFD4FF;font-size:${cols.length >= 5 ? 21 : 25}px;">
             ${cols.map(c => `<span>${esc(c)}</span>`).join("")}
           </div>
-          ${rows.map((r, i) => `
-            <div class="dtable-row ${i === active ? "row-good" : ""}" style="grid-template-columns:repeat(3,1fr);${i === active ? "transform:scale(1.03);" : ""}">
-              <span>${esc(r.c1 ?? r.dt ?? "")}</span><span>${esc(r.c2 ?? (r.amt !== undefined ? "₹" + r.amt : ""))}</span><span style="font-weight:900;color:${i === active ? "#FFD84D" : "#fff"};">${esc(r.c3 ?? ("#" + (r.rn ?? i + 1)))}</span>
-            </div>`).join("")}
+          ${rows.map((r, i) => {
+            const cells = Array.isArray(r.cells) ? r.cells : [
+              r.c1 ?? r.dt ?? "",
+              r.c2 ?? (r.amt !== undefined ? "₹" + r.amt : ""),
+              r.c3 ?? ("#" + (r.rn ?? i + 1)),
+            ];
+            return `
+              <div class="dtable-row ${i === active ? "row-good" : ""}" style="grid-template-columns:${grid};font-size:${cols.length >= 5 ? 24 : 27}px;${i === active ? "transform:scale(1.03);" : ""}">
+                ${cells.slice(0, cols.length).map((val, ci) => `<span style="font-weight:${ci >= 2 ? 900 : 700};color:${ci >= 2 && i === active ? "#FFD84D" : "#fff"};">${esc(val)}</span>`).join("")}
+              </div>`;
+          }).join("")}
         </div>
+        ${data.note ? `<div class="clay-card clay-gold" style="padding:16px 26px;border-radius:999px;text-align:center;font-size:24px;font-weight:900;">${esc(data.note)}</div>` : ""}
       </div>`;
   }
 

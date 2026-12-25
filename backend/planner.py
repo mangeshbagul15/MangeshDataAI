@@ -736,11 +736,21 @@ def _build_local_plan(
             "subtitle": "ROW_NUMBER vs RANK vs DENSE_RANK",
             "beats": [
                 {
-                    "id": "b1", "label": "01. Live Rank Output", "engine": "window_func", "duration": b1 + 2,
+                    "id": "b1", "label": "01. Live Tie Comparison", "engine": "window_func", "duration": b1 + 2,
                     "spoken_text": "Salary tie hone par ROW_NUMBER, RANK aur DENSE_RANK bilkul alag result dete hain — live table mein dekho!",
                     "highlight_word": "DENSE_RANK",
-                    "visual_goal": "Live window function ranking table",
-                    "data": {},
+                    "visual_goal": "Live 5-column ranking table spotlighting 100K tie vs 90K next rank",
+                    "data": {
+                        "sql": "OVER (ORDER BY salary DESC)",
+                        "cols": ["Name", "Salary", "RN", "RANK", "DENSE"],
+                        "rows": [
+                            {"cells": ["Amit", "₹100K", "1", "1", "1"]},
+                            {"cells": ["Neha", "₹100K", "2", "1", "1"]},
+                            {"cells": ["Raj", "₹90K", "3", "3 (skip!)", "2 ✓"]},
+                            {"cells": ["Priya", "₹80K", "4", "4", "3"]},
+                        ],
+                        "note": "Raj (₹90K): RANK skips #2 • DENSE_RANK stays #2 ✓",
+                    },
                 },
                 {
                     "id": "b2", "label": "02. Exact SQL Query", "engine": "code_sql", "duration": b2,
@@ -751,9 +761,9 @@ def _build_local_plan(
                         "tag": "SQL INTERVIEW", "file": "ranking.sql",
                         "lines": [
                             "SELECT name, salary,",
-                            "  ROW_NUMBER() OVER(ORDER BY salary DESC) AS rn,",
-                            "  RANK()       OVER(ORDER BY salary DESC) AS rnk,",
-                            "  DENSE_RANK() OVER(ORDER BY salary DESC) AS drnk",
+                            "  ROW_NUMBER() OVER(ORDER BY salary DESC) rn,",
+                            "  RANK() OVER(ORDER BY salary DESC) rnk,",
+                            "  DENSE_RANK() OVER(ORDER BY salary DESC) drnk",
                             "FROM employees;",
                         ],
                         "active_line": 3,
