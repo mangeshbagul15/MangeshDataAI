@@ -1295,6 +1295,111 @@
       </div>`;
   }
 
+  /* ---- ENGINE: MCP ARCHITECTURE (MODEL CONTEXT PROTOCOL) ---- */
+  function renderMcpArchitecture(data, p) {
+    return `
+      <div style="width:920px;display:flex;flex-direction:column;align-items:center;gap:24px;">
+        <div class="clay-card clay-gold" style="width:740px;padding:30px 38px;display:flex;align-items:center;gap:24px;${popStyle(p, 0, 0.25)}">
+          ${logoTile("gemini", 86)}
+          <div>
+            <div style="font-size:34px;font-weight:900;">AI Host + MCP Client</div>
+            <div style="font-size:22px;font-weight:700;opacity:0.78;">Standardized JSON-RPC Protocol</div>
+          </div>
+        </div>
+        <div style="font-size:34px;font-weight:900;color:#7CF5D0;">↙ &nbsp;&nbsp; MCP Tools &nbsp;&nbsp; ↘</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;">
+          ${[
+            { b: "postgresql", t: "SQL Server", s: "query_db()" },
+            { b: "github", t: "GitHub MCP", s: "open_pr()" },
+            { b: "snowflake", t: "Warehouse", s: "get_kpi()" },
+          ].map((m, i) => `
+            <div class="clay-card clay-white" style="padding:26px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;${popStyle(p, 0.12 + i * 0.08, 0.25)}">
+              ${logoTile(m.b, 72)}
+              <div style="font-size:25px;font-weight:900;">${m.t}</div>
+              <div style="font-family:Consolas,monospace;font-size:19px;font-weight:800;color:#5B47C7;">${m.s}</div>
+            </div>`).join("")}
+        </div>
+        <div class="clay-card clay-mint" style="padding:20px 38px;font-size:27px;font-weight:900;${popStyle(p, 0.36, 0.25)}">
+          1 Protocol • Plug Any Tool Instantly! ⚡
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: VECTOR SEARCH / EMBEDDING SPACE ---- */
+  function renderVectorSearch(data, p) {
+    const dots = [
+      { x: 46, y: 40, label: "QUERY", col: "#FFD84D", hit: true, big: true },
+      { x: 60, y: 31, label: "Doc #1 (0.94)", col: "#5CE6BC", hit: true },
+      { x: 34, y: 51, label: "Doc #2 (0.91)", col: "#5CE6BC", hit: true },
+      { x: 54, y: 56, label: "Doc #3 (0.87)", col: "#5CE6BC", hit: true },
+      { x: 16, y: 18, label: "off-topic", col: "rgba(255,255,255,0.28)", hit: false },
+      { x: 80, y: 78, label: "noise", col: "rgba(255,255,255,0.28)", hit: false },
+    ];
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;gap:26px;">
+        <div style="position:relative;width:100%;height:640px;border-radius:38px;background:rgba(16,14,30,0.72);border:2px solid rgba(124,245,208,0.4);box-shadow:0 24px 48px rgba(0,0,0,0.42);">
+          <div style="position:absolute;left:46%;top:42%;width:330px;height:330px;border-radius:50%;transform:translate(-50%,-50%);border:4px dashed #FFD84D;background:rgba(255,216,77,0.08);"></div>
+          ${dots.map((d, i) => `
+            <div style="position:absolute;left:${d.x}%;top:${d.y}%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;${popStyle(p, i * 0.06, 0.25)}">
+              <div style="width:${d.big ? 46 : 30}px;height:${d.big ? 46 : 30}px;border-radius:50%;background:${d.col};box-shadow:${d.hit ? `0 0 24px ${d.col}` : "none"};"></div>
+              <span style="font-family:Consolas,monospace;font-size:${d.big ? 22 : 19}px;font-weight:900;color:${d.hit ? "#fff" : "rgba(255,255,255,0.5)"};white-space:nowrap;">${d.label}</span>
+            </div>`).join("")}
+        </div>
+        <div class="clay-card clay-mint" style="padding:22px 36px;text-align:center;font-size:29px;font-weight:900;">
+          Cosine Similarity • Nearest Top-3 Matches ✓
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: SAGA PATTERN (DISTRIBUTED ROLLBACK) ---- */
+  function renderSagaPattern(data, p) {
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;gap:24px;">
+        <div class="clay-card clay-mint" style="padding:28px 36px;display:flex;justify-content:space-between;align-items:center;${popStyle(p, 0, 0.25)}">
+          <span style="font-size:33px;font-weight:900;">1. Reserve Inventory</span>
+          <span style="font-size:23px;font-weight:900;padding:8px 20px;border-radius:999px;background:rgba(0,0,0,0.14);">✓ OK</span>
+        </div>
+        <div style="text-align:center;font-size:34px;font-weight:900;color:#FF8E72;">↓</div>
+        <div class="clay-card" style="padding:28px 36px;background:linear-gradient(145deg,#FF7E66,#D63826);color:#fff;display:flex;justify-content:space-between;align-items:center;${popStyle(p, 0.14, 0.25)}">
+          <span style="font-size:33px;font-weight:900;">2. Charge Payment</span>
+          <span style="font-size:23px;font-weight:900;padding:8px 20px;border-radius:999px;background:rgba(0,0,0,0.2);">✕ FAILED</span>
+        </div>
+        <div style="text-align:center;font-size:32px;font-weight:900;color:#FFD84D;">↺ Compensating Transaction</div>
+        <div class="clay-card clay-gold" style="padding:30px 36px;display:flex;justify-content:space-between;align-items:center;${popStyle(p, 0.28, 0.25)}">
+          <span style="font-size:33px;font-weight:900;">3. Release Inventory</span>
+          <span style="font-size:23px;font-weight:900;padding:8px 20px;border-radius:999px;background:rgba(0,0,0,0.14);">↩ UNDONE</span>
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: MULTI-AGENT CREW ORCHESTRATION ---- */
+  function renderMultiAgentCrew(data, p) {
+    const active = Math.min(2, Math.floor(p * 3 * 0.999));
+    const crew = [
+      { ico: "🔍", role: "Researcher", task: "Reads docs" },
+      { ico: "💻", role: "Coder", task: "Writes SQL/Py" },
+      { ico: "🧪", role: "Reviewer", task: "Verifies output" },
+    ];
+    return `
+      <div style="width:920px;display:flex;flex-direction:column;align-items:center;gap:28px;">
+        <div class="clay-card clay-gold" style="width:660px;padding:28px 36px;text-align:center;font-size:35px;font-weight:900;${popStyle(p, 0, 0.25)}">
+          🧠 Manager Agent (Planner)
+        </div>
+        <div style="font-size:34px;font-weight:900;color:#7CF5D0;">↙ &nbsp;&nbsp; Parallel Crew &nbsp;&nbsp; ↘</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;">
+          ${crew.map((c, i) => `
+            <div class="clay-card ${i === active ? "clay-gold" : "clay-white"}" style="padding:30px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;${popStyle(p, 0.12 + i * 0.08, 0.25)}${i === active ? "transform:scale(1.06);" : ""}">
+              <div style="font-size:50px;">${c.ico}</div>
+              <div style="font-size:27px;font-weight:900;">${c.role}</div>
+              <div style="font-size:20px;font-weight:700;opacity:0.78;">${c.task}</div>
+            </div>`).join("")}
+        </div>
+        <div class="clay-card clay-mint" style="width:680px;padding:24px 36px;text-align:center;font-size:31px;font-weight:900;${popStyle(p, 0.36, 0.25)}">
+          ✓ Merged &amp; Verified Final Answer!
+        </div>
+      </div>`;
+  }
+
   function renderBeat(beat, idx, p) {
     document.getElementById("topTag").textContent = `● ${(beat.data?.tag || beat.engine || "REEL").toUpperCase().replace(/_/g, " ")}`;
     document.getElementById("topStep").textContent = `STEP ${idx + 1} / ${beats.length || 1}`;
@@ -1349,6 +1454,10 @@
       case "bloom_filter": canvas.innerHTML = renderBloomFilter(d, p); break;
       case "iceberg_snapshot": canvas.innerHTML = renderIcebergSnapshot(d, p); break;
       case "zero_downtime_deploy": canvas.innerHTML = renderZeroDowntimeDeploy(d, p); break;
+      case "mcp_architecture": canvas.innerHTML = renderMcpArchitecture(d, p); break;
+      case "vector_search": canvas.innerHTML = renderVectorSearch(d, p); break;
+      case "saga_pattern": canvas.innerHTML = renderSagaPattern(d, p); break;
+      case "multi_agent_crew": canvas.innerHTML = renderMultiAgentCrew(d, p); break;
       default: canvas.innerHTML = renderVerticalStack(d, p); break;
     }
   }
