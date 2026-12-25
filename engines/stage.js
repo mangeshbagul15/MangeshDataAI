@@ -1525,6 +1525,330 @@
       </div>`;
   }
 
+  /* ---- 10 HATKE CLAY TOPOLOGY ENGINES (106 -> 116) ---- */
+  function clayNodeBadge(item, active, done, size = 56, accent = "#38BDF8") {
+    const brand = item?.brand || "clay_server_rack";
+    const name = item?.name || item?.title || "Node";
+    const sub = item?.sub || item?.role || "";
+    const bdr = active ? accent : done ? "#5CE6BC" : "rgba(255,255,255,0.22)";
+    const glow = active ? `0 0 28px ${accent}88, 0 14px 28px rgba(0,0,0,0.45)` : "0 10px 22px rgba(0,0,0,0.35)";
+    const sc = active ? "1.08" : done ? "1.0" : "0.94";
+    return `<div class="clay-card" style="padding:12px 10px;text-align:center;border:3px solid ${bdr};background:${active ? "linear-gradient(145deg,#172554,#0F172A)" : "linear-gradient(145deg,#111827,#0B1120)"};color:#fff;box-shadow:${glow};transform:scale(${sc});display:flex;flex-direction:column;align-items:center;gap:5px;">
+      ${logoTile(brand, size)}
+      <div style="font-size:15px;font-weight:900;line-height:1.15;">${esc(name)}</div>
+      ${sub ? `<div style="font-size:11px;font-weight:800;color:${active ? accent : "#94A3B8"};">${esc(sub)}</div>` : ""}
+    </div>`;
+  }
+
+  /* 1. Concentric Orbit Mesh */
+  function renderClayOrbitMesh(data, p) {
+    const center = data.center || { name: "AI Agent", brand: "clay_ai_agent", sub: "Core Hub" };
+    const ring = Array.isArray(data.nodes) && data.nodes.length ? data.nodes.slice(0, 6) : [
+      { name: "Database", brand: "clay_database" },
+      { name: "API GW", brand: "clay_api_gateway" },
+      { name: "Mobile", brand: "clay_mobile" },
+      { name: "Security", brand: "clay_firewall" },
+      { name: "Pipeline", brand: "clay_data_pipeline" },
+      { name: "Notify", brand: "clay_notification" },
+    ];
+    const active = Math.floor(p * ring.length) % ring.length;
+    const cx = 470, cy = 240, rx = 310, ry = 165;
+    const pts = ring.map((_, i) => {
+      const a = (i / ring.length) * Math.PI * 2 + p * 0.65 - Math.PI / 2;
+      return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry];
+    });
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:16px;">
+        <div class="clay-card" style="text-align:center;padding:16px 22px;background:#0B1120;border:2px solid #EC4899;color:#fff;">
+          <div style="font-size:25px;font-weight:900;">${esc(data.title || "Concentric Orbit Topology")}</div>
+        </div>
+        <div style="position:relative;width:940px;height:480px;">
+          <svg viewBox="0 0 940 480" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;">
+            <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="rgba(236,72,153,0.45)" stroke-width="3" stroke-dasharray="14 10" stroke-dashoffset="${((1 - p) * 240).toFixed(1)}"/>
+            ${pts.map(([x, y], i) => `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${i === active ? "#EC4899" : "rgba(255,255,255,0.2)"}" stroke-width="${i === active ? "4" : "2"}" stroke-dasharray="8 6"/>`).join("")}
+            <circle cx="${pts[active][0].toFixed(1)}" cy="${pts[active][1].toFixed(1)}" r="12" fill="#EC4899" opacity="0.45"/>
+          </svg>
+          <div style="position:absolute;left:${cx - 82}px;top:${cy - 76}px;width:164px;">${clayNodeBadge(center, true, true, 66, "#EC4899")}</div>
+          ${ring.map((n, i) => `<div style="position:absolute;left:${Math.round(pts[i][0] - 72)}px;top:${Math.round(pts[i][1] - 62)}px;width:144px;">${clayNodeBadge(n, i === active, i < active, 48, "#38BDF8")}</div>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  /* 2. Diamond Split-Join Topology */
+  function renderClayDiamondSplit(data, p) {
+    const src = data.source || { name: "API Gateway", brand: "clay_api_gateway", sub: "Ingest" };
+    const mid = Array.isArray(data.nodes) && data.nodes.length >= 2 ? data.nodes.slice(0, 3) : [
+      { name: "Fraud Check", brand: "clay_shield", sub: "Parallel 1" },
+      { name: "AI Scoring", brand: "clay_ai", sub: "Parallel 2" },
+      { name: "Ledger Lock", brand: "clay_ledger", sub: "Parallel 3" },
+    ];
+    const sink = data.sink || { name: "Warehouse", brand: "clay_data_warehouse", sub: "Commit ✓" };
+    const step = p < 0.25 ? 0 : p < 0.72 ? 1 : 2;
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:18px;">
+        <div class="clay-card" style="text-align:center;padding:16px 22px;background:#0B1120;border:2px solid #38BDF8;color:#fff;">
+          <div style="font-size:25px;font-weight:900;">${esc(data.title || "Diamond Split-Join Topology")}</div>
+        </div>
+        <div style="position:relative;width:940px;height:430px;">
+          <svg viewBox="0 0 940 430" style="position:absolute;inset:0;width:100%;height:100%;">
+            ${[70, 215, 360].slice(0, mid.length).map((y) => `
+              <path d="M 190 215 C 310 215, 310 ${y}, 395 ${y}" fill="none" stroke="${step >= 1 ? "#38BDF8" : "rgba(255,255,255,0.2)"}" stroke-width="4" stroke-dasharray="10 8" stroke-dashoffset="${((1 - p) * 180).toFixed(1)}"/>
+              <path d="M 545 ${y} C 630 ${y}, 630 215, 750 215" fill="none" stroke="${step >= 2 ? "#5CE6BC" : "rgba(255,255,255,0.2)"}" stroke-width="4" stroke-dasharray="10 8" stroke-dashoffset="${((1 - p) * 180).toFixed(1)}"/>`).join("")}
+          </svg>
+          <div style="position:absolute;left:22px;top:145px;width:170px;">${clayNodeBadge(src, step === 0, step > 0, 56, "#38BDF8")}</div>
+          ${mid.map((n, i) => `<div style="position:absolute;left:388px;top:${[10, 152, 294][i]}px;width:164px;">${clayNodeBadge(n, step === 1, step > 1, 46, "#FBBF24")}</div>`).join("")}
+          <div style="position:absolute;left:748px;top:145px;width:170px;">${clayNodeBadge(sink, step === 2, false, 56, "#5CE6BC")}</div>
+        </div>
+      </div>`;
+  }
+
+  /* 3. Radial Star & Spoke Topology */
+  function renderClayStarSpoke(data, p) {
+    const center = data.center || { name: "Router", brand: "clay_router", sub: "Central Hub" };
+    const leaves = Array.isArray(data.nodes) && data.nodes.length ? data.nodes.slice(0, 6) : [
+      { name: "Laptop", brand: "clay_laptop" },
+      { name: "Mobile", brand: "clay_mobile" },
+      { name: "Desktop", brand: "clay_desktop" },
+      { name: "IoT", brand: "clay_iot_sensor" },
+      { name: "Server", brand: "clay_server_rack" },
+      { name: "Cloud", brand: "clay_data_lake" },
+    ];
+    const cx = 470, cy = 230, r = 185;
+    const pts = leaves.map((_, i) => {
+      const a = (i / leaves.length) * Math.PI * 2 - Math.PI / 2;
+      return [cx + Math.cos(a) * (r + 115), cy + Math.sin(a) * (r - 15)];
+    });
+    const active = Math.floor(p * leaves.length) % leaves.length;
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:14px;">
+        <div class="clay-card" style="text-align:center;padding:15px 22px;background:#0B1120;border:2px solid #8B5CF6;color:#fff;">
+          <div style="font-size:25px;font-weight:900;">${esc(data.title || "Star & Spoke Network Topology")}</div>
+        </div>
+        <div style="position:relative;width:940px;height:460px;">
+          <svg viewBox="0 0 940 460" style="position:absolute;inset:0;width:100%;height:100%;">
+            ${pts.map(([x, y], i) => `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${i <= active ? "#A78BFA" : "rgba(255,255,255,0.2)"}" stroke-width="${i === active ? "6" : "3"}"/>`).join("")}
+          </svg>
+          <div style="position:absolute;left:${cx - 76}px;top:${cy - 70}px;width:152px;">${clayNodeBadge(center, true, true, 60, "#A78BFA")}</div>
+          ${leaves.map((n, i) => `<div style="position:absolute;left:${Math.round(pts[i][0] - 66)}px;top:${Math.round(pts[i][1] - 58)}px;width:132px;">${clayNodeBadge(n, i === active, i < active, 44, "#38BDF8")}</div>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  /* 4. Tree Hierarchy Topology */
+  function renderClayTreeHierarchy(data, p) {
+    const root = data.root || { name: "Orchestrator", brand: "clay_agentic_ai", sub: "Planner" };
+    const mid = Array.isArray(data.mid) && data.mid.length >= 2 ? data.mid.slice(0, 2) : [
+      { name: "Data Agent", brand: "clay_ai_agent", sub: "SQL + ETL" },
+      { name: "Sec Agent", brand: "clay_shield", sub: "Audit + Mask" },
+    ];
+    const leaves = Array.isArray(data.nodes) && data.nodes.length >= 4 ? data.nodes.slice(0, 4) : [
+      { name: "SQL DB", brand: "clay_sql_db" },
+      { name: "Vector DB", brand: "clay_vector_db" },
+      { name: "Firewall", brand: "clay_firewall" },
+      { name: "Alerts", brand: "clay_notification" },
+    ];
+    const lvl = p < 0.33 ? 0 : p < 0.66 ? 1 : 2;
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:14px;">
+        <div class="clay-card" style="text-align:center;padding:15px 22px;background:#0B1120;border:2px solid #5CE6BC;color:#fff;">
+          <div style="font-size:25px;font-weight:900;">${esc(data.title || "Hierarchical Agent Tree Topology")}</div>
+        </div>
+        <div style="display:flex;justify-content:center;"><div style="width:190px;">${clayNodeBadge(root, lvl === 0, lvl > 0, 56, "#EC4899")}</div></div>
+        <svg viewBox="0 0 940 44" style="width:100%;height:44px;">
+          <path d="M470 0 C 470 24, 260 20, 260 44" fill="none" stroke="${lvl >= 1 ? "#5CE6BC" : "rgba(255,255,255,0.2)"}" stroke-width="4"/>
+          <path d="M470 0 C 470 24, 680 20, 680 44" fill="none" stroke="${lvl >= 1 ? "#5CE6BC" : "rgba(255,255,255,0.2)"}" stroke-width="4"/>
+        </svg>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:160px;padding:0 110px;">
+          ${mid.map((n) => clayNodeBadge(n, lvl === 1, lvl > 1, 50, "#FBBF24")).join("")}
+        </div>
+        <svg viewBox="0 0 940 44" style="width:100%;height:44px;">
+          <path d="M260 0 L 125 44 M 260 0 L 355 44 M 680 0 L 585 44 M 680 0 L 815 44" fill="none" stroke="${lvl >= 2 ? "#38BDF8" : "rgba(255,255,255,0.2)"}" stroke-width="4"/>
+        </svg>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;">
+          ${leaves.map((n) => clayNodeBadge(n, lvl === 2, false, 44, "#38BDF8")).join("")}
+        </div>
+      </div>`;
+  }
+
+  /* 5. Circular Token-Ring Topology */
+  function renderClayRingToken(data, p) {
+    const nodes = Array.isArray(data.nodes) && data.nodes.length ? data.nodes.slice(0, 6) : [
+      { name: "Node A", brand: "clay_server_rack" },
+      { name: "Node B", brand: "clay_database" },
+      { name: "Node C", brand: "clay_cache_server" },
+      { name: "Node D", brand: "clay_replica_node" },
+      { name: "Node E", brand: "clay_edge_node" },
+      { name: "Node F", brand: "clay_cluster" },
+    ];
+    const cx = 470, cy = 230, r = 175;
+    const pts = nodes.map((_, i) => {
+      const a = (i / nodes.length) * Math.PI * 2 - Math.PI / 2;
+      return [cx + Math.cos(a) * (r + 125), cy + Math.sin(a) * (r - 12)];
+    });
+    const tokAngle = p * Math.PI * 2 - Math.PI / 2;
+    const tx = cx + Math.cos(tokAngle) * (r + 125);
+    const ty = cy + Math.sin(tokAngle) * (r - 12);
+    const active = Math.floor(p * nodes.length) % nodes.length;
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:14px;">
+        <div class="clay-card" style="text-align:center;padding:15px 22px;background:#0B1120;border:2px solid #F59E0B;color:#fff;">
+          <div style="font-size:25px;font-weight:900;">${esc(data.title || "Circular Token-Ring Topology")}</div>
+        </div>
+        <div style="position:relative;width:940px;height:460px;">
+          <svg viewBox="0 0 940 460" style="position:absolute;inset:0;width:100%;height:100%;">
+            <ellipse cx="${cx}" cy="${cy}" rx="${r + 125}" ry="${r - 12}" fill="none" stroke="rgba(245,158,11,0.55)" stroke-width="5" stroke-dasharray="16 10" stroke-dashoffset="${((1 - p) * 260).toFixed(1)}"/>
+            <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="18" fill="#FBBF24" opacity="0.35"/>
+            <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="10" fill="#FDE047"/>
+            <text x="${cx}" y="${cy + 8}" text-anchor="middle" fill="#FDE047" font-size="22" font-weight="900">${esc(data.ring_label || "CONSISTENT HASH RING")}</text>
+          </svg>
+          ${nodes.map((n, i) => `<div style="position:absolute;left:${Math.round(pts[i][0] - 66)}px;top:${Math.round(pts[i][1] - 58)}px;width:132px;">${clayNodeBadge(n, i === active, i < active, 44, "#FBBF24")}</div>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  /* 6. All-to-All Full Mesh Matrix */
+  function renderClayMeshMatrix(data, p) {
+    const nodes = Array.isArray(data.nodes) && data.nodes.length ? data.nodes.slice(0, 5) : [
+      { name: "Svc A", brand: "clay_microservice" },
+      { name: "Svc B", brand: "clay_api_gateway" },
+      { name: "Svc C", brand: "clay_database" },
+      { name: "Svc D", brand: "clay_kafka_topic" },
+      { name: "Svc E", brand: "clay_firewall" },
+    ];
+    const cx = 470, cy = 235;
+    const pts = nodes.map((_, i) => {
+      const a = (i / nodes.length) * Math.PI * 2 - Math.PI / 2;
+      return [cx + Math.cos(a) * 290, cy + Math.sin(a) * 165];
+    });
+    const edges = [];
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) edges.push([i, j]);
+    }
+    const lit = Math.floor(p * edges.length);
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:14px;">
+        <div class="clay-card" style="text-align:center;padding:15px 22px;background:#0B1120;border:2px solid #22D3EE;color:#fff;">
+          <div style="font-size:25px;font-weight:900;">${esc(data.title || "All-to-All Service Mesh Topology")}</div>
+        </div>
+        <div style="position:relative;width:940px;height:470px;">
+          <svg viewBox="0 0 940 470" style="position:absolute;inset:0;width:100%;height:100%;">
+            ${edges.map(([i, j], k) => `<line x1="${pts[i][0].toFixed(1)}" y1="${pts[i][1].toFixed(1)}" x2="${pts[j][0].toFixed(1)}" y2="${pts[j][1].toFixed(1)}" stroke="${k <= lit ? "#22D3EE" : "rgba(255,255,255,0.14)"}" stroke-width="${k === lit ? "5" : "2.5"}"/>`).join("")}
+          </svg>
+          ${nodes.map((n, i) => `<div style="position:absolute;left:${Math.round(pts[i][0] - 68)}px;top:${Math.round(pts[i][1] - 60)}px;width:136px;">${clayNodeBadge(n, i === lit % nodes.length, true, 46, "#22D3EE")}</div>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  /* 7. Isometric Diagonal Staircase */
+  function renderClayDiagonalStair(data, p) {
+    const steps = Array.isArray(data.nodes) && data.nodes.length ? data.nodes.slice(0, 4) : [
+      { name: "Raw Data", brand: "clay_csv_file", sub: "Step 1" },
+      { name: "Clean ETL", brand: "clay_etl", sub: "Step 2" },
+      { name: "AI Feature", brand: "clay_ai", sub: "Step 3" },
+      { name: "Live BI", brand: "clay_dashboard", sub: "Step 4 ✓" },
+    ];
+    const active = Math.min(steps.length - 1, Math.floor(p * steps.length));
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:14px;">
+        <div class="clay-card" style="text-align:center;padding:15px 22px;background:#0B1120;border:2px solid #10B981;color:#fff;">
+          <div style="font-size:25px;font-weight:900;">${esc(data.title || "3D Diagonal Progressive Staircase")}</div>
+        </div>
+        <div style="position:relative;width:940px;height:450px;transform:perspective(1200px) rotateX(10deg) rotateY(-8deg);">
+          ${steps.map((s, i) => `<div style="position:absolute;left:${30 + i * 218}px;top:${295 - i * 84}px;width:205px;">${clayNodeBadge(s, i === active, i < active, 54, "#10B981")}</div>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  /* 8. Hourglass Bottleneck / Funnel Topology */
+  function renderClayHourglassFunnel(data, p) {
+    const left = Array.isArray(data.left_nodes) && data.left_nodes.length ? data.left_nodes.slice(0, 3) : [
+      { name: "Mobile", brand: "clay_mobile" },
+      { name: "Laptop", brand: "clay_laptop" },
+      { name: "Hacker", brand: "clay_hacker" },
+    ];
+    const gate = data.center || { name: "WAF + API GW", brand: "clay_firewall", sub: "Filter Gate" };
+    const right = Array.isArray(data.right_nodes) && data.right_nodes.length ? data.right_nodes.slice(0, 3) : [
+      { name: "Payments", brand: "clay_bank" },
+      { name: "Database", brand: "clay_database" },
+      { name: "Blocked", brand: "clay_threat_alert" },
+    ];
+    const phase = p < 0.38 ? 0 : p < 0.68 ? 1 : 2;
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:14px;">
+        <div class="clay-card" style="text-align:center;padding:15px 22px;background:#0B1120;border:2px solid #EF4444;color:#fff;">
+          <div style="font-size:25px;font-weight:900;">${esc(data.title || "Hourglass Security Gate Topology")}</div>
+        </div>
+        <div style="position:relative;width:940px;height:440px;">
+          <svg viewBox="0 0 940 440" style="position:absolute;inset:0;width:100%;height:100%;">
+            ${[70, 220, 370].map((y, i) => `
+              <path d="M180 ${y} L 390 220" stroke="${phase >= 1 ? (i === 2 ? "#FF5A4E" : "#5CE6BC") : "rgba(255,255,255,0.2)"}" stroke-width="4" stroke-dasharray="10 8"/>
+              <path d="M550 220 L 760 ${y}" stroke="${phase >= 2 ? (i === 2 ? "#FF5A4E" : "#5CE6BC") : "rgba(255,255,255,0.2)"}" stroke-width="4" stroke-dasharray="10 8"/>`).join("")}
+          </svg>
+          ${left.map((n, i) => `<div style="position:absolute;left:18px;top:${[10, 155, 300][i]}px;width:162px;">${clayNodeBadge(n, phase === 0, phase > 0, 44, i === 2 ? "#FF5A4E" : "#38BDF8")}</div>`).join("")}
+          <div style="position:absolute;left:386px;top:145px;width:168px;">${clayNodeBadge(gate, phase === 1, phase > 1, 56, "#FBBF24")}</div>
+          ${right.map((n, i) => `<div style="position:absolute;left:760px;top:${[10, 155, 300][i]}px;width:162px;">${clayNodeBadge(n, phase === 2, false, 44, i === 2 ? "#FF5A4E" : "#5CE6BC")}</div>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  /* 9. Dual-Cloud Secure Tunnel Bridge */
+  function renderClayBridgeTunnel(data, p) {
+    const left = Array.isArray(data.left_nodes) && data.left_nodes.length ? data.left_nodes.slice(0, 2) : [
+      { name: "On-Prem DB", brand: "clay_bank", sub: "Core CBS" },
+      { name: "ATM Net", brand: "clay_atm_machine", sub: "Branch" },
+    ];
+    const right = Array.isArray(data.right_nodes) && data.right_nodes.length ? data.right_nodes.slice(0, 2) : [
+      { name: "Cloud VPC", brand: "clay_vpc", sub: "Private" },
+      { name: "Lakehouse", brand: "clay_lakehouse", sub: "Analytics" },
+    ];
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:18px;">
+        <div class="clay-card" style="text-align:center;padding:16px 22px;background:#0B1120;border:2px solid #5CE6BC;color:#fff;">
+          <div style="font-size:25px;font-weight:900;">${esc(data.title || "Dual-Cloud Encrypted Tunnel Bridge")}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 220px 1fr;align-items:center;gap:10px;">
+          <div class="clay-card" style="padding:18px;background:rgba(15,23,42,0.85);border:2px dashed #38BDF8;display:flex;flex-direction:column;gap:14px;">
+            <div style="text-align:center;font-weight:900;color:#7DD3FC;font-size:15px;">${esc(data.left_title || "ON-PREM ISLAND")}</div>
+            ${left.map((n) => clayNodeBadge(n, p < 0.45, p >= 0.45, 50, "#38BDF8")).join("")}
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:14px;font-weight:900;color:#5CE6BC;margin-bottom:6px;">${esc(data.tunnel_label || "🔒 mTLS TUNNEL")}</div>
+            ${flowPacketSVG(p, "#5CE6BC", "AES")}
+          </div>
+          <div class="clay-card" style="padding:18px;background:rgba(15,23,42,0.85);border:2px dashed #5CE6BC;display:flex;flex-direction:column;gap:14px;">
+            <div style="text-align:center;font-weight:900;color:#6EE7B7;font-size:15px;">${esc(data.right_title || "CLOUD ISLAND")}</div>
+            ${right.map((n) => clayNodeBadge(n, p >= 0.6, false, 50, "#5CE6BC")).join("")}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* 10. Multi-Wave Progressive Domino Cascade */
+  function renderClayCascadeWaves(data, p) {
+    const items = Array.isArray(data.nodes) && data.nodes.length ? data.nodes.slice(0, 6) : [
+      { name: "Ingest", brand: "clay_data_pipeline", sub: "Wave 1" },
+      { name: "Validate", brand: "clay_shield", sub: "Wave 2" },
+      { name: "Transform", brand: "clay_etl", sub: "Wave 3" },
+      { name: "Embed AI", brand: "clay_embedding", sub: "Wave 4" },
+      { name: "Serve API", brand: "clay_api_gateway", sub: "Wave 5" },
+      { name: "Notify", brand: "clay_notification", sub: "Wave 6 ✓" },
+    ];
+    const active = Math.min(items.length - 1, Math.floor(p * items.length));
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:18px;">
+        <div class="clay-card" style="text-align:center;padding:16px 22px;background:#0B1120;border:2px solid #A78BFA;color:#fff;">
+          <div style="font-size:25px;font-weight:900;">${esc(data.title || "Domino Wave Progressive Cascade")}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;">
+          ${items.map((n, i) => {
+            const lift = i === active ? -14 : i < active ? -4 : 8;
+            return `<div style="transform:translateY(${lift}px);opacity:${i <= active ? "1" : "0.45"};">${clayNodeBadge(n, i === active, i < active, 52, "#A78BFA")}</div>`;
+          }).join("")}
+        </div>
+        ${flowPacketSVG(p, "#A78BFA", data.wave_label || "WAVE")}
+      </div>`;
+  }
+
   /* ---- 3D MOTION VFX SHOWCASE: LIVE PACKET PIPELINE (v2 Multi-Packet Arcs) ---- */
   function renderLivePacketPipelineSim(data, p) {
     const nodes = Array.isArray(data.nodes) && data.nodes.length >= 3 ? data.nodes.slice(0, 4) : [
@@ -3575,6 +3899,8 @@
     "cte_vs_subquery_sim", "star_vs_snowflake_sim", "tls_handshake_sim", "snowpipe_ingest_sim",
     "sharding_vs_replication_sim", "oauth_jwt_flow_sim", "python_gil_vs_mp_sim", "airflow_sensor_vs_defer_sim", "sql_normalization_sim", "rate_limit_bucket_sim",
     "partition_vs_cluster_sim", "cap_theorem_sim", "python_generator_vs_list_sim", "zero_trust_mesh_sim", "airflow_dynamic_mapping_sim", "live_packet_pipeline_sim",
+    "clay_orbit_mesh", "clay_diamond_split", "clay_star_spoke", "clay_tree_hierarchy", "clay_ring_token",
+    "clay_mesh_matrix", "clay_diagonal_stair", "clay_hourglass_funnel", "clay_bridge_tunnel", "clay_cascade_waves",
   ]);
 
   function renderBeat(beat, idx, p) {
@@ -3677,6 +4003,16 @@
       case "zero_trust_mesh_sim": canvas.innerHTML = renderZeroTrustMeshSim(d, p); break;
       case "airflow_dynamic_mapping_sim": canvas.innerHTML = renderAirflowDynamicMappingSim(d, p); break;
       case "live_packet_pipeline_sim": canvas.innerHTML = renderLivePacketPipelineSim(d, p); break;
+      case "clay_orbit_mesh": canvas.innerHTML = renderClayOrbitMesh(d, p); break;
+      case "clay_diamond_split": canvas.innerHTML = renderClayDiamondSplit(d, p); break;
+      case "clay_star_spoke": canvas.innerHTML = renderClayStarSpoke(d, p); break;
+      case "clay_tree_hierarchy": canvas.innerHTML = renderClayTreeHierarchy(d, p); break;
+      case "clay_ring_token": canvas.innerHTML = renderClayRingToken(d, p); break;
+      case "clay_mesh_matrix": canvas.innerHTML = renderClayMeshMatrix(d, p); break;
+      case "clay_diagonal_stair": canvas.innerHTML = renderClayDiagonalStair(d, p); break;
+      case "clay_hourglass_funnel": canvas.innerHTML = renderClayHourglassFunnel(d, p); break;
+      case "clay_bridge_tunnel": canvas.innerHTML = renderClayBridgeTunnel(d, p); break;
+      case "clay_cascade_waves": canvas.innerHTML = renderClayCascadeWaves(d, p); break;
       case "zero_downtime_deploy": canvas.innerHTML = renderZeroDowntimeDeploy(d, p); break;
       case "mcp_architecture": canvas.innerHTML = renderMcpArchitecture(d, p); break;
       case "vector_search": canvas.innerHTML = renderVectorSearch(d, p); break;
