@@ -1403,6 +1403,55 @@
       </div>`;
   }
 
+  /* ---- ENGINE: VIRAL HOOK (SCROLL-STOPPER INTRO: VS SHOWDOWN / SHOCK) ---- */
+  function renderViralHook(data, p) {
+    const slam = easeOutCubic(p / 0.25);
+    const leftB = data.left_brand;
+    const rightB = data.right_brand;
+    if (leftB && rightB) {
+      const lx = Math.round((1 - slam) * -260);
+      const rx = Math.round((1 - slam) * 260);
+      return `
+        <div style="width:920px;display:flex;flex-direction:column;align-items:center;gap:42px;text-align:center;">
+          <div class="clay-card" style="background:linear-gradient(145deg,#FF7E66,#F24822);color:#fff;padding:16px 38px;border-radius:999px;font-size:28px;font-weight:900;letter-spacing:1.2px;${popStyle(p, 0, 0.2)}">
+            ${esc(data.kicker || "🔥 WHO WINS?")}
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:36px;width:100%;">
+            <div class="clay-card clay-white" style="width:310px;padding:38px 20px;display:flex;flex-direction:column;align-items:center;gap:18px;transform:translateX(${lx}px) scale(${(0.85 + 0.15 * slam).toFixed(3)});">
+              ${logoTile(leftB, 118)}
+              <div style="font-size:32px;font-weight:900;color:#1D2436;">${esc(data.left_label || leftB.toUpperCase())}</div>
+            </div>
+            <div class="clay-card clay-gold" style="width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;flex-shrink:0;box-shadow:0 0 54px rgba(255,216,77,0.8);">
+              VS
+            </div>
+            <div class="clay-card clay-white" style="width:310px;padding:38px 20px;display:flex;flex-direction:column;align-items:center;gap:18px;transform:translateX(${rx}px) scale(${(0.85 + 0.15 * slam).toFixed(3)});">
+              ${logoTile(rightB, 118)}
+              <div style="font-size:32px;font-weight:900;color:#1D2436;">${esc(data.right_label || rightB.toUpperCase())}</div>
+            </div>
+          </div>
+          <div style="font-size:56px;font-weight:900;line-height:1.18;text-shadow:0 10px 24px rgba(0,0,0,0.45);${popStyle(p, 0.14, 0.22)}">
+            ${esc(data.headline || "Stop Guessing. Know the Difference!")}
+          </div>
+        </div>`;
+    }
+    const heroScale = (0.76 + 0.24 * slam + Math.sin(p * Math.PI * 5) * 0.025).toFixed(3);
+    return `
+      <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:38px;text-align:center;">
+        <div class="clay-card" style="background:linear-gradient(145deg,#FF7E66,#E63E28);color:#fff;padding:16px 40px;border-radius:999px;font-size:30px;font-weight:900;letter-spacing:1.2px;${popStyle(p, 0, 0.18)}">
+          ${esc(data.kicker || "⚠️ 90% DEs MISS THIS!")}
+        </div>
+        <div class="clay-card clay-gold" style="padding:54px 66px;border-radius:52px;font-size:94px;font-weight:900;line-height:1.05;transform:scale(${heroScale});box-shadow:0 0 70px rgba(255,216,77,0.6),0 28px 54px rgba(0,0,0,0.45);">
+          ${esc(data.hero || "STOP! 🚨")}
+        </div>
+        <div style="font-size:50px;font-weight:900;line-height:1.25;text-shadow:0 10px 24px rgba(0,0,0,0.45);${popStyle(p, 0.14, 0.22)}">
+          ${esc(data.headline || "1 mistake is costing you 10× speed & money!")}
+        </div>
+        <div class="clay-card clay-mint" style="padding:18px 42px;border-radius:999px;font-size:28px;font-weight:900;${popStyle(p, 0.24, 0.2)}">
+          ${esc(data.cta || "Watch 20 sec → Fixed Forever ✓")}
+        </div>
+      </div>`;
+  }
+
   function renderBeat(beat, idx, p) {
     document.getElementById("topTag").textContent = `● ${(beat.data?.tag || beat.engine || "REEL").toUpperCase().replace(/_/g, " ")}`;
     document.getElementById("topStep").textContent = `STEP ${idx + 1} / ${beats.length || 1}`;
@@ -1461,6 +1510,7 @@
       case "vector_search": canvas.innerHTML = renderVectorSearch(d, p); break;
       case "saga_pattern": canvas.innerHTML = renderSagaPattern(d, p); break;
       case "multi_agent_crew": canvas.innerHTML = renderMultiAgentCrew(d, p); break;
+      case "viral_hook": canvas.innerHTML = renderViralHook(d, p); break;
       default: canvas.innerHTML = renderVerticalStack(d, p); break;
     }
   }

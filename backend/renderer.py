@@ -53,6 +53,7 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15) -> Path:
 
     audio_path = proj_dir / "audio.mp3"
     out_mp4 = OUTPUTS_DIR / f"{project_id}.mp4"
+    cover_png = OUTPUTS_DIR / f"{project_id}_cover.png"
 
     render_payload = json.loads(json.dumps(project))
     render_payload["palette_tokens"] = MOOD_PALETTES.get(
@@ -81,6 +82,11 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15) -> Path:
             t = i / fps
             page.evaluate(f"window.seekToFrame({t:.4f})")
             page.screenshot(path=str(frames_dir / f"frame_{i:05d}.png"))
+
+        # Export high-contrast Cover / Thumbnail frame (IG Reels / YT Shorts)
+        cover_t = min(max(0.8, duration * 0.08), max(0.2, duration - 0.1))
+        page.evaluate(f"window.seekToFrame({cover_t:.4f})")
+        page.screenshot(path=str(cover_png))
 
         browser.close()
 

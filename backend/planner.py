@@ -98,8 +98,8 @@ Topic: {topic}
 Pre-written script (if provided, keep narration faithful): {prewritten or "None"}
 Target duration: {target_duration} seconds.
 Available brand keys: {brands_avail}
-Available engines (50): vertical_stack, fork_join, s_curve, fan_out, swimlane, horizontal_pan, sql_table_sim, code_sql, code_python, data_table, json_tree, diff_compare, terminal_error, metric_duel, portal_walkthrough, sequence, er_schema, dag_graph, state_machine, query_plan, cluster_shards, medallion_stack, recon_gate, lineage_map, vpc_network, agent_loop, cache_miss, kafka_partitions, scd_type2, window_func, btree_index, dns_lookup, rag_pipeline, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, zero_downtime_deploy, mcp_architecture, vector_search, saga_pattern, multi_agent_crew, rate_limiter, cdc_log, checklist_rules, flowchart, git_flow, timeline_race, load_balancer.
-Use a 4-beat storytelling arc: (1) Hook/Problem -> (2) Architecture/Mechanism -> (3) Proof/Code/Fix -> (4) Result/CTA.
+Available engines (51): viral_hook, vertical_stack, fork_join, s_curve, fan_out, swimlane, horizontal_pan, sql_table_sim, code_sql, code_python, data_table, json_tree, diff_compare, terminal_error, metric_duel, portal_walkthrough, sequence, er_schema, dag_graph, state_machine, query_plan, cluster_shards, medallion_stack, recon_gate, lineage_map, vpc_network, agent_loop, cache_miss, kafka_partitions, scd_type2, window_func, btree_index, dns_lookup, rag_pipeline, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, zero_downtime_deploy, mcp_architecture, vector_search, saga_pattern, multi_agent_crew, rate_limiter, cdc_log, checklist_rules, flowchart, git_flow, timeline_race, load_balancer.
+Use a 4-beat scroll-stopper arc: (1) viral_hook (MUST stop scrolling in 1.5s!) -> (2) Architecture/Mechanism -> (3) Proof/Code/Fix -> (4) Result/CTA.
 
 Return ONLY valid JSON with this exact shape. NEVER leave "data" empty — populate realistic, topic-specific values matching the engine schema!
 {{
@@ -120,6 +120,8 @@ Return ONLY valid JSON with this exact shape. NEVER leave "data" empty — popul
 }}
 
 Engine "data" schemas (MUST fill with topic-specific values!):
+- viral_hook (VS mode): {{"kicker":"🔥 WHO WINS?","left_brand":"kafka","left_label":"Kafka","right_brand":"rabbitmq","right_label":"RabbitMQ","headline":"Which One Wins in 2026?"}}
+- viral_hook (Shock mode): {{"kicker":"⚠️ 90% DEs MISS THIS!","hero":"₹500?!","headline":"Why 1 SQL Query Costs 10× More","cta":"Watch 20 sec → Fixed ✓"}}
 - metric_duel: {{"tag":"SHORT TAG","headline":"e.g. 10x FASTER","left_label":"Option A","left_val":"1M/s","left_sub":"detail","left_pct":90,"right_label":"Option B","right_val":"50K/s","right_sub":"detail","right_pct":35}}
 - vertical_stack / s_curve: {{"active_step":2,"packet":"short flow label","nodes":[{{"brand":"kafka","title":"Node 1","desc":"short desc"}},{{"brand":"spark","title":"Node 2","desc":"short desc"}},{{"brand":"snowflake","title":"Node 3","desc":"short desc"}}]}}
 - fan_out: {{"hub":{{"brand":"kafka","title":"Hub","sub":"1 stream -> 4"}},"targets":[{{"brand":"snowflake","title":"DWH"}},{{"brand":"redis","title":"Cache"}},{{"brand":"spark","title":"ML"}},{{"brand":"gcp","title":"BI"}}]}}
