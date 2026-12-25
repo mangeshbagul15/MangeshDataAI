@@ -1319,6 +1319,122 @@
   }
 
   /* ---- ENGINE: APACHE ICEBERG / DELTA TIME TRAVEL ---- */
+  /* ---- EXPANSION 1: CTE vs NESTED SUBQUERY ---- */
+  function renderCteVsSubquerySim(data, p) {
+    const clean = p >= 0.45;
+    const steps = Array.isArray(data.steps) && data.steps.length ? data.steps : [
+      "1. WITH raw_orders AS (…)",
+      "2. clean_orders AS (SELECT * FROM raw_orders)",
+      "3. SELECT city, SUM(amt) FROM clean_orders;",
+    ];
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div class="clay-card" style="background:linear-gradient(145deg,#2A1418,#1B0D10);border:3px solid ${!clean ? "#FF6B57" : "rgba(255,107,87,0.35)"};padding:22px 26px;color:#fff;opacity:${clean ? "0.58" : "1"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span style="font-size:25px;font-weight:900;">${esc(data.bad_title || "✕ Nested Subquery (Spaghetti)")}</span>
+            <span style="font-size:16px;font-weight:900;background:#FF5A4E;padding:5px 12px;border-radius:999px;">HARD TO DEBUG</span>
+          </div>
+          <div style="font-family:Consolas,monospace;font-size:18px;font-weight:800;line-height:1.5;color:#FECACA;background:rgba(0,0,0,0.3);padding:14px 18px;border-radius:14px;">
+            ${esc(data.bad_sql || "SELECT * FROM (SELECT * FROM (SELECT id, amt FROM orders WHERE dt > '2026') t1 JOIN users t2) t3;")}
+          </div>
+        </div>
+        <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#0F3D35);border:3px solid #5CE6BC;padding:22px 26px;color:#fff;transform:scale(${clean ? "1.02" : "0.98"});box-shadow:${clean ? "0 0 42px rgba(92,230,188,0.38)" : "none"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span style="font-size:25px;font-weight:900;">${esc(data.good_title || "✓ WITH CTE (Readable Steps)")}</span>
+            <span style="font-size:16px;font-weight:900;background:#5CE6BC;color:#092B20;padding:5px 12px;border-radius:999px;">CLEAN ✓</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${steps.map((s, i) => `<div style="font-family:Consolas,monospace;font-size:19px;font-weight:900;padding:12px 16px;border-radius:12px;background:${i === steps.length - 1 ? "linear-gradient(145deg,#5CE6BC,#24A982);color:#092B20;" : "rgba(255,255,255,0.12);color:#D1FAE5;"}">${esc(s)}</div>`).join("")}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- EXPANSION 2: STAR SCHEMA vs SNOWFLAKE SCHEMA ---- */
+  function renderStarVsSnowflakeSim(data, p) {
+    const showStar = p >= 0.42;
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div class="clay-card" style="background:linear-gradient(145deg,#0B2B26,#0F3D35);border:3px solid #5CE6BC;padding:24px 26px;color:#fff;transform:scale(${showStar ? "1.02" : "0.98"});box-shadow:${showStar ? "0 0 40px rgba(92,230,188,0.35)" : "none"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <span style="font-size:26px;font-weight:900;">${esc(data.star_title || "⭐ Star Schema (Denormalized)")}</span>
+            <span style="font-size:18px;font-weight:900;background:#5CE6BC;color:#092B20;padding:6px 14px;border-radius:999px;">${esc(data.star_badge || "3 JOINS • FAST ✓")}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:12px;align-items:center;text-align:center;font-size:19px;font-weight:900;">
+            <div style="background:rgba(255,255,255,0.12);padding:14px;border-radius:14px;">${esc(data.dim1 || "dim_user")}</div>
+            <div style="background:linear-gradient(145deg,#FFE472,#F5B824);color:#231D08;padding:18px;border-radius:16px;font-size:22px;">${esc(data.fact || "fact_orders")}</div>
+            <div style="background:rgba(255,255,255,0.12);padding:14px;border-radius:14px;">${esc(data.dim2 || "dim_product")}</div>
+          </div>
+        </div>
+        <div class="clay-card" style="background:linear-gradient(145deg,#13192B,#0B0F1A);border:3px solid #38BDF8;padding:24px 26px;color:#fff;opacity:${showStar ? "0.78" : "1"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <span style="font-size:26px;font-weight:900;">${esc(data.sf_title || "❄️ Snowflake Schema (Normalized)")}</span>
+            <span style="font-size:18px;font-weight:900;background:#38BDF8;color:#062033;padding:6px 14px;border-radius:999px;">${esc(data.sf_badge || "7 JOINS • LESS DUP")}</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px;font-weight:900;text-align:center;">
+            <div style="flex:1;background:rgba(56,189,248,0.18);padding:12px 6px;border-radius:12px;">fact_orders</div><span>→</span>
+            <div style="flex:1;background:rgba(56,189,248,0.18);padding:12px 6px;border-radius:12px;">dim_prod</div><span>→</span>
+            <div style="flex:1;background:rgba(56,189,248,0.18);padding:12px 6px;border-radius:12px;">sub_cat</div><span>→</span>
+            <div style="flex:1;background:rgba(56,189,248,0.18);padding:12px 6px;border-radius:12px;">category</div>
+          </div>
+        </div>
+        <div class="clay-card clay-gold" style="padding:14px 26px;border-radius:999px;text-align:center;font-size:23px;font-weight:900;">
+          ${esc(data.footer || "Fast BI Dashboards → Star • Strict Normalization → Snowflake ✓")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- EXPANSION 3: TLS 1.3 ENCRYPTED HANDSHAKE ---- */
+  function renderTlsHandshakeSim(data, p) {
+    const step = Math.min(2, Math.floor(p * 3 * 0.999));
+    const msgs = Array.isArray(data.steps) && data.steps.length === 3 ? data.steps : [
+      { dir: "→", label: "1. Client Hello (TLS 1.3 + Cipher)", col: "#38BDF8" },
+      { dir: "←", label: "2. Server Cert + Public Key ✓", col: "#FFD84D" },
+      { dir: "⇄", label: "3. Encrypted Channel Locked 🔒", col: "#5CE6BC" },
+    ];
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:20px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:center;">
+          <div class="clay-card clay-white" style="padding:18px;font-size:26px;font-weight:900;color:#0F172A;">${esc(data.client || "📱 Client / Browser")}</div>
+          <div class="clay-card clay-white" style="padding:18px;font-size:26px;font-weight:900;color:#0F172A;">${esc(data.server || "🖥 API Server")}</div>
+        </div>
+        ${msgs.map((m, i) => `
+          <div class="clay-card" style="padding:22px 28px;border:3px solid ${i <= step ? m.col : "rgba(255,255,255,0.12)"};background:${i === step ? m.col : "rgba(19,25,43,0.85)"};color:${i === step ? "#0F172A" : "#E2E8F0"};display:flex;justify-content:space-between;align-items:center;opacity:${i <= step ? "1" : "0.4"};">
+            <span style="font-size:25px;font-weight:900;">${esc(m.label)}</span>
+            <span style="font-size:30px;font-weight:900;">${esc(m.dir)}</span>
+          </div>`).join("")}
+        <div class="clay-card clay-mint" style="padding:16px 26px;border-radius:999px;text-align:center;font-size:23px;font-weight:900;">
+          ${esc(data.footer || "Passwords & UPI tokens stay encrypted end-to-end ✓")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- EXPANSION 4: SNOWPIPE AUTO-INGEST ---- */
+  function renderSnowpipeIngestSim(data, p) {
+    const stages = Array.isArray(data.stages) && data.stages.length ? data.stages : [
+      { ico: "📦", t: "1. New File Hits S3", s: "events/2026-12-25.parquet", b: "UPLOAD" },
+      { ico: "📣", t: "2. SQS Event Trigger", s: "Instant file notification", b: "AUTO" },
+      { ico: "❄️", t: "3. Snowpipe Loads", s: "COPY INTO raw_events", b: "SERVERLESS" },
+      { ico: "📊", t: "4. Table Live in Seconds", s: "Zero cron / zero idle WH", b: "< 60s ✓" },
+    ];
+    const active = Math.min(stages.length - 1, Math.floor(p * stages.length * 0.999));
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:14px;">
+        ${stages.map((s, i) => `
+          <div class="clay-card ${i === active ? "clay-gold" : (i < active ? "clay-mint" : "clay-white")}" style="padding:20px 26px;display:flex;justify-content:space-between;align-items:center;${i === active ? "transform:scale(1.03);box-shadow:0 0 38px rgba(255,216,77,0.45);" : ""}">
+            <div style="display:flex;align-items:center;gap:18px;">
+              <span style="font-size:34px;">${esc(s.ico)}</span>
+              <div>
+                <div style="font-size:26px;font-weight:900;">${esc(s.t)}</div>
+                <div style="font-size:19px;font-weight:700;opacity:0.84;margin-top:3px;">${esc(s.s)}</div>
+              </div>
+            </div>
+            <span style="font-size:16px;font-weight:900;background:rgba(0,0,0,0.16);padding:7px 14px;border-radius:999px;white-space:nowrap;">${i < active ? "DONE ✓" : esc(s.b)}</span>
+          </div>
+          ${i < stages.length - 1 ? `<div style="text-align:center;font-size:22px;font-weight:900;color:#5CE6BC;line-height:0.6;">↓</div>` : ""}`).join("")}
+      </div>`;
+  }
+
   /* ---- BATCH C-1: COHORT RETENTION HEATMAP ---- */
   function renderCohortRetentionSim(data, p) {
     const cohorts = Array.isArray(data.cohorts) && data.cohorts.length ? data.cohorts : [
@@ -3023,6 +3139,7 @@
     "sql_join_anim", "pii_masking_lens_sim", "privatelink_vs_nat_sim", "warehouse_autoscale_sim", "xcom_vs_s3_sim",
     "data_skew_salting_sim", "memory_vs_lazy_sim", "batch_vs_stream_sim", "scd_history_timeline_sim",
     "cohort_retention_sim", "ab_test_split_sim", "double_entry_ledger_sim", "serverless_event_sim", "async_vs_sync_sim",
+    "cte_vs_subquery_sim", "star_vs_snowflake_sim", "tls_handshake_sim", "snowpipe_ingest_sim",
   ]);
 
   function renderBeat(beat, idx, p) {
@@ -3109,6 +3226,10 @@
       case "double_entry_ledger_sim": canvas.innerHTML = renderDoubleEntryLedgerSim(d, p); break;
       case "serverless_event_sim": canvas.innerHTML = renderServerlessEventSim(d, p); break;
       case "async_vs_sync_sim": canvas.innerHTML = renderAsyncVsSyncSim(d, p); break;
+      case "cte_vs_subquery_sim": canvas.innerHTML = renderCteVsSubquerySim(d, p); break;
+      case "star_vs_snowflake_sim": canvas.innerHTML = renderStarVsSnowflakeSim(d, p); break;
+      case "tls_handshake_sim": canvas.innerHTML = renderTlsHandshakeSim(d, p); break;
+      case "snowpipe_ingest_sim": canvas.innerHTML = renderSnowpipeIngestSim(d, p); break;
       case "zero_downtime_deploy": canvas.innerHTML = renderZeroDowntimeDeploy(d, p); break;
       case "mcp_architecture": canvas.innerHTML = renderMcpArchitecture(d, p); break;
       case "vector_search": canvas.innerHTML = renderVectorSearch(d, p); break;

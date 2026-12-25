@@ -2494,5 +2494,84 @@
       "editor"
     ],
     "tint": "#EDF6FF"
+  },
+  "aws": {
+    "file": "amazonwebservices.svg",
+    "label": "AWS",
+    "tint": "#FF9900",
+    "aliases": [
+      "aws",
+      "amazon web services",
+      "s3",
+      "glue",
+      "athena",
+      "lambda"
+    ]
+  },
+  "dbt": {
+    "file": "dbt.svg",
+    "label": "dbt Core",
+    "tint": "#FF694B",
+    "aliases": [
+      "dbt",
+      "dbt-core",
+      "data build tool"
+    ]
+  },
+  "bigquery": {
+    "file": "bigquery.svg",
+    "label": "BigQuery",
+    "tint": "#4285F4",
+    "aliases": [
+      "bigquery",
+      "bq",
+      "google bigquery"
+    ]
+  },
+  "iceberg": {
+    "file": "iceberg.svg",
+    "label": "Apache Iceberg",
+    "tint": "#0EA5E9",
+    "aliases": [
+      "iceberg",
+      "apache iceberg"
+    ]
+  },
+  "delta": {
+    "file": "delta.svg",
+    "label": "Delta Lake",
+    "tint": "#00ADD4",
+    "aliases": [
+      "delta",
+      "delta lake"
+    ]
+  },
+  "polars": {
+    "file": "polars.svg",
+    "label": "Polars",
+    "tint": "#CD792C",
+    "aliases": [
+      "polars",
+      "pl"
+    ]
+  },
+  "vault": {
+    "file": "vault.svg",
+    "label": "HashiCorp Vault",
+    "tint": "#FFEC6E",
+    "aliases": [
+      "vault",
+      "hashicorp vault",
+      "secrets"
+    ]
+  },
+  "opentelemetry": {
+    "file": "opentelemetry.svg",
+    "label": "OpenTelemetry",
+    "tint": "#F5A800",
+    "aliases": [
+      "otel",
+      "opentelemetry"
+    ]
   }
 }

@@ -41,6 +41,56 @@ def main():
     ])
     print("OK:", whoosh_out)
 
+    # 4. Crisp success chime (for PASS / COMMIT / SAFE highlights)
+    chime_out = AUDIO_DIR / "success_chime.wav"
+    run_ffmpeg([
+        "-f", "lavfi", "-i",
+        "aevalsrc=0.32*sin(2*PI*587.33*t)*exp(-7*t)+0.28*sin(2*PI*880.00*t)*exp(-6*t)*gte(t\\,0.07):s=44100:d=0.55",
+        "-af", "lowpass=f=2400",
+        str(chime_out),
+    ])
+    print("OK:", chime_out)
+
+    # 5. Soft alert pulse (for BLOCKED / OOM / FRAUD warnings)
+    alert_out = AUDIO_DIR / "alert_buzz.wav"
+    run_ffmpeg([
+        "-f", "lavfi", "-i",
+        "aevalsrc=0.28*sin(2*PI*220*t)*exp(-10*t)+0.28*sin(2*PI*185*t)*exp(-9*(t-0.14))*gte(t\\,0.14):s=44100:d=0.40",
+        "-af", "lowpass=f=900",
+        str(alert_out),
+    ])
+    print("OK:", alert_out)
+
+    # 6. Minimal clay tick click (for subtle step transitions)
+    tick_out = AUDIO_DIR / "tick_click.wav"
+    run_ffmpeg([
+        "-f", "lavfi", "-i",
+        "aevalsrc=0.45*sin(2*PI*1250*t)*exp(-65*t):s=44100:d=0.06",
+        str(tick_out),
+    ])
+    print("OK:", tick_out)
+
+    # 7. Smooth upward reveal swish (hook -> solution)
+    rise_out = AUDIO_DIR / "rise_swish.wav"
+    run_ffmpeg([
+        "-f", "lavfi", "-i",
+        "aevalsrc=0.24*sin(2*PI*(240+520*t)*t)*exp(-3.2*t):s=44100:d=0.42",
+        "-af", "afade=t=in:st=0:d=0.08,afade=t=out:st=0.28:d=0.14",
+        str(rise_out),
+    ])
+    print("OK:", rise_out)
+
+    # 8. Secondary subtle dark-pulse ambient bed (60s loopable)
+    pulse_out = AUDIO_DIR / "data_pulse_bed.mp3"
+    run_ffmpeg([
+        "-f", "lavfi", "-i",
+        "aevalsrc=0.16*sin(2*PI*110*t)+0.12*sin(2*PI*164.81*t)+0.09*sin(2*PI*220*t)*(0.5+0.5*sin(2*PI*0.5*t)):s=44100:d=60",
+        "-af", "lowpass=f=420,volume=0.32,afade=t=in:st=0:d=2,afade=t=out:st=58:d=2",
+        "-b:a", "128k",
+        str(pulse_out),
+    ])
+    print("OK:", pulse_out)
+
 
 if __name__ == "__main__":
     main()
