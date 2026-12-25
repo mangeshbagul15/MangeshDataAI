@@ -5680,5 +5680,6975 @@
     ],
     "tint": "#CCFBF1",
     "category": "fintech"
+  },
+  "s3d_matte_pastel_database": {
+    "label": "Database (Matte Clay)",
+    "file": "s3d_matte_pastel_database.svg",
+    "aliases": [
+      "3d",
+      "database",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_database"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_sql_db": {
+    "label": "SQL DB (Matte Clay)",
+    "file": "s3d_matte_pastel_sql_db.svg",
+    "aliases": [
+      "3d",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_sql_db",
+      "sql db"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_vector_db": {
+    "label": "Vector DB (Matte Clay)",
+    "file": "s3d_matte_pastel_vector_db.svg",
+    "aliases": [
+      "3d",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_vector_db",
+      "vector db"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_warehouse": {
+    "label": "Warehouse (Matte Clay)",
+    "file": "s3d_matte_pastel_warehouse.svg",
+    "aliases": [
+      "3d",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_warehouse",
+      "warehouse"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_lakehouse": {
+    "label": "Lakehouse (Matte Clay)",
+    "file": "s3d_matte_pastel_lakehouse.svg",
+    "aliases": [
+      "3d",
+      "lakehouse",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_lakehouse"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_pipeline": {
+    "label": "ETL Pipeline (Matte Clay)",
+    "file": "s3d_matte_pastel_pipeline.svg",
+    "aliases": [
+      "3d",
+      "etl pipeline",
+      "matte clay",
+      "matte_pastel",
+      "pipeline",
+      "s3d_matte_pastel_pipeline"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_cdc_stream": {
+    "label": "CDC Stream (Matte Clay)",
+    "file": "s3d_matte_pastel_cdc_stream.svg",
+    "aliases": [
+      "3d",
+      "cdc stream",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_cdc_stream"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_lineage": {
+    "label": "Data Lineage (Matte Clay)",
+    "file": "s3d_matte_pastel_lineage.svg",
+    "aliases": [
+      "3d",
+      "data lineage",
+      "lineage",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_lineage"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_recon_scale": {
+    "label": "Data Recon (Matte Clay)",
+    "file": "s3d_matte_pastel_recon_scale.svg",
+    "aliases": [
+      "3d",
+      "data recon",
+      "matte clay",
+      "matte_pastel",
+      "recon scale",
+      "s3d_matte_pastel_recon_scale"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_batch_cycle": {
+    "label": "Batch Cycle (Matte Clay)",
+    "file": "s3d_matte_pastel_batch_cycle.svg",
+    "aliases": [
+      "3d",
+      "batch cycle",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_batch_cycle"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_scd_history": {
+    "label": "SCD Type 2 (Matte Clay)",
+    "file": "s3d_matte_pastel_scd_history.svg",
+    "aliases": [
+      "3d",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_scd_history",
+      "scd history",
+      "scd type 2"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_kafka_bus": {
+    "label": "Kafka Bus (Matte Clay)",
+    "file": "s3d_matte_pastel_kafka_bus.svg",
+    "aliases": [
+      "3d",
+      "kafka bus",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_kafka_bus"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_airflow_dag": {
+    "label": "Airflow DAG (Matte Clay)",
+    "file": "s3d_matte_pastel_airflow_dag.svg",
+    "aliases": [
+      "3d",
+      "airflow dag",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_airflow_dag"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_snowflake": {
+    "label": "Snowflake (Matte Clay)",
+    "file": "s3d_matte_pastel_snowflake.svg",
+    "aliases": [
+      "3d",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_snowflake",
+      "snowflake"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_spark_engine": {
+    "label": "Spark Engine (Matte Clay)",
+    "file": "s3d_matte_pastel_spark_engine.svg",
+    "aliases": [
+      "3d",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_spark_engine",
+      "spark engine"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_api_gateway": {
+    "label": "API Gateway (Matte Clay)",
+    "file": "s3d_matte_pastel_api_gateway.svg",
+    "aliases": [
+      "3d",
+      "api gateway",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_api_gateway"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_rest_api": {
+    "label": "REST API (Matte Clay)",
+    "file": "s3d_matte_pastel_rest_api.svg",
+    "aliases": [
+      "3d",
+      "matte clay",
+      "matte_pastel",
+      "rest api",
+      "s3d_matte_pastel_rest_api"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_git_branch": {
+    "label": "Git Branch (Matte Clay)",
+    "file": "s3d_matte_pastel_git_branch.svg",
+    "aliases": [
+      "3d",
+      "git branch",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_git_branch"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_server_rack": {
+    "label": "Server Rack (Matte Clay)",
+    "file": "s3d_matte_pastel_server_rack.svg",
+    "aliases": [
+      "3d",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_server_rack",
+      "server rack"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_cluster": {
+    "label": "Cluster (Matte Clay)",
+    "file": "s3d_matte_pastel_cluster.svg",
+    "aliases": [
+      "3d",
+      "cluster",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_cluster"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_container": {
+    "label": "Container (Matte Clay)",
+    "file": "s3d_matte_pastel_container.svg",
+    "aliases": [
+      "3d",
+      "container",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_container"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_kubernetes": {
+    "label": "Kubernetes (Matte Clay)",
+    "file": "s3d_matte_pastel_kubernetes.svg",
+    "aliases": [
+      "3d",
+      "kubernetes",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_kubernetes"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_cloud_vpc": {
+    "label": "Cloud VPC (Matte Clay)",
+    "file": "s3d_matte_pastel_cloud_vpc.svg",
+    "aliases": [
+      "3d",
+      "cloud vpc",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_cloud_vpc"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_network_globe": {
+    "label": "Network (Matte Clay)",
+    "file": "s3d_matte_pastel_network_globe.svg",
+    "aliases": [
+      "3d",
+      "matte clay",
+      "matte_pastel",
+      "network",
+      "network globe",
+      "s3d_matte_pastel_network_globe"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_router": {
+    "label": "Router (Matte Clay)",
+    "file": "s3d_matte_pastel_router.svg",
+    "aliases": [
+      "3d",
+      "matte clay",
+      "matte_pastel",
+      "router",
+      "s3d_matte_pastel_router"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_load_balancer": {
+    "label": "Load Balancer (Matte Clay)",
+    "file": "s3d_matte_pastel_load_balancer.svg",
+    "aliases": [
+      "3d",
+      "load balancer",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_load_balancer"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_firewall": {
+    "label": "Firewall (Matte Clay)",
+    "file": "s3d_matte_pastel_firewall.svg",
+    "aliases": [
+      "3d",
+      "firewall",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_firewall"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_crypto_lock": {
+    "label": "Crypto Lock (Matte Clay)",
+    "file": "s3d_matte_pastel_crypto_lock.svg",
+    "aliases": [
+      "3d",
+      "crypto lock",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_crypto_lock"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_zero_trust": {
+    "label": "Zero Trust (Matte Clay)",
+    "file": "s3d_matte_pastel_zero_trust.svg",
+    "aliases": [
+      "3d",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_zero_trust",
+      "zero trust"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_hacker": {
+    "label": "Hacker (Matte Clay)",
+    "file": "s3d_matte_pastel_hacker.svg",
+    "aliases": [
+      "3d",
+      "hacker",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_hacker"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_jwt_key": {
+    "label": "JWT Key (Matte Clay)",
+    "file": "s3d_matte_pastel_jwt_key.svg",
+    "aliases": [
+      "3d",
+      "jwt key",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_jwt_key"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_pii_mask": {
+    "label": "PII Safe (Matte Clay)",
+    "file": "s3d_matte_pastel_pii_mask.svg",
+    "aliases": [
+      "3d",
+      "matte clay",
+      "matte_pastel",
+      "pii mask",
+      "pii safe",
+      "s3d_matte_pastel_pii_mask"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_ai_robot": {
+    "label": "AI Robot (Matte Clay)",
+    "file": "s3d_matte_pastel_ai_robot.svg",
+    "aliases": [
+      "3d",
+      "ai robot",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_ai_robot"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_ai_agent": {
+    "label": "AI Agent (Matte Clay)",
+    "file": "s3d_matte_pastel_ai_agent.svg",
+    "aliases": [
+      "3d",
+      "ai agent",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_ai_agent"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_agentic_loop": {
+    "label": "Agentic AI (Matte Clay)",
+    "file": "s3d_matte_pastel_agentic_loop.svg",
+    "aliases": [
+      "3d",
+      "agentic ai",
+      "agentic loop",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_agentic_loop"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_llm_brain": {
+    "label": "LLM Brain (Matte Clay)",
+    "file": "s3d_matte_pastel_llm_brain.svg",
+    "aliases": [
+      "3d",
+      "llm brain",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_llm_brain"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_rag_flow": {
+    "label": "RAG Pipeline (Matte Clay)",
+    "file": "s3d_matte_pastel_rag_flow.svg",
+    "aliases": [
+      "3d",
+      "matte clay",
+      "matte_pastel",
+      "rag flow",
+      "rag pipeline",
+      "s3d_matte_pastel_rag_flow"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_mobile": {
+    "label": "Mobile (Matte Clay)",
+    "file": "s3d_matte_pastel_mobile.svg",
+    "aliases": [
+      "3d",
+      "matte clay",
+      "matte_pastel",
+      "mobile",
+      "s3d_matte_pastel_mobile"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_laptop": {
+    "label": "Laptop (Matte Clay)",
+    "file": "s3d_matte_pastel_laptop.svg",
+    "aliases": [
+      "3d",
+      "laptop",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_laptop"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_desktop": {
+    "label": "Desktop (Matte Clay)",
+    "file": "s3d_matte_pastel_desktop.svg",
+    "aliases": [
+      "3d",
+      "desktop",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_desktop"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_gpu_chip": {
+    "label": "GPU Chip (Matte Clay)",
+    "file": "s3d_matte_pastel_gpu_chip.svg",
+    "aliases": [
+      "3d",
+      "gpu chip",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_gpu_chip"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_dashboard": {
+    "label": "Dashboard (Matte Clay)",
+    "file": "s3d_matte_pastel_dashboard.svg",
+    "aliases": [
+      "3d",
+      "dashboard",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_dashboard"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_notification": {
+    "label": "Notification (Matte Clay)",
+    "file": "s3d_matte_pastel_notification.svg",
+    "aliases": [
+      "3d",
+      "matte clay",
+      "matte_pastel",
+      "notification",
+      "s3d_matte_pastel_notification"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_chat_msg": {
+    "label": "Chat Msg (Matte Clay)",
+    "file": "s3d_matte_pastel_chat_msg.svg",
+    "aliases": [
+      "3d",
+      "chat msg",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_chat_msg"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_cursor_btn": {
+    "label": "Run Button (Matte Clay)",
+    "file": "s3d_matte_pastel_cursor_btn.svg",
+    "aliases": [
+      "3d",
+      "cursor btn",
+      "matte clay",
+      "matte_pastel",
+      "run button",
+      "s3d_matte_pastel_cursor_btn"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_toggle_ui": {
+    "label": "UI Toggle (Matte Clay)",
+    "file": "s3d_matte_pastel_toggle_ui.svg",
+    "aliases": [
+      "3d",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_toggle_ui",
+      "toggle ui",
+      "ui toggle"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_gauge_kpi": {
+    "label": "KPI Gauge (Matte Clay)",
+    "file": "s3d_matte_pastel_gauge_kpi.svg",
+    "aliases": [
+      "3d",
+      "gauge kpi",
+      "kpi gauge",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_gauge_kpi"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_bank_vault": {
+    "label": "Bank Vault (Matte Clay)",
+    "file": "s3d_matte_pastel_bank_vault.svg",
+    "aliases": [
+      "3d",
+      "bank vault",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_bank_vault"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_upi_pay": {
+    "label": "UPI Pay (Matte Clay)",
+    "file": "s3d_matte_pastel_upi_pay.svg",
+    "aliases": [
+      "3d",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_upi_pay",
+      "upi pay"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_matte_pastel_coin_cost": {
+    "label": "Cloud Cost (Matte Clay)",
+    "file": "s3d_matte_pastel_coin_cost.svg",
+    "aliases": [
+      "3d",
+      "cloud cost",
+      "coin cost",
+      "matte clay",
+      "matte_pastel",
+      "s3d_matte_pastel_coin_cost"
+    ],
+    "tint": "#FDF2EE",
+    "style": "matte_pastel",
+    "category": "3d_matte_pastel"
+  },
+  "s3d_glass_database": {
+    "label": "Database (Glass)",
+    "file": "s3d_glass_database.svg",
+    "aliases": [
+      "3d",
+      "database",
+      "glass",
+      "s3d_glass_database"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_sql_db": {
+    "label": "SQL DB (Glass)",
+    "file": "s3d_glass_sql_db.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "s3d_glass_sql_db",
+      "sql db"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_vector_db": {
+    "label": "Vector DB (Glass)",
+    "file": "s3d_glass_vector_db.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "s3d_glass_vector_db",
+      "vector db"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_warehouse": {
+    "label": "Warehouse (Glass)",
+    "file": "s3d_glass_warehouse.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "s3d_glass_warehouse",
+      "warehouse"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_lakehouse": {
+    "label": "Lakehouse (Glass)",
+    "file": "s3d_glass_lakehouse.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "lakehouse",
+      "s3d_glass_lakehouse"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_pipeline": {
+    "label": "ETL Pipeline (Glass)",
+    "file": "s3d_glass_pipeline.svg",
+    "aliases": [
+      "3d",
+      "etl pipeline",
+      "glass",
+      "pipeline",
+      "s3d_glass_pipeline"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_cdc_stream": {
+    "label": "CDC Stream (Glass)",
+    "file": "s3d_glass_cdc_stream.svg",
+    "aliases": [
+      "3d",
+      "cdc stream",
+      "glass",
+      "s3d_glass_cdc_stream"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_lineage": {
+    "label": "Data Lineage (Glass)",
+    "file": "s3d_glass_lineage.svg",
+    "aliases": [
+      "3d",
+      "data lineage",
+      "glass",
+      "lineage",
+      "s3d_glass_lineage"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_recon_scale": {
+    "label": "Data Recon (Glass)",
+    "file": "s3d_glass_recon_scale.svg",
+    "aliases": [
+      "3d",
+      "data recon",
+      "glass",
+      "recon scale",
+      "s3d_glass_recon_scale"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_batch_cycle": {
+    "label": "Batch Cycle (Glass)",
+    "file": "s3d_glass_batch_cycle.svg",
+    "aliases": [
+      "3d",
+      "batch cycle",
+      "glass",
+      "s3d_glass_batch_cycle"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_scd_history": {
+    "label": "SCD Type 2 (Glass)",
+    "file": "s3d_glass_scd_history.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "s3d_glass_scd_history",
+      "scd history",
+      "scd type 2"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_kafka_bus": {
+    "label": "Kafka Bus (Glass)",
+    "file": "s3d_glass_kafka_bus.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "kafka bus",
+      "s3d_glass_kafka_bus"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_airflow_dag": {
+    "label": "Airflow DAG (Glass)",
+    "file": "s3d_glass_airflow_dag.svg",
+    "aliases": [
+      "3d",
+      "airflow dag",
+      "glass",
+      "s3d_glass_airflow_dag"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_snowflake": {
+    "label": "Snowflake (Glass)",
+    "file": "s3d_glass_snowflake.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "s3d_glass_snowflake",
+      "snowflake"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_spark_engine": {
+    "label": "Spark Engine (Glass)",
+    "file": "s3d_glass_spark_engine.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "s3d_glass_spark_engine",
+      "spark engine"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_api_gateway": {
+    "label": "API Gateway (Glass)",
+    "file": "s3d_glass_api_gateway.svg",
+    "aliases": [
+      "3d",
+      "api gateway",
+      "glass",
+      "s3d_glass_api_gateway"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_rest_api": {
+    "label": "REST API (Glass)",
+    "file": "s3d_glass_rest_api.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "rest api",
+      "s3d_glass_rest_api"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_git_branch": {
+    "label": "Git Branch (Glass)",
+    "file": "s3d_glass_git_branch.svg",
+    "aliases": [
+      "3d",
+      "git branch",
+      "glass",
+      "s3d_glass_git_branch"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_server_rack": {
+    "label": "Server Rack (Glass)",
+    "file": "s3d_glass_server_rack.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "s3d_glass_server_rack",
+      "server rack"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_cluster": {
+    "label": "Cluster (Glass)",
+    "file": "s3d_glass_cluster.svg",
+    "aliases": [
+      "3d",
+      "cluster",
+      "glass",
+      "s3d_glass_cluster"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_container": {
+    "label": "Container (Glass)",
+    "file": "s3d_glass_container.svg",
+    "aliases": [
+      "3d",
+      "container",
+      "glass",
+      "s3d_glass_container"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_kubernetes": {
+    "label": "Kubernetes (Glass)",
+    "file": "s3d_glass_kubernetes.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "kubernetes",
+      "s3d_glass_kubernetes"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_cloud_vpc": {
+    "label": "Cloud VPC (Glass)",
+    "file": "s3d_glass_cloud_vpc.svg",
+    "aliases": [
+      "3d",
+      "cloud vpc",
+      "glass",
+      "s3d_glass_cloud_vpc"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_network_globe": {
+    "label": "Network (Glass)",
+    "file": "s3d_glass_network_globe.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "network",
+      "network globe",
+      "s3d_glass_network_globe"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_router": {
+    "label": "Router (Glass)",
+    "file": "s3d_glass_router.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "router",
+      "s3d_glass_router"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_load_balancer": {
+    "label": "Load Balancer (Glass)",
+    "file": "s3d_glass_load_balancer.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "load balancer",
+      "s3d_glass_load_balancer"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_firewall": {
+    "label": "Firewall (Glass)",
+    "file": "s3d_glass_firewall.svg",
+    "aliases": [
+      "3d",
+      "firewall",
+      "glass",
+      "s3d_glass_firewall"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_crypto_lock": {
+    "label": "Crypto Lock (Glass)",
+    "file": "s3d_glass_crypto_lock.svg",
+    "aliases": [
+      "3d",
+      "crypto lock",
+      "glass",
+      "s3d_glass_crypto_lock"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_zero_trust": {
+    "label": "Zero Trust (Glass)",
+    "file": "s3d_glass_zero_trust.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "s3d_glass_zero_trust",
+      "zero trust"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_hacker": {
+    "label": "Hacker (Glass)",
+    "file": "s3d_glass_hacker.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "hacker",
+      "s3d_glass_hacker"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_jwt_key": {
+    "label": "JWT Key (Glass)",
+    "file": "s3d_glass_jwt_key.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "jwt key",
+      "s3d_glass_jwt_key"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_pii_mask": {
+    "label": "PII Safe (Glass)",
+    "file": "s3d_glass_pii_mask.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "pii mask",
+      "pii safe",
+      "s3d_glass_pii_mask"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_ai_robot": {
+    "label": "AI Robot (Glass)",
+    "file": "s3d_glass_ai_robot.svg",
+    "aliases": [
+      "3d",
+      "ai robot",
+      "glass",
+      "s3d_glass_ai_robot"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_ai_agent": {
+    "label": "AI Agent (Glass)",
+    "file": "s3d_glass_ai_agent.svg",
+    "aliases": [
+      "3d",
+      "ai agent",
+      "glass",
+      "s3d_glass_ai_agent"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_agentic_loop": {
+    "label": "Agentic AI (Glass)",
+    "file": "s3d_glass_agentic_loop.svg",
+    "aliases": [
+      "3d",
+      "agentic ai",
+      "agentic loop",
+      "glass",
+      "s3d_glass_agentic_loop"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_llm_brain": {
+    "label": "LLM Brain (Glass)",
+    "file": "s3d_glass_llm_brain.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "llm brain",
+      "s3d_glass_llm_brain"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_rag_flow": {
+    "label": "RAG Pipeline (Glass)",
+    "file": "s3d_glass_rag_flow.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "rag flow",
+      "rag pipeline",
+      "s3d_glass_rag_flow"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_mobile": {
+    "label": "Mobile (Glass)",
+    "file": "s3d_glass_mobile.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "mobile",
+      "s3d_glass_mobile"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_laptop": {
+    "label": "Laptop (Glass)",
+    "file": "s3d_glass_laptop.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "laptop",
+      "s3d_glass_laptop"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_desktop": {
+    "label": "Desktop (Glass)",
+    "file": "s3d_glass_desktop.svg",
+    "aliases": [
+      "3d",
+      "desktop",
+      "glass",
+      "s3d_glass_desktop"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_gpu_chip": {
+    "label": "GPU Chip (Glass)",
+    "file": "s3d_glass_gpu_chip.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "gpu chip",
+      "s3d_glass_gpu_chip"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_dashboard": {
+    "label": "Dashboard (Glass)",
+    "file": "s3d_glass_dashboard.svg",
+    "aliases": [
+      "3d",
+      "dashboard",
+      "glass",
+      "s3d_glass_dashboard"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_notification": {
+    "label": "Notification (Glass)",
+    "file": "s3d_glass_notification.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "notification",
+      "s3d_glass_notification"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_chat_msg": {
+    "label": "Chat Msg (Glass)",
+    "file": "s3d_glass_chat_msg.svg",
+    "aliases": [
+      "3d",
+      "chat msg",
+      "glass",
+      "s3d_glass_chat_msg"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_cursor_btn": {
+    "label": "Run Button (Glass)",
+    "file": "s3d_glass_cursor_btn.svg",
+    "aliases": [
+      "3d",
+      "cursor btn",
+      "glass",
+      "run button",
+      "s3d_glass_cursor_btn"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_toggle_ui": {
+    "label": "UI Toggle (Glass)",
+    "file": "s3d_glass_toggle_ui.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "s3d_glass_toggle_ui",
+      "toggle ui",
+      "ui toggle"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_gauge_kpi": {
+    "label": "KPI Gauge (Glass)",
+    "file": "s3d_glass_gauge_kpi.svg",
+    "aliases": [
+      "3d",
+      "gauge kpi",
+      "glass",
+      "kpi gauge",
+      "s3d_glass_gauge_kpi"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_bank_vault": {
+    "label": "Bank Vault (Glass)",
+    "file": "s3d_glass_bank_vault.svg",
+    "aliases": [
+      "3d",
+      "bank vault",
+      "glass",
+      "s3d_glass_bank_vault"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_upi_pay": {
+    "label": "UPI Pay (Glass)",
+    "file": "s3d_glass_upi_pay.svg",
+    "aliases": [
+      "3d",
+      "glass",
+      "s3d_glass_upi_pay",
+      "upi pay"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_glass_coin_cost": {
+    "label": "Cloud Cost (Glass)",
+    "file": "s3d_glass_coin_cost.svg",
+    "aliases": [
+      "3d",
+      "cloud cost",
+      "coin cost",
+      "glass",
+      "s3d_glass_coin_cost"
+    ],
+    "tint": "#E0F2FE",
+    "style": "glass",
+    "category": "3d_glass"
+  },
+  "s3d_neon_dark_database": {
+    "label": "Database (Neon 3D)",
+    "file": "s3d_neon_dark_database.svg",
+    "aliases": [
+      "3d",
+      "database",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_database"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_sql_db": {
+    "label": "SQL DB (Neon 3D)",
+    "file": "s3d_neon_dark_sql_db.svg",
+    "aliases": [
+      "3d",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_sql_db",
+      "sql db"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_vector_db": {
+    "label": "Vector DB (Neon 3D)",
+    "file": "s3d_neon_dark_vector_db.svg",
+    "aliases": [
+      "3d",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_vector_db",
+      "vector db"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_warehouse": {
+    "label": "Warehouse (Neon 3D)",
+    "file": "s3d_neon_dark_warehouse.svg",
+    "aliases": [
+      "3d",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_warehouse",
+      "warehouse"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_lakehouse": {
+    "label": "Lakehouse (Neon 3D)",
+    "file": "s3d_neon_dark_lakehouse.svg",
+    "aliases": [
+      "3d",
+      "lakehouse",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_lakehouse"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_pipeline": {
+    "label": "ETL Pipeline (Neon 3D)",
+    "file": "s3d_neon_dark_pipeline.svg",
+    "aliases": [
+      "3d",
+      "etl pipeline",
+      "neon 3d",
+      "neon_dark",
+      "pipeline",
+      "s3d_neon_dark_pipeline"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_cdc_stream": {
+    "label": "CDC Stream (Neon 3D)",
+    "file": "s3d_neon_dark_cdc_stream.svg",
+    "aliases": [
+      "3d",
+      "cdc stream",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_cdc_stream"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_lineage": {
+    "label": "Data Lineage (Neon 3D)",
+    "file": "s3d_neon_dark_lineage.svg",
+    "aliases": [
+      "3d",
+      "data lineage",
+      "lineage",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_lineage"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_recon_scale": {
+    "label": "Data Recon (Neon 3D)",
+    "file": "s3d_neon_dark_recon_scale.svg",
+    "aliases": [
+      "3d",
+      "data recon",
+      "neon 3d",
+      "neon_dark",
+      "recon scale",
+      "s3d_neon_dark_recon_scale"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_batch_cycle": {
+    "label": "Batch Cycle (Neon 3D)",
+    "file": "s3d_neon_dark_batch_cycle.svg",
+    "aliases": [
+      "3d",
+      "batch cycle",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_batch_cycle"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_scd_history": {
+    "label": "SCD Type 2 (Neon 3D)",
+    "file": "s3d_neon_dark_scd_history.svg",
+    "aliases": [
+      "3d",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_scd_history",
+      "scd history",
+      "scd type 2"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_kafka_bus": {
+    "label": "Kafka Bus (Neon 3D)",
+    "file": "s3d_neon_dark_kafka_bus.svg",
+    "aliases": [
+      "3d",
+      "kafka bus",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_kafka_bus"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_airflow_dag": {
+    "label": "Airflow DAG (Neon 3D)",
+    "file": "s3d_neon_dark_airflow_dag.svg",
+    "aliases": [
+      "3d",
+      "airflow dag",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_airflow_dag"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_snowflake": {
+    "label": "Snowflake (Neon 3D)",
+    "file": "s3d_neon_dark_snowflake.svg",
+    "aliases": [
+      "3d",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_snowflake",
+      "snowflake"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_spark_engine": {
+    "label": "Spark Engine (Neon 3D)",
+    "file": "s3d_neon_dark_spark_engine.svg",
+    "aliases": [
+      "3d",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_spark_engine",
+      "spark engine"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_api_gateway": {
+    "label": "API Gateway (Neon 3D)",
+    "file": "s3d_neon_dark_api_gateway.svg",
+    "aliases": [
+      "3d",
+      "api gateway",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_api_gateway"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_rest_api": {
+    "label": "REST API (Neon 3D)",
+    "file": "s3d_neon_dark_rest_api.svg",
+    "aliases": [
+      "3d",
+      "neon 3d",
+      "neon_dark",
+      "rest api",
+      "s3d_neon_dark_rest_api"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_git_branch": {
+    "label": "Git Branch (Neon 3D)",
+    "file": "s3d_neon_dark_git_branch.svg",
+    "aliases": [
+      "3d",
+      "git branch",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_git_branch"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_server_rack": {
+    "label": "Server Rack (Neon 3D)",
+    "file": "s3d_neon_dark_server_rack.svg",
+    "aliases": [
+      "3d",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_server_rack",
+      "server rack"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_cluster": {
+    "label": "Cluster (Neon 3D)",
+    "file": "s3d_neon_dark_cluster.svg",
+    "aliases": [
+      "3d",
+      "cluster",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_cluster"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_container": {
+    "label": "Container (Neon 3D)",
+    "file": "s3d_neon_dark_container.svg",
+    "aliases": [
+      "3d",
+      "container",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_container"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_kubernetes": {
+    "label": "Kubernetes (Neon 3D)",
+    "file": "s3d_neon_dark_kubernetes.svg",
+    "aliases": [
+      "3d",
+      "kubernetes",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_kubernetes"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_cloud_vpc": {
+    "label": "Cloud VPC (Neon 3D)",
+    "file": "s3d_neon_dark_cloud_vpc.svg",
+    "aliases": [
+      "3d",
+      "cloud vpc",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_cloud_vpc"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_network_globe": {
+    "label": "Network (Neon 3D)",
+    "file": "s3d_neon_dark_network_globe.svg",
+    "aliases": [
+      "3d",
+      "neon 3d",
+      "neon_dark",
+      "network",
+      "network globe",
+      "s3d_neon_dark_network_globe"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_router": {
+    "label": "Router (Neon 3D)",
+    "file": "s3d_neon_dark_router.svg",
+    "aliases": [
+      "3d",
+      "neon 3d",
+      "neon_dark",
+      "router",
+      "s3d_neon_dark_router"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_load_balancer": {
+    "label": "Load Balancer (Neon 3D)",
+    "file": "s3d_neon_dark_load_balancer.svg",
+    "aliases": [
+      "3d",
+      "load balancer",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_load_balancer"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_firewall": {
+    "label": "Firewall (Neon 3D)",
+    "file": "s3d_neon_dark_firewall.svg",
+    "aliases": [
+      "3d",
+      "firewall",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_firewall"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_crypto_lock": {
+    "label": "Crypto Lock (Neon 3D)",
+    "file": "s3d_neon_dark_crypto_lock.svg",
+    "aliases": [
+      "3d",
+      "crypto lock",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_crypto_lock"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_zero_trust": {
+    "label": "Zero Trust (Neon 3D)",
+    "file": "s3d_neon_dark_zero_trust.svg",
+    "aliases": [
+      "3d",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_zero_trust",
+      "zero trust"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_hacker": {
+    "label": "Hacker (Neon 3D)",
+    "file": "s3d_neon_dark_hacker.svg",
+    "aliases": [
+      "3d",
+      "hacker",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_hacker"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_jwt_key": {
+    "label": "JWT Key (Neon 3D)",
+    "file": "s3d_neon_dark_jwt_key.svg",
+    "aliases": [
+      "3d",
+      "jwt key",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_jwt_key"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_pii_mask": {
+    "label": "PII Safe (Neon 3D)",
+    "file": "s3d_neon_dark_pii_mask.svg",
+    "aliases": [
+      "3d",
+      "neon 3d",
+      "neon_dark",
+      "pii mask",
+      "pii safe",
+      "s3d_neon_dark_pii_mask"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_ai_robot": {
+    "label": "AI Robot (Neon 3D)",
+    "file": "s3d_neon_dark_ai_robot.svg",
+    "aliases": [
+      "3d",
+      "ai robot",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_ai_robot"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_ai_agent": {
+    "label": "AI Agent (Neon 3D)",
+    "file": "s3d_neon_dark_ai_agent.svg",
+    "aliases": [
+      "3d",
+      "ai agent",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_ai_agent"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_agentic_loop": {
+    "label": "Agentic AI (Neon 3D)",
+    "file": "s3d_neon_dark_agentic_loop.svg",
+    "aliases": [
+      "3d",
+      "agentic ai",
+      "agentic loop",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_agentic_loop"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_llm_brain": {
+    "label": "LLM Brain (Neon 3D)",
+    "file": "s3d_neon_dark_llm_brain.svg",
+    "aliases": [
+      "3d",
+      "llm brain",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_llm_brain"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_rag_flow": {
+    "label": "RAG Pipeline (Neon 3D)",
+    "file": "s3d_neon_dark_rag_flow.svg",
+    "aliases": [
+      "3d",
+      "neon 3d",
+      "neon_dark",
+      "rag flow",
+      "rag pipeline",
+      "s3d_neon_dark_rag_flow"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_mobile": {
+    "label": "Mobile (Neon 3D)",
+    "file": "s3d_neon_dark_mobile.svg",
+    "aliases": [
+      "3d",
+      "mobile",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_mobile"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_laptop": {
+    "label": "Laptop (Neon 3D)",
+    "file": "s3d_neon_dark_laptop.svg",
+    "aliases": [
+      "3d",
+      "laptop",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_laptop"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_desktop": {
+    "label": "Desktop (Neon 3D)",
+    "file": "s3d_neon_dark_desktop.svg",
+    "aliases": [
+      "3d",
+      "desktop",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_desktop"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_gpu_chip": {
+    "label": "GPU Chip (Neon 3D)",
+    "file": "s3d_neon_dark_gpu_chip.svg",
+    "aliases": [
+      "3d",
+      "gpu chip",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_gpu_chip"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_dashboard": {
+    "label": "Dashboard (Neon 3D)",
+    "file": "s3d_neon_dark_dashboard.svg",
+    "aliases": [
+      "3d",
+      "dashboard",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_dashboard"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_notification": {
+    "label": "Notification (Neon 3D)",
+    "file": "s3d_neon_dark_notification.svg",
+    "aliases": [
+      "3d",
+      "neon 3d",
+      "neon_dark",
+      "notification",
+      "s3d_neon_dark_notification"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_chat_msg": {
+    "label": "Chat Msg (Neon 3D)",
+    "file": "s3d_neon_dark_chat_msg.svg",
+    "aliases": [
+      "3d",
+      "chat msg",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_chat_msg"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_cursor_btn": {
+    "label": "Run Button (Neon 3D)",
+    "file": "s3d_neon_dark_cursor_btn.svg",
+    "aliases": [
+      "3d",
+      "cursor btn",
+      "neon 3d",
+      "neon_dark",
+      "run button",
+      "s3d_neon_dark_cursor_btn"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_toggle_ui": {
+    "label": "UI Toggle (Neon 3D)",
+    "file": "s3d_neon_dark_toggle_ui.svg",
+    "aliases": [
+      "3d",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_toggle_ui",
+      "toggle ui",
+      "ui toggle"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_gauge_kpi": {
+    "label": "KPI Gauge (Neon 3D)",
+    "file": "s3d_neon_dark_gauge_kpi.svg",
+    "aliases": [
+      "3d",
+      "gauge kpi",
+      "kpi gauge",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_gauge_kpi"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_bank_vault": {
+    "label": "Bank Vault (Neon 3D)",
+    "file": "s3d_neon_dark_bank_vault.svg",
+    "aliases": [
+      "3d",
+      "bank vault",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_bank_vault"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_upi_pay": {
+    "label": "UPI Pay (Neon 3D)",
+    "file": "s3d_neon_dark_upi_pay.svg",
+    "aliases": [
+      "3d",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_upi_pay",
+      "upi pay"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_neon_dark_coin_cost": {
+    "label": "Cloud Cost (Neon 3D)",
+    "file": "s3d_neon_dark_coin_cost.svg",
+    "aliases": [
+      "3d",
+      "cloud cost",
+      "coin cost",
+      "neon 3d",
+      "neon_dark",
+      "s3d_neon_dark_coin_cost"
+    ],
+    "tint": "#0F172A",
+    "style": "neon_dark",
+    "category": "3d_neon_dark"
+  },
+  "s3d_vinyl_toy_database": {
+    "label": "Database (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_database.svg",
+    "aliases": [
+      "3d",
+      "database",
+      "s3d_vinyl_toy_database",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_sql_db": {
+    "label": "SQL DB (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_sql_db.svg",
+    "aliases": [
+      "3d",
+      "s3d_vinyl_toy_sql_db",
+      "sql db",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_vector_db": {
+    "label": "Vector DB (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_vector_db.svg",
+    "aliases": [
+      "3d",
+      "s3d_vinyl_toy_vector_db",
+      "vector db",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_warehouse": {
+    "label": "Warehouse (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_warehouse.svg",
+    "aliases": [
+      "3d",
+      "s3d_vinyl_toy_warehouse",
+      "vinyl toy",
+      "vinyl_toy",
+      "warehouse"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_lakehouse": {
+    "label": "Lakehouse (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_lakehouse.svg",
+    "aliases": [
+      "3d",
+      "lakehouse",
+      "s3d_vinyl_toy_lakehouse",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_pipeline": {
+    "label": "ETL Pipeline (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_pipeline.svg",
+    "aliases": [
+      "3d",
+      "etl pipeline",
+      "pipeline",
+      "s3d_vinyl_toy_pipeline",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_cdc_stream": {
+    "label": "CDC Stream (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_cdc_stream.svg",
+    "aliases": [
+      "3d",
+      "cdc stream",
+      "s3d_vinyl_toy_cdc_stream",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_lineage": {
+    "label": "Data Lineage (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_lineage.svg",
+    "aliases": [
+      "3d",
+      "data lineage",
+      "lineage",
+      "s3d_vinyl_toy_lineage",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_recon_scale": {
+    "label": "Data Recon (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_recon_scale.svg",
+    "aliases": [
+      "3d",
+      "data recon",
+      "recon scale",
+      "s3d_vinyl_toy_recon_scale",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_batch_cycle": {
+    "label": "Batch Cycle (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_batch_cycle.svg",
+    "aliases": [
+      "3d",
+      "batch cycle",
+      "s3d_vinyl_toy_batch_cycle",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_scd_history": {
+    "label": "SCD Type 2 (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_scd_history.svg",
+    "aliases": [
+      "3d",
+      "s3d_vinyl_toy_scd_history",
+      "scd history",
+      "scd type 2",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_kafka_bus": {
+    "label": "Kafka Bus (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_kafka_bus.svg",
+    "aliases": [
+      "3d",
+      "kafka bus",
+      "s3d_vinyl_toy_kafka_bus",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_airflow_dag": {
+    "label": "Airflow DAG (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_airflow_dag.svg",
+    "aliases": [
+      "3d",
+      "airflow dag",
+      "s3d_vinyl_toy_airflow_dag",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_snowflake": {
+    "label": "Snowflake (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_snowflake.svg",
+    "aliases": [
+      "3d",
+      "s3d_vinyl_toy_snowflake",
+      "snowflake",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_spark_engine": {
+    "label": "Spark Engine (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_spark_engine.svg",
+    "aliases": [
+      "3d",
+      "s3d_vinyl_toy_spark_engine",
+      "spark engine",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_api_gateway": {
+    "label": "API Gateway (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_api_gateway.svg",
+    "aliases": [
+      "3d",
+      "api gateway",
+      "s3d_vinyl_toy_api_gateway",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_rest_api": {
+    "label": "REST API (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_rest_api.svg",
+    "aliases": [
+      "3d",
+      "rest api",
+      "s3d_vinyl_toy_rest_api",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_git_branch": {
+    "label": "Git Branch (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_git_branch.svg",
+    "aliases": [
+      "3d",
+      "git branch",
+      "s3d_vinyl_toy_git_branch",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_server_rack": {
+    "label": "Server Rack (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_server_rack.svg",
+    "aliases": [
+      "3d",
+      "s3d_vinyl_toy_server_rack",
+      "server rack",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_cluster": {
+    "label": "Cluster (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_cluster.svg",
+    "aliases": [
+      "3d",
+      "cluster",
+      "s3d_vinyl_toy_cluster",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_container": {
+    "label": "Container (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_container.svg",
+    "aliases": [
+      "3d",
+      "container",
+      "s3d_vinyl_toy_container",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_kubernetes": {
+    "label": "Kubernetes (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_kubernetes.svg",
+    "aliases": [
+      "3d",
+      "kubernetes",
+      "s3d_vinyl_toy_kubernetes",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_cloud_vpc": {
+    "label": "Cloud VPC (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_cloud_vpc.svg",
+    "aliases": [
+      "3d",
+      "cloud vpc",
+      "s3d_vinyl_toy_cloud_vpc",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_network_globe": {
+    "label": "Network (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_network_globe.svg",
+    "aliases": [
+      "3d",
+      "network",
+      "network globe",
+      "s3d_vinyl_toy_network_globe",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_router": {
+    "label": "Router (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_router.svg",
+    "aliases": [
+      "3d",
+      "router",
+      "s3d_vinyl_toy_router",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_load_balancer": {
+    "label": "Load Balancer (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_load_balancer.svg",
+    "aliases": [
+      "3d",
+      "load balancer",
+      "s3d_vinyl_toy_load_balancer",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_firewall": {
+    "label": "Firewall (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_firewall.svg",
+    "aliases": [
+      "3d",
+      "firewall",
+      "s3d_vinyl_toy_firewall",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_crypto_lock": {
+    "label": "Crypto Lock (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_crypto_lock.svg",
+    "aliases": [
+      "3d",
+      "crypto lock",
+      "s3d_vinyl_toy_crypto_lock",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_zero_trust": {
+    "label": "Zero Trust (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_zero_trust.svg",
+    "aliases": [
+      "3d",
+      "s3d_vinyl_toy_zero_trust",
+      "vinyl toy",
+      "vinyl_toy",
+      "zero trust"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_hacker": {
+    "label": "Hacker (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_hacker.svg",
+    "aliases": [
+      "3d",
+      "hacker",
+      "s3d_vinyl_toy_hacker",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_jwt_key": {
+    "label": "JWT Key (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_jwt_key.svg",
+    "aliases": [
+      "3d",
+      "jwt key",
+      "s3d_vinyl_toy_jwt_key",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_pii_mask": {
+    "label": "PII Safe (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_pii_mask.svg",
+    "aliases": [
+      "3d",
+      "pii mask",
+      "pii safe",
+      "s3d_vinyl_toy_pii_mask",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_ai_robot": {
+    "label": "AI Robot (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_ai_robot.svg",
+    "aliases": [
+      "3d",
+      "ai robot",
+      "s3d_vinyl_toy_ai_robot",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_ai_agent": {
+    "label": "AI Agent (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_ai_agent.svg",
+    "aliases": [
+      "3d",
+      "ai agent",
+      "s3d_vinyl_toy_ai_agent",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_agentic_loop": {
+    "label": "Agentic AI (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_agentic_loop.svg",
+    "aliases": [
+      "3d",
+      "agentic ai",
+      "agentic loop",
+      "s3d_vinyl_toy_agentic_loop",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_llm_brain": {
+    "label": "LLM Brain (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_llm_brain.svg",
+    "aliases": [
+      "3d",
+      "llm brain",
+      "s3d_vinyl_toy_llm_brain",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_rag_flow": {
+    "label": "RAG Pipeline (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_rag_flow.svg",
+    "aliases": [
+      "3d",
+      "rag flow",
+      "rag pipeline",
+      "s3d_vinyl_toy_rag_flow",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_mobile": {
+    "label": "Mobile (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_mobile.svg",
+    "aliases": [
+      "3d",
+      "mobile",
+      "s3d_vinyl_toy_mobile",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_laptop": {
+    "label": "Laptop (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_laptop.svg",
+    "aliases": [
+      "3d",
+      "laptop",
+      "s3d_vinyl_toy_laptop",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_desktop": {
+    "label": "Desktop (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_desktop.svg",
+    "aliases": [
+      "3d",
+      "desktop",
+      "s3d_vinyl_toy_desktop",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_gpu_chip": {
+    "label": "GPU Chip (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_gpu_chip.svg",
+    "aliases": [
+      "3d",
+      "gpu chip",
+      "s3d_vinyl_toy_gpu_chip",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_dashboard": {
+    "label": "Dashboard (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_dashboard.svg",
+    "aliases": [
+      "3d",
+      "dashboard",
+      "s3d_vinyl_toy_dashboard",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_notification": {
+    "label": "Notification (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_notification.svg",
+    "aliases": [
+      "3d",
+      "notification",
+      "s3d_vinyl_toy_notification",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_chat_msg": {
+    "label": "Chat Msg (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_chat_msg.svg",
+    "aliases": [
+      "3d",
+      "chat msg",
+      "s3d_vinyl_toy_chat_msg",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_cursor_btn": {
+    "label": "Run Button (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_cursor_btn.svg",
+    "aliases": [
+      "3d",
+      "cursor btn",
+      "run button",
+      "s3d_vinyl_toy_cursor_btn",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_toggle_ui": {
+    "label": "UI Toggle (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_toggle_ui.svg",
+    "aliases": [
+      "3d",
+      "s3d_vinyl_toy_toggle_ui",
+      "toggle ui",
+      "ui toggle",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_gauge_kpi": {
+    "label": "KPI Gauge (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_gauge_kpi.svg",
+    "aliases": [
+      "3d",
+      "gauge kpi",
+      "kpi gauge",
+      "s3d_vinyl_toy_gauge_kpi",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_bank_vault": {
+    "label": "Bank Vault (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_bank_vault.svg",
+    "aliases": [
+      "3d",
+      "bank vault",
+      "s3d_vinyl_toy_bank_vault",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_upi_pay": {
+    "label": "UPI Pay (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_upi_pay.svg",
+    "aliases": [
+      "3d",
+      "s3d_vinyl_toy_upi_pay",
+      "upi pay",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_vinyl_toy_coin_cost": {
+    "label": "Cloud Cost (Vinyl Toy)",
+    "file": "s3d_vinyl_toy_coin_cost.svg",
+    "aliases": [
+      "3d",
+      "cloud cost",
+      "coin cost",
+      "s3d_vinyl_toy_coin_cost",
+      "vinyl toy",
+      "vinyl_toy"
+    ],
+    "tint": "#EFF6FF",
+    "style": "vinyl_toy",
+    "category": "3d_vinyl_toy"
+  },
+  "s3d_handmade_database": {
+    "label": "Database (Handmade)",
+    "file": "s3d_handmade_database.svg",
+    "aliases": [
+      "3d",
+      "database",
+      "handmade",
+      "s3d_handmade_database"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_sql_db": {
+    "label": "SQL DB (Handmade)",
+    "file": "s3d_handmade_sql_db.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "s3d_handmade_sql_db",
+      "sql db"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_vector_db": {
+    "label": "Vector DB (Handmade)",
+    "file": "s3d_handmade_vector_db.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "s3d_handmade_vector_db",
+      "vector db"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_warehouse": {
+    "label": "Warehouse (Handmade)",
+    "file": "s3d_handmade_warehouse.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "s3d_handmade_warehouse",
+      "warehouse"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_lakehouse": {
+    "label": "Lakehouse (Handmade)",
+    "file": "s3d_handmade_lakehouse.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "lakehouse",
+      "s3d_handmade_lakehouse"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_pipeline": {
+    "label": "ETL Pipeline (Handmade)",
+    "file": "s3d_handmade_pipeline.svg",
+    "aliases": [
+      "3d",
+      "etl pipeline",
+      "handmade",
+      "pipeline",
+      "s3d_handmade_pipeline"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_cdc_stream": {
+    "label": "CDC Stream (Handmade)",
+    "file": "s3d_handmade_cdc_stream.svg",
+    "aliases": [
+      "3d",
+      "cdc stream",
+      "handmade",
+      "s3d_handmade_cdc_stream"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_lineage": {
+    "label": "Data Lineage (Handmade)",
+    "file": "s3d_handmade_lineage.svg",
+    "aliases": [
+      "3d",
+      "data lineage",
+      "handmade",
+      "lineage",
+      "s3d_handmade_lineage"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_recon_scale": {
+    "label": "Data Recon (Handmade)",
+    "file": "s3d_handmade_recon_scale.svg",
+    "aliases": [
+      "3d",
+      "data recon",
+      "handmade",
+      "recon scale",
+      "s3d_handmade_recon_scale"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_batch_cycle": {
+    "label": "Batch Cycle (Handmade)",
+    "file": "s3d_handmade_batch_cycle.svg",
+    "aliases": [
+      "3d",
+      "batch cycle",
+      "handmade",
+      "s3d_handmade_batch_cycle"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_scd_history": {
+    "label": "SCD Type 2 (Handmade)",
+    "file": "s3d_handmade_scd_history.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "s3d_handmade_scd_history",
+      "scd history",
+      "scd type 2"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_kafka_bus": {
+    "label": "Kafka Bus (Handmade)",
+    "file": "s3d_handmade_kafka_bus.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "kafka bus",
+      "s3d_handmade_kafka_bus"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_airflow_dag": {
+    "label": "Airflow DAG (Handmade)",
+    "file": "s3d_handmade_airflow_dag.svg",
+    "aliases": [
+      "3d",
+      "airflow dag",
+      "handmade",
+      "s3d_handmade_airflow_dag"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_snowflake": {
+    "label": "Snowflake (Handmade)",
+    "file": "s3d_handmade_snowflake.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "s3d_handmade_snowflake",
+      "snowflake"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_spark_engine": {
+    "label": "Spark Engine (Handmade)",
+    "file": "s3d_handmade_spark_engine.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "s3d_handmade_spark_engine",
+      "spark engine"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_api_gateway": {
+    "label": "API Gateway (Handmade)",
+    "file": "s3d_handmade_api_gateway.svg",
+    "aliases": [
+      "3d",
+      "api gateway",
+      "handmade",
+      "s3d_handmade_api_gateway"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_rest_api": {
+    "label": "REST API (Handmade)",
+    "file": "s3d_handmade_rest_api.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "rest api",
+      "s3d_handmade_rest_api"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_git_branch": {
+    "label": "Git Branch (Handmade)",
+    "file": "s3d_handmade_git_branch.svg",
+    "aliases": [
+      "3d",
+      "git branch",
+      "handmade",
+      "s3d_handmade_git_branch"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_server_rack": {
+    "label": "Server Rack (Handmade)",
+    "file": "s3d_handmade_server_rack.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "s3d_handmade_server_rack",
+      "server rack"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_cluster": {
+    "label": "Cluster (Handmade)",
+    "file": "s3d_handmade_cluster.svg",
+    "aliases": [
+      "3d",
+      "cluster",
+      "handmade",
+      "s3d_handmade_cluster"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_container": {
+    "label": "Container (Handmade)",
+    "file": "s3d_handmade_container.svg",
+    "aliases": [
+      "3d",
+      "container",
+      "handmade",
+      "s3d_handmade_container"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_kubernetes": {
+    "label": "Kubernetes (Handmade)",
+    "file": "s3d_handmade_kubernetes.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "kubernetes",
+      "s3d_handmade_kubernetes"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_cloud_vpc": {
+    "label": "Cloud VPC (Handmade)",
+    "file": "s3d_handmade_cloud_vpc.svg",
+    "aliases": [
+      "3d",
+      "cloud vpc",
+      "handmade",
+      "s3d_handmade_cloud_vpc"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_network_globe": {
+    "label": "Network (Handmade)",
+    "file": "s3d_handmade_network_globe.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "network",
+      "network globe",
+      "s3d_handmade_network_globe"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_router": {
+    "label": "Router (Handmade)",
+    "file": "s3d_handmade_router.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "router",
+      "s3d_handmade_router"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_load_balancer": {
+    "label": "Load Balancer (Handmade)",
+    "file": "s3d_handmade_load_balancer.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "load balancer",
+      "s3d_handmade_load_balancer"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_firewall": {
+    "label": "Firewall (Handmade)",
+    "file": "s3d_handmade_firewall.svg",
+    "aliases": [
+      "3d",
+      "firewall",
+      "handmade",
+      "s3d_handmade_firewall"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_crypto_lock": {
+    "label": "Crypto Lock (Handmade)",
+    "file": "s3d_handmade_crypto_lock.svg",
+    "aliases": [
+      "3d",
+      "crypto lock",
+      "handmade",
+      "s3d_handmade_crypto_lock"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_zero_trust": {
+    "label": "Zero Trust (Handmade)",
+    "file": "s3d_handmade_zero_trust.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "s3d_handmade_zero_trust",
+      "zero trust"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_hacker": {
+    "label": "Hacker (Handmade)",
+    "file": "s3d_handmade_hacker.svg",
+    "aliases": [
+      "3d",
+      "hacker",
+      "handmade",
+      "s3d_handmade_hacker"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_jwt_key": {
+    "label": "JWT Key (Handmade)",
+    "file": "s3d_handmade_jwt_key.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "jwt key",
+      "s3d_handmade_jwt_key"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_pii_mask": {
+    "label": "PII Safe (Handmade)",
+    "file": "s3d_handmade_pii_mask.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "pii mask",
+      "pii safe",
+      "s3d_handmade_pii_mask"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_ai_robot": {
+    "label": "AI Robot (Handmade)",
+    "file": "s3d_handmade_ai_robot.svg",
+    "aliases": [
+      "3d",
+      "ai robot",
+      "handmade",
+      "s3d_handmade_ai_robot"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_ai_agent": {
+    "label": "AI Agent (Handmade)",
+    "file": "s3d_handmade_ai_agent.svg",
+    "aliases": [
+      "3d",
+      "ai agent",
+      "handmade",
+      "s3d_handmade_ai_agent"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_agentic_loop": {
+    "label": "Agentic AI (Handmade)",
+    "file": "s3d_handmade_agentic_loop.svg",
+    "aliases": [
+      "3d",
+      "agentic ai",
+      "agentic loop",
+      "handmade",
+      "s3d_handmade_agentic_loop"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_llm_brain": {
+    "label": "LLM Brain (Handmade)",
+    "file": "s3d_handmade_llm_brain.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "llm brain",
+      "s3d_handmade_llm_brain"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_rag_flow": {
+    "label": "RAG Pipeline (Handmade)",
+    "file": "s3d_handmade_rag_flow.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "rag flow",
+      "rag pipeline",
+      "s3d_handmade_rag_flow"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_mobile": {
+    "label": "Mobile (Handmade)",
+    "file": "s3d_handmade_mobile.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "mobile",
+      "s3d_handmade_mobile"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_laptop": {
+    "label": "Laptop (Handmade)",
+    "file": "s3d_handmade_laptop.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "laptop",
+      "s3d_handmade_laptop"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_desktop": {
+    "label": "Desktop (Handmade)",
+    "file": "s3d_handmade_desktop.svg",
+    "aliases": [
+      "3d",
+      "desktop",
+      "handmade",
+      "s3d_handmade_desktop"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_gpu_chip": {
+    "label": "GPU Chip (Handmade)",
+    "file": "s3d_handmade_gpu_chip.svg",
+    "aliases": [
+      "3d",
+      "gpu chip",
+      "handmade",
+      "s3d_handmade_gpu_chip"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_dashboard": {
+    "label": "Dashboard (Handmade)",
+    "file": "s3d_handmade_dashboard.svg",
+    "aliases": [
+      "3d",
+      "dashboard",
+      "handmade",
+      "s3d_handmade_dashboard"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_notification": {
+    "label": "Notification (Handmade)",
+    "file": "s3d_handmade_notification.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "notification",
+      "s3d_handmade_notification"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_chat_msg": {
+    "label": "Chat Msg (Handmade)",
+    "file": "s3d_handmade_chat_msg.svg",
+    "aliases": [
+      "3d",
+      "chat msg",
+      "handmade",
+      "s3d_handmade_chat_msg"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_cursor_btn": {
+    "label": "Run Button (Handmade)",
+    "file": "s3d_handmade_cursor_btn.svg",
+    "aliases": [
+      "3d",
+      "cursor btn",
+      "handmade",
+      "run button",
+      "s3d_handmade_cursor_btn"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_toggle_ui": {
+    "label": "UI Toggle (Handmade)",
+    "file": "s3d_handmade_toggle_ui.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "s3d_handmade_toggle_ui",
+      "toggle ui",
+      "ui toggle"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_gauge_kpi": {
+    "label": "KPI Gauge (Handmade)",
+    "file": "s3d_handmade_gauge_kpi.svg",
+    "aliases": [
+      "3d",
+      "gauge kpi",
+      "handmade",
+      "kpi gauge",
+      "s3d_handmade_gauge_kpi"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_bank_vault": {
+    "label": "Bank Vault (Handmade)",
+    "file": "s3d_handmade_bank_vault.svg",
+    "aliases": [
+      "3d",
+      "bank vault",
+      "handmade",
+      "s3d_handmade_bank_vault"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_upi_pay": {
+    "label": "UPI Pay (Handmade)",
+    "file": "s3d_handmade_upi_pay.svg",
+    "aliases": [
+      "3d",
+      "handmade",
+      "s3d_handmade_upi_pay",
+      "upi pay"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_handmade_coin_cost": {
+    "label": "Cloud Cost (Handmade)",
+    "file": "s3d_handmade_coin_cost.svg",
+    "aliases": [
+      "3d",
+      "cloud cost",
+      "coin cost",
+      "handmade",
+      "s3d_handmade_coin_cost"
+    ],
+    "tint": "#FEF3C7",
+    "style": "handmade",
+    "category": "3d_handmade"
+  },
+  "s3d_voxel_iso_database": {
+    "label": "Database (Voxel Iso)",
+    "file": "s3d_voxel_iso_database.svg",
+    "aliases": [
+      "3d",
+      "database",
+      "s3d_voxel_iso_database",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_sql_db": {
+    "label": "SQL DB (Voxel Iso)",
+    "file": "s3d_voxel_iso_sql_db.svg",
+    "aliases": [
+      "3d",
+      "s3d_voxel_iso_sql_db",
+      "sql db",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_vector_db": {
+    "label": "Vector DB (Voxel Iso)",
+    "file": "s3d_voxel_iso_vector_db.svg",
+    "aliases": [
+      "3d",
+      "s3d_voxel_iso_vector_db",
+      "vector db",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_warehouse": {
+    "label": "Warehouse (Voxel Iso)",
+    "file": "s3d_voxel_iso_warehouse.svg",
+    "aliases": [
+      "3d",
+      "s3d_voxel_iso_warehouse",
+      "voxel iso",
+      "voxel_iso",
+      "warehouse"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_lakehouse": {
+    "label": "Lakehouse (Voxel Iso)",
+    "file": "s3d_voxel_iso_lakehouse.svg",
+    "aliases": [
+      "3d",
+      "lakehouse",
+      "s3d_voxel_iso_lakehouse",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_pipeline": {
+    "label": "ETL Pipeline (Voxel Iso)",
+    "file": "s3d_voxel_iso_pipeline.svg",
+    "aliases": [
+      "3d",
+      "etl pipeline",
+      "pipeline",
+      "s3d_voxel_iso_pipeline",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_cdc_stream": {
+    "label": "CDC Stream (Voxel Iso)",
+    "file": "s3d_voxel_iso_cdc_stream.svg",
+    "aliases": [
+      "3d",
+      "cdc stream",
+      "s3d_voxel_iso_cdc_stream",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_lineage": {
+    "label": "Data Lineage (Voxel Iso)",
+    "file": "s3d_voxel_iso_lineage.svg",
+    "aliases": [
+      "3d",
+      "data lineage",
+      "lineage",
+      "s3d_voxel_iso_lineage",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_recon_scale": {
+    "label": "Data Recon (Voxel Iso)",
+    "file": "s3d_voxel_iso_recon_scale.svg",
+    "aliases": [
+      "3d",
+      "data recon",
+      "recon scale",
+      "s3d_voxel_iso_recon_scale",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_batch_cycle": {
+    "label": "Batch Cycle (Voxel Iso)",
+    "file": "s3d_voxel_iso_batch_cycle.svg",
+    "aliases": [
+      "3d",
+      "batch cycle",
+      "s3d_voxel_iso_batch_cycle",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_scd_history": {
+    "label": "SCD Type 2 (Voxel Iso)",
+    "file": "s3d_voxel_iso_scd_history.svg",
+    "aliases": [
+      "3d",
+      "s3d_voxel_iso_scd_history",
+      "scd history",
+      "scd type 2",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_kafka_bus": {
+    "label": "Kafka Bus (Voxel Iso)",
+    "file": "s3d_voxel_iso_kafka_bus.svg",
+    "aliases": [
+      "3d",
+      "kafka bus",
+      "s3d_voxel_iso_kafka_bus",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_airflow_dag": {
+    "label": "Airflow DAG (Voxel Iso)",
+    "file": "s3d_voxel_iso_airflow_dag.svg",
+    "aliases": [
+      "3d",
+      "airflow dag",
+      "s3d_voxel_iso_airflow_dag",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_snowflake": {
+    "label": "Snowflake (Voxel Iso)",
+    "file": "s3d_voxel_iso_snowflake.svg",
+    "aliases": [
+      "3d",
+      "s3d_voxel_iso_snowflake",
+      "snowflake",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_spark_engine": {
+    "label": "Spark Engine (Voxel Iso)",
+    "file": "s3d_voxel_iso_spark_engine.svg",
+    "aliases": [
+      "3d",
+      "s3d_voxel_iso_spark_engine",
+      "spark engine",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_api_gateway": {
+    "label": "API Gateway (Voxel Iso)",
+    "file": "s3d_voxel_iso_api_gateway.svg",
+    "aliases": [
+      "3d",
+      "api gateway",
+      "s3d_voxel_iso_api_gateway",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_rest_api": {
+    "label": "REST API (Voxel Iso)",
+    "file": "s3d_voxel_iso_rest_api.svg",
+    "aliases": [
+      "3d",
+      "rest api",
+      "s3d_voxel_iso_rest_api",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_git_branch": {
+    "label": "Git Branch (Voxel Iso)",
+    "file": "s3d_voxel_iso_git_branch.svg",
+    "aliases": [
+      "3d",
+      "git branch",
+      "s3d_voxel_iso_git_branch",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_server_rack": {
+    "label": "Server Rack (Voxel Iso)",
+    "file": "s3d_voxel_iso_server_rack.svg",
+    "aliases": [
+      "3d",
+      "s3d_voxel_iso_server_rack",
+      "server rack",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_cluster": {
+    "label": "Cluster (Voxel Iso)",
+    "file": "s3d_voxel_iso_cluster.svg",
+    "aliases": [
+      "3d",
+      "cluster",
+      "s3d_voxel_iso_cluster",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_container": {
+    "label": "Container (Voxel Iso)",
+    "file": "s3d_voxel_iso_container.svg",
+    "aliases": [
+      "3d",
+      "container",
+      "s3d_voxel_iso_container",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_kubernetes": {
+    "label": "Kubernetes (Voxel Iso)",
+    "file": "s3d_voxel_iso_kubernetes.svg",
+    "aliases": [
+      "3d",
+      "kubernetes",
+      "s3d_voxel_iso_kubernetes",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_cloud_vpc": {
+    "label": "Cloud VPC (Voxel Iso)",
+    "file": "s3d_voxel_iso_cloud_vpc.svg",
+    "aliases": [
+      "3d",
+      "cloud vpc",
+      "s3d_voxel_iso_cloud_vpc",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_network_globe": {
+    "label": "Network (Voxel Iso)",
+    "file": "s3d_voxel_iso_network_globe.svg",
+    "aliases": [
+      "3d",
+      "network",
+      "network globe",
+      "s3d_voxel_iso_network_globe",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_router": {
+    "label": "Router (Voxel Iso)",
+    "file": "s3d_voxel_iso_router.svg",
+    "aliases": [
+      "3d",
+      "router",
+      "s3d_voxel_iso_router",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_load_balancer": {
+    "label": "Load Balancer (Voxel Iso)",
+    "file": "s3d_voxel_iso_load_balancer.svg",
+    "aliases": [
+      "3d",
+      "load balancer",
+      "s3d_voxel_iso_load_balancer",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_firewall": {
+    "label": "Firewall (Voxel Iso)",
+    "file": "s3d_voxel_iso_firewall.svg",
+    "aliases": [
+      "3d",
+      "firewall",
+      "s3d_voxel_iso_firewall",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_crypto_lock": {
+    "label": "Crypto Lock (Voxel Iso)",
+    "file": "s3d_voxel_iso_crypto_lock.svg",
+    "aliases": [
+      "3d",
+      "crypto lock",
+      "s3d_voxel_iso_crypto_lock",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_zero_trust": {
+    "label": "Zero Trust (Voxel Iso)",
+    "file": "s3d_voxel_iso_zero_trust.svg",
+    "aliases": [
+      "3d",
+      "s3d_voxel_iso_zero_trust",
+      "voxel iso",
+      "voxel_iso",
+      "zero trust"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_hacker": {
+    "label": "Hacker (Voxel Iso)",
+    "file": "s3d_voxel_iso_hacker.svg",
+    "aliases": [
+      "3d",
+      "hacker",
+      "s3d_voxel_iso_hacker",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_jwt_key": {
+    "label": "JWT Key (Voxel Iso)",
+    "file": "s3d_voxel_iso_jwt_key.svg",
+    "aliases": [
+      "3d",
+      "jwt key",
+      "s3d_voxel_iso_jwt_key",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_pii_mask": {
+    "label": "PII Safe (Voxel Iso)",
+    "file": "s3d_voxel_iso_pii_mask.svg",
+    "aliases": [
+      "3d",
+      "pii mask",
+      "pii safe",
+      "s3d_voxel_iso_pii_mask",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_ai_robot": {
+    "label": "AI Robot (Voxel Iso)",
+    "file": "s3d_voxel_iso_ai_robot.svg",
+    "aliases": [
+      "3d",
+      "ai robot",
+      "s3d_voxel_iso_ai_robot",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_ai_agent": {
+    "label": "AI Agent (Voxel Iso)",
+    "file": "s3d_voxel_iso_ai_agent.svg",
+    "aliases": [
+      "3d",
+      "ai agent",
+      "s3d_voxel_iso_ai_agent",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_agentic_loop": {
+    "label": "Agentic AI (Voxel Iso)",
+    "file": "s3d_voxel_iso_agentic_loop.svg",
+    "aliases": [
+      "3d",
+      "agentic ai",
+      "agentic loop",
+      "s3d_voxel_iso_agentic_loop",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_llm_brain": {
+    "label": "LLM Brain (Voxel Iso)",
+    "file": "s3d_voxel_iso_llm_brain.svg",
+    "aliases": [
+      "3d",
+      "llm brain",
+      "s3d_voxel_iso_llm_brain",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_rag_flow": {
+    "label": "RAG Pipeline (Voxel Iso)",
+    "file": "s3d_voxel_iso_rag_flow.svg",
+    "aliases": [
+      "3d",
+      "rag flow",
+      "rag pipeline",
+      "s3d_voxel_iso_rag_flow",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_mobile": {
+    "label": "Mobile (Voxel Iso)",
+    "file": "s3d_voxel_iso_mobile.svg",
+    "aliases": [
+      "3d",
+      "mobile",
+      "s3d_voxel_iso_mobile",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_laptop": {
+    "label": "Laptop (Voxel Iso)",
+    "file": "s3d_voxel_iso_laptop.svg",
+    "aliases": [
+      "3d",
+      "laptop",
+      "s3d_voxel_iso_laptop",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_desktop": {
+    "label": "Desktop (Voxel Iso)",
+    "file": "s3d_voxel_iso_desktop.svg",
+    "aliases": [
+      "3d",
+      "desktop",
+      "s3d_voxel_iso_desktop",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_gpu_chip": {
+    "label": "GPU Chip (Voxel Iso)",
+    "file": "s3d_voxel_iso_gpu_chip.svg",
+    "aliases": [
+      "3d",
+      "gpu chip",
+      "s3d_voxel_iso_gpu_chip",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_dashboard": {
+    "label": "Dashboard (Voxel Iso)",
+    "file": "s3d_voxel_iso_dashboard.svg",
+    "aliases": [
+      "3d",
+      "dashboard",
+      "s3d_voxel_iso_dashboard",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_notification": {
+    "label": "Notification (Voxel Iso)",
+    "file": "s3d_voxel_iso_notification.svg",
+    "aliases": [
+      "3d",
+      "notification",
+      "s3d_voxel_iso_notification",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_chat_msg": {
+    "label": "Chat Msg (Voxel Iso)",
+    "file": "s3d_voxel_iso_chat_msg.svg",
+    "aliases": [
+      "3d",
+      "chat msg",
+      "s3d_voxel_iso_chat_msg",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_cursor_btn": {
+    "label": "Run Button (Voxel Iso)",
+    "file": "s3d_voxel_iso_cursor_btn.svg",
+    "aliases": [
+      "3d",
+      "cursor btn",
+      "run button",
+      "s3d_voxel_iso_cursor_btn",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_toggle_ui": {
+    "label": "UI Toggle (Voxel Iso)",
+    "file": "s3d_voxel_iso_toggle_ui.svg",
+    "aliases": [
+      "3d",
+      "s3d_voxel_iso_toggle_ui",
+      "toggle ui",
+      "ui toggle",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_gauge_kpi": {
+    "label": "KPI Gauge (Voxel Iso)",
+    "file": "s3d_voxel_iso_gauge_kpi.svg",
+    "aliases": [
+      "3d",
+      "gauge kpi",
+      "kpi gauge",
+      "s3d_voxel_iso_gauge_kpi",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_bank_vault": {
+    "label": "Bank Vault (Voxel Iso)",
+    "file": "s3d_voxel_iso_bank_vault.svg",
+    "aliases": [
+      "3d",
+      "bank vault",
+      "s3d_voxel_iso_bank_vault",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_upi_pay": {
+    "label": "UPI Pay (Voxel Iso)",
+    "file": "s3d_voxel_iso_upi_pay.svg",
+    "aliases": [
+      "3d",
+      "s3d_voxel_iso_upi_pay",
+      "upi pay",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_voxel_iso_coin_cost": {
+    "label": "Cloud Cost (Voxel Iso)",
+    "file": "s3d_voxel_iso_coin_cost.svg",
+    "aliases": [
+      "3d",
+      "cloud cost",
+      "coin cost",
+      "s3d_voxel_iso_coin_cost",
+      "voxel iso",
+      "voxel_iso"
+    ],
+    "tint": "#EEF2FF",
+    "style": "voxel_iso",
+    "category": "3d_voxel_iso"
+  },
+  "s3d_ui_widget_database": {
+    "label": "Database (UI Widget)",
+    "file": "s3d_ui_widget_database.svg",
+    "aliases": [
+      "3d",
+      "database",
+      "s3d_ui_widget_database",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_sql_db": {
+    "label": "SQL DB (UI Widget)",
+    "file": "s3d_ui_widget_sql_db.svg",
+    "aliases": [
+      "3d",
+      "s3d_ui_widget_sql_db",
+      "sql db",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_vector_db": {
+    "label": "Vector DB (UI Widget)",
+    "file": "s3d_ui_widget_vector_db.svg",
+    "aliases": [
+      "3d",
+      "s3d_ui_widget_vector_db",
+      "ui widget",
+      "ui_widget",
+      "vector db"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_warehouse": {
+    "label": "Warehouse (UI Widget)",
+    "file": "s3d_ui_widget_warehouse.svg",
+    "aliases": [
+      "3d",
+      "s3d_ui_widget_warehouse",
+      "ui widget",
+      "ui_widget",
+      "warehouse"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_lakehouse": {
+    "label": "Lakehouse (UI Widget)",
+    "file": "s3d_ui_widget_lakehouse.svg",
+    "aliases": [
+      "3d",
+      "lakehouse",
+      "s3d_ui_widget_lakehouse",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_pipeline": {
+    "label": "ETL Pipeline (UI Widget)",
+    "file": "s3d_ui_widget_pipeline.svg",
+    "aliases": [
+      "3d",
+      "etl pipeline",
+      "pipeline",
+      "s3d_ui_widget_pipeline",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_cdc_stream": {
+    "label": "CDC Stream (UI Widget)",
+    "file": "s3d_ui_widget_cdc_stream.svg",
+    "aliases": [
+      "3d",
+      "cdc stream",
+      "s3d_ui_widget_cdc_stream",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_lineage": {
+    "label": "Data Lineage (UI Widget)",
+    "file": "s3d_ui_widget_lineage.svg",
+    "aliases": [
+      "3d",
+      "data lineage",
+      "lineage",
+      "s3d_ui_widget_lineage",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_recon_scale": {
+    "label": "Data Recon (UI Widget)",
+    "file": "s3d_ui_widget_recon_scale.svg",
+    "aliases": [
+      "3d",
+      "data recon",
+      "recon scale",
+      "s3d_ui_widget_recon_scale",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_batch_cycle": {
+    "label": "Batch Cycle (UI Widget)",
+    "file": "s3d_ui_widget_batch_cycle.svg",
+    "aliases": [
+      "3d",
+      "batch cycle",
+      "s3d_ui_widget_batch_cycle",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_scd_history": {
+    "label": "SCD Type 2 (UI Widget)",
+    "file": "s3d_ui_widget_scd_history.svg",
+    "aliases": [
+      "3d",
+      "s3d_ui_widget_scd_history",
+      "scd history",
+      "scd type 2",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_kafka_bus": {
+    "label": "Kafka Bus (UI Widget)",
+    "file": "s3d_ui_widget_kafka_bus.svg",
+    "aliases": [
+      "3d",
+      "kafka bus",
+      "s3d_ui_widget_kafka_bus",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_airflow_dag": {
+    "label": "Airflow DAG (UI Widget)",
+    "file": "s3d_ui_widget_airflow_dag.svg",
+    "aliases": [
+      "3d",
+      "airflow dag",
+      "s3d_ui_widget_airflow_dag",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_snowflake": {
+    "label": "Snowflake (UI Widget)",
+    "file": "s3d_ui_widget_snowflake.svg",
+    "aliases": [
+      "3d",
+      "s3d_ui_widget_snowflake",
+      "snowflake",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_spark_engine": {
+    "label": "Spark Engine (UI Widget)",
+    "file": "s3d_ui_widget_spark_engine.svg",
+    "aliases": [
+      "3d",
+      "s3d_ui_widget_spark_engine",
+      "spark engine",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_api_gateway": {
+    "label": "API Gateway (UI Widget)",
+    "file": "s3d_ui_widget_api_gateway.svg",
+    "aliases": [
+      "3d",
+      "api gateway",
+      "s3d_ui_widget_api_gateway",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_rest_api": {
+    "label": "REST API (UI Widget)",
+    "file": "s3d_ui_widget_rest_api.svg",
+    "aliases": [
+      "3d",
+      "rest api",
+      "s3d_ui_widget_rest_api",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_git_branch": {
+    "label": "Git Branch (UI Widget)",
+    "file": "s3d_ui_widget_git_branch.svg",
+    "aliases": [
+      "3d",
+      "git branch",
+      "s3d_ui_widget_git_branch",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_server_rack": {
+    "label": "Server Rack (UI Widget)",
+    "file": "s3d_ui_widget_server_rack.svg",
+    "aliases": [
+      "3d",
+      "s3d_ui_widget_server_rack",
+      "server rack",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_cluster": {
+    "label": "Cluster (UI Widget)",
+    "file": "s3d_ui_widget_cluster.svg",
+    "aliases": [
+      "3d",
+      "cluster",
+      "s3d_ui_widget_cluster",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_container": {
+    "label": "Container (UI Widget)",
+    "file": "s3d_ui_widget_container.svg",
+    "aliases": [
+      "3d",
+      "container",
+      "s3d_ui_widget_container",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_kubernetes": {
+    "label": "Kubernetes (UI Widget)",
+    "file": "s3d_ui_widget_kubernetes.svg",
+    "aliases": [
+      "3d",
+      "kubernetes",
+      "s3d_ui_widget_kubernetes",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_cloud_vpc": {
+    "label": "Cloud VPC (UI Widget)",
+    "file": "s3d_ui_widget_cloud_vpc.svg",
+    "aliases": [
+      "3d",
+      "cloud vpc",
+      "s3d_ui_widget_cloud_vpc",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_network_globe": {
+    "label": "Network (UI Widget)",
+    "file": "s3d_ui_widget_network_globe.svg",
+    "aliases": [
+      "3d",
+      "network",
+      "network globe",
+      "s3d_ui_widget_network_globe",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_router": {
+    "label": "Router (UI Widget)",
+    "file": "s3d_ui_widget_router.svg",
+    "aliases": [
+      "3d",
+      "router",
+      "s3d_ui_widget_router",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_load_balancer": {
+    "label": "Load Balancer (UI Widget)",
+    "file": "s3d_ui_widget_load_balancer.svg",
+    "aliases": [
+      "3d",
+      "load balancer",
+      "s3d_ui_widget_load_balancer",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_firewall": {
+    "label": "Firewall (UI Widget)",
+    "file": "s3d_ui_widget_firewall.svg",
+    "aliases": [
+      "3d",
+      "firewall",
+      "s3d_ui_widget_firewall",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_crypto_lock": {
+    "label": "Crypto Lock (UI Widget)",
+    "file": "s3d_ui_widget_crypto_lock.svg",
+    "aliases": [
+      "3d",
+      "crypto lock",
+      "s3d_ui_widget_crypto_lock",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_zero_trust": {
+    "label": "Zero Trust (UI Widget)",
+    "file": "s3d_ui_widget_zero_trust.svg",
+    "aliases": [
+      "3d",
+      "s3d_ui_widget_zero_trust",
+      "ui widget",
+      "ui_widget",
+      "zero trust"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_hacker": {
+    "label": "Hacker (UI Widget)",
+    "file": "s3d_ui_widget_hacker.svg",
+    "aliases": [
+      "3d",
+      "hacker",
+      "s3d_ui_widget_hacker",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_jwt_key": {
+    "label": "JWT Key (UI Widget)",
+    "file": "s3d_ui_widget_jwt_key.svg",
+    "aliases": [
+      "3d",
+      "jwt key",
+      "s3d_ui_widget_jwt_key",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_pii_mask": {
+    "label": "PII Safe (UI Widget)",
+    "file": "s3d_ui_widget_pii_mask.svg",
+    "aliases": [
+      "3d",
+      "pii mask",
+      "pii safe",
+      "s3d_ui_widget_pii_mask",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_ai_robot": {
+    "label": "AI Robot (UI Widget)",
+    "file": "s3d_ui_widget_ai_robot.svg",
+    "aliases": [
+      "3d",
+      "ai robot",
+      "s3d_ui_widget_ai_robot",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_ai_agent": {
+    "label": "AI Agent (UI Widget)",
+    "file": "s3d_ui_widget_ai_agent.svg",
+    "aliases": [
+      "3d",
+      "ai agent",
+      "s3d_ui_widget_ai_agent",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_agentic_loop": {
+    "label": "Agentic AI (UI Widget)",
+    "file": "s3d_ui_widget_agentic_loop.svg",
+    "aliases": [
+      "3d",
+      "agentic ai",
+      "agentic loop",
+      "s3d_ui_widget_agentic_loop",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_llm_brain": {
+    "label": "LLM Brain (UI Widget)",
+    "file": "s3d_ui_widget_llm_brain.svg",
+    "aliases": [
+      "3d",
+      "llm brain",
+      "s3d_ui_widget_llm_brain",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_rag_flow": {
+    "label": "RAG Pipeline (UI Widget)",
+    "file": "s3d_ui_widget_rag_flow.svg",
+    "aliases": [
+      "3d",
+      "rag flow",
+      "rag pipeline",
+      "s3d_ui_widget_rag_flow",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_mobile": {
+    "label": "Mobile (UI Widget)",
+    "file": "s3d_ui_widget_mobile.svg",
+    "aliases": [
+      "3d",
+      "mobile",
+      "s3d_ui_widget_mobile",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_laptop": {
+    "label": "Laptop (UI Widget)",
+    "file": "s3d_ui_widget_laptop.svg",
+    "aliases": [
+      "3d",
+      "laptop",
+      "s3d_ui_widget_laptop",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_desktop": {
+    "label": "Desktop (UI Widget)",
+    "file": "s3d_ui_widget_desktop.svg",
+    "aliases": [
+      "3d",
+      "desktop",
+      "s3d_ui_widget_desktop",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_gpu_chip": {
+    "label": "GPU Chip (UI Widget)",
+    "file": "s3d_ui_widget_gpu_chip.svg",
+    "aliases": [
+      "3d",
+      "gpu chip",
+      "s3d_ui_widget_gpu_chip",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_dashboard": {
+    "label": "Dashboard (UI Widget)",
+    "file": "s3d_ui_widget_dashboard.svg",
+    "aliases": [
+      "3d",
+      "dashboard",
+      "s3d_ui_widget_dashboard",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_notification": {
+    "label": "Notification (UI Widget)",
+    "file": "s3d_ui_widget_notification.svg",
+    "aliases": [
+      "3d",
+      "notification",
+      "s3d_ui_widget_notification",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_chat_msg": {
+    "label": "Chat Msg (UI Widget)",
+    "file": "s3d_ui_widget_chat_msg.svg",
+    "aliases": [
+      "3d",
+      "chat msg",
+      "s3d_ui_widget_chat_msg",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_cursor_btn": {
+    "label": "Run Button (UI Widget)",
+    "file": "s3d_ui_widget_cursor_btn.svg",
+    "aliases": [
+      "3d",
+      "cursor btn",
+      "run button",
+      "s3d_ui_widget_cursor_btn",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_toggle_ui": {
+    "label": "UI Toggle (UI Widget)",
+    "file": "s3d_ui_widget_toggle_ui.svg",
+    "aliases": [
+      "3d",
+      "s3d_ui_widget_toggle_ui",
+      "toggle ui",
+      "ui toggle",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_gauge_kpi": {
+    "label": "KPI Gauge (UI Widget)",
+    "file": "s3d_ui_widget_gauge_kpi.svg",
+    "aliases": [
+      "3d",
+      "gauge kpi",
+      "kpi gauge",
+      "s3d_ui_widget_gauge_kpi",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_bank_vault": {
+    "label": "Bank Vault (UI Widget)",
+    "file": "s3d_ui_widget_bank_vault.svg",
+    "aliases": [
+      "3d",
+      "bank vault",
+      "s3d_ui_widget_bank_vault",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_upi_pay": {
+    "label": "UPI Pay (UI Widget)",
+    "file": "s3d_ui_widget_upi_pay.svg",
+    "aliases": [
+      "3d",
+      "s3d_ui_widget_upi_pay",
+      "ui widget",
+      "ui_widget",
+      "upi pay"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_ui_widget_coin_cost": {
+    "label": "Cloud Cost (UI Widget)",
+    "file": "s3d_ui_widget_coin_cost.svg",
+    "aliases": [
+      "3d",
+      "cloud cost",
+      "coin cost",
+      "s3d_ui_widget_coin_cost",
+      "ui widget",
+      "ui_widget"
+    ],
+    "tint": "#F8FAFC",
+    "style": "ui_widget",
+    "category": "3d_ui_widget"
+  },
+  "s3d_terrazzo_database": {
+    "label": "Database (Terrazzo)",
+    "file": "s3d_terrazzo_database.svg",
+    "aliases": [
+      "3d",
+      "database",
+      "s3d_terrazzo_database",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_sql_db": {
+    "label": "SQL DB (Terrazzo)",
+    "file": "s3d_terrazzo_sql_db.svg",
+    "aliases": [
+      "3d",
+      "s3d_terrazzo_sql_db",
+      "sql db",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_vector_db": {
+    "label": "Vector DB (Terrazzo)",
+    "file": "s3d_terrazzo_vector_db.svg",
+    "aliases": [
+      "3d",
+      "s3d_terrazzo_vector_db",
+      "terrazzo",
+      "vector db"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_warehouse": {
+    "label": "Warehouse (Terrazzo)",
+    "file": "s3d_terrazzo_warehouse.svg",
+    "aliases": [
+      "3d",
+      "s3d_terrazzo_warehouse",
+      "terrazzo",
+      "warehouse"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_lakehouse": {
+    "label": "Lakehouse (Terrazzo)",
+    "file": "s3d_terrazzo_lakehouse.svg",
+    "aliases": [
+      "3d",
+      "lakehouse",
+      "s3d_terrazzo_lakehouse",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_pipeline": {
+    "label": "ETL Pipeline (Terrazzo)",
+    "file": "s3d_terrazzo_pipeline.svg",
+    "aliases": [
+      "3d",
+      "etl pipeline",
+      "pipeline",
+      "s3d_terrazzo_pipeline",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_cdc_stream": {
+    "label": "CDC Stream (Terrazzo)",
+    "file": "s3d_terrazzo_cdc_stream.svg",
+    "aliases": [
+      "3d",
+      "cdc stream",
+      "s3d_terrazzo_cdc_stream",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_lineage": {
+    "label": "Data Lineage (Terrazzo)",
+    "file": "s3d_terrazzo_lineage.svg",
+    "aliases": [
+      "3d",
+      "data lineage",
+      "lineage",
+      "s3d_terrazzo_lineage",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_recon_scale": {
+    "label": "Data Recon (Terrazzo)",
+    "file": "s3d_terrazzo_recon_scale.svg",
+    "aliases": [
+      "3d",
+      "data recon",
+      "recon scale",
+      "s3d_terrazzo_recon_scale",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_batch_cycle": {
+    "label": "Batch Cycle (Terrazzo)",
+    "file": "s3d_terrazzo_batch_cycle.svg",
+    "aliases": [
+      "3d",
+      "batch cycle",
+      "s3d_terrazzo_batch_cycle",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_scd_history": {
+    "label": "SCD Type 2 (Terrazzo)",
+    "file": "s3d_terrazzo_scd_history.svg",
+    "aliases": [
+      "3d",
+      "s3d_terrazzo_scd_history",
+      "scd history",
+      "scd type 2",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_kafka_bus": {
+    "label": "Kafka Bus (Terrazzo)",
+    "file": "s3d_terrazzo_kafka_bus.svg",
+    "aliases": [
+      "3d",
+      "kafka bus",
+      "s3d_terrazzo_kafka_bus",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_airflow_dag": {
+    "label": "Airflow DAG (Terrazzo)",
+    "file": "s3d_terrazzo_airflow_dag.svg",
+    "aliases": [
+      "3d",
+      "airflow dag",
+      "s3d_terrazzo_airflow_dag",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_snowflake": {
+    "label": "Snowflake (Terrazzo)",
+    "file": "s3d_terrazzo_snowflake.svg",
+    "aliases": [
+      "3d",
+      "s3d_terrazzo_snowflake",
+      "snowflake",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_spark_engine": {
+    "label": "Spark Engine (Terrazzo)",
+    "file": "s3d_terrazzo_spark_engine.svg",
+    "aliases": [
+      "3d",
+      "s3d_terrazzo_spark_engine",
+      "spark engine",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_api_gateway": {
+    "label": "API Gateway (Terrazzo)",
+    "file": "s3d_terrazzo_api_gateway.svg",
+    "aliases": [
+      "3d",
+      "api gateway",
+      "s3d_terrazzo_api_gateway",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_rest_api": {
+    "label": "REST API (Terrazzo)",
+    "file": "s3d_terrazzo_rest_api.svg",
+    "aliases": [
+      "3d",
+      "rest api",
+      "s3d_terrazzo_rest_api",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_git_branch": {
+    "label": "Git Branch (Terrazzo)",
+    "file": "s3d_terrazzo_git_branch.svg",
+    "aliases": [
+      "3d",
+      "git branch",
+      "s3d_terrazzo_git_branch",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_server_rack": {
+    "label": "Server Rack (Terrazzo)",
+    "file": "s3d_terrazzo_server_rack.svg",
+    "aliases": [
+      "3d",
+      "s3d_terrazzo_server_rack",
+      "server rack",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_cluster": {
+    "label": "Cluster (Terrazzo)",
+    "file": "s3d_terrazzo_cluster.svg",
+    "aliases": [
+      "3d",
+      "cluster",
+      "s3d_terrazzo_cluster",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_container": {
+    "label": "Container (Terrazzo)",
+    "file": "s3d_terrazzo_container.svg",
+    "aliases": [
+      "3d",
+      "container",
+      "s3d_terrazzo_container",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_kubernetes": {
+    "label": "Kubernetes (Terrazzo)",
+    "file": "s3d_terrazzo_kubernetes.svg",
+    "aliases": [
+      "3d",
+      "kubernetes",
+      "s3d_terrazzo_kubernetes",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_cloud_vpc": {
+    "label": "Cloud VPC (Terrazzo)",
+    "file": "s3d_terrazzo_cloud_vpc.svg",
+    "aliases": [
+      "3d",
+      "cloud vpc",
+      "s3d_terrazzo_cloud_vpc",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_network_globe": {
+    "label": "Network (Terrazzo)",
+    "file": "s3d_terrazzo_network_globe.svg",
+    "aliases": [
+      "3d",
+      "network",
+      "network globe",
+      "s3d_terrazzo_network_globe",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_router": {
+    "label": "Router (Terrazzo)",
+    "file": "s3d_terrazzo_router.svg",
+    "aliases": [
+      "3d",
+      "router",
+      "s3d_terrazzo_router",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_load_balancer": {
+    "label": "Load Balancer (Terrazzo)",
+    "file": "s3d_terrazzo_load_balancer.svg",
+    "aliases": [
+      "3d",
+      "load balancer",
+      "s3d_terrazzo_load_balancer",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_firewall": {
+    "label": "Firewall (Terrazzo)",
+    "file": "s3d_terrazzo_firewall.svg",
+    "aliases": [
+      "3d",
+      "firewall",
+      "s3d_terrazzo_firewall",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_crypto_lock": {
+    "label": "Crypto Lock (Terrazzo)",
+    "file": "s3d_terrazzo_crypto_lock.svg",
+    "aliases": [
+      "3d",
+      "crypto lock",
+      "s3d_terrazzo_crypto_lock",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_zero_trust": {
+    "label": "Zero Trust (Terrazzo)",
+    "file": "s3d_terrazzo_zero_trust.svg",
+    "aliases": [
+      "3d",
+      "s3d_terrazzo_zero_trust",
+      "terrazzo",
+      "zero trust"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_hacker": {
+    "label": "Hacker (Terrazzo)",
+    "file": "s3d_terrazzo_hacker.svg",
+    "aliases": [
+      "3d",
+      "hacker",
+      "s3d_terrazzo_hacker",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_jwt_key": {
+    "label": "JWT Key (Terrazzo)",
+    "file": "s3d_terrazzo_jwt_key.svg",
+    "aliases": [
+      "3d",
+      "jwt key",
+      "s3d_terrazzo_jwt_key",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_pii_mask": {
+    "label": "PII Safe (Terrazzo)",
+    "file": "s3d_terrazzo_pii_mask.svg",
+    "aliases": [
+      "3d",
+      "pii mask",
+      "pii safe",
+      "s3d_terrazzo_pii_mask",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_ai_robot": {
+    "label": "AI Robot (Terrazzo)",
+    "file": "s3d_terrazzo_ai_robot.svg",
+    "aliases": [
+      "3d",
+      "ai robot",
+      "s3d_terrazzo_ai_robot",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_ai_agent": {
+    "label": "AI Agent (Terrazzo)",
+    "file": "s3d_terrazzo_ai_agent.svg",
+    "aliases": [
+      "3d",
+      "ai agent",
+      "s3d_terrazzo_ai_agent",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_agentic_loop": {
+    "label": "Agentic AI (Terrazzo)",
+    "file": "s3d_terrazzo_agentic_loop.svg",
+    "aliases": [
+      "3d",
+      "agentic ai",
+      "agentic loop",
+      "s3d_terrazzo_agentic_loop",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_llm_brain": {
+    "label": "LLM Brain (Terrazzo)",
+    "file": "s3d_terrazzo_llm_brain.svg",
+    "aliases": [
+      "3d",
+      "llm brain",
+      "s3d_terrazzo_llm_brain",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_rag_flow": {
+    "label": "RAG Pipeline (Terrazzo)",
+    "file": "s3d_terrazzo_rag_flow.svg",
+    "aliases": [
+      "3d",
+      "rag flow",
+      "rag pipeline",
+      "s3d_terrazzo_rag_flow",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_mobile": {
+    "label": "Mobile (Terrazzo)",
+    "file": "s3d_terrazzo_mobile.svg",
+    "aliases": [
+      "3d",
+      "mobile",
+      "s3d_terrazzo_mobile",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_laptop": {
+    "label": "Laptop (Terrazzo)",
+    "file": "s3d_terrazzo_laptop.svg",
+    "aliases": [
+      "3d",
+      "laptop",
+      "s3d_terrazzo_laptop",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_desktop": {
+    "label": "Desktop (Terrazzo)",
+    "file": "s3d_terrazzo_desktop.svg",
+    "aliases": [
+      "3d",
+      "desktop",
+      "s3d_terrazzo_desktop",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_gpu_chip": {
+    "label": "GPU Chip (Terrazzo)",
+    "file": "s3d_terrazzo_gpu_chip.svg",
+    "aliases": [
+      "3d",
+      "gpu chip",
+      "s3d_terrazzo_gpu_chip",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_dashboard": {
+    "label": "Dashboard (Terrazzo)",
+    "file": "s3d_terrazzo_dashboard.svg",
+    "aliases": [
+      "3d",
+      "dashboard",
+      "s3d_terrazzo_dashboard",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_notification": {
+    "label": "Notification (Terrazzo)",
+    "file": "s3d_terrazzo_notification.svg",
+    "aliases": [
+      "3d",
+      "notification",
+      "s3d_terrazzo_notification",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_chat_msg": {
+    "label": "Chat Msg (Terrazzo)",
+    "file": "s3d_terrazzo_chat_msg.svg",
+    "aliases": [
+      "3d",
+      "chat msg",
+      "s3d_terrazzo_chat_msg",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_cursor_btn": {
+    "label": "Run Button (Terrazzo)",
+    "file": "s3d_terrazzo_cursor_btn.svg",
+    "aliases": [
+      "3d",
+      "cursor btn",
+      "run button",
+      "s3d_terrazzo_cursor_btn",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_toggle_ui": {
+    "label": "UI Toggle (Terrazzo)",
+    "file": "s3d_terrazzo_toggle_ui.svg",
+    "aliases": [
+      "3d",
+      "s3d_terrazzo_toggle_ui",
+      "terrazzo",
+      "toggle ui",
+      "ui toggle"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_gauge_kpi": {
+    "label": "KPI Gauge (Terrazzo)",
+    "file": "s3d_terrazzo_gauge_kpi.svg",
+    "aliases": [
+      "3d",
+      "gauge kpi",
+      "kpi gauge",
+      "s3d_terrazzo_gauge_kpi",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_bank_vault": {
+    "label": "Bank Vault (Terrazzo)",
+    "file": "s3d_terrazzo_bank_vault.svg",
+    "aliases": [
+      "3d",
+      "bank vault",
+      "s3d_terrazzo_bank_vault",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_upi_pay": {
+    "label": "UPI Pay (Terrazzo)",
+    "file": "s3d_terrazzo_upi_pay.svg",
+    "aliases": [
+      "3d",
+      "s3d_terrazzo_upi_pay",
+      "terrazzo",
+      "upi pay"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_terrazzo_coin_cost": {
+    "label": "Cloud Cost (Terrazzo)",
+    "file": "s3d_terrazzo_coin_cost.svg",
+    "aliases": [
+      "3d",
+      "cloud cost",
+      "coin cost",
+      "s3d_terrazzo_coin_cost",
+      "terrazzo"
+    ],
+    "tint": "#F5F5F0",
+    "style": "terrazzo",
+    "category": "3d_terrazzo"
+  },
+  "s3d_fluid_meta_database": {
+    "label": "Database (Fluid Meta)",
+    "file": "s3d_fluid_meta_database.svg",
+    "aliases": [
+      "3d",
+      "database",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_database"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_sql_db": {
+    "label": "SQL DB (Fluid Meta)",
+    "file": "s3d_fluid_meta_sql_db.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_sql_db",
+      "sql db"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_vector_db": {
+    "label": "Vector DB (Fluid Meta)",
+    "file": "s3d_fluid_meta_vector_db.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_vector_db",
+      "vector db"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_warehouse": {
+    "label": "Warehouse (Fluid Meta)",
+    "file": "s3d_fluid_meta_warehouse.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_warehouse",
+      "warehouse"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_lakehouse": {
+    "label": "Lakehouse (Fluid Meta)",
+    "file": "s3d_fluid_meta_lakehouse.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "lakehouse",
+      "s3d_fluid_meta_lakehouse"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_pipeline": {
+    "label": "ETL Pipeline (Fluid Meta)",
+    "file": "s3d_fluid_meta_pipeline.svg",
+    "aliases": [
+      "3d",
+      "etl pipeline",
+      "fluid meta",
+      "fluid_meta",
+      "pipeline",
+      "s3d_fluid_meta_pipeline"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_cdc_stream": {
+    "label": "CDC Stream (Fluid Meta)",
+    "file": "s3d_fluid_meta_cdc_stream.svg",
+    "aliases": [
+      "3d",
+      "cdc stream",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_cdc_stream"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_lineage": {
+    "label": "Data Lineage (Fluid Meta)",
+    "file": "s3d_fluid_meta_lineage.svg",
+    "aliases": [
+      "3d",
+      "data lineage",
+      "fluid meta",
+      "fluid_meta",
+      "lineage",
+      "s3d_fluid_meta_lineage"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_recon_scale": {
+    "label": "Data Recon (Fluid Meta)",
+    "file": "s3d_fluid_meta_recon_scale.svg",
+    "aliases": [
+      "3d",
+      "data recon",
+      "fluid meta",
+      "fluid_meta",
+      "recon scale",
+      "s3d_fluid_meta_recon_scale"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_batch_cycle": {
+    "label": "Batch Cycle (Fluid Meta)",
+    "file": "s3d_fluid_meta_batch_cycle.svg",
+    "aliases": [
+      "3d",
+      "batch cycle",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_batch_cycle"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_scd_history": {
+    "label": "SCD Type 2 (Fluid Meta)",
+    "file": "s3d_fluid_meta_scd_history.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_scd_history",
+      "scd history",
+      "scd type 2"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_kafka_bus": {
+    "label": "Kafka Bus (Fluid Meta)",
+    "file": "s3d_fluid_meta_kafka_bus.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "kafka bus",
+      "s3d_fluid_meta_kafka_bus"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_airflow_dag": {
+    "label": "Airflow DAG (Fluid Meta)",
+    "file": "s3d_fluid_meta_airflow_dag.svg",
+    "aliases": [
+      "3d",
+      "airflow dag",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_airflow_dag"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_snowflake": {
+    "label": "Snowflake (Fluid Meta)",
+    "file": "s3d_fluid_meta_snowflake.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_snowflake",
+      "snowflake"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_spark_engine": {
+    "label": "Spark Engine (Fluid Meta)",
+    "file": "s3d_fluid_meta_spark_engine.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_spark_engine",
+      "spark engine"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_api_gateway": {
+    "label": "API Gateway (Fluid Meta)",
+    "file": "s3d_fluid_meta_api_gateway.svg",
+    "aliases": [
+      "3d",
+      "api gateway",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_api_gateway"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_rest_api": {
+    "label": "REST API (Fluid Meta)",
+    "file": "s3d_fluid_meta_rest_api.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "rest api",
+      "s3d_fluid_meta_rest_api"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_git_branch": {
+    "label": "Git Branch (Fluid Meta)",
+    "file": "s3d_fluid_meta_git_branch.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "git branch",
+      "s3d_fluid_meta_git_branch"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_server_rack": {
+    "label": "Server Rack (Fluid Meta)",
+    "file": "s3d_fluid_meta_server_rack.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_server_rack",
+      "server rack"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_cluster": {
+    "label": "Cluster (Fluid Meta)",
+    "file": "s3d_fluid_meta_cluster.svg",
+    "aliases": [
+      "3d",
+      "cluster",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_cluster"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_container": {
+    "label": "Container (Fluid Meta)",
+    "file": "s3d_fluid_meta_container.svg",
+    "aliases": [
+      "3d",
+      "container",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_container"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_kubernetes": {
+    "label": "Kubernetes (Fluid Meta)",
+    "file": "s3d_fluid_meta_kubernetes.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "kubernetes",
+      "s3d_fluid_meta_kubernetes"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_cloud_vpc": {
+    "label": "Cloud VPC (Fluid Meta)",
+    "file": "s3d_fluid_meta_cloud_vpc.svg",
+    "aliases": [
+      "3d",
+      "cloud vpc",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_cloud_vpc"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_network_globe": {
+    "label": "Network (Fluid Meta)",
+    "file": "s3d_fluid_meta_network_globe.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "network",
+      "network globe",
+      "s3d_fluid_meta_network_globe"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_router": {
+    "label": "Router (Fluid Meta)",
+    "file": "s3d_fluid_meta_router.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "router",
+      "s3d_fluid_meta_router"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_load_balancer": {
+    "label": "Load Balancer (Fluid Meta)",
+    "file": "s3d_fluid_meta_load_balancer.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "load balancer",
+      "s3d_fluid_meta_load_balancer"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_firewall": {
+    "label": "Firewall (Fluid Meta)",
+    "file": "s3d_fluid_meta_firewall.svg",
+    "aliases": [
+      "3d",
+      "firewall",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_firewall"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_crypto_lock": {
+    "label": "Crypto Lock (Fluid Meta)",
+    "file": "s3d_fluid_meta_crypto_lock.svg",
+    "aliases": [
+      "3d",
+      "crypto lock",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_crypto_lock"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_zero_trust": {
+    "label": "Zero Trust (Fluid Meta)",
+    "file": "s3d_fluid_meta_zero_trust.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_zero_trust",
+      "zero trust"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_hacker": {
+    "label": "Hacker (Fluid Meta)",
+    "file": "s3d_fluid_meta_hacker.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "hacker",
+      "s3d_fluid_meta_hacker"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_jwt_key": {
+    "label": "JWT Key (Fluid Meta)",
+    "file": "s3d_fluid_meta_jwt_key.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "jwt key",
+      "s3d_fluid_meta_jwt_key"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_pii_mask": {
+    "label": "PII Safe (Fluid Meta)",
+    "file": "s3d_fluid_meta_pii_mask.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "pii mask",
+      "pii safe",
+      "s3d_fluid_meta_pii_mask"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_ai_robot": {
+    "label": "AI Robot (Fluid Meta)",
+    "file": "s3d_fluid_meta_ai_robot.svg",
+    "aliases": [
+      "3d",
+      "ai robot",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_ai_robot"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_ai_agent": {
+    "label": "AI Agent (Fluid Meta)",
+    "file": "s3d_fluid_meta_ai_agent.svg",
+    "aliases": [
+      "3d",
+      "ai agent",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_ai_agent"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_agentic_loop": {
+    "label": "Agentic AI (Fluid Meta)",
+    "file": "s3d_fluid_meta_agentic_loop.svg",
+    "aliases": [
+      "3d",
+      "agentic ai",
+      "agentic loop",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_agentic_loop"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_llm_brain": {
+    "label": "LLM Brain (Fluid Meta)",
+    "file": "s3d_fluid_meta_llm_brain.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "llm brain",
+      "s3d_fluid_meta_llm_brain"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_rag_flow": {
+    "label": "RAG Pipeline (Fluid Meta)",
+    "file": "s3d_fluid_meta_rag_flow.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "rag flow",
+      "rag pipeline",
+      "s3d_fluid_meta_rag_flow"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_mobile": {
+    "label": "Mobile (Fluid Meta)",
+    "file": "s3d_fluid_meta_mobile.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "mobile",
+      "s3d_fluid_meta_mobile"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_laptop": {
+    "label": "Laptop (Fluid Meta)",
+    "file": "s3d_fluid_meta_laptop.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "laptop",
+      "s3d_fluid_meta_laptop"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_desktop": {
+    "label": "Desktop (Fluid Meta)",
+    "file": "s3d_fluid_meta_desktop.svg",
+    "aliases": [
+      "3d",
+      "desktop",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_desktop"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_gpu_chip": {
+    "label": "GPU Chip (Fluid Meta)",
+    "file": "s3d_fluid_meta_gpu_chip.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "gpu chip",
+      "s3d_fluid_meta_gpu_chip"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_dashboard": {
+    "label": "Dashboard (Fluid Meta)",
+    "file": "s3d_fluid_meta_dashboard.svg",
+    "aliases": [
+      "3d",
+      "dashboard",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_dashboard"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_notification": {
+    "label": "Notification (Fluid Meta)",
+    "file": "s3d_fluid_meta_notification.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "notification",
+      "s3d_fluid_meta_notification"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_chat_msg": {
+    "label": "Chat Msg (Fluid Meta)",
+    "file": "s3d_fluid_meta_chat_msg.svg",
+    "aliases": [
+      "3d",
+      "chat msg",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_chat_msg"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_cursor_btn": {
+    "label": "Run Button (Fluid Meta)",
+    "file": "s3d_fluid_meta_cursor_btn.svg",
+    "aliases": [
+      "3d",
+      "cursor btn",
+      "fluid meta",
+      "fluid_meta",
+      "run button",
+      "s3d_fluid_meta_cursor_btn"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_toggle_ui": {
+    "label": "UI Toggle (Fluid Meta)",
+    "file": "s3d_fluid_meta_toggle_ui.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_toggle_ui",
+      "toggle ui",
+      "ui toggle"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_gauge_kpi": {
+    "label": "KPI Gauge (Fluid Meta)",
+    "file": "s3d_fluid_meta_gauge_kpi.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "gauge kpi",
+      "kpi gauge",
+      "s3d_fluid_meta_gauge_kpi"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_bank_vault": {
+    "label": "Bank Vault (Fluid Meta)",
+    "file": "s3d_fluid_meta_bank_vault.svg",
+    "aliases": [
+      "3d",
+      "bank vault",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_bank_vault"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_upi_pay": {
+    "label": "UPI Pay (Fluid Meta)",
+    "file": "s3d_fluid_meta_upi_pay.svg",
+    "aliases": [
+      "3d",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_upi_pay",
+      "upi pay"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_fluid_meta_coin_cost": {
+    "label": "Cloud Cost (Fluid Meta)",
+    "file": "s3d_fluid_meta_coin_cost.svg",
+    "aliases": [
+      "3d",
+      "cloud cost",
+      "coin cost",
+      "fluid meta",
+      "fluid_meta",
+      "s3d_fluid_meta_coin_cost"
+    ],
+    "tint": "#F3E8FF",
+    "style": "fluid_meta",
+    "category": "3d_fluid_meta"
+  },
+  "s3d_clay_glass_database": {
+    "label": "Database (Clay+Glass)",
+    "file": "s3d_clay_glass_database.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "database",
+      "s3d_clay_glass_database"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_sql_db": {
+    "label": "SQL DB (Clay+Glass)",
+    "file": "s3d_clay_glass_sql_db.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "s3d_clay_glass_sql_db",
+      "sql db"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_vector_db": {
+    "label": "Vector DB (Clay+Glass)",
+    "file": "s3d_clay_glass_vector_db.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "s3d_clay_glass_vector_db",
+      "vector db"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_warehouse": {
+    "label": "Warehouse (Clay+Glass)",
+    "file": "s3d_clay_glass_warehouse.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "s3d_clay_glass_warehouse",
+      "warehouse"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_lakehouse": {
+    "label": "Lakehouse (Clay+Glass)",
+    "file": "s3d_clay_glass_lakehouse.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "lakehouse",
+      "s3d_clay_glass_lakehouse"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_pipeline": {
+    "label": "ETL Pipeline (Clay+Glass)",
+    "file": "s3d_clay_glass_pipeline.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "etl pipeline",
+      "pipeline",
+      "s3d_clay_glass_pipeline"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_cdc_stream": {
+    "label": "CDC Stream (Clay+Glass)",
+    "file": "s3d_clay_glass_cdc_stream.svg",
+    "aliases": [
+      "3d",
+      "cdc stream",
+      "clay+glass",
+      "clay_glass",
+      "s3d_clay_glass_cdc_stream"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_lineage": {
+    "label": "Data Lineage (Clay+Glass)",
+    "file": "s3d_clay_glass_lineage.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "data lineage",
+      "lineage",
+      "s3d_clay_glass_lineage"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_recon_scale": {
+    "label": "Data Recon (Clay+Glass)",
+    "file": "s3d_clay_glass_recon_scale.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "data recon",
+      "recon scale",
+      "s3d_clay_glass_recon_scale"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_batch_cycle": {
+    "label": "Batch Cycle (Clay+Glass)",
+    "file": "s3d_clay_glass_batch_cycle.svg",
+    "aliases": [
+      "3d",
+      "batch cycle",
+      "clay+glass",
+      "clay_glass",
+      "s3d_clay_glass_batch_cycle"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_scd_history": {
+    "label": "SCD Type 2 (Clay+Glass)",
+    "file": "s3d_clay_glass_scd_history.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "s3d_clay_glass_scd_history",
+      "scd history",
+      "scd type 2"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_kafka_bus": {
+    "label": "Kafka Bus (Clay+Glass)",
+    "file": "s3d_clay_glass_kafka_bus.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "kafka bus",
+      "s3d_clay_glass_kafka_bus"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_airflow_dag": {
+    "label": "Airflow DAG (Clay+Glass)",
+    "file": "s3d_clay_glass_airflow_dag.svg",
+    "aliases": [
+      "3d",
+      "airflow dag",
+      "clay+glass",
+      "clay_glass",
+      "s3d_clay_glass_airflow_dag"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_snowflake": {
+    "label": "Snowflake (Clay+Glass)",
+    "file": "s3d_clay_glass_snowflake.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "s3d_clay_glass_snowflake",
+      "snowflake"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_spark_engine": {
+    "label": "Spark Engine (Clay+Glass)",
+    "file": "s3d_clay_glass_spark_engine.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "s3d_clay_glass_spark_engine",
+      "spark engine"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_api_gateway": {
+    "label": "API Gateway (Clay+Glass)",
+    "file": "s3d_clay_glass_api_gateway.svg",
+    "aliases": [
+      "3d",
+      "api gateway",
+      "clay+glass",
+      "clay_glass",
+      "s3d_clay_glass_api_gateway"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_rest_api": {
+    "label": "REST API (Clay+Glass)",
+    "file": "s3d_clay_glass_rest_api.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "rest api",
+      "s3d_clay_glass_rest_api"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_git_branch": {
+    "label": "Git Branch (Clay+Glass)",
+    "file": "s3d_clay_glass_git_branch.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "git branch",
+      "s3d_clay_glass_git_branch"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_server_rack": {
+    "label": "Server Rack (Clay+Glass)",
+    "file": "s3d_clay_glass_server_rack.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "s3d_clay_glass_server_rack",
+      "server rack"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_cluster": {
+    "label": "Cluster (Clay+Glass)",
+    "file": "s3d_clay_glass_cluster.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "cluster",
+      "s3d_clay_glass_cluster"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_container": {
+    "label": "Container (Clay+Glass)",
+    "file": "s3d_clay_glass_container.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "container",
+      "s3d_clay_glass_container"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_kubernetes": {
+    "label": "Kubernetes (Clay+Glass)",
+    "file": "s3d_clay_glass_kubernetes.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "kubernetes",
+      "s3d_clay_glass_kubernetes"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_cloud_vpc": {
+    "label": "Cloud VPC (Clay+Glass)",
+    "file": "s3d_clay_glass_cloud_vpc.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "cloud vpc",
+      "s3d_clay_glass_cloud_vpc"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_network_globe": {
+    "label": "Network (Clay+Glass)",
+    "file": "s3d_clay_glass_network_globe.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "network",
+      "network globe",
+      "s3d_clay_glass_network_globe"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_router": {
+    "label": "Router (Clay+Glass)",
+    "file": "s3d_clay_glass_router.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "router",
+      "s3d_clay_glass_router"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_load_balancer": {
+    "label": "Load Balancer (Clay+Glass)",
+    "file": "s3d_clay_glass_load_balancer.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "load balancer",
+      "s3d_clay_glass_load_balancer"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_firewall": {
+    "label": "Firewall (Clay+Glass)",
+    "file": "s3d_clay_glass_firewall.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "firewall",
+      "s3d_clay_glass_firewall"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_crypto_lock": {
+    "label": "Crypto Lock (Clay+Glass)",
+    "file": "s3d_clay_glass_crypto_lock.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "crypto lock",
+      "s3d_clay_glass_crypto_lock"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_zero_trust": {
+    "label": "Zero Trust (Clay+Glass)",
+    "file": "s3d_clay_glass_zero_trust.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "s3d_clay_glass_zero_trust",
+      "zero trust"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_hacker": {
+    "label": "Hacker (Clay+Glass)",
+    "file": "s3d_clay_glass_hacker.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "hacker",
+      "s3d_clay_glass_hacker"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_jwt_key": {
+    "label": "JWT Key (Clay+Glass)",
+    "file": "s3d_clay_glass_jwt_key.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "jwt key",
+      "s3d_clay_glass_jwt_key"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_pii_mask": {
+    "label": "PII Safe (Clay+Glass)",
+    "file": "s3d_clay_glass_pii_mask.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "pii mask",
+      "pii safe",
+      "s3d_clay_glass_pii_mask"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_ai_robot": {
+    "label": "AI Robot (Clay+Glass)",
+    "file": "s3d_clay_glass_ai_robot.svg",
+    "aliases": [
+      "3d",
+      "ai robot",
+      "clay+glass",
+      "clay_glass",
+      "s3d_clay_glass_ai_robot"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_ai_agent": {
+    "label": "AI Agent (Clay+Glass)",
+    "file": "s3d_clay_glass_ai_agent.svg",
+    "aliases": [
+      "3d",
+      "ai agent",
+      "clay+glass",
+      "clay_glass",
+      "s3d_clay_glass_ai_agent"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_agentic_loop": {
+    "label": "Agentic AI (Clay+Glass)",
+    "file": "s3d_clay_glass_agentic_loop.svg",
+    "aliases": [
+      "3d",
+      "agentic ai",
+      "agentic loop",
+      "clay+glass",
+      "clay_glass",
+      "s3d_clay_glass_agentic_loop"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_llm_brain": {
+    "label": "LLM Brain (Clay+Glass)",
+    "file": "s3d_clay_glass_llm_brain.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "llm brain",
+      "s3d_clay_glass_llm_brain"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_rag_flow": {
+    "label": "RAG Pipeline (Clay+Glass)",
+    "file": "s3d_clay_glass_rag_flow.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "rag flow",
+      "rag pipeline",
+      "s3d_clay_glass_rag_flow"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_mobile": {
+    "label": "Mobile (Clay+Glass)",
+    "file": "s3d_clay_glass_mobile.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "mobile",
+      "s3d_clay_glass_mobile"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_laptop": {
+    "label": "Laptop (Clay+Glass)",
+    "file": "s3d_clay_glass_laptop.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "laptop",
+      "s3d_clay_glass_laptop"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_desktop": {
+    "label": "Desktop (Clay+Glass)",
+    "file": "s3d_clay_glass_desktop.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "desktop",
+      "s3d_clay_glass_desktop"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_gpu_chip": {
+    "label": "GPU Chip (Clay+Glass)",
+    "file": "s3d_clay_glass_gpu_chip.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "gpu chip",
+      "s3d_clay_glass_gpu_chip"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_dashboard": {
+    "label": "Dashboard (Clay+Glass)",
+    "file": "s3d_clay_glass_dashboard.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "dashboard",
+      "s3d_clay_glass_dashboard"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_notification": {
+    "label": "Notification (Clay+Glass)",
+    "file": "s3d_clay_glass_notification.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "notification",
+      "s3d_clay_glass_notification"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_chat_msg": {
+    "label": "Chat Msg (Clay+Glass)",
+    "file": "s3d_clay_glass_chat_msg.svg",
+    "aliases": [
+      "3d",
+      "chat msg",
+      "clay+glass",
+      "clay_glass",
+      "s3d_clay_glass_chat_msg"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_cursor_btn": {
+    "label": "Run Button (Clay+Glass)",
+    "file": "s3d_clay_glass_cursor_btn.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "cursor btn",
+      "run button",
+      "s3d_clay_glass_cursor_btn"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_toggle_ui": {
+    "label": "UI Toggle (Clay+Glass)",
+    "file": "s3d_clay_glass_toggle_ui.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "s3d_clay_glass_toggle_ui",
+      "toggle ui",
+      "ui toggle"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_gauge_kpi": {
+    "label": "KPI Gauge (Clay+Glass)",
+    "file": "s3d_clay_glass_gauge_kpi.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "gauge kpi",
+      "kpi gauge",
+      "s3d_clay_glass_gauge_kpi"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_bank_vault": {
+    "label": "Bank Vault (Clay+Glass)",
+    "file": "s3d_clay_glass_bank_vault.svg",
+    "aliases": [
+      "3d",
+      "bank vault",
+      "clay+glass",
+      "clay_glass",
+      "s3d_clay_glass_bank_vault"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_upi_pay": {
+    "label": "UPI Pay (Clay+Glass)",
+    "file": "s3d_clay_glass_upi_pay.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "s3d_clay_glass_upi_pay",
+      "upi pay"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
+  },
+  "s3d_clay_glass_coin_cost": {
+    "label": "Cloud Cost (Clay+Glass)",
+    "file": "s3d_clay_glass_coin_cost.svg",
+    "aliases": [
+      "3d",
+      "clay+glass",
+      "clay_glass",
+      "cloud cost",
+      "coin cost",
+      "s3d_clay_glass_coin_cost"
+    ],
+    "tint": "#ECFEFF",
+    "style": "clay_glass",
+    "category": "3d_clay_glass"
   }
 }
