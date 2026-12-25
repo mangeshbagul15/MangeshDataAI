@@ -146,10 +146,11 @@ def render_project_mp4(project: dict[str, Any], fps: int = 15, resolution: str =
     clay_topos_js = (ENGINES_DIR / "clay_topologies_500.js").read_text(encoding="utf-8") if (ENGINES_DIR / "clay_topologies_500.js").exists() else ""
     clay_core_js = (ENGINES_DIR / "clay_core_pack_200.js").read_text(encoding="utf-8") if (ENGINES_DIR / "clay_core_pack_200.js").exists() else ""
     interview_js = (ENGINES_DIR / "interview_pack_12.js").read_text(encoding="utf-8") if (ENGINES_DIR / "interview_pack_12.js").exists() else ""
+    pipe_ai_js = (ENGINES_DIR / "pipeline_ai_pack_12.js").read_text(encoding="utf-8") if (ENGINES_DIR / "pipeline_ai_pack_12.js").exists() else ""
     stage_js = (ENGINES_DIR / "stage.js").read_text(encoding="utf-8")
     injected = stage_html.replace(
         "<!--__STAGE_SCRIPT__-->",
-        f"<script>window.__PROJECT__ = {json.dumps(render_payload, ensure_ascii=False)};</script>\n<script>{presets_js}</script>\n<script>{domain_js}</script>\n<script>{packs_js}</script>\n<script>{clay_topos_js}</script>\n<script>{clay_core_js}</script>\n<script>{interview_js}</script>\n<script>{stage_js}</script>",
+        f"<script>window.__PROJECT__ = {json.dumps(render_payload, ensure_ascii=False)};</script>\n<script>{presets_js}</script>\n<script>{domain_js}</script>\n<script>{packs_js}</script>\n<script>{clay_topos_js}</script>\n<script>{clay_core_js}</script>\n<script>{interview_js}</script>\n<script>{pipe_ai_js}</script>\n<script>{stage_js}</script>",
     )
 
     with sync_playwright() as p:

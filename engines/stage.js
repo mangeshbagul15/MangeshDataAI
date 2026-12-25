@@ -4054,7 +4054,9 @@
       case "step_stepper": canvas.innerHTML = renderStepStepper(d, p); break;
       case "quote_myth": canvas.innerHTML = renderQuoteMyth(d, p); break;
       default:
-        if (window.__INTERVIEW_PACK_12__ && typeof window.__INTERVIEW_PACK_12__[effectiveEngine] === "function") {
+        if (window.__PIPELINE_AI_PACK_12__ && typeof window.__PIPELINE_AI_PACK_12__[effectiveEngine] === "function") {
+          canvas.innerHTML = window.__PIPELINE_AI_PACK_12__[effectiveEngine](d, p, { esc, logoTile });
+        } else if (window.__INTERVIEW_PACK_12__ && typeof window.__INTERVIEW_PACK_12__[effectiveEngine] === "function") {
           canvas.innerHTML = window.__INTERVIEW_PACK_12__[effectiveEngine](d, p, { esc, logoTile });
         } else if (window.__CLAY_CORE_184__ && typeof window.__CLAY_CORE_184__[effectiveEngine] === "function") {
           canvas.innerHTML = window.__CLAY_CORE_184__[effectiveEngine](d, p, { esc, logoTile });
