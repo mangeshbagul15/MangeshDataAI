@@ -1540,17 +1540,18 @@
         ${label ? `<rect x="${(px - 22).toFixed(1)}" y="${(py - 24).toFixed(1)}" width="44" height="15" rx="7" fill="${color}"/><text x="${px.toFixed(1)}" y="${(py - 13).toFixed(1)}" text-anchor="middle" fill="#071324" font-size="9" font-weight="900">${esc(label)}</text>` : ""}
       ` : ""}`;
   }
-  function clayNodeBadge(item, active, done, size = 56, accent = "#38BDF8") {
+  function clayNodeBadge(item, active, done, size = 76, accent = "#38BDF8") {
+    const iconSize = Math.max(72, Math.min(88, Math.round(size * 1.45)));
     const brand = item?.brand || "clay_server_rack";
     const name = item?.name || item?.title || "Node";
     const sub = item?.sub || item?.role || "";
     const bdr = active ? accent : done ? "#5CE6BC" : "rgba(255,255,255,0.22)";
-    const glow = active ? `0 0 28px ${accent}88, 0 14px 28px rgba(0,0,0,0.45)` : "0 10px 22px rgba(0,0,0,0.35)";
-    const sc = active ? "1.08" : done ? "1.0" : "0.94";
-    return `<div class="clay-card" style="padding:12px 10px;text-align:center;border:3px solid ${bdr};background:${active ? "linear-gradient(145deg,#172554,#0F172A)" : "linear-gradient(145deg,#111827,#0B1120)"};color:#fff;box-shadow:${glow};transform:scale(${sc});display:flex;flex-direction:column;align-items:center;gap:5px;">
-      ${logoTile(brand, size)}
-      <div style="font-size:15px;font-weight:900;line-height:1.15;">${esc(name)}</div>
-      ${sub ? `<div style="font-size:11px;font-weight:800;color:${active ? accent : "#94A3B8"};">${esc(sub)}</div>` : ""}
+    const glow = active ? `0 0 32px ${accent}88, 0 16px 32px rgba(0,0,0,0.48)` : "0 10px 24px rgba(0,0,0,0.36)";
+    const sc = active ? "1.06" : done ? "1.0" : "0.95";
+    return `<div class="clay-card" style="padding:14px 12px;text-align:center;border:3.5px solid ${bdr};background:${active ? "linear-gradient(145deg,#172554,#0F172A)" : "linear-gradient(145deg,#111827,#0B1120)"};color:#fff;box-shadow:${glow};transform:scale(${sc});display:flex;flex-direction:column;align-items:center;gap:6px;">
+      ${logoTile(brand, iconSize)}
+      <div style="font-size:18px;font-weight:900;line-height:1.15;">${esc(name)}</div>
+      ${sub ? `<div style="font-size:13px;font-weight:800;color:${active ? accent : "#94A3B8"};">${esc(sub)}</div>` : ""}
     </div>`;
   }
 
@@ -1603,17 +1604,17 @@
         <div class="clay-card" style="text-align:center;padding:16px 22px;background:#0B1120;border:2px solid #38BDF8;color:#fff;">
           <div style="font-size:25px;font-weight:900;">${esc(data.title || "Diamond Split-Join Topology")}</div>
         </div>
-        <div style="position:relative;width:940px;height:430px;">
-          <svg viewBox="0 0 940 430" style="position:absolute;inset:0;width:100%;height:100%;">
-            ${[70, 215, 360].slice(0, mid.length).map((y, idx) => `
-              <path d="M 190 215 C 310 215, 310 ${y}, 395 ${y}" fill="none" stroke="${step >= 1 ? "#38BDF8" : "rgba(255,255,255,0.2)"}" stroke-width="4" stroke-dasharray="10 8" stroke-dashoffset="${((1 - p) * 180).toFixed(1)}"/>
-              <path d="M 545 ${y} C 630 ${y}, 630 215, 750 215" fill="none" stroke="${step >= 2 ? "#5CE6BC" : "rgba(255,255,255,0.2)"}" stroke-width="4" stroke-dasharray="10 8" stroke-dashoffset="${((1 - p) * 180).toFixed(1)}"/>
-              ${clayEdgePacket(190, 215, 395, y, (p * 1.4 + idx * 0.2) % 1, "#38BDF8", step >= 0, idx === 1 ? "REQ" : "")}
-              ${clayEdgePacket(545, y, 750, 215, (p * 1.4 + idx * 0.2) % 1, "#5CE6BC", step >= 1, idx === 1 ? "OK" : "")}`).join("")}
+        <div style="position:relative;width:940px;height:560px;">
+          <svg viewBox="0 0 940 560" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;">
+            ${[88, 280, 472].slice(0, mid.length).map((y, idx) => `
+              <path d="M 192 280 C 310 280, 310 ${y}, 392 ${y}" fill="none" stroke="${step >= 1 ? "#38BDF8" : "rgba(255,255,255,0.2)"}" stroke-width="4" stroke-dasharray="10 8" stroke-dashoffset="${((1 - p) * 180).toFixed(1)}"/>
+              <path d="M 552 ${y} C 632 ${y}, 632 280, 748 280" fill="none" stroke="${step >= 2 ? "#5CE6BC" : "rgba(255,255,255,0.2)"}" stroke-width="4" stroke-dasharray="10 8" stroke-dashoffset="${((1 - p) * 180).toFixed(1)}"/>
+              ${clayEdgePacket(192, 280, 392, y, (p * 1.4 + idx * 0.2) % 1, "#38BDF8", step >= 0, idx === 1 ? "REQ" : "")}
+              ${clayEdgePacket(552, y, 748, 280, (p * 1.4 + idx * 0.2) % 1, "#5CE6BC", step >= 1, idx === 1 ? "OK" : "")}`).join("")}
           </svg>
-          <div style="position:absolute;left:22px;top:145px;width:170px;">${clayNodeBadge(src, step === 0, step > 0, 56, "#38BDF8")}</div>
-          ${mid.map((n, i) => `<div style="position:absolute;left:388px;top:${[10, 152, 294][i]}px;width:164px;">${clayNodeBadge(n, step === 1, step > 1, 46, "#FBBF24")}</div>`).join("")}
-          <div style="position:absolute;left:748px;top:145px;width:170px;">${clayNodeBadge(sink, step === 2, false, 56, "#5CE6BC")}</div>
+          <div style="position:absolute;left:20px;top:196px;width:176px;">${clayNodeBadge(src, step === 0, step > 0, 76, "#38BDF8")}</div>
+          ${mid.map((n, i) => `<div style="position:absolute;left:386px;top:${[0, 192, 384][i]}px;width:168px;">${clayNodeBadge(n, step === 1, step > 1, 72, "#FBBF24")}</div>`).join("")}
+          <div style="position:absolute;left:744px;top:196px;width:176px;">${clayNodeBadge(sink, step === 2, false, 76, "#5CE6BC")}</div>
         </div>
       </div>`;
   }
