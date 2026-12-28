@@ -2329,8 +2329,57 @@ def _build_local_plan(
 
     # Scenario 3: Dynamic Topic-Driven Director (ZERO cookie-cutter 4-beat vertical_stack!)
     clean_topic = (topic or "Modern Tech Architecture").strip()
-    words_t = [w for w in re.findall(r"[A-Za-z0-9_+.-]+", clean_topic) if len(w) >= 2]
-    short_title = clean_topic[:36].strip() or "Tech Deep Dive"
+    # Strip leading prompt verbs ("Explain DPDPA" -> "DPDPA") so narration sounds human!
+    display_topic = re.sub(r"^(?:explain|describe|what\s+is|tell\s+me\s+about|how\s+does|teach\s+me)\s+", "", clean_topic, flags=re.IGNORECASE).strip() or clean_topic
+    words_t = [w for w in re.findall(r"[A-Za-z0-9_+.-]+", display_topic) if len(w) >= 2]
+    short_title = display_topic[:36].strip() or "Tech Deep Dive"
+    is_compliance = any(k in low for k in ["dpdpa", "gdpr", "hipaa", "pci", "soc2", "soc 2", "iso 27001", "rbi", "compliance", "privacy", "consent", "data protection", "regulation", "penalty"])
+    if is_compliance:
+        return {
+            "title": f"{short_title} Compliance"[:36],
+            "subtitle": "Privacy Rules • Consent • Governance",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Why It Matters", "engine": "clay_diamond_split", "duration": 6,
+                    "spoken_text": f"Aaj simple Hinglish mein samajhte hain ki {display_topic} kya hai aur har company ko iske rules follow karna kyun zaroori hai.",
+                    "highlight_word": display_topic.split()[0],
+                    "visual_goal": "Overview of compliance obligations",
+                    "data": {
+                        "tag": "COMPLIANCE",
+                        "left_title": "Non-Compliant", "left_sub": "Heavy fines & trust loss",
+                        "right_title": f"{short_title} Ready", "right_sub": "Consent + Security + Audit ✓",
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. Core Pillars", "engine": "pyramid_tier", "duration": 7,
+                    "spoken_text": f"{display_topic} mein user consent, purpose limitation, data minimization aur clear accountability sabse important pillars hote hain.",
+                    "highlight_word": "consent",
+                    "visual_goal": "Core governance pillars pyramid",
+                    "data": {"title": f"{short_title} Pillars"},
+                },
+                {
+                    "id": "b3", "label": "03. Governance Flow", "engine": "checklist_rules", "duration": 7,
+                    "spoken_text": "Data collect karne se pehle explicit consent lo, PII encrypt aur mask karo, aur user deletion requests time pe process karo.",
+                    "highlight_word": "PII encrypt",
+                    "visual_goal": "Actionable compliance checklist",
+                    "data": {
+                        "rules": [
+                            "Take clear, explicit user consent first",
+                            "Encrypt & mask sensitive PII fields",
+                            "Honor user data deletion & access requests",
+                            "Maintain audit logs & breach alerts",
+                        ]
+                    },
+                },
+                {
+                    "id": "b4", "label": "04. Safe Takeaway", "engine": "kpi_quad", "duration": 6,
+                    "spoken_text": f"{display_topic} ko sirf legal checklist mat samjho — yeh user trust aur safe data engineering ki foundation hai. Save kar lo.",
+                    "highlight_word": "user trust",
+                    "visual_goal": "4 key compliance outcomes",
+                    "data": {},
+                },
+            ],
+        }
     is_vs = bool(re.search(r"\b(vs|versus|or|compared)\b", low))
     is_why = any(k in low for k in ["why", "fail", "error", "crash", "slow", "issue", "trap", "mistake", "fix", "problem"])
     is_how = any(k in low for k in ["how", "work", "internal", "behind", "explain", "architecture", "design", "flow"])
@@ -2454,14 +2503,14 @@ def _build_local_plan(
     beats = [
         {
             "id": "b1", "label": "01. Core Idea", "engine": opener, "duration": 6,
-            "spoken_text": f"Aaj {clean_topic} ko ekdam practical angle se samajhte hain — ye real production systems mein kyun itna important hai.",
+            "spoken_text": f"Aaj {display_topic} ko ekdam practical angle se samajhte hain — ye real-world systems mein kyun itna important hai.",
             "highlight_word": words_t[0] if words_t else "concept",
             "visual_goal": f"Visual overview of {clean_topic}",
             "data": {"title": short_title, "center": words_t[0] if words_t else "Core"},
         },
         {
             "id": "b2", "label": "02. Inside the Engine", "engine": smart_eng, "duration": 8,
-            "spoken_text": prewritten.strip() if prewritten.strip() else f"{clean_topic} mein har layer ek specific responsibility handle karta hai taaki speed aur reliability dono maintain rahein.",
+            "spoken_text": prewritten.strip() if prewritten.strip() else f"{display_topic} mein har layer ek specific responsibility handle karta hai taaki reliability aur clarity maintain rahe.",
             "highlight_word": "reliability",
             "visual_goal": "Domain-matched animated clay engine",
             "data": {},

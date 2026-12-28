@@ -710,9 +710,9 @@ with col_right:
                 else:
                     st.caption(f"✨ AI Natural: **`~{_est_sec}s`** • **`{_n_beats}` scenes** • **`{_wc_tot}` words** @ `{speed}×` (zero cutoffs!)")
 
-            a1, a2, a3 = st.columns([1.2, 1.2, 0.9])
-            gen_local = a1.button("Plan (Local)", use_container_width=True)
-            gen_ai = a2.button("✨ AI Plan", use_container_width=True)
+            a1, a2, a3 = st.columns([1.45, 1.05, 0.8])
+            gen_ai = a1.button("✨ AI Blueprint", use_container_width=True, type="primary")
+            gen_local = a2.button("Offline Draft", use_container_width=True)
             if a3.button("🔄 Reset", use_container_width=True):
                 for _k in ("project", "last_export", "force_replan", "undo_stack"):
                     st.session_state.pop(_k, None)
@@ -751,8 +751,10 @@ with col_right:
 
             proj = st.session_state["project"]
             _src = str(proj.get("source", "local_director"))
-            _src_badge = f"🟢 AI Blueprint (`{_src}`)" if _src.startswith("llm:") else f"🟡 Offline Fallback (`{_src}`)"
-            st.caption(f"{_src_badge} • **`{proj.get('title', '')}`** • `{len(proj.get('beats', []))} beats` • ID: `{proj.get('id', '')[-6:]}`")
+            if _src.startswith("llm:"):
+                st.caption(f"🟢 AI Blueprint (`{_src}`) • **`{proj.get('title', '')}`** • `{len(proj.get('beats', []))} beats` • ID: `{proj.get('id', '')[-6:]}`")
+            else:
+                st.warning(f"🟡 Offline Draft (`{_src}`) वापरला गेला — custom AI blueprint साठी **`✨ AI Blueprint`** वर क्लिक करा!")
             prev_spd = float(proj.get("speed", 1.0))
             proj["karaoke_style"] = k_style
             proj["voice"] = voice
