@@ -28,11 +28,11 @@ def _call_llm_json(prompt: str) -> tuple[dict[str, Any] | None, str]:
     claude_key = os.getenv("CLAUDE_API_KEY", "").strip()
 
     providers: list[tuple[str, str]] = []
+    if gemini_key:
+        providers.append(("gemini", gemini_key))
     if groq_key:
         providers.append(("groq", groq_key))
         providers.append(("groq_20b", groq_key))
-    if gemini_key:
-        providers.append(("gemini", gemini_key))
     if openrouter_key:
         providers.append(("openrouter", openrouter_key))
     if mistral_key:

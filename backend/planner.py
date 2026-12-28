@@ -218,11 +218,11 @@ Create as many scenes as this topic NATURALLY needs — NO hardcoded minimum or 
 """
 
     providers = []
+    if gemini_key:
+        providers.append(("gemini", gemini_key))
     if groq_key:
         providers.append(("groq", groq_key))
         providers.append(("groq_20b", groq_key))
-    if gemini_key:
-        providers.append(("gemini", gemini_key))
     if openrouter_key:
         providers.append(("openrouter", openrouter_key))
     if mistral_key:
