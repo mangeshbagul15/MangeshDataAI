@@ -1146,14 +1146,14 @@ def _build_local_plan(
             "beats": [
                 {
                     "id": "b1", "label": "01. Olympic Medal Tie Demo", "engine": "rank_podium_sim", "duration": b1 + 3,
-                    "spoken_text": "Amit aur Neha dono ₹100K par tie hain — ROW_NUMBER alag seat deta hai, RANK silver skip karke 3 pe jump karta hai, aur DENSE_RANK 2 rakhta hai!",
+                    "spoken_text": "Amit aur Neha dono ₹100K par tie hain. ROW_NUMBER alag rank deta hai, RANK position 2 skip karke 3 pe jump karta hai, aur DENSE_RANK 2 hi rakhta hai.",
                     "highlight_word": "silver skip",
                     "visual_goal": "Animated 3-column podium showing Amit, Neha tie, and Raj #3 vs #2",
                     "data": {},
                 },
                 {
                     "id": "b2", "label": "02. GROUP BY vs OVER()", "engine": "group_vs_window_sim", "duration": b2 + 1,
-                    "spoken_text": "GROUP BY saari rows ko dabake 1 row bana deta hai aur naam kho jate hain — par OVER() sab rows bachake rank jodta hai!",
+                    "spoken_text": "GROUP BY saari rows ko merge karke ek single row bana deta hai — par OVER() har row ko intact rakhke uska rank add kar deta hai.",
                     "highlight_word": "OVER()",
                     "visual_goal": "Left GROUP BY collapsing into 1 row vs Right OVER() keeping all 4 rows with rank badges",
                     "data": {"sql": "SELECT name, DENSE_RANK() OVER(ORDER BY salary DESC) FROM emp;"},
@@ -1181,7 +1181,7 @@ def _build_local_plan(
                 },
                 {
                     "id": "b4", "label": "04. Which One When?", "engine": "bank_safety_shield", "duration": max(5, b4 - 1),
-                    "spoken_text": "Dedup ke liye ROW_NUMBER, sports leaderboard ke liye RANK, aur 2nd highest salary ke liye DENSE_RANK use karo! Follow karo.",
+                    "spoken_text": "Dedup ke liye ROW_NUMBER, sports leaderboard ke liye RANK, aur 2nd highest salary ke liye DENSE_RANK use karo. Save kar lo.",
                     "highlight_word": "2nd highest",
                     "visual_goal": "3 crisp visual picker cards for when to use each ranking function",
                     "data": {

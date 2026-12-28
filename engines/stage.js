@@ -82,7 +82,6 @@
       layer.innerHTML = `<div id="vfxGrid" style="position:absolute;inset:-40px;opacity:0.09;background-image:linear-gradient(rgba(255,255,255,0.35) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.35) 1px,transparent 1px);background-size:64px 64px;transform:perspective(900px) rotateX(28deg);"></div>
         <div id="vfxParticles" style="position:absolute;inset:0;">${particles}</div>
         <div id="vfxSheen" style="position:absolute;top:-20%;bottom:-20%;width:32%;background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,0.11) 50%,transparent 75%);transform:skewX(-18deg);"></div>
-        <div id="vfxRipple" style="position:absolute;left:50%;top:50%;width:240px;height:240px;margin-left:-120px;margin-top:-120px;border-radius:50%;border:4px solid #5CE6BC;opacity:0;transform:scale(0.4);"></div>
         <div id="vfxScanner" style="position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#5CE6BC,transparent);opacity:0.45;filter:blur(0.6px);"></div>`;
       document.body.prepend(layer);
     }
@@ -1908,7 +1907,7 @@
         ? (data.ok_msg || "✓ ALL PACKETS COMMITTED — 0 LOSS")
         : (data.flow_msg || "● STREAMING JSON PACKETS (12.4k msg/s)");
     const activeIdx = Math.min(nodes.length - 1, Math.floor(p * nodes.length));
-    const shakeX = hasErr ? Math.round(Math.sin(p * 120) * 7) : 0;
+    const shakeX = 0;
     const arcX1 = 120, arcX2 = 820;
     const dotX = (arcX1 + p * (arcX2 - arcX1)).toFixed(1);
     const arcY = (48 - Math.sin(p * Math.PI) * 34).toFixed(1);
@@ -4173,31 +4172,17 @@
       const sheenLeft = -45 + progress * 175;
       sheen.style.left = `${sheenLeft.toFixed(1)}%`;
     }
-    // Pro Polish: Expanding shockwave ripple ring on error / success moments
-    const ripple = document.getElementById("vfxRipple");
-    if (ripple) {
-      if (mood === "error" || mood === "success") {
-        const localR = mood === "error" ? (progress - 0.42) / 0.36 : (progress - 0.55) / 0.42;
-        const rT = Math.max(0, Math.min(1, localR));
-        ripple.style.borderColor = mood === "error" ? "#FF5A4E" : "#5CE6BC";
-        ripple.style.transform = `scale(${(0.5 + rT * 4.2).toFixed(2)})`;
-        ripple.style.opacity = ((1 - rT) * (mood === "error" ? 0.52 : 0.38)).toFixed(2);
-      } else {
-        ripple.style.opacity = "0";
-      }
-    }
 
-    // 8 Smooth Beat Transitions + Virtual 3D Camera (perspective + tilt + directional pan + focus zoom + error shake)
+    // 8 Smooth Beat Transitions + Virtual 3D Camera (clean, zero shake/vibration!)
     const canvas = document.getElementById("canvas");
     const tr = easeOutBack(progress / 0.28);
     const transMode = ["zoom_punch", "slide_left", "slide_up", "pop_bounce", "slide_right", "zoom_out", "tilt_in", "fade_glow"][index % 8];
     const driftY = Math.round(Math.sin(clamped * 1.4) * 5);
-    const focusZoom = 1 + Math.sin(progress * Math.PI) * 0.036;
-    const camPanX = Math.round((progress - 0.5) * -18);
-    const camRotY = (Math.sin(clamped * 0.7 + index) * 2.4).toFixed(2);
-    const camRotX = (Math.cos(clamped * 0.55 + index) * 1.6).toFixed(2);
-    const errShake = mood === "error" ? Math.round(Math.sin(clamped * 54) * 5) : 0;
-    const panAndShake = camPanX + errShake;
+    const focusZoom = 1 + Math.sin(progress * Math.PI) * 0.032;
+    const camPanX = Math.round((progress - 0.5) * -14);
+    const camRotY = (Math.sin(clamped * 0.7 + index) * 1.8).toFixed(2);
+    const camRotX = (Math.cos(clamped * 0.55 + index) * 1.2).toFixed(2);
+    const panAndShake = camPanX;
     const camPrefix = `perspective(1400px) rotateX(${camRotX}deg) rotateY(${camRotY}deg) `;
     if (transMode === "slide_left") {
       canvas.style.transform = `${camPrefix}translateX(${Math.round((1 - tr) * 110) + panAndShake}px) translateY(${driftY}px) scale(${focusZoom.toFixed(4)})`;
