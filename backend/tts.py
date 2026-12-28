@@ -158,6 +158,64 @@ _TECH_PHRASE_MAP: list[tuple[str, str]] = [
     # Analytics & Business KPIs
     (r"\bSKU\b", "S K U"),
     (r"\bGMV\b", "G M V"),
+    # Modern DE, Cloud, AI & Pronunciation Fixes (Stop spelling/misreading!)
+    (r"\bParquet\b", "par kay"),
+    (r"\bparquet\b", "par kay"),
+    (r"\bPostgreSQL\b", "post gres"),
+    (r"\bPostgres\b", "post gres"),
+    (r"\bMySQL\b", "my sequel"),
+    (r"\bDuckDB\b", "duck D B"),
+    (r"\bMongoDB\b", "mongo D B"),
+    (r"\bDynamoDB\b", "dynamo D B"),
+    (r"\bClickHouse\b", "click house"),
+    (r"\bBigQuery\b", "big query"),
+    (r"\bGraphQL\b", "graph Q L"),
+    (r"\bFastAPI\b", "fast A P I"),
+    (r"\bNginx\b", "engine X"),
+    (r"\bNGINX\b", "engine X"),
+    (r"\bkubectl\b", "kube control"),
+    (r"\bK8s\b", "kubernetes"),
+    (r"\bk8s\b", "kubernetes"),
+    (r"\bPyTorch\b", "pie torch"),
+    (r"\bNumPy\b", "num pie"),
+    (r"\bSciPy\b", "sigh pie"),
+    (r"\bDebezium\b", "deh bee zee um"),
+    (r"\bHudi\b", "hoo dee"),
+    (r"\bAthena\b", "a thee na"),
+    (r"\bKinesis\b", "ki nee sis"),
+    (r"\bGrafana\b", "gra fana"),
+    (r"\bPrometheus\b", "pro me thee us"),
+    (r"\bDatabricks\b", "data bricks"),
+    (r"\bAirflow\b", "air flow"),
+    (r"\bSnowpipe\b", "snow pipe"),
+    (r"\bRedshift\b", "red shift"),
+    (r"\bTerraform\b", "terra form"),
+    (r"\bAnsible\b", "ansi bul"),
+    (r"\bRedis\b", "red iss"),
+    (r"\bSaaS\b", "sass"),
+    (r"\bPaaS\b", "pass"),
+    (r"\bIaaS\b", "I as a service"),
+    (r"\bDevOps\b", "dev ops"),
+    (r"\bMLOps\b", "M L ops"),
+    (r"\bDataOps\b", "data ops"),
+    (r"\bFinOps\b", "fin ops"),
+    (r"\bGenAI\b", "gen A I"),
+    (r"\bAQE\b", "A Q E"),
+    (r"\bRDDs?\b", "R D D"),
+    (r"\bSparkSQL\b", "spark sequel"),
+    (r"\bNaN\b", "not a number"),
+    (r"\bUTF-?8\b", "U T F 8"),
+    (r"\bRegex\b", "rej ex"),
+    (r"\bSSH\b", "S S H"),
+    (r"\bSFTP\b", "S F T P"),
+    (r"\bALB\b", "A L B"),
+    (r"\bNLB\b", "N L B"),
+    (r"\bSQS\b", "S Q S"),
+    (r"\bSNS\b", "S N S"),
+    (r"\bRDS\b", "R D S"),
+    (r"\bSQLite\b", "sequel lite"),
+    (r"\bNoSQL\b", "no sequel"),
+    (r"\bNULL\b", "null"),
     (r"\bARPU\b", "arpu"),
     (r"\bLTV\b", "L T V"),
     (r"\bCAC\b", "C A C"),
@@ -364,6 +422,20 @@ def _normalize_for_speech(text: str, voice: str = "hi-IN-MadhurNeural") -> str:
     """
     is_hi = voice.lower().startswith("hi-")
     s = text
+
+    # 0. STRIP ALL EMOJIS & NON-SPEECH SYMBOLS so TTS NEVER says "rocket", "fire", "warning", etc.!
+    s = re.sub(r"(\d+)\s*×", r"\1 times", s)
+    s = re.sub(r"(\d+)\s*x\b", r"\1 times", s)
+    s = s.replace("→", " to ").replace("⇒", " to ").replace("←", " ").replace("↑", " ").replace("↓", " ")
+    s = s.replace("✓", " ").replace("✔", " ").replace("✕", " ").replace("✖", " ").replace("•", " ")
+    s = s.replace("—", ", ").replace("–", ", ")
+    # Remove Unicode emoji blocks, pictographs, dingbats, variation selectors, ZWJ
+    s = re.sub(
+        r"[\U0001F000-\U0001FAFF\U00002600-\U000027BF\U00002300-\U000023FF\U0000FE00-\U0000FE0F\U0000200D\U00002B00-\U00002BFF]+",
+        " ",
+        s,
+    )
+    s = re.sub(r"\s{2,}", " ", s).strip()
 
     # 1. File URIs & extensions (e.g. s3://lake/a.parquet -> S 3 lake a dot parquet)
     s = re.sub(r"\bs3://([^\s]+)", lambda m: "S 3 " + m.group(1).replace("/", " "), s, flags=re.IGNORECASE)
@@ -748,7 +820,7 @@ def generate_expressive_beats_tts(
             # 1) Try Gemini 3.8 Expressive TTS (Free Tier) when selected!
             if use_gemini:
                 style = _beat_mentor_style(idx, len(beats), b)
-                wav_b = _try_gemini_tts(raw_text, style, gemini_voice)
+                wav_b = _try_gemini_tts(norm_text, style, gemini_voice)
                 if wav_b:
                     used_voice = voice
                     results.append((wav_b, [], raw_text, "wav"))
