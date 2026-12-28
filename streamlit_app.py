@@ -730,6 +730,7 @@ with col_right:
             force_replan = st.session_state.pop("force_replan", False)
             if gen_local or gen_ai or force_replan or topic_changed or "project" not in st.session_state:
                 st.session_state.pop("last_export", None)
+                st.session_state["stage_view_mode"] = "📱 Live Stage Scrub"
                 with st.spinner("Directing storyboard..."):
                     st.session_state["project"] = create_project_plan(
                         topic=clean_topic,
@@ -788,14 +789,18 @@ with col_right:
             tts_clicked = st.button("🔊 Generate Edge-TTS Audio", use_container_width=True)
 
             if tts_clicked:
-                with st.spinner("Generating expressive human voiceover (per-beat prosody)..."):
+                with st.spinner("Generating expressive human voiceover..."):
                     try:
-                        out_mp3 = PROJECTS_DIR / proj["id"] / "audio.mp3"
-                        out_mp3.parent.mkdir(parents=True, exist_ok=True)
+                        pdir = PROJECTS_DIR / proj["id"]
+                        pdir.mkdir(parents=True, exist_ok=True)
+                        out_mp3 = pdir / "audio.mp3"
+                        out_mp3.unlink(missing_ok=True)
                         res = generate_expressive_beats_tts(proj, out_mp3, voice=voice, speed=speed)
+                        sig_file = pdir / "audio_sig.txt"
+                        sig_file.write_text(f"{voice}|{speed}|{proj.get('full_script', '').strip()}", encoding="utf-8")
                         st.session_state["project"] = proj
-                        st.audio(str(out_mp3), format="audio/mp3")
-                        st.success(f"TTS Ready (Expressive Sync): {res['voice']} ({res['duration']:.1f}s)")
+                        st.audio(out_mp3.read_bytes(), format="audio/mp3")
+                        st.success(f"TTS Ready ({res.get('mode', 'sync')}): {res['voice']} ({res['duration']:.1f}s)")
                     except Exception as e:
                         st.error(f"TTS error: {e}")
 
@@ -834,6 +839,7 @@ with col_right:
 
                         mp4 = render_project_mp4(proj, fps=fps, resolution=res_key, progress_cb=_on_progress)
                         st.session_state["last_export"] = {
+                            "project_id": proj["id"],
                             "mp4": str(mp4),
                             "cover": str(OUTPUTS_DIR / f"{proj['id']}_cover.png"),
                             "srt": str(OUTPUTS_DIR / f"{proj['id']}.srt"),
@@ -847,7 +853,7 @@ with col_right:
                         mon_status.update(label=f"✕ Render failed: {e}", state="error", expanded=True)
                         st.error(f"Render error: {e}")
 
-            if "last_export" in st.session_state:
+            if "last_export" in st.session_state and st.session_state["last_export"].get("project_id") == proj["id"]:
                 exp = st.session_state["last_export"]
                 mp4_p = Path(exp["mp4"])
                 if mp4_p.exists():
@@ -937,6 +943,8 @@ with col_mid:
             unsafe_allow_html=True,
         )
         last_exp = st.session_state.get("last_export") or {}
+        if last_exp.get("project_id") != proj["id"]:
+            last_exp = {}
         mp4_preview = Path(last_exp["mp4"]) if last_exp.get("mp4") else None
         has_mp4 = bool(mp4_preview and mp4_preview.exists())
         view_mode = "Live Stage Scrub"
