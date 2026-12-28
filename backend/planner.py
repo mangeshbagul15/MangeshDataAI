@@ -161,11 +161,15 @@ Available CORE engines (62 genuinely distinct visual layouts):
 - Dev/Proof: flowchart, git_flow, timeline_race, metric_duel, saga_pattern, checklist_rules
 - Visual Charts: radial_hub, comparison_matrix, funnel_chart, pyramid_tier, kanban_board, kpi_quad, venn_overlap, heatmap_grid, step_stepper, quote_myth{banned_note}
 Match EVERY beat's engine to what the voice actually explains — do NOT default to vertical_stack/code_sql/metric_duel!
-STRICT QUALITY RULES:
-- In viral_hook: ONLY use VS mode (left_brand/right_brand) if BOTH brands exist verbatim in Available brand keys above. Otherwise use Shock mode (kicker, hero, headline, cta) OR start with quote_myth / terminal_error / heatmap_grid!
+STRICT QUALITY & ENGINE-MATCHING RULES:
+- In viral_hook: ONLY use VS mode (left_brand/right_brand) if BOTH brands exist verbatim in Available brand keys above. Otherwise use Shock mode (kicker, hero, headline, cta) OR start with clay_diamond_split / quote_myth / terminal_error!
+- NEVER pick AI engines (agent_loop, rag_pipeline, mcp_architecture, vector_search, multi_agent_crew) unless the topic is genuinely about AI/LLMs/Agents/RAG/MCP!
+- NEVER pick code_python for SQL/COPY/MERGE/SELECT/Snowflake/Redshift/Athena queries — ALWAYS use code_sql!
+- NEVER pick bank_safety_shield or upi_geo_fraud_sim for non-banking topics!
+- For the final Outro/CTA/Summary beat, ALWAYS use checklist_rules, cta_outro, or metric_duel — NEVER agent_loop or vertical_stack!
 - Factuality: For Security/Compliance topics, NEVER claim fake speedups. Use recon_gate, kpi_quad, checklist_rules, vpc_network, or cta_outro!
-- Mentor Voice Rhythm (natural viral Hinglish): Write like a confident young Indian senior dev talking to a friend before an interview! Use short punchy 3-7 word sentences, contrast hooks ("itna to sab bolte hain", "config badalta hai, image nahi"), avoid awkward literal Hindi words like "dabake", and end warmly ("Bas! Save kar lo.").
-- Populate REAL topic-specific data inside EVERY beat's "data" object. Never leave "data": {{}}.
+- Mentor Voice Quality (natural viral Hinglish): Write 1–2 COMPLETE, natural Hinglish sentences per beat (12–22 words each) so the viewer ACTUALLY understands WHY & HOW like a senior engineer mentoring a friend. Avoid robotic 4-word fragments ("bulk load fast.") and awkward literal Hindi ("dabake"). Put ZERO emojis in spoken_text.
+- Populate REAL topic-specific data inside EVERY beat's "data" object (real SQL/Python lines, real table rows, real metrics, real labels). Never leave "data": {{}}.
 
 Return ONLY valid JSON with this exact shape. NEVER leave "data" empty — populate realistic, topic-specific values matching the engine schema!
 {{
@@ -2668,19 +2672,34 @@ def create_project_plan(
     if not plan_core:
         plan_core = _build_local_plan(clean_for_speech, target_dur, chosen_flow, prewritten_script)
 
-    # Respect AI's exact blueprint when LLM succeeded (only validate unknown/empty engines!)
-    # Only run aggressive local engine upgrading when using offline local_director fallback.
+    # Respect AI's exact blueprint when LLM succeeded, with smart domain-mismatch guardrails!
     if source.startswith("llm:"):
         try:
             from backend.engine_registry import ALL_ENGINES
             valid_eng = set(ALL_ENGINES)
         except Exception:
             valid_eng = set()
+        ai_topic = any(k in (topic or "").lower() for k in ("ai", "llm", "agent", "rag", "mcp", "vector", "embedding", "prompt"))
+        ai_only_engines = {"agent_loop", "rag_pipeline", "mcp_architecture", "vector_search", "multi_agent_crew"}
+        bank_topic = any(k in (topic or "").lower() for k in ("bank", "upi", "ledger", "payment", "fraud", "kyc", "aml", "neft", "rtgs"))
+        bank_only_engines = {"upi_geo_fraud_sim", "bank_safety_shield", "double_entry_ledger_sim", "ledger_match_sim"}
         beats = plan_core["beats"]
-        for b in beats:
+        for i, b in enumerate(beats):
             eng = str(b.get("engine") or "")
+            txt_blob = f"{b.get('label', '')} {b.get('spoken_text', '')} {b.get('data', '')}".lower()
+            is_last = (i == len(beats) - 1)
+            # Fix obvious LLM engine mismatches while keeping the AI's custom script & data!
+            if eng in ai_only_engines and not ai_topic:
+                eng = "checklist_rules" if is_last else pick_smart_clay_engine(f"{topic} {txt_blob}", domain)
+            elif eng in bank_only_engines and not bank_topic:
+                eng = "checklist_rules" if is_last else pick_smart_clay_engine(f"{topic} {txt_blob}", domain)
+            elif eng == "code_python" and any(k in txt_blob for k in ("select ", "from ", "copy ", "merge ", "distkey", "sortkey", "group by", "where ")):
+                eng = "code_sql"
+            elif is_last and any(k in txt_blob for k in ("outro", "cta", "save", "follow", "interview ready")) and eng in ("vertical_stack", "s_curve", "fan_out"):
+                eng = "checklist_rules"
             if not eng or (valid_eng and eng not in valid_eng):
-                b["engine"] = pick_smart_clay_engine(f"{topic} {b.get('spoken_text', '')}", domain)
+                eng = pick_smart_clay_engine(f"{topic} {b.get('spoken_text', '')}", domain)
+            b["engine"] = eng
     else:
         beats = _upgrade_generic_beats(plan_core["beats"], topic, domain, chosen_style)
 
