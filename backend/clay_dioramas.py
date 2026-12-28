@@ -1,0 +1,102 @@
+"""Toy-Clay 3D Diorama Library & Smart Matcher for MangeshDataAI.
+
+Zero flat boxes: bundles handcrafted 9:16 stop-motion Toy-Clay 3D renders with
+smooth progressive camera keyframes (zoom, pan, focus ring, floating callouts).
+Works identically on Local Studio & Streamlit Community Cloud via base64 data URIs.
+"""
+from __future__ import annotations
+
+import base64
+from pathlib import Path
+from typing import Any
+
+from backend.config import ASSETS_DIR
+
+DIORAMA_DIR = ASSETS_DIR / "clay_dioramas"
+_URI_CACHE: dict[str, str] = {}
+
+DIORAMA_SCENES: dict[str, dict[str, Any]] = {
+    "kafka_clay": {
+        "file": "kafka_clay.jpg",
+        "title": "Kafka Streaming Conveyor",
+        "keywords": ("kafka", "queue", "message", "stream", "streaming", "event", "broker", "producer", "consumer", "pubsub", "pub/sub", "rabbitmq", "sqs", "kinesis", "flink", "topic"),
+        "keyframes": [
+            {"scale": 1.85, "tx": 12, "ty": 22, "rx": 46, "ry": 44, "label": "📮 PRODUCER SENDS", "short": "PRODUCER", "color": "#FF6B57", "hx": 38, "hy": 20},
+            {"scale": 1.80, "tx": -6, "ty": 2, "rx": 52, "ry": 47, "label": "📨 ORDERED PARTITIONS", "short": "KAFKA BELT", "color": "#FFD84D", "hx": 58, "hy": 49},
+            {"scale": 1.86, "tx": -6, "ty": -22, "rx": 50, "ry": 50, "label": "🤖 3 PARALLEL CONSUMERS", "short": "CONSUMERS ✓", "color": "#5CE6BC", "hx": 52, "hy": 75},
+        ],
+    },
+    "spark_skew_clay": {
+        "file": "spark_skew_clay.jpg",
+        "title": "Spark Data Skew & Salting",
+        "keywords": ("skew", "salt", "salting", "spark", "pyspark", "oom", "hotspot", "hot key", "executor", "partition", "rebalance", "shuffle", "load balanc", "worker", "cluster"),
+        "keyframes": [
+            {"scale": 1.88, "tx": 4, "ty": -14, "rx": 48, "ry": 50, "label": "🥵 94% ON 1 WORKER!", "short": "HOT KEY PILE", "color": "#FF5A4E", "hx": 50, "hy": 22},
+            {"scale": 1.82, "tx": -4, "ty": 6, "rx": 52, "ry": 48, "label": "🧂 ADD SALT (key + 0..3)", "short": "SALT SLIDE", "color": "#FFD84D", "hx": 54, "hy": 47},
+            {"scale": 1.80, "tx": -20, "ty": -15, "rx": 54, "ry": 48, "label": "😊 25% EACH • 4× FASTER!", "short": "BALANCED ✓", "color": "#5CE6BC", "hx": 50, "hy": 75},
+        ],
+    },
+    "zero_trust_clay": {
+        "file": "zero_trust_clay.jpg",
+        "title": "Zero-Trust Cloud Security",
+        "keywords": ("zero trust", "security", "waf", "firewall", "ddos", "vpc", "iam", "auth", "oauth", "jwt", "tls", "encrypt", "compliance", "dpdpa", "gdpr", "hipaa", "pii", "attack", "shield", "vault", "privatelink"),
+        "keyframes": [
+            {"scale": 1.82, "tx": 15, "ty": 12, "rx": 45, "ry": 43, "label": "⚡ WAF BLOCKS ATTACK", "short": "DDoS ✕", "color": "#FF5A4E", "hx": 28, "hy": 28},
+            {"scale": 1.82, "tx": -17, "ty": 12, "rx": 55, "ry": 44, "label": "🚪 IAM VERIFIED DOOR", "short": "IAM ✓", "color": "#FFD84D", "hx": 76, "hy": 27},
+            {"scale": 1.82, "tx": 0, "ty": -10, "rx": 50, "ry": 50, "label": "🔒 ENCRYPTED DB ✓", "short": "DB LOCKED ✓", "color": "#5CE6BC", "hx": 50, "hy": 74},
+        ],
+    },
+    "data_pipeline_3d": {
+        "file": "data_pipeline_3d.jpg",
+        "title": "Data Pipeline (Raw → Clean → Gold)",
+        "keywords": ("pipeline", "etl", "elt", "medallion", "bronze", "silver", "gold", "ingest", "ingestion", "lakehouse", "warehouse", "dwh", "snowflake", "bigquery", "redshift", "databricks", "airflow", "dbt", "glue"),
+        "keyframes": [
+            {"scale": 1.66, "tx": 0, "ty": 21, "rx": 50, "ry": 42, "label": "☁️ RAW INGEST", "short": "RAW", "color": "#FBBF24", "hx": 50, "hy": 19},
+            {"scale": 1.74, "tx": 0, "ty": -1, "rx": 52, "ry": 48, "label": "⚙️ DEDUP & CLEAN 99.4%", "short": "CLEAN 99.4%", "color": "#5CE6BC", "hx": 50, "hy": 49},
+            {"scale": 1.72, "tx": 0, "ty": -22, "rx": 56, "ry": 52, "label": "🏆 GOLD VAULT • 0.3s ✓", "short": "GOLD 0.3s ✓", "color": "#FFD84D", "hx": 50, "hy": 74},
+        ],
+    },
+}
+
+
+def match_diorama_key(text: str) -> str | None:
+    """Return the best matching Toy-Clay 3D diorama scene key for a topic/beat, or None."""
+    low = (text or "").lower()
+    best_key = None
+    best_score = 0
+    for key, meta in DIORAMA_SCENES.items():
+        score = sum(2 if " " in kw else 1 for kw in meta["keywords"] if kw in low)
+        if score > best_score:
+            best_score = score
+            best_key = key
+    return best_key if best_score > 0 else None
+
+
+def get_diorama_data_uri(scene_key: str) -> str:
+    """Load and base64-cache a bundled Toy-Clay 3D JPG for self-contained rendering."""
+    if scene_key in _URI_CACHE:
+        return _URI_CACHE[scene_key]
+    meta = DIORAMA_SCENES.get(scene_key) or DIORAMA_SCENES["data_pipeline_3d"]
+    path = DIORAMA_DIR / meta["file"]
+    if not path.exists():
+        return ""
+    b64 = base64.b64encode(path.read_bytes()).decode("ascii")
+    uri = f"data:image/jpeg;base64,{b64}"
+    _URI_CACHE[scene_key] = uri
+    return uri
+
+
+def enrich_diorama_data(topic: str, beat_text: str, data: dict[str, Any] | None) -> dict[str, Any]:
+    """Ensure a toy_clay_diorama_sim beat always has a real base64 3D image + camera keyframes."""
+    out = dict(data or {})
+    scene_key = out.get("scene_key")
+    if scene_key not in DIORAMA_SCENES:
+        scene_key = match_diorama_key(f"{topic} {beat_text}") or "data_pipeline_3d"
+    meta = DIORAMA_SCENES[scene_key]
+    out["scene_key"] = scene_key
+    if not out.get("image_uri"):
+        out["image_uri"] = get_diorama_data_uri(scene_key)
+    if not out.get("keyframes"):
+        out["keyframes"] = meta["keyframes"]
+    out.setdefault("tag", meta["title"].upper())
+    return out

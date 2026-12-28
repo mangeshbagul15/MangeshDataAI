@@ -196,6 +196,10 @@ def retrieve_relevant_engines(
             sc += 18
         if is_race and el == "split_race_sim":
             sc += 19
+        if el == "toy_clay_diorama_sim":
+            from backend.clay_dioramas import match_diorama_key
+            if match_diorama_key(topic):
+                sc += 24
         if (is_fail or is_analogy) and el == "kinetic_cut_hook_sim":
             sc += 15
         if (is_analogy or is_story) and el == "whiteboard_sketch_sim":
@@ -216,7 +220,7 @@ def retrieve_relevant_engines(
 
     # Always keep versatile story & "Zero-to-Hero" teaching anchors accessible
     for anchor in (
-        "viral_hook", "kinetic_cut_hook_sim", "whiteboard_sketch_sim",
+        "viral_hook", "toy_clay_diorama_sim", "kinetic_cut_hook_sim", "whiteboard_sketch_sim",
         "infinite_canvas_zoom_sim", "split_race_sim",
         "analogy_metaphor_sim", "story_comic_3panel_sim",
         "mental_model_flow_sim", "sql_execution_order_sim",
@@ -336,7 +340,8 @@ Engine "data" schemas (MUST fill with topic-specific values!):
 - whiteboard_sketch_sim (VIRAL Explain beat! Cream paper Excalidraw live-draw diagram): {{"title_lead":"Why","title_mark":"Kafka","title_tail":"Never Loses Data","top_box":"Producer App","mid_title":"Append-Only Log (on Disk!)","slots":["0","1","2","3"],"note":"Saved safely even if consumer crashes!","bot_title":"Consumer Group","bot_sub":"reads offset = 2 ✓"}}
 - infinite_canvas_zoom_sim (VIRAL Architecture/Pipeline beat! ByteByteGo auto-zoom + mini-map + packets): {{"crumb":"NODE 2 / 4 • KAFKA → FLINK","top_label":"Apps • 200M users","bot_label":"Iceberg Lakehouse","left_ico":"📨","left_title":"Kafka","left_sub":"Partitioned Log","left_stat":"12 ms lag","right_ico":"⚡","right_title":"Flink","right_sub":"Real-time Window","right_stat":"1.2M evt/s"}}
 - split_race_sim (VIRAL Proof/Benchmark beat! Slow vs Fast side-by-side animated race): {{"left_title":"FULL SCAN","left_time":"11.8s","left_sub":"Reading EVERY row...","right_title":"B-TREE INDEX","right_time":"0.04s","right_sub":"Jumped straight there!","footer":"295× faster with 1 line"}}
-- VIRAL 4-STYLE COMBO RULE: Mix visual styles across beats so the viewer never gets bored — Hook (kinetic_cut_hook_sim) → Explain (whiteboard_sketch_sim) → Flow (infinite_canvas_zoom_sim) → Proof (split_race_sim) whenever the topic fits!
+- toy_clay_diorama_sim (PREMIUM 3D STOP-MOTION TOY CLAY! Use for Kafka/Queue/Streaming, Spark Skew/Salting, Zero-Trust Security/WAF/IAM, or Data Pipeline/ETL/Medallion/DWH!): {{"scene_key":"kafka_clay | spark_skew_clay | zero_trust_clay | data_pipeline_3d","tag":"TOY-CLAY 3D"}}
+- VIRAL 4-STYLE COMBO RULE: Mix visual styles across beats so the viewer never gets bored — Hook (kinetic_cut_hook_sim) → Explain (whiteboard_sketch_sim or toy_clay_diorama_sim) → Flow (infinite_canvas_zoom_sim) → Proof (split_race_sim) whenever the topic fits!
 - CONTEXTUAL ANALOGY RULE: Pick the exact visual metaphor engine (analogy_metaphor_sim / story_comic_3panel_sim / memory_box_sim / traffic_funnel_filter_sim / balance_seesaw_sim / snapshot_time_strip_sim) ONLY for the specific beat where it makes the concept click instantly ("picture in the viewer's mind"). Do NOT force an analogy engine into every beat or unrelated beats!
 - elt_pipeline_sim: {{"stages":[{{"brand":"airflow","title":"1. Step","sub":"...","badge":"..."}}]}}
 Create as many scenes as this topic NATURALLY needs — NO hardcoded minimum or maximum scene limit. Simple concepts stay tight; complex architectures get every scene needed so the viewer understands 100%!
@@ -2952,6 +2957,18 @@ def create_project_plan(
         "audio_url": None,
         "output_url": None,
     }
+
+    # Auto-enrich toy_clay_diorama_sim beats (and inject a real 3D Toy-Clay showcase beat when topic matches!)
+    from backend.clay_dioramas import enrich_diorama_data, match_diorama_key
+    _dkey = match_diorama_key(topic)
+    _has_diorama = any(b.get("engine") == "toy_clay_diorama_sim" for b in beats)
+    if _dkey and not _has_diorama and len(beats) >= 3:
+        # Upgrade beat #2 (core visual explainer) to our real handcrafted 3D Toy-Clay diorama!
+        beats[1]["engine"] = "toy_clay_diorama_sim"
+        beats[1]["data"] = enrich_diorama_data(topic, beats[1].get("spoken_text", ""), {"scene_key": _dkey})
+    for b in beats:
+        if b.get("engine") == "toy_clay_diorama_sim":
+            b["data"] = enrich_diorama_data(topic, b.get("spoken_text", ""), b.get("data"))
 
     record_history(project_id, topic, chosen_palette, chosen_flow, [b.get("engine", "") for b in beats])
     return project

@@ -1213,6 +1213,76 @@
       </div>`;
   }
 
+  /* ---- ENGINE: TOY-CLAY 3D DIORAMA SIM (Real 3D Clay + Smooth Camera Pan/Zoom + Focus Ring) ---- */
+  function renderToyClayDioramaSim(data, p = 0.5) {
+    const imgUri = data.image_uri || "";
+    const tag = esc(data.tag || "TOY-CLAY 3D");
+    const kfs = Array.isArray(data.keyframes) && data.keyframes.length >= 2 ? data.keyframes : [
+      { scale: 1.75, tx: 0, ty: 18, rx: 50, ry: 44, label: "STEP 1 • FOCUS", short: "STEP 1", color: "#FF6B57", hx: 50, hy: 22 },
+      { scale: 1.75, tx: 0, ty: 0, rx: 50, ry: 48, label: "STEP 2 • PROCESS", short: "STEP 2", color: "#FFD84D", hx: 50, hy: 49 },
+      { scale: 1.75, tx: 0, ty: -18, rx: 50, ry: 52, label: "STEP 3 • RESULT ✓", short: "DONE ✓", color: "#5CE6BC", hx: 50, hy: 74 },
+    ];
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+    const isHero = p >= 0.80;
+    const n = kfs.length;
+    let camScale = 1.03, camTx = 0, camTy = 0;
+    let activeIdx = Math.min(n - 1, Math.floor((p / 0.80) * n));
+
+    if (!isHero) {
+      const segLen = 0.80 / n;
+      const segFloat = Math.max(0, Math.min(n - 0.001, p / segLen));
+      const idx = Math.floor(segFloat);
+      const localT = segFloat - idx;
+      const from = kfs[idx];
+      // Hold smoothly on active target for 65%, glide to next keyframe during last 35%
+      const to = idx < n - 1 && localT > 0.65 ? kfs[idx + 1] : from;
+      const blend = idx < n - 1 && localT > 0.65 ? ease((localT - 0.65) / 0.35) : 0;
+      const breathe = Math.sin(p * Math.PI * 6) * 0.03;
+      camScale = lerp(from.scale || 1.75, to.scale || 1.75, blend) + breathe;
+      camTx = lerp(from.tx || 0, to.tx || 0, blend);
+      camTy = lerp(from.ty || 0, to.ty || 0, blend);
+      activeIdx = idx;
+    } else {
+      const prev = kfs[n - 1];
+      const pull = ease(Math.min(1, (p - 0.80) / 0.16));
+      camScale = lerp(prev.scale || 1.75, 1.03, pull);
+      camTx = lerp(prev.tx || 0, 0, pull);
+      camTy = lerp(prev.ty || 0, 0, pull);
+    }
+
+    const active = kfs[activeIdx] || kfs[0];
+    const col = active.color || "#FFD84D";
+    const ringPulse = (1 + Math.sin(p * Math.PI * 10) * 0.08).toFixed(3);
+    const heroPins = kfs.map((kf) => `
+      <div style="position:absolute;left:${kf.hx || 50}%;top:${kf.hy || 50}%;transform:translate(-50%,-50%);background:rgba(8,12,22,0.88);border:2.5px solid ${kf.color || "#FFD84D"};color:#FFFFFF;padding:10px 20px;border-radius:999px;font-size:21px;font-weight:900;white-space:nowrap;box-shadow:0 12px 28px rgba(0,0,0,0.55),0 0 22px ${kf.color || "#FFD84D"}55;">
+        ${esc(kf.short || kf.label || "")}
+      </div>`).join("");
+
+    const imgTag = imgUri
+      ? `<img src="${imgUri}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(${camScale.toFixed(3)}) translate(${camTx.toFixed(2)}%, ${camTy.toFixed(2)}%);will-change:transform;"/>`
+      : `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#1E293B,#090D16);"></div>`;
+
+    return `
+      <div style="position:relative;width:960px;max-width:100%;height:1320px;border-radius:42px;overflow:hidden;border:3px solid ${isHero ? "#5CE6BC" : col}88;box-shadow:0 30px 70px rgba(0,0,0,0.65),0 0 44px ${isHero ? "#5CE6BC" : col}33;background:#080B14;">
+        ${imgTag}
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.42) 0%,transparent 28%,transparent 72%,rgba(0,0,0,0.72) 100%);pointer-events:none;"></div>
+        <div style="position:absolute;top:24px;left:24px;background:rgba(6,10,18,0.78);border:2px solid ${isHero ? "#5CE6BC" : col};color:${isHero ? "#5CE6BC" : col};padding:10px 22px;border-radius:999px;font-size:19px;font-weight:900;letter-spacing:1px;">
+          ${isHero ? "● FULL HERO VIEW" : `● STEP ${activeIdx + 1} / ${n} • ${tag}`}
+        </div>
+        ${isHero ? heroPins : `
+          <div style="position:absolute;left:${active.rx || 50}%;top:${active.ry || 48}%;width:154px;height:154px;border-radius:999px;border:5px solid ${col};box-shadow:0 0 44px ${col}CC;transform:translate(-50%,-50%) scale(${ringPulse});pointer-events:none;"></div>
+          <div style="position:absolute;left:50%;top:${Math.min(76, (active.ry || 48) + 13)}%;transform:translateX(-50%);background:rgba(6,10,18,0.88);border:3px solid ${col};color:#FFFFFF;padding:16px 34px;border-radius:999px;font-size:30px;font-weight:900;white-space:nowrap;box-shadow:0 16px 36px rgba(0,0,0,0.6),0 0 28px ${col}55;">
+            ${esc(active.label || "")}
+          </div>
+        `}
+        <div style="position:absolute;bottom:24px;left:36px;right:36px;height:8px;border-radius:999px;background:rgba(255,255,255,0.18);overflow:hidden;">
+          <div style="width:${Math.round(p * 100)}%;height:100%;border-radius:999px;background:linear-gradient(90deg,#FF6B57,#FFD84D,#5CE6BC);"></div>
+        </div>
+      </div>`;
+  }
+
   /* ---- ENGINE: INFINITE CANVAS ZOOM-PAN (ByteByteGo + Mini-Map + Packets) ---- */
   function renderInfiniteCanvasZoomSim(data, p = 0.5) {
     const leftTitle = esc(data.left_title || "Kafka");
@@ -4975,6 +5045,7 @@
       case "kinetic_cut_hook_sim": canvas.innerHTML = renderKineticCutHookSim(d, p); break;
       case "whiteboard_sketch_sim": canvas.innerHTML = renderWhiteboardSketchSim(d, p); break;
       case "split_race_sim": canvas.innerHTML = renderSplitRaceSim(d, p); break;
+      case "toy_clay_diorama_sim": canvas.innerHTML = renderToyClayDioramaSim(d, p); break;
       case "sql_join_anim": canvas.innerHTML = renderSqlJoinAnim(d, p); break;
       case "pii_masking_lens_sim": canvas.innerHTML = renderPiiMaskingLensSim(d, p); break;
       case "privatelink_vs_nat_sim": canvas.innerHTML = renderPrivatelinkVsNatSim(d, p); break;

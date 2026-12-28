@@ -72,6 +72,7 @@ CORE_ENGINES = [
     "kinetic_cut_hook_sim",
     "whiteboard_sketch_sim",
     "split_race_sim",
+    "toy_clay_diorama_sim",
     "sql_join_anim",
     "pii_masking_lens_sim",
     "privatelink_vs_nat_sim",
