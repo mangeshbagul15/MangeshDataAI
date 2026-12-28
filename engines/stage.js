@@ -2419,7 +2419,15 @@
     const loads = salted
       ? (Array.isArray(data.after_loads) ? data.after_loads : [42, 44, 40, 43])
       : (Array.isArray(data.before_loads) ? data.before_loads : [12, 96, 15, 11]);
-    const names = Array.isArray(data.workers) ? data.workers : ["Worker 1", "Worker 2", "Worker 3", "Worker 4"];
+    const rawWorkers = Array.isArray(data.workers) ? data.workers : ["Worker 1", "Worker 2", "Worker 3", "Worker 4"];
+    const names = rawWorkers.map((w, i) => (w && typeof w === "object") ? (w.label || w.name || `Worker ${i + 1}`) : String(w));
+    const derivedLoads = rawWorkers.map((w, i) => {
+      if (w && typeof w === "object") {
+        const val = salted ? (w.after ?? w.pct ?? w.load) : (w.before ?? w.pct ?? w.load);
+        if (val !== undefined && val !== null) return Number(val);
+      }
+      return loads[i] ?? 25;
+    });
     return `
       <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
         <div class="clay-card" style="padding:16px 26px;border-radius:999px;text-align:center;font-size:23px;font-weight:900;background:${salted ? "linear-gradient(145deg,#5CE6BC,#24A982);color:#092B20;" : "linear-gradient(145deg,#FF5A4E,#C92A2A);color:#fff;"}">
@@ -2427,7 +2435,7 @@
         </div>
         <div class="clay-card" style="background:linear-gradient(145deg,#13192B,#0B0F1A);border:3px solid ${salted ? "#5CE6BC" : "#FF6B57"};padding:26px 28px;color:#fff;display:flex;flex-direction:column;gap:18px;">
           ${names.map((w, i) => {
-            const pct = loads[i] ?? 25;
+            const pct = derivedLoads[i] ?? 25;
             const hot = pct >= 80;
             const col = hot ? "#FF5A4E" : (salted ? "#5CE6BC" : "#38BDF8");
             return `
