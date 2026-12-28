@@ -94,3 +94,38 @@ def pending_count() -> int:
 def clear_done() -> None:
     items = [it for it in load_queue() if it.get("status") == "queued"]
     save_queue(items)
+
+
+def fulfill_queue_item(project_id: str, beat_id: str, video_path: str, approve: bool = True) -> bool:
+    """Mark a queued beat done and attach the verified Blender 3D MP4 directly to project.json."""
+    from pathlib import Path
+    from backend.config import PROJECTS_DIR
+    from backend.clay_dioramas import enrich_diorama_data
+
+    vp = Path(video_path).resolve()
+    if not vp.exists():
+        return False
+
+    items = load_queue()
+    for it in items:
+        if it.get("project_id") == project_id and it.get("beat_id") == beat_id and it.get("status") == "queued":
+            it["status"] = "done"
+            it["output_mp4"] = str(vp)
+            it["updated_at"] = int(time.time())
+    save_queue(items)
+
+    pj = PROJECTS_DIR / project_id / "project.json"
+    if pj.exists():
+        proj = _read_json(pj, {})
+        for b in proj.get("beats", []):
+            if b.get("id") == beat_id:
+                b["engine"] = "toy_clay_diorama_sim"
+                data = enrich_diorama_data(proj.get("title", ""), b.get("spoken_text", ""), b.get("data"))
+                data["video_uri"] = vp.as_uri()
+                data["has_real_video"] = True
+                b["data"] = data
+                if approve:
+                    b["approved"] = True
+        _write_json(pj, proj)
+        return True
+    return False
