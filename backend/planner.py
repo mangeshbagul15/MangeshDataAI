@@ -1370,8 +1370,106 @@ def _build_local_plan(
             ],
         }
 
+    # Scenario 0L: Amazon Redshift Modeling & Query Tuning (DISTKEY, SORTKEY, WLM, COPY Manifest)
+    if any(k in low for k in ["redshift", "distkey", "sortkey", "wlm queue"]):
+        return {
+            "title": "Redshift Query Tuning",
+            "subtitle": "DISTKEY • SORTKEY • WLM • COPY",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Interview Hook", "engine": "clay_diamond_split", "duration": 6,
+                    "spoken_text": "Redshift interview mein DISTKEY aur SORTKEY to sab bolte hain — par asli tuning kaise hoti hai? Paanch tricks save kar lo.",
+                    "highlight_word": "DISTKEY",
+                    "visual_goal": "Diamond split introducing DISTKEY vs SORTKEY",
+                    "data": {
+                        "tag": "REDSHIFT TUNING",
+                        "left_title": "DISTKEY", "left_sub": "Co-locate joins across nodes",
+                        "right_title": "SORTKEY", "right_sub": "Prune blocks on range filters",
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. DISTKEY Placement", "engine": "cluster_shards", "duration": 7,
+                    "spoken_text": "DISTKEY ko highest-frequency join key par lock karo taaki shuffle band ho. Skew ho to EVEN, aur chhoti dimension tables ke liye ALL use karo.",
+                    "highlight_word": "shuffle",
+                    "visual_goal": "Balanced worker nodes showing zero skew with proper DISTKEY",
+                    "data": {
+                        "workers": [
+                            {"name": "Node 1 (Join Key)", "load": 44, "status": "ok"},
+                            {"name": "Node 2 (Join Key)", "load": 46, "status": "ok"},
+                            {"name": "Node 3 (Join Key)", "load": 42, "status": "ok"},
+                            {"name": "Node 4 (EVEN)", "load": 45, "status": "ok"},
+                        ]
+                    },
+                },
+                {
+                    "id": "b3", "label": "03. SORTKEY Zone Maps", "engine": "sql_table_sim", "duration": 7,
+                    "spoken_text": "SORTKEY ko date ya range filter column par set karo. Zone maps purane blocks skip kar dete hain — query speed double hoti hai.",
+                    "highlight_word": "Zone maps",
+                    "visual_goal": "Zone map pruning 11 of 12 blocks",
+                    "data": {
+                        "mode": "pruned",
+                        "tag": "ZONE MAP PRUNING",
+                        "size": "8 GB",
+                        "active_block": "Dec",
+                        "stat_left": "1 / 12 Block",
+                        "stat_right": "2× Faster ✓",
+                    },
+                },
+                {
+                    "id": "b4", "label": "04. WLM & Concurrency", "engine": "comparison_matrix", "duration": 7,
+                    "spoken_text": "WLM queues banake Ad-hoc BI aur ETL ko alag rakho. Concurrency scaling on karo taaki BI queries kabhi ETL ko starve na karein.",
+                    "highlight_word": "WLM queues",
+                    "visual_goal": "ETL queue vs BI queue separation matrix",
+                    "data": {
+                        "tag": "WLM ISOLATION",
+                        "left_head": "ETL Queue", "right_head": "Ad-Hoc BI Queue",
+                        "rows": [
+                            {"metric": "Memory", "left": "High (batch)", "right": "Balanced"},
+                            {"metric": "Concurrency", "left": "2–3 slots", "right": "Auto-scale ON ✓"},
+                            {"metric": "Timeout", "left": "Long safe", "right": "Short QMR cap"},
+                        ],
+                    },
+                },
+                {
+                    "id": "b5", "label": "05. S3 COPY + MERGE", "engine": "code_sql", "duration": 8,
+                    "spoken_text": "Data load karne ke liye COPY from S3 with manifest use karo staging table mein, phir idempotent MERGE ya delete-insert chalao.",
+                    "highlight_word": "manifest",
+                    "visual_goal": "Exact Redshift COPY manifest and MERGE SQL",
+                    "data": {
+                        "tag": "REDSHIFT LOAD",
+                        "file": "redshift_load.sql",
+                        "lines": [
+                            "COPY stg_orders (id, dt, amt)",
+                            "FROM 's3://lake/orders.manifest'",
+                            "IAM_ROLE 'arn:aws:iam::role/rs'",
+                            "MANIFEST FORMAT AS PARQUET;",
+                        ],
+                        "active_line": 1,
+                        "input_title": "STAGE",
+                        "input_rows": [["stg_orders", "Fast parallel COPY"]],
+                        "output_title": "FINAL FACT",
+                        "output_rows": [["MERGE / DEL+INS", "Idempotent ✓"]],
+                    },
+                },
+                {
+                    "id": "b6", "label": "06. Golden Rules", "engine": "checklist_rules", "duration": 6,
+                    "spoken_text": "Bas! DISTKEY join pe, SORTKEY date pe, WLM alag, aur COPY with manifest. Yeh tricks yaad rakh — interview ready.",
+                    "highlight_word": "interview ready",
+                    "visual_goal": "4 crisp Redshift interview rules",
+                    "data": {
+                        "rules": [
+                            "DISTKEY = top join key (or EVEN / ALL)",
+                            "SORTKEY = common date / range filter",
+                            "WLM queues + Concurrency Scaling ON",
+                            "COPY S3 MANIFEST → staging → MERGE",
+                        ]
+                    },
+                },
+            ],
+        }
+
     # Scenario 0M: AWS Serverless Data Lake (S3 + Glue + Athena)
-    if ("aws" in low or "athena" in low or "glue" in low) and "privatelink" not in low and "nat" not in low:
+    if ("athena" in low or "glue" in low or ("aws" in low and "serverless" in low)) and "privatelink" not in low and "nat" not in low and "redshift" not in low:
         return {
             "title": "AWS Serverless Data Lake",
             "subtitle": "S3 + Glue Catalog + Athena SQL",
