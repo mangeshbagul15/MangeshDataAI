@@ -94,25 +94,70 @@
     const op = Math.max(0, Math.min(1, local * 1.15)).toFixed(3);
     return `opacity:${op};transform:translateY(${y}px) scale(${sc});`;
   }
+  // Pool of topic-matched 3D Clay / UI Widget / Brand SVGs so ZERO nodes fall back to dull text monograms!
+  const rec3dPool = (Array.isArray(project.recommended_3d_assets) ? project.recommended_3d_assets : []).filter((k) => logos[k] && logos[k].svg);
+  const allSvgKeys = Object.keys(logos).filter((k) => logos[k] && logos[k].svg);
+  const clay3dFallbackKeys = rec3dPool.length ? rec3dPool : allSvgKeys.filter((k) => k.startsWith("clay_") || k.startsWith("s3d_") || k.startsWith("uiw_"));
+
+  function _hashKey(str) {
+    let h = 0;
+    const s = String(str || "");
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return h;
+  }
+
   function resolveBrand(n) {
     const title = String(n?.title || "").toLowerCase();
     const raw = String(n?.brand || "").toLowerCase();
     if (raw && logos[raw]) {
-      // Override if title explicitly names a different cached logo (e.g. title="LangChain", brand="python")
-      for (const k of Object.keys(logos)) {
-        if (k.length >= 3 && title.includes(k) && k !== raw) return k;
+      // Override if title explicitly names a different cached official logo
+      for (const k of allSvgKeys) {
+        if (k.length >= 3 && !k.startsWith("s3d_") && !k.startsWith("uiw_") && title.includes(k) && k !== raw) return k;
       }
       return raw;
     }
-    for (const k of Object.keys(logos)) {
-      if (k.length >= 3 && title.includes(k)) return k;
+    // 1) Try exact match inside official brand & clay base keys
+    for (const k of allSvgKeys) {
+      if (k.length >= 3 && !k.startsWith("s3d_") && !k.startsWith("uiw_") && title.includes(k)) return k;
+    }
+    // 2) Try token overlap across ALL 1,500 assets (including s3d_* and uiw_* 3D SVGs!)
+    const tokens = (title + " " + raw).split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
+    if (tokens.length) {
+      let bestK = "";
+      let bestSc = 0;
+      for (const k of allSvgKeys) {
+        let sc = 0;
+        for (const tk of tokens) {
+          if (k.includes(tk)) sc += tk.length;
+        }
+        if (sc > bestSc) {
+          bestSc = sc;
+          bestK = k;
+        }
+      }
+      if (bestK && bestSc >= 3) return bestK;
+    }
+    // 3) Topic-matched 3D Clay / UI Widget asset fallback (100% live 1,500 SVG pool!)
+    if (clay3dFallbackKeys.length) {
+      return clay3dFallbackKeys[_hashKey(title || raw || "de") % clay3dFallbackKeys.length];
     }
     return raw;
   }
 
   function logoTile(brandKey, size = 92) {
-    const key = String(brandKey || "").toLowerCase();
-    const meta = logos[key];
+    let key = String(brandKey || "").toLowerCase();
+    let meta = logos[key];
+    // Auto-upgrade any unmatched key to a topic-matched 3D Clay / UI Widget SVG!
+    if (!meta?.svg && clay3dFallbackKeys.length) {
+      const autoKey = resolveBrand({ brand: key, title: key });
+      if (logos[autoKey]?.svg) {
+        key = autoKey;
+        meta = logos[autoKey];
+      } else {
+        key = clay3dFallbackKeys[_hashKey(key || "clay") % clay3dFallbackKeys.length];
+        meta = logos[key];
+      }
+    }
     const tint = meta?.tint || "#FFFFFF";
     const inner = meta?.svg
       ? meta.svg

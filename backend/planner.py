@@ -128,6 +128,71 @@ def record_history(project_id: str, topic: str, palette: str, layout: str, engin
     save_json(HISTORY_FILE, history)
 
 
+def retrieve_relevant_engines(
+    topic: str,
+    domain: str,
+    banned: list[str] | None = None,
+    limit_core: int = 14,
+    limit_topo: int = 8,
+    limit_pack: int = 6,
+) -> dict[str, list[str]]:
+    """2-Stage Smart Engine Retriever across ALL 2,224 engines (Core + 500 ctopo_* + 1,400 category packs)."""
+    from backend.engine_registry import ALL_ENGINES, CORE_ENGINES
+
+    banned_set = set(banned or [])
+    tokens = {w for w in re.findall(r"[a-z0-9]+", (topic or "").lower()) if len(w) >= 3}
+    low = (topic or "").lower()
+    is_vs = bool(re.search(r"\b(vs|versus|or|compare)\b", low))
+    is_fail = any(k in low for k in ("fail", "error", "crash", "slow", "skew", "oom", "trap", "fix", "latency", "bug"))
+    is_sec = any(k in low for k in ("security", "dpdpa", "gdpr", "hipaa", "pii", "iam", "auth", "vpc", "tls", "compliance", "zero trust"))
+
+    def _score(eng: str) -> int:
+        if eng in banned_set:
+            return -50
+        el = eng.lower()
+        parts = set(el.split("_"))
+        sc = len(tokens & parts) * 5
+        # Partial substring hit for compound words (e.g. "redshift", "airflow", "partition")
+        for tk in tokens:
+            if len(tk) >= 4 and tk in el:
+                sc += 3
+        if el.startswith(f"{domain}_"):
+            sc += 5
+        if domain in parts:
+            sc += 4
+        if is_vs and any(k in el for k in ("vs", "split", "matrix", "duel", "diff", "tradeoff", "compare")):
+            sc += 4
+        if is_fail and any(k in el for k in ("error", "skew", "heatmap", "retry", "circuit", "deadlock", "recon")):
+            sc += 4
+        if is_sec and any(k in el for k in ("pii", "mask", "vpc", "tls", "iam", "zero_trust", "guard", "audit", "checklist")):
+            sc += 4
+        return sc
+
+    core_set = set(CORE_ENGINES)
+    core_scored = sorted(((_score(e), e) for e in CORE_ENGINES), key=lambda x: (-x[0], x[1]))
+    topo_pool = [e for e in ALL_ENGINES if e.startswith("ctopo_")]
+    pack_pool = [e for e in ALL_ENGINES if e not in core_set and not e.startswith("ctopo_")]
+
+    topo_scored = sorted(((_score(e), e) for e in topo_pool), key=lambda x: (-x[0], x[1]))
+    pack_scored = sorted(((_score(e), e) for e in pack_pool), key=lambda x: (-x[0], x[1]))
+
+    top_core = [e for _, e in core_scored[:limit_core]]
+    top_topo = [e for _, e in topo_scored[:limit_topo]]
+    top_pack = [e for _, e in pack_scored[:limit_pack]]
+
+    # Always keep versatile story anchors accessible
+    for anchor in ("viral_hook", "comparison_matrix", "code_sql", "code_python", "data_table", "checklist_rules", "cta_outro"):
+        if anchor not in top_core and anchor not in banned_set:
+            top_core.append(anchor)
+
+    return {
+        "core": top_core,
+        "topologies": top_topo,
+        "packs": top_pack,
+        "total_searched": len(ALL_ENGINES),
+    }
+
+
 def _try_llm_plan(topic: str, target_duration: int, prewritten: str) -> dict[str, Any] | None:
     gemini_key = os.getenv("GEMINI_API_KEY")
     groq_key = os.getenv("GROQ_API_KEY")
@@ -140,26 +205,30 @@ def _try_llm_plan(topic: str, target_duration: int, prewritten: str) -> dict[str
     history = load_json(HISTORY_FILE, {"recent_engines": []})
     banned_engines = list(dict.fromkeys(e for e in history.get("recent_engines", [])[-8:] if e not in ("viral_hook", "cta_outro")))
     banned_note = (
-        f"\nCRITICAL ANTI-REPETITION BAN: Do NOT use these recently used engines: {banned_engines}. "
-        f"Pick COMPLETELY DIFFERENT engines from the 62-engine catalog that visually represent this exact topic!"
+        f"\nCRITICAL ANTI-REPETITION BAN: Do NOT use these recently used engines: {banned_engines}."
     ) if banned_engines else ""
 
-    brands_avail = list(load_logo_catalog().keys())
+    domain = detect_domain(topic)
+    style_id = pick_3d_style(domain)
+    # 2-STAGE SMART RETRIEVAL across ALL 2,224 engines + ALL 1,500 SVGs!
+    retrieved = retrieve_relevant_engines(topic, domain, banned=banned_engines)
+    matched_brands = match_brands(topic, max_count=8)
+    matched_3d = match_3d_assets(topic, style_id, limit=10)
+    brand_hint = matched_brands + [k for k in matched_3d if k not in matched_brands]
+
     prompt = f"""You are a Visual Director for 9:16 vertical Claymorphism tech reels in Hinglish.
 Current year: 2026 (NEVER say 2024 or 2025!).
+Domain: {domain.upper()} | 3D Style: {style_id}
 Topic: {topic}
 Pre-written script (if provided, keep narration faithful): {prewritten or "None"}
 Target duration: {target_duration} seconds.
-Available brand keys (sample): {brands_avail[:80]}
-Available CORE engines (62 genuinely distinct visual layouts):
-- Hooks/Outros: viral_hook, cta_outro
-- Data Flow: vertical_stack, fork_join, s_curve, fan_out, swimlane, horizontal_pan
-- Code/Data: sql_table_sim, code_sql, code_python, data_table, json_tree, diff_compare, terminal_error
-- Data Eng: medallion_stack, dag_graph, er_schema, query_plan, cluster_shards, recon_gate, lineage_map, kafka_partitions, scd_type2, window_func
-- Sys Design: sequence, state_machine, load_balancer, rate_limiter, vpc_network, cdc_log, cache_miss, cache_pattern_sim, btree_index, index_race, dns_lookup, cqrs_pattern, circuit_breaker, consistent_hashing, bloom_filter, iceberg_snapshot, lakehouse_intro, schema_evolution, lakehouse_engines, spark_join_sim, snowflake_clone_sim, elt_pipeline_sim, upi_geo_fraud_sim, ledger_match_sim, idempotency_sim, bank_safety_shield, rank_podium_sim, group_vs_window_sim, sql_join_anim, pii_masking_lens_sim, privatelink_vs_nat_sim, warehouse_autoscale_sim, xcom_vs_s3_sim, data_skew_salting_sim, memory_vs_lazy_sim, batch_vs_stream_sim, scd_history_timeline_sim, cohort_retention_sim, ab_test_split_sim, double_entry_ledger_sim, serverless_event_sim, async_vs_sync_sim, cte_vs_subquery_sim, star_vs_snowflake_sim, tls_handshake_sim, snowpipe_ingest_sim, sharding_vs_replication_sim, oauth_jwt_flow_sim, python_gil_vs_mp_sim, airflow_sensor_vs_defer_sim, sql_normalization_sim, rate_limit_bucket_sim, partition_vs_cluster_sim, cap_theorem_sim, python_generator_vs_list_sim, zero_trust_mesh_sim, airflow_dynamic_mapping_sim, live_packet_pipeline_sim, clay_orbit_mesh, clay_diamond_split, clay_star_spoke, clay_tree_hierarchy, clay_ring_token, clay_mesh_matrix, clay_diagonal_stair, clay_hourglass_funnel, clay_bridge_tunnel, clay_cascade_waves, zero_downtime_deploy
-- AI: agent_loop, rag_pipeline, mcp_architecture, vector_search, multi_agent_crew
-- Dev/Proof: flowchart, git_flow, timeline_race, metric_duel, saga_pattern, checklist_rules
-- Visual Charts: radial_hub, comparison_matrix, funnel_chart, pyramid_tier, kanban_board, kpi_quad, venn_overlap, heatmap_grid, step_stepper, quote_myth{banned_note}
+Matched Brand & 3D SVG Asset keys (use these verbatim inside "brand" fields!): {brand_hint[:16]}
+
+2-STAGE RETRIEVED ENGINES (searched across ALL {retrieved['total_searched']} engines for THIS exact topic — pick the best match for EACH beat!):
+- Best Core Simulators: {", ".join(retrieved["core"])}
+- Best 3D Clay Topologies (500 pool): {", ".join(retrieved["topologies"])}
+- Best Category Pack Engines (1,400 pool): {", ".join(retrieved["packs"])}{banned_note}
+
 Match EVERY beat's engine to what the voice actually explains — do NOT default to vertical_stack/code_sql/metric_duel!
 STRICT QUALITY & ENGINE-MATCHING RULES:
 - In viral_hook: ONLY use VS mode (left_brand/right_brand) if BOTH brands exist verbatim in Available brand keys above. Otherwise use Shock mode (kicker, hero, headline, cta) OR start with clay_diamond_split / quote_myth / terminal_error!
@@ -2562,7 +2631,7 @@ def _build_local_plan(
 # =============================================================================
 DOMAIN_KEYWORDS: dict[str, list[str]] = {
     "bank": ["upi", "bank", "ledger", "neft", "rtgs", "imps", "swift", "kyc", "aml", "fraud", "debit", "credit", "atm", "pos", "payment", "recon", "double entry", "chargeback"],
-    "sec": ["security", "hacker", "firewall", "waf", "ddos", "oauth", "jwt", "mtls", "zero trust", "pii", "masking", "xss", "csrf", "sql injection", "iam", "rbac", "siem", "ransomware", "phishing", "encryption", "tls"],
+    "sec": ["security", "dpdpa", "gdpr", "hipaa", "soc2", "soc 2", "consent", "compliance", "privacy", "regulation", "data protection", "hacker", "firewall", "waf", "ddos", "oauth", "jwt", "mtls", "zero trust", "pii", "masking", "xss", "csrf", "sql injection", "iam", "rbac", "siem", "ransomware", "phishing", "encryption", "tls"],
     "net": ["network", "vpc", "subnet", "nat", "privatelink", "dns", "cdn", "bgp", "tcp", "udp", "quic", "grpc", "websocket", "load balancer", "router", "5g", "wifi", "latency", "raft", "gossip", "cap theorem"],
     "sf": ["snowflake", "snowpipe", "warehouse", "autoscale", "clustering", "micro-partition", "zero-copy", "clone", "time travel", "failsafe", "snowpark", "credit"],
     "af": ["airflow", "dag", "sensor", "deferrable", "xcom", "backfill", "celery", "scheduler", "task group", ".expand(", "dynamic mapping"],
@@ -2625,7 +2694,8 @@ def detect_domain(topic: str) -> str:
     low = (topic or "").lower()
     best_dom, best_score = "de", 0
     for dom, kws in DOMAIN_KEYWORDS.items():
-        score = sum(1 for kw in kws if kw in low)
+        # Word-boundary matching so "ai" inside "explain" never misclassifies compliance/DE topics!
+        score = sum(1 for kw in kws if re.search(rf"\b{re.escape(kw)}\b", low))
         if score > best_score:
             best_dom, best_score = dom, score
     return best_dom
