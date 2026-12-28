@@ -415,29 +415,95 @@
   }
 
   /* ---- ENGINE: CODE (SQL / PYTHON) + INPUT/OUTPUT ---- */
+  /* ---- SYNTAX HIGHLIGHTER FOR PREMIUM CLAY IDE WINDOW (SQL & Python) ---- */
+  function _highlightCode(rawLine, isPy) {
+    const raw = String(rawLine ?? "");
+    const escStr = esc(raw);
+    const commentRe = isPy ? /^(.*?)(#.*)$/ : /^(.*?)(\-\-.*)$/;
+    const cm = escStr.match(commentRe);
+    let codePart = cm ? cm[1] : escStr;
+    const commentPart = cm ? `<span style="color:#64748B;font-style:italic;">${cm[2]}</span>` : "";
+
+    // Stash strings first so keywords inside quotes never get tinted
+    const strs = [];
+    codePart = codePart.replace(/('(?:[^'\\]|\\.)*'|&quot;(?:[^&]|&(?!quot;))*&quot;|"(?:[^"\\]|\\.)*")/g, (m) => {
+      strs.push(`<span style="color:#7CF5D0;font-weight:700;">${m}</span>`);
+      return `__STR_${strs.length - 1}__`;
+    });
+
+    // Numbers
+    codePart = codePart.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span style="color:#FF9E8A;font-weight:800;">$1</span>');
+
+    // Keywords & Functions
+    if (isPy) {
+      codePart = codePart.replace(/\b(from|import|def|return|if|else|elif|for|in|with|as|True|False|None|try|except|async|await|lambda|class|and|or|not)\b/g, '<span style="color:#C4B5FD;font-weight:900;">$1</span>');
+      codePart = codePart.replace(/\b([A-Za-z_][A-Za-z0-9_]*)(?=\s*\()/g, '<span style="color:#7DD3FC;font-weight:800;">$1</span>');
+    } else {
+      codePart = codePart.replace(/\b(SELECT|FROM|JOIN|LEFT|RIGHT|INNER|FULL|OUTER|CROSS|ON|WHERE|AND|OR|NOT|AS|GROUP|BY|ORDER|HAVING|LIMIT|OFFSET|DISTINCT|CASE|WHEN|THEN|ELSE|END|WITH|UNION|ALL|COPY|INTO|MERGE|USING|DELETE|INSERT|UPDATE|VALUES|SET|CREATE|TABLE|DATE|INTERVAL|ASC|DESC|OVER|PARTITION|NULL|TRUE|FALSE)\b/gi, (m) => `<span style="color:#7DD3FC;font-weight:900;">${m.toUpperCase()}</span>`);
+      codePart = codePart.replace(/\b(ROW_NUMBER|DENSE_RANK|RANK|COUNT|SUM|AVG|MIN|MAX|COALESCE|DATEADD|DATEDIFF|LAG|LEAD|CONCAT|CAST|FORMAT)\b/gi, '<span style="color:#FFD84D;font-weight:900;">$1</span>');
+    }
+
+    // Restore strings
+    codePart = codePart.replace(/__STR_(\d+)__/g, (_, idx) => strs[Number(idx)] || "");
+    return codePart + commentPart;
+  }
+
   function renderCode(data, p, engineName) {
     const isPy = engineName === "code_python";
     const lines = (data.lines && data.lines.length) ? data.lines : (
       isPy
-        ? ['from kafka import KafkaProducer', 'producer = KafkaProducer(bootstrap="localhost")', 'producer.send("orders", b\'{"id": 101}\')', 'producer.flush()']
-        : ['SELECT user_id, COUNT(*) AS orders', 'FROM orders_clean', 'GROUP BY user_id', 'ORDER BY orders DESC;']
+        ? ['from pyspark.sql import functions as F', 'df = df.withColumn("salt", (F.rand()*4).cast("int"))', 'p1 = df.groupBy("user_id", "salt").sum("amt")', 'final = p1.groupBy("user_id").sum("sum(amt)")']
+        : ['SELECT a.team AS team_a, b.team AS team_b,', "  DATE '2025-11-20' + (ROW_NUMBER()", '    OVER (ORDER BY a.team, b.team) - 1) * 2 AS dt', 'FROM teams a', 'JOIN teams b ON a.team < b.team', 'ORDER BY a.team, b.team;']
     );
     const fileName = data.file || (isPy ? "pipeline.py" : "query.sql");
+    const langTag = isPy ? "PYTHON" : "SQL";
+    const langIco = isPy ? "🐍" : "🗄";
     const active = Math.min(lines.length - 1, Math.floor(p * lines.length * 0.999));
-    const codeHtml = lines.map((ln, i) => `<div class="code-line ${i === active ? "active" : ""}" style="${popStyle(p, i * 0.06, 0.25)}">${esc(ln)}</div>`).join("");
-    const inRows = (data.input_rows || []).map(r => `<div style="display:grid;grid-template-columns:repeat(${r.length},1fr);font-size:23px;font-weight:700;padding:8px 0;">${r.map(c => `<span>${esc(c)}</span>`).join("")}</div>`).join("");
-    const outRows = (data.output_rows || []).map(r => `<div style="display:grid;grid-template-columns:repeat(${r.length},1fr);font-size:23px;font-weight:800;padding:8px 0;color:#8CF5D3;">${r.map(c => `<span>${esc(c)}</span>`).join("")}</div>`).join("");
+    const isDone = p >= 0.85;
+
+    const codeHtml = lines.map((ln, i) => {
+      const isNow = i === active;
+      const num = String(i + 1).padStart(2, "0");
+      const bg = isNow
+        ? "background:linear-gradient(90deg,rgba(255,216,77,0.22),rgba(255,216,77,0.06));border-left:6px solid #FFD84D;box-shadow:inset 0 0 18px rgba(255,216,77,0.12);"
+        : "border-left:6px solid transparent;";
+      const lineOp = i <= active ? "1" : "0.42";
+      return `
+        <div style="display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:baseline;padding:10px 14px;border-radius:14px;${bg}opacity:${lineOp};${popStyle(p, i * 0.04, 0.22)}">
+          <span style="font-size:20px;font-weight:800;color:${isNow ? "#FFD84D" : "#475569"};user-select:none;">${isNow ? "▸" : num}</span>
+          <span style="font-size:24px;line-height:1.45;font-family:Consolas,'JetBrains Mono','Courier New',monospace;color:#F1F5F9;white-space:pre-wrap;word-break:break-word;">${_highlightCode(ln, isPy)}</span>
+        </div>`;
+    }).join("");
+
+    const inRows = (data.input_rows || []).map(r => `<div style="display:grid;grid-template-columns:repeat(${r.length},1fr);font-size:21px;font-weight:700;padding:6px 0;color:#E2E8F0;">${r.map(c => `<span>${esc(c)}</span>`).join("")}</div>`).join("");
+    const outRows = (data.output_rows || []).map(r => `<div style="display:grid;grid-template-columns:repeat(${r.length},1fr);font-size:22px;font-weight:800;padding:6px 0;color:#7CF5D0;">${r.map(c => `<span>${esc(c)}</span>`).join("")}</div>`).join("");
+    const outLit = p >= 0.55;
+
     return `
-      <div style="display:flex;flex-direction:column;align-items:center;gap:24px;">
-        ${inRows ? `<div style="width:900px;background:rgba(20,17,34,0.82);border-radius:26px;padding:20px 30px;border:2px solid rgba(255,255,255,0.14);"><div style="font-size:22px;font-weight:900;color:#9EB8FF;margin-bottom:6px;">${esc(data.input_title || "INPUT")}</div>${inRows}</div>` : ""}
-        <div class="code-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid rgba(255,255,255,0.1);">
-            <span style="font-size:24px;font-weight:900;color:#A494FF;">${esc(fileName)}</span>
-            <span style="font-size:20px;font-weight:800;color:#7CF5D0;">● ACTIVE LINE</span>
+      <div style="width:930px;display:flex;flex-direction:column;align-items:center;gap:20px;">
+        ${inRows ? `<div class="clay-card" style="width:100%;background:linear-gradient(145deg,#1A2034,#111525);border-radius:24px;padding:16px 26px;border:2px solid rgba(255,255,255,0.12);"><div style="font-size:19px;font-weight:900;color:#9EB8FF;letter-spacing:0.6px;margin-bottom:4px;">📥 ${esc(data.input_title || "INPUT")}</div>${inRows}</div>` : ""}
+
+        <div class="clay-card" style="width:100%;background:linear-gradient(155deg,#161B2E,#0C0F1B);border-radius:32px;border:2.5px solid rgba(164,148,255,0.38);overflow:hidden;box-shadow:0 28px 56px rgba(0,0,0,0.58),inset 2px 3px 8px rgba(255,255,255,0.14);">
+          <!-- macOS 3-Dot Dark Clay IDE Titlebar -->
+          <div style="background:linear-gradient(180deg,#232942,#1A1F34);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid rgba(255,255,255,0.08);">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="width:16px;height:16px;border-radius:50%;background:#FF5F56;box-shadow:inset 1px 1px 3px rgba(255,255,255,0.5);display:inline-block;"></span>
+              <span style="width:16px;height:16px;border-radius:50%;background:#FFBD2E;box-shadow:inset 1px 1px 3px rgba(255,255,255,0.5);display:inline-block;"></span>
+              <span style="width:16px;height:16px;border-radius:50%;background:#27C93F;box-shadow:inset 1px 1px 3px rgba(255,255,255,0.5);display:inline-block;"></span>
+              <span style="margin-left:14px;background:#101424;color:#C4B5FD;padding:6px 16px;border-radius:12px;font-size:20px;font-weight:800;font-family:Consolas,monospace;border:1px solid rgba(164,148,255,0.28);">${langIco} ${esc(fileName)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:17px;font-weight:900;color:#94A3B8;background:rgba(255,255,255,0.06);padding:6px 12px;border-radius:999px;">${langTag}</span>
+              <span style="font-size:17px;font-weight:900;padding:6px 14px;border-radius:999px;background:${isDone ? "#5CE6BC" : "rgba(255,216,77,0.18)"};color:${isDone ? "#05281C" : "#FFD84D"};border:1px solid ${isDone ? "#5CE6BC" : "rgba(255,216,77,0.45)"};">${isDone ? "✓ COPIED" : "● RUNNING"}</span>
+            </div>
           </div>
-          ${codeHtml}
+          <!-- Code Body -->
+          <div style="padding:20px 18px 24px 18px;display:flex;flex-direction:column;gap:4px;">
+            ${codeHtml}
+          </div>
         </div>
-        ${outRows ? `<div style="width:900px;background:rgba(15,60,47,0.9);border-radius:26px;padding:20px 30px;border:2px solid rgba(92,230,188,0.55);"><div style="font-size:22px;font-weight:900;color:#7CF5D0;margin-bottom:6px;">${esc(data.output_title || "OUTPUT")}</div>${outRows}</div>` : ""}
+
+        ${outRows ? `<div class="clay-card" style="width:100%;background:${outLit ? "linear-gradient(145deg,#0E3A2F,#08251E)" : "rgba(15,45,37,0.55)"};border-radius:24px;padding:16px 26px;border:2.5px solid ${outLit ? "#5CE6BC" : "rgba(92,230,188,0.25)"};box-shadow:${outLit ? "0 0 28px rgba(92,230,188,0.28)" : "none"};opacity:${outLit ? 1 : 0.45};"><div style="font-size:19px;font-weight:900;color:#7CF5D0;letter-spacing:0.6px;margin-bottom:4px;">📤 ${esc(data.output_title || "OUTPUT")}</div>${outRows}</div>` : ""}
       </div>`;
   }
 
