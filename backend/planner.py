@@ -145,8 +145,14 @@ def retrieve_relevant_engines(
     is_vs = bool(re.search(r"\b(vs|versus|or|compare)\b", low))
     is_fail = any(k in low for k in ("fail", "error", "crash", "slow", "skew", "oom", "trap", "fix", "latency", "bug"))
     is_sec = any(k in low for k in ("security", "dpdpa", "gdpr", "hipaa", "pii", "iam", "auth", "vpc", "tls", "compliance", "zero trust"))
-    is_pair = any(k in low for k in ("self join", "self-join", "pair", "fixture", "schedule", "match", "round robin", "ipl", "flight route", "mutual", "roster", "shift", "date gap", "market basket", "combination", "duplicate pair", "no self"))
+    is_pair = bool(re.search(r"\b(self join|self-join|pair|fixture|schedule|match|round robin|ipl|flight route|mutual|roster|shift|date gap|market basket|combination|duplicate pair|no self)\b", low))
     is_formula = any(k in low for k in ("row_number", "dateadd", "interval", "running total", "moving average", "lead", "lag", "formula", "gap", "step", "offset"))
+    is_analogy = any(k in low for k in ("what is", "explain", "concept", "theory", "how", "why", "index", "b-tree", "btree", "hash", "bloom", "token", "proxy", "api", "docker", "container", "kubernetes", "k8s", "dns", "cache", "queue", "kafka", "load balancer", "sharding", "partition", "lakehouse"))
+    is_story = any(k in low for k in ("why", "problem", "exist", "queue", "kafka", "rabbitmq", "buffer", "overload", "crash", "spike", "backpressure", "retry", "deadlock", "outage"))
+    is_storage = any(k in low for k in ("cache", "redis", "ram", "disk", "memory", "ssd", "tier", "hot", "cold", "glacier", "latency", "storage", "l1", "l2", "buffer pool"))
+    is_filter = any(k in low for k in ("where", "filter", "funnel", "prune", "pruning", "shrink", "distinct", "limit", "unique", "dedup", "clean", "conversion", "drop", "sieve", "selectivity"))
+    is_tradeoff = any(k in low for k in ("cap", "tradeoff", "trade-off", "balance", "consistency", "availability", "latency vs", "cost vs", "speed vs", "accuracy vs", "acid", "base", "eventual", "strong")) or is_vs
+    is_timetravel = any(k in low for k in ("time travel", "snapshot", "version", "restore", "rollback", "iceberg", "delta lake", "snowflake", "undo", "drop table", "backup", "point in time", "history", "cdc"))
 
     def _score(eng: str) -> int:
         if eng in banned_set:
@@ -172,6 +178,18 @@ def retrieve_relevant_engines(
             sc += 18
         if is_formula and el in ("sql_formula_step_sim", "rank_podium_sim", "group_vs_window_sim", "window_func", "code_sql"):
             sc += 12
+        if is_analogy and el == "analogy_metaphor_sim":
+            sc += 16
+        if is_story and el == "story_comic_3panel_sim":
+            sc += 16
+        if is_storage and el == "memory_box_sim":
+            sc += 18
+        if is_filter and el == "traffic_funnel_filter_sim":
+            sc += 16
+        if is_tradeoff and el == "balance_seesaw_sim":
+            sc += 17
+        if is_timetravel and el == "snapshot_time_strip_sim":
+            sc += 18
         return sc
 
     core_set = set(CORE_ENGINES)
@@ -188,7 +206,8 @@ def retrieve_relevant_engines(
 
     # Always keep versatile story & "Zero-to-Hero" teaching anchors accessible
     for anchor in (
-        "viral_hook", "mental_model_flow_sim", "sql_execution_order_sim",
+        "viral_hook", "analogy_metaphor_sim", "story_comic_3panel_sim",
+        "mental_model_flow_sim", "sql_execution_order_sim",
         "code_builder_walkthrough_sim", "arrow_pipeline_trace_sim",
         "tips_traps_cards_sim", "comparison_matrix", "code_sql",
         "code_python", "data_table", "checklist_rules", "cta_outro",
@@ -295,6 +314,13 @@ Engine "data" schemas (MUST fill with topic-specific values!):
 - code_builder_walkthrough_sim (How to WRITE code block-by-block with WHY): {{"tag":"BUILD STEP-BY-STEP","is_python":false,"blocks":[{{"label":"STEP 1","code":"FROM teams a","why":"Start base table"}}],"preview":"Live Output: 6 rows ✓"}}
 - arrow_pipeline_trace_sim (Single row/packet transforming step-by-step): {{"tag":"DATA JOURNEY","packet":"1 row flowing","stations":[{{"title":"Raw Input","val":"...","badge":"4 rows"}}]}}
 - tips_traps_cards_sim (Common Mistake + Pro Tip + Interviewer Twist ending beat): {{"tag":"TIPS & TRAPS","cards":[{{"kind":"trap","tag":"🚫 MISTAKE","title":"...","sub":"..."}},{{"kind":"tip","tag":"💡 PRO TIP","title":"...","sub":"..."}},{{"kind":"twist","tag":"🎯 TWIST","title":"...","sub":"..."}}]}}
+- analogy_metaphor_sim (ONLY when a beat introduces an abstract theory/concept via a crisp real-world metaphor!): {{"tag":"ANALOGY METAPHOR","real_ico":"📚","real_tag":"REAL LIFE","real_title":"Book Index Page","real_desc":"Jump straight to page 142!","tech_ico":"⚡","tech_tag":"IN DATABASE","tech_title":"B-Tree Index","tech_desc":"Jump to row #9M in 4ms!","takeaway":"💡 Same Idea: Skip Scanning → Jump Directly!"}}
+- story_comic_3panel_sim (ONLY when explaining WHY a tech/pattern exists via Chaos → Trick → Aha!): {{"tag":"3-PANEL STORY","panels":[{{"ico":"🤯","tag":"PANEL 1 • THE CHAOS","title":"...","desc":"...","tone":"bad"}},{{"ico":"🎟️","tag":"PANEL 2 • THE TRICK","title":"...","desc":"...","tone":"warn"}},{{"ico":"😌","tag":"PANEL 3 • AHA!","title":"...","desc":"...","tone":"good"}}]}}
+- memory_box_sim (ONLY for tiered storage/cache/RAM/Disk/hot-warm-cold latency comparisons!): {{"tag":"MEMORY SHELVES","tiers":[{{"ico":"🔥","title":"Redis Cache (On Desk)","desc":"Hot items right in front!","badge":"1 ms","color":"mint"}},{{"ico":"⚡","title":"RAM (In Room)","desc":"Active working data","badge":"10 ms","color":"sky"}},{{"ico":"🗄️","title":"Disk / DB (Warehouse)","desc":"Slow trip on cache MISS","badge":"120 ms","color":"coral"}}],"note":"✓ HIT = 1 ms • MISS = Trip to Disk!"}}
+- traffic_funnel_filter_sim (ONLY when rows/events/traffic shrink step-by-step via WHERE/JOIN/LIMIT/dedup/filters!): {{"tag":"DATA SIEVE FUNNEL","stages":[{{"label":"FROM orders","count":"1,000 rows","dots":10}},{{"label":"WHERE year = 2026","count":"400 rows","dots":7}},{{"label":"ON a < b","count":"60 unique","dots":4}},{{"label":"LIMIT 6 ✓","count":"Final Output!","dots":0}}]}}
+- balance_seesaw_sim (ONLY for real trade-offs like CAP, Consistency vs Availability, Cost vs Speed, Latency vs Accuracy!): {{"tag":"BALANCE SEESAW","left_ico":"🏦","left_title":"Consistency","left_sub":"Banks pick CP!","right_ico":"📱","right_title":"Availability","right_sub":"Social apps pick AP!","fulcrum":"PARTITION (P)","right_wins":false,"note":"You can NEVER max both during a split!"}}
+- snapshot_time_strip_sim (ONLY for Time Travel, Iceberg/Delta snapshots, rollback, versioning, DROP recovery!): {{"tag":"TIME MACHINE STRIP","snapshots":[{{"label":"v1 • Mon","sub":"100 rows","state":"past"}},{{"label":"⏪ v2 • Tue","sub":"142 rows ✓","state":"target"}},{{"label":"v3 • Wed","sub":"DROP! ❌","state":"bad"}},{{"label":"NOW","sub":"Restored ✓","state":"now"}}],"command":"SELECT * FROM orders AT (OFFSET => -86400);","note":""}}
+- CONTEXTUAL ANALOGY RULE: Pick the exact visual metaphor engine (analogy_metaphor_sim / story_comic_3panel_sim / memory_box_sim / traffic_funnel_filter_sim / balance_seesaw_sim / snapshot_time_strip_sim) ONLY for the specific beat where it makes the concept click instantly ("picture in the viewer's mind"). Do NOT force an analogy engine into every beat or unrelated beats!
 - elt_pipeline_sim: {{"stages":[{{"brand":"airflow","title":"1. Step","sub":"...","badge":"..."}}]}}
 Create as many scenes as this topic NATURALLY needs — NO hardcoded minimum or maximum scene limit. Simple concepts stay tight; complex architectures get every scene needed so the viewer understands 100%!
 - Simple quick tip: 3 beats (short & punchy).

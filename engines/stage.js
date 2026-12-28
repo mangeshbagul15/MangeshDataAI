@@ -1213,6 +1213,267 @@
       </div>`;
   }
 
+  /* ---- ENGINE: ANALOGY METAPHOR SIM (Real-Life Example → Tech Concept) ---- */
+  function renderAnalogyMetaphorSim(data, p = 0.5) {
+    const tag = esc(data.tag || "ANALOGY METAPHOR");
+    const realIco = esc(data.real_ico || "📚");
+    const realTag = esc(data.real_tag || "REAL LIFE");
+    const realTitle = esc(data.real_title || "Book Index Page");
+    const realDesc = esc(data.real_desc || "Jump straight to Page 142 without reading 500 pages!");
+    const techIco = esc(data.tech_ico || "⚡");
+    const techTag = esc(data.tech_tag || "TECH CONCEPT");
+    const techTitle = esc(data.tech_title || "B-Tree Index");
+    const techDesc = esc(data.tech_desc || "Jump straight to row #9M in 4ms — zero full scan!");
+    const takeaway = esc(data.takeaway || "💡 Same Idea: Skip Scanning → Jump Directly!");
+
+    const showArrow = p >= 0.25;
+    const arrowPct = Math.max(0, Math.min(100, Math.round(((p - 0.2) / 0.35) * 100)));
+    const showTech = p >= 0.42;
+    const showNote = p >= 0.65;
+
+    return `
+      <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;padding:12px;">
+        <div class="clay-pill" style="background:rgba(255,216,77,0.16);border:2px solid #FFD84D;color:#FFD84D;font-size:21px;font-weight:900;letter-spacing:1.4px;padding:10px 26px;">${tag}</div>
+        <div style="display:grid;grid-template-columns:1fr 94px 1fr;align-items:center;gap:14px;width:930px;max-width:100%;">
+          <div class="clay-card" style="background:linear-gradient(145deg,#3A2B12,#221908);border:3px solid #FFD84D;border-radius:36px;padding:40px 26px;text-align:center;box-shadow:0 22px 44px rgba(0,0,0,0.48),0 0 ${!showTech ? 36 : 16}px rgba(255,216,77,0.28);transform:scale(${!showTech ? 1.03 : 0.99});opacity:${p >= 0.02 ? 1 : 0.4};">
+            <div style="font-size:96px;line-height:1.05;">${realIco}</div>
+            <div style="font-size:20px;font-weight:900;color:#FFD84D;margin-top:16px;letter-spacing:1px;">${realTag}</div>
+            <div style="font-size:31px;font-weight:900;color:#FFFFFF;margin-top:8px;">${realTitle}</div>
+            <div style="font-size:22px;color:#FDE68A;margin-top:10px;line-height:1.35;">${realDesc}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;opacity:${showArrow ? 1 : 0.25};">
+            <div style="width:76px;height:8px;border-radius:999px;background:rgba(255,255,255,0.16);overflow:hidden;">
+              <div style="width:${arrowPct}%;height:100%;background:linear-gradient(90deg,#FFD84D,#5CE6BC);box-shadow:0 0 14px #FFD84D;"></div>
+            </div>
+            <div style="font-size:52px;color:${showTech ? "#5CE6BC" : "#FFD84D"};font-weight:900;line-height:0.9;">➜</div>
+          </div>
+          <div class="clay-card" style="background:linear-gradient(145deg,#0F3D33,#07231D);border:3px solid ${showTech ? "#5CE6BC" : "rgba(92,230,188,0.3)"};border-radius:36px;padding:40px 26px;text-align:center;box-shadow:0 22px 44px rgba(0,0,0,0.48),0 0 ${showTech ? 42 : 0}px rgba(92,230,188,0.36);transform:scale(${showTech ? 1.03 : 0.95});opacity:${showTech ? 1 : 0.34};">
+            <div style="font-size:96px;line-height:1.05;">${techIco}</div>
+            <div style="font-size:20px;font-weight:900;color:#5CE6BC;margin-top:16px;letter-spacing:1px;">${techTag}</div>
+            <div style="font-size:31px;font-weight:900;color:#FFFFFF;margin-top:8px;">${techTitle}</div>
+            <div style="font-size:22px;color:#A7F3D0;margin-top:10px;line-height:1.35;">${techDesc}</div>
+          </div>
+        </div>
+        <div class="clay-card" style="background:rgba(255,216,77,0.16);border:2px solid #FFD84D;padding:18px 36px;border-radius:999px;font-size:25px;font-weight:900;color:#FFE57F;opacity:${showNote ? 1 : 0.25};transform:scale(${showNote ? 1 : 0.96});">
+          ${takeaway}
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: 3-PANEL STORY COMIC SIM (Chaos → Trick → Aha!) ---- */
+  function renderStoryComic3PanelSim(data, p = 0.5) {
+    const tag = esc(data.tag || "3-PANEL STORY");
+    const panels = Array.isArray(data.panels) && data.panels.length ? data.panels.slice(0, 3) : [
+      { ico: "🤯", tag: "PANEL 1 • THE CHAOS", title: "10,000 Requests Hit 1 Server!", desc: "No buffer → System gets overwhelmed & slows down.", tone: "bad" },
+      { ico: "🎟️", tag: "PANEL 2 • THE TRICK", title: "Add a Token Board Queue!", desc: "Waiter pins tickets; worker processes smoothly.", tone: "warn" },
+      { ico: "😌", tag: "PANEL 3 • AHA!", title: "Zero Lost Orders • Zero Crash ✓", desc: "Peak traffic buffered safely without drops.", tone: "good" },
+    ];
+    const active = Math.min(panels.length - 1, Math.floor(p * panels.length * 0.999));
+    const toneMap = {
+      bad:  { bg: "linear-gradient(145deg,#4E1515,#2C0B0B)", bd: "#FF5A4E", tag: "#FF8E72", sub: "#FECACA", glow: "rgba(255,90,78,0.34)" },
+      warn: { bg: "linear-gradient(145deg,#473308,#281C04)", bd: "#FFD84D", tag: "#FFD84D", sub: "#FDE68A", glow: "rgba(255,216,77,0.30)" },
+      good: { bg: "linear-gradient(145deg,#0D3D31,#07231C)", bd: "#5CE6BC", tag: "#5CE6BC", sub: "#A7F3D0", glow: "rgba(92,230,188,0.34)" },
+    };
+    const defaultTones = ["bad", "warn", "good"];
+    const html = panels.map((pn, i) => {
+      const t = toneMap[pn.tone || defaultTones[i % 3]] || toneMap.good;
+      const isNow = i === active;
+      const visible = i <= active;
+      const arrow = i < panels.length - 1 ? `
+        <div style="font-size:34px;color:${visible ? t.bd : "rgba(255,255,255,0.22)"};font-weight:900;line-height:0.9;">▼</div>` : "";
+      return `
+        <div class="clay-card" style="width:910px;max-width:100%;display:grid;grid-template-columns:122px 1fr;gap:22px;align-items:center;padding:28px 30px;border-radius:34px;background:${t.bg};border:3px solid ${visible ? t.bd : "rgba(255,255,255,0.14)"};box-shadow:0 20px 38px rgba(0,0,0,0.45),0 0 ${isNow ? 36 : 0}px ${t.glow};opacity:${visible ? 1 : 0.28};transform:scale(${isNow ? 1.03 : 0.99});">
+          <div style="font-size:74px;text-align:center;line-height:1;">${esc(pn.ico || "✨")}</div>
+          <div style="text-align:left;">
+            <div style="color:${t.tag};font-size:20px;font-weight:900;letter-spacing:0.8px;">${esc(pn.tag || `PANEL ${i + 1}`)}</div>
+            <div style="font-size:31px;font-weight:900;color:#FFFFFF;margin-top:4px;line-height:1.18;">${esc(pn.title || "")}</div>
+            <div style="font-size:22px;color:${t.sub};margin-top:6px;line-height:1.3;">${esc(pn.desc || "")}</div>
+          </div>
+        </div>${arrow}`;
+    }).join("");
+
+    return `
+      <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:12px;">
+        <div class="clay-pill" style="background:rgba(255,149,120,0.16);border:2px solid #FF9578;color:#FFAE96;font-size:21px;font-weight:900;letter-spacing:1.3px;padding:10px 26px;">${tag}</div>
+        ${html}
+      </div>`;
+  }
+
+  /* ---- ENGINE: MEMORY BOX SIM (Tiered Storage / Desk → Room → Warehouse) ---- */
+  function renderMemoryBoxSim(data, p = 0.5) {
+    const tag = esc(data.tag || "MEMORY SHELVES");
+    const tiers = Array.isArray(data.tiers) && data.tiers.length ? data.tiers.slice(0, 4) : [
+      { ico: "🔥", title: "L1 / Redis Cache (On Desk)", desc: "Hot items right in front of you!", badge: "1 ms", color: "mint" },
+      { ico: "⚡", title: "RAM Memory (In Room)", desc: "Active working tables & variables", badge: "10 ms", color: "sky" },
+      { ico: "🗄️", title: "Disk / Database (Warehouse)", desc: "Huge storage — slow trip on MISS!", badge: "120 ms", color: "coral" },
+    ];
+    const note = esc(data.note || "✓ HIT = Instant Fast Path • MISS = Slower Trip!");
+    const active = Math.min(tiers.length - 1, Math.floor(p * tiers.length * 0.999));
+    const styles = {
+      mint:  { bg: "linear-gradient(145deg,#0E3F33,#07241D)", bd: "#5CE6BC", txt: "#5CE6BC", sub: "#A7F3D0", bbg: "#5CE6BC", btx: "#05281C", glow: "rgba(92,230,188,0.38)" },
+      sky:   { bg: "linear-gradient(145deg,#242D4B,#151B30)", bd: "#38BDF8", txt: "#7DD3FC", sub: "#BAE6FD", bbg: "#38BDF8", btx: "#042033", glow: "rgba(56,189,248,0.35)" },
+      amber: { bg: "linear-gradient(145deg,#3A2B12,#221908)", bd: "#FFD84D", txt: "#FFD84D", sub: "#FDE68A", bbg: "#FFD84D", btx: "#231D08", glow: "rgba(255,216,77,0.35)" },
+      coral: { bg: "linear-gradient(145deg,#3A1F24,#211014)", bd: "#FF6B57", txt: "#FCA5A5", sub: "#FECACA", bbg: "#FF6B57", btx: "#FFFFFF", glow: "rgba(255,107,87,0.35)" },
+    };
+    const defaultCols = ["mint", "sky", "coral", "amber"];
+    const rows = tiers.map((tr, i) => {
+      const s = styles[tr.color || defaultCols[i % 4]] || styles.mint;
+      const isNow = i === active;
+      const visible = i <= active;
+      return `
+        <div class="clay-card" style="width:900px;max-width:100%;padding:26px 32px;border-radius:34px;background:${s.bg};border:3.5px solid ${visible ? s.bd : "rgba(255,255,255,0.14)"};box-shadow:0 20px 40px rgba(0,0,0,0.45),0 0 ${isNow ? 38 : 0}px ${s.glow};display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:20px;opacity:${visible ? 1 : 0.30};transform:scale(${isNow ? 1.03 : 0.99});">
+          <div style="font-size:62px;text-align:center;line-height:1;">${esc(tr.ico || "📦")}</div>
+          <div style="text-align:left;">
+            <div style="font-size:28px;font-weight:900;color:${s.txt};line-height:1.18;">${esc(tr.title || "")}</div>
+            <div style="font-size:22px;color:${s.sub};margin-top:4px;">${esc(tr.desc || "")}</div>
+          </div>
+          <div style="font-size:30px;font-weight:900;background:${s.bbg};color:${s.btx};padding:10px 20px;border-radius:18px;white-space:nowrap;">${esc(tr.badge || "")}</div>
+        </div>`;
+    }).join("");
+
+    return `
+      <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:12px;">
+        <div class="clay-pill" style="background:rgba(92,230,188,0.14);border:2px solid #5CE6BC;color:#7CF5D0;font-size:21px;font-weight:900;letter-spacing:1.3px;padding:10px 26px;">${tag}</div>
+        ${rows}
+        <div class="clay-card" style="padding:18px 34px;border-radius:999px;background:rgba(255,216,77,0.16);border:2px solid #FFD84D;color:#FFE57F;font-size:24px;font-weight:900;opacity:${p >= 0.6 ? 1 : 0.28};">
+          ${note}
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: TRAFFIC FUNNEL FILTER SIM (Data Sieve / Row Shrinker) ---- */
+  function renderTrafficFunnelFilterSim(data, p = 0.5) {
+    const tag = esc(data.tag || "DATA SIEVE FUNNEL");
+    const stages = Array.isArray(data.stages) && data.stages.length ? data.stages.slice(0, 4) : [
+      { label: "FROM orders", count: "1,000 rows", dots: 10 },
+      { label: "WHERE year = 2026", count: "400 rows", dots: 7 },
+      { label: "ON a < b", count: "60 unique", dots: 4 },
+      { label: "LIMIT 6 ✓", count: "Final Gold Output!", dots: 0 },
+    ];
+    const active = Math.min(stages.length - 1, Math.floor(p * stages.length * 0.999));
+    const widths = [890, 720, 550, 400];
+    const bgs = [
+      "linear-gradient(145deg,#3B82F6,#1D4ED8)",
+      "linear-gradient(145deg,#7C3AED,#5B21B6)",
+      "linear-gradient(145deg,#F59E0B,#B45309)",
+      "linear-gradient(145deg,#5CE6BC,#1FA87E)",
+    ];
+    const arrowCols = ["#7DD3FC", "#C4B5FD", "#FFD84D"];
+    const blocks = stages.map((st, i) => {
+      const w = widths[i] || 400;
+      const isLast = i === stages.length - 1;
+      const isNow = i === active;
+      const visible = i <= active;
+      const dotCount = typeof st.dots === "number" ? Math.max(0, Math.min(12, st.dots)) : (isLast ? 0 : Math.max(2, 10 - i * 3));
+      const dotRow = dotCount > 0 ? `<div style="font-size:26px;letter-spacing:6px;margin-top:8px;opacity:0.9;">${"● ".repeat(dotCount).trim()}</div>` : "";
+      const arrow = !isLast ? `<div style="font-size:30px;color:${visible ? arrowCols[i % arrowCols.length] : "rgba(255,255,255,0.2)"};font-weight:900;line-height:0.9;">▼</div>` : "";
+      return `
+        <div class="clay-card" style="width:${w}px;max-width:100%;background:${bgs[i % bgs.length]};color:${isLast ? "#05281C" : "#FFFFFF"};padding:${isLast ? 26 : 24}px 24px;text-align:center;border-radius:30px;border:2px solid rgba(255,255,255,${isNow ? 0.55 : 0.2});box-shadow:0 20px 38px rgba(0,0,0,0.42)${isLast && visible ? ",0 0 42px rgba(92,230,188,0.48)" : ""};opacity:${visible ? 1 : 0.28};transform:scale(${isNow ? 1.04 : 0.99});">
+          <div style="font-size:${isLast ? 33 : 30}px;font-weight:900;line-height:1.15;">${esc(st.label || "")}${!isLast && st.count ? ` — ${esc(st.count)}` : ""}</div>
+          ${isLast && st.count ? `<div style="font-size:22px;font-weight:800;margin-top:6px;">${esc(st.count)}</div>` : dotRow}
+        </div>${arrow}`;
+    }).join("");
+
+    return `
+      <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px;">
+        <div class="clay-pill" style="background:rgba(56,189,248,0.16);border:2px solid #38BDF8;color:#7DD3FC;font-size:21px;font-weight:900;letter-spacing:1.3px;padding:10px 26px;margin-bottom:6px;">${tag}</div>
+        ${blocks}
+      </div>`;
+  }
+
+  /* ---- ENGINE: BALANCE SEESAW SIM (Trade-off Tilting Clay Beam) ---- */
+  function renderBalanceSeesawSim(data, p = 0.5) {
+    const tag = esc(data.tag || "BALANCE SEESAW");
+    const leftIco = esc(data.left_ico || "🏦");
+    const leftTitle = esc(data.left_title || "Consistency");
+    const leftSub = esc(data.left_sub || "Banks pick CP!");
+    const rightIco = esc(data.right_ico || "📱");
+    const rightTitle = esc(data.right_title || "Availability");
+    const rightSub = esc(data.right_sub || "Social apps pick AP!");
+    const fulcrum = esc(data.fulcrum || "PARTITION (P)");
+    const note = esc(data.note || "You can NEVER max both at the same time!");
+
+    // Smoothly tilt beam from +4deg → -11deg as progress advances (or flip if right_wins)
+    const dir = data.right_wins ? 1 : -1;
+    const ease = Math.min(1, Math.max(0, p * 1.4));
+    const deg = Number((dir * (-3 + 14 * ease)).toFixed(2));
+    const counter = Number((-deg).toFixed(2));
+
+    return `
+      <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:12px;">
+        <div class="clay-pill" style="background:rgba(255,216,77,0.16);border:2px solid #FFD84D;color:#FFD84D;font-size:21px;font-weight:900;letter-spacing:1.3px;padding:10px 26px;">${tag}</div>
+        <div style="position:relative;width:900px;max-width:100%;height:430px;display:flex;align-items:center;justify-content:center;">
+          <div style="position:relative;width:820px;max-width:96%;height:24px;border-radius:999px;background:linear-gradient(90deg,#5CE6BC,#FFD84D,#FF6B57);transform:rotate(${deg}deg);box-shadow:0 16px 32px rgba(0,0,0,0.48);">
+            <div class="clay-card" style="position:absolute;left:-16px;bottom:28px;width:296px;padding:24px 20px;border-radius:32px;background:linear-gradient(145deg,#0E3D31,#07231C);border:3px solid #5CE6BC;text-align:center;transform:rotate(${counter}deg);box-shadow:0 20px 38px rgba(0,0,0,0.46)${!data.right_wins ? ",0 0 32px rgba(92,230,188,0.34)" : ""};">
+              <div style="font-size:52px;line-height:1.05;">${leftIco}</div>
+              <div style="font-size:28px;font-weight:900;color:#5CE6BC;margin-top:8px;">${leftTitle}</div>
+              <div style="font-size:20px;color:#A7F3D0;margin-top:6px;">${leftSub}</div>
+            </div>
+            <div class="clay-card" style="position:absolute;right:-16px;bottom:28px;width:296px;padding:24px 20px;border-radius:32px;background:linear-gradient(145deg,#4E1515,#2C0B0B);border:3px solid #FF6B57;text-align:center;transform:rotate(${counter}deg);box-shadow:0 20px 38px rgba(0,0,0,0.46)${data.right_wins ? ",0 0 32px rgba(255,107,87,0.34)" : ""};">
+              <div style="font-size:52px;line-height:1.05;">${rightIco}</div>
+              <div style="font-size:28px;font-weight:900;color:#FCA5A5;margin-top:8px;">${rightTitle}</div>
+              <div style="font-size:20px;color:#FECACA;margin-top:6px;">${rightSub}</div>
+            </div>
+          </div>
+          <div style="position:absolute;bottom:42px;width:0;height:0;border-left:66px solid transparent;border-right:66px solid transparent;border-bottom:118px solid #FFD84D;filter:drop-shadow(0 16px 28px rgba(255,216,77,0.38));"></div>
+          <div style="position:absolute;bottom:10px;font-size:22px;font-weight:900;color:#FFD84D;letter-spacing:0.8px;">${fulcrum}</div>
+        </div>
+        <div class="clay-card" style="background:rgba(255,255,255,0.09);border:2px solid rgba(255,255,255,0.22);padding:20px 34px;border-radius:26px;font-size:25px;font-weight:800;color:#F8FAFC;text-align:center;opacity:${p >= 0.45 ? 1 : 0.35};">
+          ${note}
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: SNAPSHOT TIME STRIP SIM (Time Travel / Version Restore) ---- */
+  function renderSnapshotTimeStripSim(data, p = 0.5) {
+    const tag = esc(data.tag || "TIME MACHINE STRIP");
+    const snaps = Array.isArray(data.snapshots) && data.snapshots.length ? data.snapshots.slice(0, 4) : [
+      { label: "v1 • Mon", sub: "100 rows", state: "past" },
+      { label: "⏪ v2 • Tue", sub: "142 rows ✓", state: "target" },
+      { label: "v3 • Wed", sub: "DROP! ❌", state: "bad" },
+      { label: "NOW", sub: "Restored ✓", state: "now" },
+    ];
+    const cmd = esc(data.command || "SELECT * FROM orders AT (OFFSET => -86400);");
+    const note = esc(data.note || "");
+    const active = Math.min(snaps.length - 1, Math.floor(p * snaps.length * 0.999));
+
+    const cards = snaps.map((sn, i) => {
+      const st = sn.state || "past";
+      const isNow = i === active;
+      let bg = "rgba(255,255,255,0.08)", bd = "2px solid rgba(255,255,255,0.16)", col = "#94A3B8", subCol = "#E2E8F0", glow = "none";
+      if (st === "target") {
+        bg = "linear-gradient(145deg,#FFD84D,#F5B824)"; bd = "2px solid #FFF0B3"; col = "#231D08"; subCol = "#231D08"; glow = "0 0 34px rgba(255,216,77,0.55)";
+      } else if (st === "bad") {
+        bg = "rgba(239,68,68,0.22)"; bd = "2px dashed #FF5A4E"; col = "#FCA5A5"; subCol = "#FECACA";
+      } else if (st === "now") {
+        bg = "rgba(92,230,188,0.18)"; bd = "2.5px solid #5CE6BC"; col = "#5CE6BC"; subCol = "#A7F3D0"; glow = isNow ? "0 0 30px rgba(92,230,188,0.42)" : "none";
+      }
+      return `
+        <div class="clay-card" style="padding:24px 12px;border-radius:24px;background:${bg};border:${bd};text-align:center;box-shadow:${glow !== "none" ? glow : "0 14px 26px rgba(0,0,0,0.32)"};transform:scale(${st === "target" || isNow ? 1.07 : 0.98});opacity:${i <= active || st === "target" ? 1 : 0.42};">
+          <div style="font-size:23px;font-weight:900;color:${col};line-height:1.2;">${esc(sn.label || "")}</div>
+          <div style="font-size:19px;font-weight:800;color:${subCol};margin-top:8px;">${esc(sn.sub || "")}</div>
+        </div>`;
+    }).join("");
+
+    const barPct = Math.max(12, Math.min(100, Math.round(p * 100)));
+    return `
+      <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:12px;">
+        <div class="clay-pill" style="background:rgba(164,148,255,0.18);border:2px solid #A494FF;color:#C4B5FD;font-size:21px;font-weight:900;letter-spacing:1.3px;padding:10px 26px;">${tag}</div>
+        <div class="clay-card" style="width:940px;max-width:100%;background:linear-gradient(145deg,#141B2E,#0B0F1A);border:3px solid rgba(164,148,255,0.35);border-radius:36px;padding:34px 24px;">
+          <div style="display:grid;grid-template-columns:repeat(${snaps.length},1fr);gap:14px;align-items:center;">
+            ${cards}
+          </div>
+          <div style="height:10px;border-radius:999px;background:rgba(255,255,255,0.12);margin-top:28px;overflow:hidden;">
+            <div style="width:${barPct}%;height:100%;border-radius:999px;background:linear-gradient(90deg,#64748B,#FFD84D,#FF5A4E,#5CE6BC);box-shadow:0 0 18px rgba(92,230,188,0.5);"></div>
+          </div>
+        </div>
+        <div class="clay-card" style="width:920px;max-width:100%;background:#131626;border:2.5px solid #5CE6BC;border-radius:26px;padding:22px 28px;font-family:Consolas,monospace;font-size:24px;font-weight:900;color:#7CF5D0;text-align:center;opacity:${p >= 0.45 ? 1 : 0.35};">
+          ${cmd}
+        </div>
+        ${note ? `<div style="font-size:23px;font-weight:800;color:#FFE57F;text-align:center;">${note}</div>` : ""}
+      </div>`;
+  }
+
   /* ---- ENGINE: AI AGENT LOOP (REASON → ACT → OBSERVE PROGRESSIVE!) ---- */
   /* ---- ENGINE 1: MENTAL MODEL FLOW SIM (How to Think! Animated Arrow Journey) ---- */
   function renderMentalModelFlowSim(data, p = 0.5) {
@@ -4469,6 +4730,12 @@
       case "code_builder_walkthrough_sim": canvas.innerHTML = renderCodeBuilderWalkthroughSim(d, p); break;
       case "arrow_pipeline_trace_sim": canvas.innerHTML = renderArrowPipelineTraceSim(d, p); break;
       case "tips_traps_cards_sim": canvas.innerHTML = renderTipsTrapsCardsSim(d, p); break;
+      case "analogy_metaphor_sim": canvas.innerHTML = renderAnalogyMetaphorSim(d, p); break;
+      case "story_comic_3panel_sim": canvas.innerHTML = renderStoryComic3PanelSim(d, p); break;
+      case "memory_box_sim": canvas.innerHTML = renderMemoryBoxSim(d, p); break;
+      case "traffic_funnel_filter_sim": canvas.innerHTML = renderTrafficFunnelFilterSim(d, p); break;
+      case "balance_seesaw_sim": canvas.innerHTML = renderBalanceSeesawSim(d, p); break;
+      case "snapshot_time_strip_sim": canvas.innerHTML = renderSnapshotTimeStripSim(d, p); break;
       case "sql_join_anim": canvas.innerHTML = renderSqlJoinAnim(d, p); break;
       case "pii_masking_lens_sim": canvas.innerHTML = renderPiiMaskingLensSim(d, p); break;
       case "privatelink_vs_nat_sim": canvas.innerHTML = renderPrivatelinkVsNatSim(d, p); break;
