@@ -729,8 +729,10 @@ with col_right:
             if topic_changed and not any(t_prompt == clean_topic for _, t_prompt in TEMPLATES):
                 st.session_state["active_tpl"] = ""
             force_replan = st.session_state.pop("force_replan", False)
-            if gen_local or gen_ai or force_replan or topic_changed or "project" not in st.session_state:
-                is_first_open = ("project" not in st.session_state) and not (gen_local or gen_ai or force_replan or topic_changed)
+            # NO auto-blueprint on typing/pasting Topic! Only run when user explicitly clicks
+            # "✨ AI Blueprint", "Plan (Local)", a template button, or on initial blank load.
+            if gen_local or gen_ai or force_replan or "project" not in st.session_state:
+                is_first_open = ("project" not in st.session_state) and not (gen_local or gen_ai or force_replan)
                 st.session_state.pop("last_export", None)
                 st.session_state["stage_view_mode"] = "📱 Live Stage Scrub"
                 # INSTANT DEFAULT PAGE: never block first app load with an LLM call or heavy render!
