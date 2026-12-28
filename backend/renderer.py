@@ -268,7 +268,10 @@ def render_project_mp4(
         for p_sfx in unique_files:
             cmd += ["-i", str(p_sfx)]
 
-        filter_parts = ["[1:a]volume=1.0[vo]", "[2:a]volume=0.16[bg]"]
+        filter_parts = [
+            "[1:a]dynaudnorm=f=150:g=15:p=0.92,volume=1.25[vo]",
+            "[2:a]volume=0.10[bg]",
+        ]
         mix_inputs = ["[vo]", "[bg]"]
         # Cap total SFX nodes at 18 for ultra-fast FFmpeg mixing on Cloud CPUs
         for sfx_i, (p_sfx, d_ms, vol) in enumerate(sfx_specs[:18]):
@@ -276,20 +279,33 @@ def render_project_mp4(
             if in_idx is None:
                 continue
             lbl = f"sfx{sfx_i}"
-            filter_parts.append(f"[{in_idx}:a]adelay={d_ms}|{d_ms},volume={vol:.2f}[{lbl}]")
+            # Keep micro-SFX subtle so voice stays front-and-center loud
+            sfx_vol = min(float(vol), 0.28)
+            filter_parts.append(f"[{in_idx}:a]adelay={d_ms}|{d_ms},volume={sfx_vol:.2f}[{lbl}]")
             mix_inputs.append(f"[{lbl}]")
-        filter_parts.append(f"{''.join(mix_inputs)}amix=inputs={len(mix_inputs)}:duration=first:dropout_transition=2[aout]")
+        # normalize=0 prevents FFmpeg amix from dividing/pumping VO volume when SFX start/stop!
+        filter_parts.append(
+            f"{''.join(mix_inputs)}amix=inputs={len(mix_inputs)}:duration=first:dropout_transition=0:normalize=0,"
+            f"loudnorm=I=-14:TP=-1.5:LRA=7,alimiter=limit=0.95[aout]"
+        )
         cmd += ["-filter_complex", ";".join(filter_parts), "-map", "0:v:0", "-map", "[aout]", "-c:a", "aac", "-b:a", "192k", "-shortest"]
     elif audio_path.exists() and bg_music_path.exists():
         cmd += [
             "-i", str(audio_path),
             "-stream_loop", "-1", "-i", str(bg_music_path),
-            "-filter_complex", "[1:a]volume=1.0[vo];[2:a]volume=0.16[bg];[vo][bg]amix=inputs=2:duration=first:dropout_transition=2[aout]",
+            "-filter_complex",
+            "[1:a]dynaudnorm=f=150:g=15:p=0.92,volume=1.25[vo];[2:a]volume=0.10[bg];"
+            "[vo][bg]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,"
+            "loudnorm=I=-14:TP=-1.5:LRA=7,alimiter=limit=0.95[aout]",
             "-map", "0:v:0", "-map", "[aout]",
             "-c:a", "aac", "-b:a", "192k", "-shortest",
         ]
     elif audio_path.exists():
-        cmd += ["-i", str(audio_path), "-c:a", "aac", "-b:a", "192k", "-shortest"]
+        cmd += [
+            "-i", str(audio_path),
+            "-af", "dynaudnorm=f=150:g=15:p=0.92,loudnorm=I=-14:TP=-1.5:LRA=7,alimiter=limit=0.95",
+            "-c:a", "aac", "-b:a", "192k", "-shortest",
+        ]
     cmd += [
         "-vf", f"scale={out_w}:{out_h}:flags=lanczos",
         "-c:v", "libx264",
