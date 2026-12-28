@@ -145,6 +145,8 @@ def retrieve_relevant_engines(
     is_vs = bool(re.search(r"\b(vs|versus|or|compare)\b", low))
     is_fail = any(k in low for k in ("fail", "error", "crash", "slow", "skew", "oom", "trap", "fix", "latency", "bug"))
     is_sec = any(k in low for k in ("security", "dpdpa", "gdpr", "hipaa", "pii", "iam", "auth", "vpc", "tls", "compliance", "zero trust"))
+    is_pair = any(k in low for k in ("self join", "self-join", "pair", "fixture", "schedule", "match", "round robin", "ipl", "flight route", "mutual", "roster", "shift", "date gap", "market basket", "combination", "duplicate pair", "no self"))
+    is_formula = any(k in low for k in ("row_number", "dateadd", "interval", "running total", "moving average", "lead", "lag", "formula", "gap", "step", "offset"))
 
     def _score(eng: str) -> int:
         if eng in banned_set:
@@ -166,6 +168,10 @@ def retrieve_relevant_engines(
             sc += 4
         if is_sec and any(k in el for k in ("pii", "mask", "vpc", "tls", "iam", "zero_trust", "guard", "audit", "checklist")):
             sc += 4
+        if is_pair and el in ("self_join_matrix_sim", "fixture_schedule_sim", "sql_formula_step_sim", "sql_join_anim", "code_sql", "data_table"):
+            sc += 18
+        if is_formula and el in ("sql_formula_step_sim", "rank_podium_sim", "group_vs_window_sim", "window_func", "code_sql"):
+            sc += 12
         return sc
 
     core_set = set(CORE_ENGINES)
@@ -276,6 +282,9 @@ Engine "data" schemas (MUST fill with topic-specific values!):
 - idempotency_sim (ANY duplicate-request/retry guard): {{"tap1_title":"...","tap1_key":"key: X","tap1_result":"...","tap2_title":"...","tap2_key":"key: X","tap2_result":"...","bad_title":"...","bad_val":"...","good_title":"...","good_val":"..."}}
 - bank_safety_shield (ANY 3-layer guard summary): {{"start_label":"...","shields":[{{"ico":"🛡️","t":"...","s":"..."}},{{"ico":"🔑","t":"...","s":"..."}},{{"ico":"⚖️","t":"...","s":"..."}}],"end_label":"..."}}
 - schema_evolution: {{"map_title":"...","id_col":"id","old_col":"old","new_col":"new","added_col":"extra","old_file":"old.parquet","new_file":"new.parquet","rows":[["1","A"]],"new_row":["2","B","val ✓"]}}
+- self_join_matrix_sim (ANY self-join, unique pairs, teams/cities/employees/products): {{"tag":"SELF-JOIN MATRIX","cond":"a.team < b.team","items":["csk","dc","mi","rcb"]}}
+- fixture_schedule_sim (ANY match fixtures, shift rosters, flight pairs, date-gap schedules): {{"tag":"SCHEDULE","sep":"vs","rows":[{{"id":"M1","left":"CSK","right":"DC","date":"20-Nov-25"}}],"footer":"6 unique pairs • +2 day gap ✓"}}
+- sql_formula_step_sim (ANY SQL formula, ROW_NUMBER/DATEADD/LEAD/LAG/running total step math): {{"tag":"FORMULA TRACE","formula":"(ROW_NUMBER() - 1) × 2 days","headers":["ROW","CALC","RESULT"],"rows":[["rn = 1","(1-1)×2 = +0d","20-Nov-25 ✓"]],"note":"Starts at 0 offset!"}}
 - elt_pipeline_sim: {{"stages":[{{"brand":"airflow","title":"1. Step","sub":"...","badge":"..."}}]}}
 Create as many scenes as this topic NATURALLY needs — NO hardcoded minimum or maximum scene limit. Simple concepts stay tight; complex architectures get every scene needed so the viewer understands 100%!
 - Simple quick tip: 3 beats (short & punchy).

@@ -1148,6 +1148,144 @@
   }
 
   /* ---- ENGINE: AI AGENT LOOP (REASON → ACT → OBSERVE PROGRESSIVE!) ---- */
+  /* ---- ENGINE: SELF-JOIN MATRIX SIM (100% Dynamic N×N Progressive Pair Filter!) ---- */
+  function renderSelfJoinMatrixSim(data, p = 0.5) {
+    const rawItems = Array.isArray(data.items) && data.items.length ? data.items.slice(0, 5) : ["A", "B", "C", "D"];
+    const items = rawItems.map((x) => String(x));
+    const n = items.length;
+    const cond = data.cond || "a < b";
+    const sorted = [...items].sort((x, y) => x.localeCompare(y));
+    const showSelfCut = p >= 0.22;
+    const showDupCut = p >= 0.48;
+    const keptReveal = p >= 0.62 ? Math.min(1, (p - 0.62) / 0.34) : 0;
+    const totalKept = (n * (n - 1)) / 2;
+    const totalSelf = n;
+    const totalDup = (n * (n - 1)) / 2;
+    let pairNum = 0;
+    const cellRows = sorted.map((a, r) => {
+      const cells = sorted.map((b, c) => {
+        if (r === c) {
+          const cut = showSelfCut;
+          return `<td style="padding:${n >= 5 ? 14 : 20}px 6px;border-radius:18px;text-align:center;font-weight:900;font-size:${n >= 5 ? 17 : 20}px;${
+            cut
+              ? "background:rgba(239,68,68,0.22);border:3px dashed #EF4444;color:#FCA5A5;"
+              : "background:rgba(255,255,255,0.10);color:#E2E8F0;"
+          }">${cut ? "✕ SELF" : esc(`${a}-${b}`)}</td>`;
+        }
+        if (r > c) {
+          const cut = showDupCut;
+          return `<td style="padding:${n >= 5 ? 14 : 20}px 6px;border-radius:18px;text-align:center;font-weight:900;font-size:${n >= 5 ? 17 : 20}px;${
+            cut
+              ? "background:rgba(245,158,11,0.14);border:2px dashed #F59E0B;color:#FDE68A;opacity:0.55;"
+              : "background:rgba(255,255,255,0.10);color:#E2E8F0;"
+          }">${cut ? "↻ DUP" : esc(`${a}-${b}`)}</td>`;
+        }
+        pairNum += 1;
+        const myIdx = pairNum;
+        const lit = keptReveal > 0 && myIdx <= Math.ceil(keptReveal * totalKept);
+        return `<td style="padding:${n >= 5 ? 14 : 20}px 6px;border-radius:18px;text-align:center;font-weight:900;font-size:${n >= 5 ? 16 : 19}px;${
+          lit
+            ? "background:linear-gradient(145deg,#5CE6BC,#1FA87E);color:#05281C;box-shadow:0 10px 22px rgba(31,168,126,0.42);"
+            : "background:rgba(255,255,255,0.11);color:#F8FAFC;"
+        }">${lit ? `✓ #${myIdx}<br>${esc(a)}-${esc(b)}` : esc(`${a}-${b}`)}</td>`;
+      }).join("");
+      return `<tr><th style="padding:12px;border-radius:16px;background:#1E293B;color:#FFD84D;font-size:22px;font-weight:900;">${esc(a)}</th>${cells}</tr>`;
+    }).join("");
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;align-items:center;gap:22px;">
+        <div class="clay-card" style="width:100%;background:linear-gradient(145deg,#141B2D,#0C101C);border:3px solid rgba(164,148,255,0.38);padding:24px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-size:23px;font-weight:900;color:#7CF5D0;">${n}×${n} = ${n * n} Total Pairs</span>
+            <span style="font-size:21px;font-weight:900;background:#FFD84D;color:#231D08;padding:6px 18px;border-radius:999px;">ON ${esc(cond)}</span>
+          </div>
+          <table style="border-collapse:separate;border-spacing:10px;width:100%;">
+            <tr><th style="padding:12px;border-radius:16px;background:#1E293B;color:#A494FF;font-size:20px;">a \\ b</th>${sorted.map((h) => `<th style="padding:12px;border-radius:16px;background:#1E293B;color:#FFD84D;font-size:22px;font-weight:900;">${esc(h)}</th>`).join("")}</tr>
+            ${cellRows}
+          </table>
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:22px;font-weight:900;">
+          <span class="clay-card" style="background:#5CE6BC;color:#05281C;padding:12px 24px;border-radius:999px;">✓ ${totalKept} Kept (${esc(cond)})</span>
+          <span class="clay-card" style="background:#7F1D1D;color:#FECACA;padding:12px 24px;border-radius:999px;">✕ ${totalSelf} Self Cut</span>
+          <span class="clay-card" style="background:#78350F;color:#FDE68A;padding:12px 24px;border-radius:999px;">↻ ${totalDup} Dup Cut</span>
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: FIXTURE / PAIR SCHEDULE SIM (100% Dynamic Progressive Cards!) ---- */
+  function renderFixtureScheduleSim(data, p = 0.5) {
+    let rows = Array.isArray(data.rows) && data.rows.length ? data.rows : [];
+    if (!rows.length) {
+      const items = (Array.isArray(data.items) && data.items.length ? data.items : ["A", "B", "C", "D"]).map(String).sort();
+      const gap = Number(data.gap_days || 2);
+      const base = String(data.start_label || "Day");
+      let idx = 1;
+      for (let i = 0; i < items.length; i++) {
+        for (let j = i + 1; j < items.length; j++) {
+          rows.push({ id: `M${idx}`, left: items[i], right: items[j], date: `${base} +${(idx - 1) * gap}d` });
+          idx++;
+        }
+      }
+    }
+    const showRows = rows.slice(0, 8);
+    const sep = data.sep || "vs";
+    const vis = Math.max(1, Math.min(showRows.length, Math.ceil(p * (showRows.length + 0.35))));
+    const cards = showRows.map((r, i) => {
+      const shown = i < vis;
+      const isNow = i === vis - 1;
+      const id = r.id || `#${i + 1}`;
+      const left = r.left || r.team_a || r.a || "A";
+      const right = r.right || r.team_b || r.b || "B";
+      const dt = r.date || r.match_date || r.slot || "";
+      return `
+        <div class="clay-card" style="display:grid;grid-template-columns:110px 1fr 220px;align-items:center;gap:14px;padding:18px 24px;border-radius:26px;background:${isNow ? "linear-gradient(145deg,#252D4A,#181F36)" : "linear-gradient(145deg,#1B233B,#111728)"};border:3px solid ${isNow ? "#FFD84D" : "rgba(255,255,255,0.12)"};opacity:${shown ? 1 : 0.14};transform:scale(${isNow ? 1.03 : 1});box-shadow:${isNow ? "0 0 28px rgba(255,216,77,0.35)" : "0 12px 24px rgba(0,0,0,0.35)"};">
+          <div style="background:${isNow ? "#FFD84D" : "#5CE6BC"};color:#07241A;font-weight:900;font-size:23px;padding:9px 12px;border-radius:16px;text-align:center;">${esc(id)}</div>
+          <div style="font-size:30px;font-weight:900;text-align:center;color:#FFFFFF;">${esc(left)} <span style="color:#FF8E72;font-size:24px;margin:0 8px;">${esc(sep)}</span> ${esc(right)}</div>
+          <div style="font-size:25px;font-weight:900;color:#FFD84D;text-align:right;white-space:nowrap;">${esc(dt)}</div>
+        </div>`;
+    }).join("");
+    return `
+      <div style="width:920px;display:flex;flex-direction:column;gap:16px;">
+        ${cards}
+        ${data.footer ? `<div class="clay-card" style="padding:14px 24px;border-radius:999px;background:rgba(92,230,188,0.16);border:2px solid #5CE6BC;color:#A7F3D0;font-size:23px;font-weight:900;text-align:center;">${esc(data.footer)}</div>` : ""}
+      </div>`;
+  }
+
+  /* ---- ENGINE: SQL FORMULA STEP SIM (100% Dynamic Progressive Evaluator!) ---- */
+  function renderSqlFormulaStepSim(data, p = 0.5) {
+    const formula = data.formula || "(ROW_NUMBER() - 1) × 2 days";
+    const headers = Array.isArray(data.headers) && data.headers.length === 3 ? data.headers : ["STEP", "EVALUATION", "OUTPUT"];
+    const rows = Array.isArray(data.rows) && data.rows.length ? data.rows.slice(0, 6) : [
+      ["rn = 1", "(1 − 1) × 2 = +0d", "Day 0 ✓"],
+      ["rn = 2", "(2 − 1) × 2 = +2d", "Day +2 ✓"],
+      ["rn = 3", "(3 − 1) × 2 = +4d", "Day +4 ✓"],
+      ["rn = 4", "(4 − 1) × 2 = +6d", "Day +6 ✓"],
+      ["rn = 5", "(5 − 1) × 2 = +8d", "Day +8 ✓"],
+      ["rn = 6", "(6 − 1) × 2 = +10d", "Day +10 ✓"],
+    ];
+    const active = Math.min(rows.length - 1, Math.floor(p * rows.length * 0.999));
+    return `
+      <div style="width:920px;display:flex;flex-direction:column;gap:18px;">
+        <div class="clay-card" style="background:linear-gradient(145deg,#FFD84D,#F5B824);color:#231D08;padding:18px 28px;border-radius:26px;font-family:Consolas,monospace;font-size:27px;font-weight:900;text-align:center;">
+          ${esc(formula)}
+        </div>
+        <div class="clay-card" style="background:linear-gradient(145deg,#13192B,#0B0F1A);border:3px solid rgba(164,148,255,0.35);padding:22px 26px;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:grid;grid-template-columns:140px 1fr 220px;gap:14px;padding:10px 18px;font-size:20px;font-weight:900;color:#A494FF;text-transform:uppercase;">
+            <span>${esc(headers[0])}</span><span>${esc(headers[1])}</span><span style="text-align:right;">${esc(headers[2])}</span>
+          </div>
+          ${rows.map((r, i) => {
+            const isNow = i === active;
+            const done = i < active;
+            return `<div style="display:grid;grid-template-columns:140px 1fr 220px;gap:14px;align-items:center;padding:16px 18px;border-radius:18px;font-size:24px;font-weight:900;background:${isNow ? "#FFD84D" : done ? "rgba(92,230,188,0.18)" : "rgba(255,255,255,0.06)"};color:${isNow ? "#231D08" : done ? "#A7F3D0" : "rgba(255,255,255,0.45)"};transform:scale(${isNow ? 1.02 : 1});">
+              <span style="font-family:Consolas,monospace;">${esc(r[0])}</span>
+              <span style="font-family:Consolas,monospace;">${esc(r[1])}</span>
+              <span style="text-align:right;">${esc(r[2])}</span>
+            </div>`;
+          }).join("")}
+        </div>
+        ${data.note ? `<div style="text-align:center;font-size:23px;font-weight:800;color:#7CF5D0;">${esc(data.note)}</div>` : ""}
+      </div>`;
+  }
+
   function renderAgentLoop(data, p) {
     const steps = data.steps || [
       { label: "USER GOAL", title: "Analyze sales drop", icon: "🎯" },
@@ -4071,6 +4209,9 @@
       case "bank_safety_shield": canvas.innerHTML = renderBankSafetyShield(d, p); break;
       case "rank_podium_sim": canvas.innerHTML = renderRankPodiumSim(d, p); break;
       case "group_vs_window_sim": canvas.innerHTML = renderGroupVsWindowSim(d, p); break;
+      case "self_join_matrix_sim": canvas.innerHTML = renderSelfJoinMatrixSim(d, p); break;
+      case "fixture_schedule_sim": canvas.innerHTML = renderFixtureScheduleSim(d, p); break;
+      case "sql_formula_step_sim": canvas.innerHTML = renderSqlFormulaStepSim(d, p); break;
       case "sql_join_anim": canvas.innerHTML = renderSqlJoinAnim(d, p); break;
       case "pii_masking_lens_sim": canvas.innerHTML = renderPiiMaskingLensSim(d, p); break;
       case "privatelink_vs_nat_sim": canvas.innerHTML = renderPrivatelinkVsNatSim(d, p); break;
