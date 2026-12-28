@@ -1015,11 +1015,22 @@ with st.container(border=True):
         f'</div>',
         unsafe_allow_html=True,
     )
-    if _queued_cnt:
-        st.info(
-            f"🚀 **{_queued_cnt} beat(s) Antigravity Queue मध्ये आहेत** (`data/antigravity_queue.json`). "
-            "Antigravity chat मध्ये फक्त **`queue build kar`** म्हणा — fresh Blender 5.3 `.mp4` थेट त्या beat ला attach होईल!"
-        )
+    _has_done_ag = any(it.get("project_id") == proj["id"] and it.get("status") == "done" and it.get("output_mp4") for it in load_queue())
+    if _queued_cnt or _has_done_ag:
+        _qc1, _qc2 = st.columns([3.2, 1.0])
+        if _queued_cnt:
+            _qc1.info(
+                f"🚀 **{_queued_cnt} beat(s) Antigravity Queue मध्ये आहेत** (`data/antigravity_queue.json`). "
+                "Antigravity chat मध्ये फक्त **`queue build kar`** म्हणा — fresh Blender 5.3 `.mp4` तयार झाल्यावर **`🔄 Sync 3D Clips`** दाबा!"
+            )
+        else:
+            _qc1.success("✅ Antigravity 3D Clip तयार आहे! Beat उघडून **`st.video` preview** पाहण्यासाठी **`🔄 Sync 3D Clips`** दाबा.")
+        if _qc2.button("🔄 Sync 3D Clips", key=f"sync_ag_{proj['id']}", use_container_width=True):
+            _pj = PROJECTS_DIR / proj["id"] / "project.json"
+            if _pj.exists():
+                _disk = json.loads(_pj.read_text(encoding="utf-8"))
+                st.session_state["project"] = _disk
+                st.rerun()
     track_colors = [
         "linear-gradient(145deg,#FF8E72,#E25735)",
         "linear-gradient(145deg,#7A67EC,#5341C4)",
