@@ -56,6 +56,18 @@ DIORAMA_SCENES: dict[str, dict[str, Any]] = {
             {"scale": 1.82, "tx": -18, "ty": -22, "rx": 54, "ry": 56, "label": "❄️ SNOWFLAKE VAULT ✓", "short": "SNOWFLAKE ✓", "color": "#5CE6BC", "hx": 72, "hy": 78},
         ],
     },
+    "oracle_aws_sf_l0_l1_l2_3d": {
+        "file": "data_pipeline_3d.jpg",
+        "title": "Oracle → AWS (DMS/Lambda/Glue) → Snowflake L0/L1/L2 → Report",
+        "keywords": ("oracle", "dms", "eod", "bod", "sod", "l0", "l1", "l2", "report", "migration", "migrate"),
+        "material": "clay_plasticine",
+        "keyframes": [
+            {"scale": 1.65, "tx": 8, "ty": 14, "rx": 42, "ry": 36, "label": "🔴 ORACLE SOURCE DB", "short": "ORACLE", "color": "#FF6B57", "hx": 42, "hy": 34},
+            {"scale": 1.68, "tx": -14, "ty": 2, "rx": 58, "ry": 48, "label": "🟠 AWS DMS • LAMBDA • GLUE", "short": "AWS HUB", "color": "#FFD84D", "hx": 68, "hy": 48},
+            {"scale": 1.72, "tx": 12, "ty": -14, "rx": 36, "ry": 56, "label": "❄️ SNOWFLAKE L0 → L1 → L2", "short": "L0/L1/L2", "color": "#38BDF8", "hx": 30, "hy": 58},
+            {"scale": 1.68, "tx": -8, "ty": -22, "rx": 56, "ry": 64, "label": "📊 LIVE BI REPORT ✓", "short": "REPORT ✓", "color": "#5CE6BC", "hx": 60, "hy": 72},
+        ],
+    },
     "cloud_security_devices": {
         "file": "cloud_security_devices.jpg",
         "title": "Hacker Laptop vs Shield & DB Racks",
