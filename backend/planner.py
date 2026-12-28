@@ -203,7 +203,7 @@ Engine "data" schemas (MUST fill with topic-specific values!):
 - bank_safety_shield (ANY 3-layer guard summary): {{"start_label":"...","shields":[{{"ico":"🛡️","t":"...","s":"..."}},{{"ico":"🔑","t":"...","s":"..."}},{{"ico":"⚖️","t":"...","s":"..."}}],"end_label":"..."}}
 - schema_evolution: {{"map_title":"...","id_col":"id","old_col":"old","new_col":"new","added_col":"extra","old_file":"old.parquet","new_file":"new.parquet","rows":[["1","A"]],"new_row":["2","B","val ✓"]}}
 - elt_pipeline_sim: {{"stages":[{{"brand":"airflow","title":"1. Step","sub":"...","badge":"..."}}]}}
-Create as many scenes as this topic NATURALLY needs (4 to 12+ scenes — NO fixed cap, NEVER force 4 steps or cut the explanation short!).
+Create as many scenes as this topic NATURALLY needs — NO hardcoded minimum or maximum scene limit. Simple concepts stay tight; complex architectures get every scene needed so the viewer understands 100%!
 - Simple quick tip: 3 beats (short & punchy).
 - Comparison / interview concept: 4 to 5 beats.
 - Deep architecture / real-world bank or cloud pipeline: 5 to 7 beats.
