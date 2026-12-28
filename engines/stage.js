@@ -1214,6 +1214,192 @@
   }
 
   /* ---- ENGINE: AI AGENT LOOP (REASON → ACT → OBSERVE PROGRESSIVE!) ---- */
+  /* ---- ENGINE 1: MENTAL MODEL FLOW SIM (How to Think! Animated Arrow Journey) ---- */
+  function renderMentalModelFlowSim(data, p = 0.5) {
+    const steps = Array.isArray(data.steps) && data.steps.length ? data.steps.slice(0, 4) : [
+      { ico: "🤔", tag: "1. UNDERSTAND", title: "What is asked?", sub: "Find exact input, rule & output" },
+      { ico: "🧩", tag: "2. BREAK DOWN", title: "Split into small parts", sub: "Solve 1 simple piece at a time" },
+      { ico: "🔑", tag: "3. PATTERN", title: "Spot the core trick", sub: "Match the right rule or join" },
+      { ico: "🚀", tag: "4. SOLUTION", title: "Write clean logic", sub: "Verify output on edge cases" },
+    ];
+    const active = Math.min(steps.length - 1, Math.floor(p * steps.length * 0.999));
+    const colors = ["#38BDF8", "#A494FF", "#FFD84D", "#5CE6BC"];
+    const blocks = steps.map((s, i) => {
+      const isNow = i === active;
+      const done = i < active;
+      const col = colors[i % colors.length];
+      const arrowPct = isNow ? Math.round(((p * steps.length) % 1) * 100) : (done ? 100 : 0);
+      const arrow = i < steps.length - 1 ? `
+        <div style="position:relative;height:48px;width:100%;display:flex;align-items:center;justify-content:center;">
+          <div style="width:6px;height:48px;border-radius:999px;background:rgba(255,255,255,0.14);overflow:hidden;position:relative;">
+            <div style="width:100%;height:${arrowPct}%;background:${col};box-shadow:0 0 14px ${col};"></div>
+          </div>
+          <span style="position:absolute;bottom:-6px;font-size:28px;color:${done || isNow ? col : "rgba(255,255,255,0.25)"};font-weight:900;">▼</span>
+        </div>` : "";
+      return `
+        <div class="clay-card" style="width:880px;display:grid;grid-template-columns:92px 1fr auto;align-items:center;gap:22px;padding:22px 28px;border-radius:30px;background:${isNow ? "linear-gradient(145deg,#273052,#192038)" : done ? "linear-gradient(145deg,#192736,#121B28)" : "rgba(255,255,255,0.06)"};border:3px solid ${isNow ? col : done ? "rgba(92,230,188,0.45)" : "rgba(255,255,255,0.12)"};box-shadow:${isNow ? `0 0 36px ${col}55,0 18px 34px rgba(0,0,0,0.45)` : "0 12px 24px rgba(0,0,0,0.3)"};opacity:${i <= active ? 1 : 0.32};transform:scale(${isNow ? 1.03 : 1});">
+          <div style="width:82px;height:82px;border-radius:24px;background:${isNow ? col : "rgba(255,255,255,0.1)"};display:flex;align-items:center;justify-content:center;font-size:44px;box-shadow:inset 2px 3px 6px rgba(255,255,255,0.3);">${esc(s.ico || "💡")}</div>
+          <div>
+            <div style="font-size:18px;font-weight:900;color:${isNow ? col : "#94A3B8"};letter-spacing:0.6px;">${esc(s.tag || `STEP ${i + 1}`)}</div>
+            <div style="font-size:30px;font-weight:900;color:#FFFFFF;margin-top:2px;">${esc(s.title)}</div>
+            <div style="font-size:21px;font-weight:700;color:#CBD5E1;margin-top:3px;">${esc(s.sub || "")}</div>
+          </div>
+          <div style="font-size:20px;font-weight:900;padding:8px 16px;border-radius:999px;background:${isNow ? col : done ? "#5CE6BC" : "rgba(255,255,255,0.1)"};color:${isNow || done ? "#071E16" : "#CBD5E1"};white-space:nowrap;">${isNow ? "● THINK" : done ? "✓ DONE" : "NEXT"}</div>
+        </div>${arrow}`;
+    }).join("");
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;align-items:center;">
+        ${blocks}
+        ${data.note ? `<div class="clay-card" style="margin-top:22px;padding:14px 28px;border-radius:999px;background:rgba(255,216,77,0.16);border:2px solid #FFD84D;color:#FFE57F;font-size:22px;font-weight:900;">💡 ${esc(data.note)}</div>` : ""}
+      </div>`;
+  }
+
+  /* ---- ENGINE 2: SQL EXECUTION ORDER SIM (You Write vs DB Actually Runs!) ---- */
+  function renderSqlExecutionOrderSim(data, p = 0.5) {
+    const writeOrder = Array.isArray(data.write_order) && data.write_order.length ? data.write_order : ["SELECT", "FROM", "JOIN", "WHERE", "GROUP BY", "ORDER BY"];
+    const runOrder = Array.isArray(data.run_order) && data.run_order.length ? data.run_order : [
+      { clause: "FROM", rows: "4 rows" },
+      { clause: "JOIN", rows: "16 rows" },
+      { clause: "ON a < b", rows: "6 rows ✓" },
+      { clause: "SELECT", rows: "+ date gap" },
+      { clause: "ORDER BY", rows: "Sorted ✓" },
+    ];
+    const active = Math.min(runOrder.length - 1, Math.floor(p * runOrder.length * 0.999));
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;gap:22px;">
+        <div style="display:grid;grid-template-columns:1fr 64px 1.25fr;align-items:center;gap:12px;">
+          <div class="clay-card" style="background:linear-gradient(145deg,#1B2238,#111626);border:2.5px solid rgba(164,148,255,0.35);padding:22px;border-radius:28px;">
+            <div style="font-size:20px;font-weight:900;color:#C4B5FD;margin-bottom:14px;text-align:center;">✍️ YOU WRITE</div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${writeOrder.slice(0, 6).map((c, i) => `
+                <div style="padding:13px 16px;border-radius:16px;background:rgba(255,255,255,0.08);font-family:Consolas,monospace;font-size:22px;font-weight:900;color:#E2E8F0;display:flex;justify-content:space-between;">
+                  <span>${esc(c)}</span><span style="color:#64748B;">#${i + 1}</span>
+                </div>`).join("")}
+            </div>
+          </div>
+          <div style="text-align:center;font-size:44px;color:#FFD84D;font-weight:900;transform:translateX(${Math.round(Math.sin(p * Math.PI * 6) * 5)}px);">➜</div>
+          <div class="clay-card" style="background:linear-gradient(145deg,#112622,#0A1815);border:3px solid #5CE6BC;padding:22px;border-radius:28px;">
+            <div style="font-size:20px;font-weight:900;color:#5CE6BC;margin-bottom:14px;text-align:center;">⚡ DB ACTUALLY RUNS</div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${runOrder.slice(0, 6).map((r, i) => {
+                const isNow = i === active;
+                const done = i < active;
+                const cl = typeof r === "object" ? (r.clause || "") : String(r);
+                const cnt = typeof r === "object" ? (r.rows || "") : "";
+                return `
+                  <div style="padding:13px 16px;border-radius:16px;display:flex;justify-content:space-between;align-items:center;font-family:Consolas,monospace;font-size:22px;font-weight:900;background:${isNow ? "#FFD84D" : done ? "rgba(92,230,188,0.22)" : "rgba(255,255,255,0.06)"};color:${isNow ? "#231D08" : done ? "#A7F3D0" : "rgba(255,255,255,0.45)"};transform:scale(${isNow ? 1.04 : 1});box-shadow:${isNow ? "0 0 22px rgba(255,216,77,0.45)" : "none"};">
+                    <span>${isNow ? "▸ " : `${i + 1}. `}${esc(cl)}</span>
+                    <span style="font-size:18px;font-family:Inter,sans-serif;">${esc(cnt)}</span>
+                  </div>`;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+        <div class="clay-card" style="background:rgba(255,216,77,0.14);border:2px solid #FFD84D;padding:16px 26px;border-radius:999px;font-size:22px;font-weight:900;color:#FFE57F;text-align:center;">
+          ${esc(data.note || "🎯 Active Step: " + ((runOrder[active] && runOrder[active].clause) || "") + " — rows shrink before SELECT runs!")}
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE 3: CODE BUILDER WALKTHROUGH SIM (Block-by-Block How to Write It!) ---- */
+  function renderCodeBuilderWalkthroughSim(data, p = 0.5) {
+    const isPy = Boolean(data.is_python);
+    const blocks = Array.isArray(data.blocks) && data.blocks.length ? data.blocks.slice(0, 4) : [
+      { label: "STEP 1 • Pick Source", code: "FROM teams a", why: "Start with base rows" },
+      { label: "STEP 2 • Pair Without Dups", code: "JOIN teams b ON a.team < b.team", why: "Cuts 16 → 6 unique pairs" },
+      { label: "STEP 3 • Add Date Gap", code: "DATE '2025-11-20' + (ROW_NUMBER()-1)*2", why: "0, +2, +4, +6, +8, +10 days" },
+    ];
+    const vis = Math.max(1, Math.min(blocks.length, Math.ceil(p * (blocks.length + 0.25))));
+    const items = blocks.map((b, i) => {
+      const shown = i < vis;
+      const isNow = i === vis - 1;
+      const arrow = i < blocks.length - 1 ? `<div style="text-align:center;font-size:28px;color:${i < vis - 1 ? "#5CE6BC" : "rgba(255,255,255,0.2)"};font-weight:900;margin:-4px 0;">↓</div>` : "";
+      return `
+        <div class="clay-card" style="width:920px;border-radius:26px;padding:18px 26px;background:${isNow ? "linear-gradient(145deg,#1D2542,#12172B)" : "linear-gradient(145deg,#14192B,#0D101D)"};border:3px solid ${isNow ? "#FFD84D" : shown ? "rgba(92,230,188,0.45)" : "rgba(255,255,255,0.08)"};opacity:${shown ? 1 : 0.22};transform:scale(${isNow ? 1.02 : 1});box-shadow:${isNow ? "0 0 28px rgba(255,216,77,0.28)" : "none"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-size:19px;font-weight:900;color:${isNow ? "#FFD84D" : "#7CF5D0"};">${esc(b.label || `BLOCK ${i + 1}`)}</span>
+            <span style="font-size:17px;font-weight:800;color:#CBD5E1;background:rgba(255,255,255,0.08);padding:5px 14px;border-radius:999px;">WHY: ${esc(b.why || "")}</span>
+          </div>
+          <div style="font-family:Consolas,monospace;font-size:25px;font-weight:800;color:#F8FAFC;background:#0A0D18;padding:14px 18px;border-radius:16px;border-left:5px solid ${isNow ? "#FFD84D" : "#5CE6BC"};">
+            ${_highlightCode(b.code || "", isPy)}
+          </div>
+        </div>${arrow}`;
+    }).join("");
+    const preview = data.preview || "Live Result: csk vs dc • 20-Nov-25 → 6 rows ready ✓";
+    return `
+      <div style="width:940px;display:flex;flex-direction:column;align-items:center;gap:12px;">
+        ${items}
+        <div class="clay-card" style="width:920px;margin-top:10px;padding:16px 26px;border-radius:22px;background:${vis === blocks.length ? "linear-gradient(145deg,#0F4436,#082820)" : "rgba(15,45,37,0.5)"};border:2.5px solid #5CE6BC;color:#A7F3D0;font-size:22px;font-weight:900;text-align:center;">
+          ${esc(preview)}
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE 4: ARROW PIPELINE TRACE SIM (Animated Single-Row Journey!) ---- */
+  function renderArrowPipelineTraceSim(data, p = 0.5) {
+    const stations = Array.isArray(data.stations) && data.stations.length ? data.stations.slice(0, 4) : [
+      { title: "Raw Input", val: "rcb, mi, csk, dc", badge: "4 rows" },
+      { title: "Self-Join", val: "a.team × b.team", badge: "16 pairs" },
+      { title: "Filter a < b", val: "no self, no dup", badge: "6 pairs" },
+      { title: "Assign Date", val: "+2d each match", badge: "✓ DONE" },
+    ];
+    const active = Math.min(stations.length - 1, Math.floor(p * stations.length * 0.999));
+    const pktPct = Math.round(Math.min(1, p) * 100);
+    const cols = ["#38BDF8", "#A494FF", "#FFD84D", "#5CE6BC"];
+    const nodes = stations.map((st, i) => {
+      const isNow = i === active;
+      const done = i < active;
+      const c = cols[i % cols.length];
+      return `
+        <div class="clay-card" style="padding:20px 24px;border-radius:26px;background:${isNow ? "linear-gradient(145deg,#262E4E,#171D34)" : "linear-gradient(145deg,#151B2E,#0D111E)"};border:3px solid ${isNow ? c : done ? "#5CE6BC" : "rgba(255,255,255,0.12)"};box-shadow:${isNow ? `0 0 30px ${c}55` : "none"};display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;">
+          <div>
+            <div style="font-size:20px;font-weight:900;color:${c};">${esc(st.title)}</div>
+            <div style="font-family:Consolas,monospace;font-size:26px;font-weight:900;color:#FFFFFF;margin-top:4px;">${esc(st.val)}</div>
+          </div>
+          <div style="padding:8px 18px;border-radius:999px;font-size:20px;font-weight:900;background:${isNow ? c : done ? "#5CE6BC" : "rgba(255,255,255,0.1)"};color:${isNow || done ? "#071E16" : "#CBD5E1"};white-space:nowrap;">${esc(st.badge || (done ? "✓" : "WAIT"))}</div>
+        </div>
+        ${i < stations.length - 1 ? `<div style="display:flex;align-items:center;justify-content:center;gap:10px;height:42px;">
+          <div style="width:6px;height:38px;background:rgba(255,255,255,0.16);border-radius:999px;overflow:hidden;"><div style="width:100%;height:${done ? 100 : isNow ? Math.round(((p * stations.length) % 1) * 100) : 0}%;background:${c};"></div></div>
+          <span style="font-size:22px;font-weight:900;color:${done || isNow ? c : "rgba(255,255,255,0.2)"};">▼ ${isNow ? esc(data.packet || "row flowing...") : ""}</span>
+        </div>` : ""}`;
+    }).join("");
+    return `
+      <div style="width:920px;display:flex;flex-direction:column;gap:8px;">
+        <div style="width:100%;height:14px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;margin-bottom:14px;">
+          <div style="width:${pktPct}%;height:100%;background:linear-gradient(90deg,#38BDF8,#A494FF,#FFD84D,#5CE6BC);box-shadow:0 0 18px #5CE6BC;"></div>
+        </div>
+        ${nodes}
+      </div>`;
+  }
+
+  /* ---- ENGINE 5: TIPS, TRAPS & INTERVIEW TWIST CARDS SIM ---- */
+  function renderTipsTrapsCardsSim(data, p = 0.5) {
+    const cards = Array.isArray(data.cards) && data.cards.length ? data.cards.slice(0, 3) : [
+      { kind: "trap", tag: "🚫 COMMON MISTAKE", title: "Using a.team != b.team", sub: "Removes self-matches, but KEEPS mirror duplicates (rcb-mi & mi-rcb)!" },
+      { kind: "tip", tag: "💡 PRO TIP", title: "Always use a.team < b.team", sub: "Kills BOTH self-matches AND duplicates in one clean condition!" },
+      { kind: "twist", tag: "🎯 INTERVIEW TWIST", title: "What if names duplicate?", sub: "Compare unique team_id (a.id < b.id) or dedup with DISTINCT first!" },
+    ];
+    const vis = Math.max(1, Math.min(cards.length, Math.ceil(p * (cards.length + 0.25))));
+    const styles = {
+      trap:  { bg: "linear-gradient(145deg,#4C1414,#2A0A0A)", border: "#FF5A4E", badge: "#FF5A4E", badgeTxt: "#FFFFFF" },
+      tip:   { bg: "linear-gradient(145deg,#0E3D31,#07241C)", border: "#5CE6BC", badge: "#5CE6BC", badgeTxt: "#06261C" },
+      twist: { bg: "linear-gradient(145deg,#473308,#291D04)", border: "#FFD84D", badge: "#FFD84D", badgeTxt: "#231D08" },
+    };
+    const rendered = cards.map((c, i) => {
+      const k = styles[c.kind] ? c.kind : ["trap", "tip", "twist"][i % 3];
+      const st = styles[k];
+      const shown = i < vis;
+      const isNow = i === vis - 1;
+      return `
+        <div class="clay-card" style="width:920px;padding:30px 34px;border-radius:32px;background:${st.bg};border:3.5px solid ${st.border};box-shadow:${isNow ? `0 0 38px ${st.border}55,0 20px 40px rgba(0,0,0,0.5)` : "0 14px 28px rgba(0,0,0,0.35)"};opacity:${shown ? 1 : 0.16};transform:translateY(${shown ? 0 : 28}px) scale(${isNow ? 1.03 : 1});">
+          <div style="display:inline-block;padding:8px 20px;border-radius:999px;background:${st.badge};color:${st.badgeTxt};font-size:20px;font-weight:900;margin-bottom:14px;">${esc(c.tag || k.toUpperCase())}</div>
+          <div style="font-size:34px;font-weight:900;color:#FFFFFF;line-height:1.2;">${esc(c.title)}</div>
+          <div style="font-size:24px;font-weight:700;color:#E2E8F0;margin-top:10px;line-height:1.38;">${esc(c.sub || "")}</div>
+        </div>`;
+    }).join("");
+    return `<div style="width:940px;display:flex;flex-direction:column;align-items:center;gap:24px;">${rendered}</div>`;
+  }
+
   /* ---- ENGINE: SELF-JOIN MATRIX SIM (100% Dynamic N×N Progressive Pair Filter!) ---- */
   function renderSelfJoinMatrixSim(data, p = 0.5) {
     const rawItems = Array.isArray(data.items) && data.items.length ? data.items.slice(0, 5) : ["A", "B", "C", "D"];
@@ -4278,6 +4464,11 @@
       case "self_join_matrix_sim": canvas.innerHTML = renderSelfJoinMatrixSim(d, p); break;
       case "fixture_schedule_sim": canvas.innerHTML = renderFixtureScheduleSim(d, p); break;
       case "sql_formula_step_sim": canvas.innerHTML = renderSqlFormulaStepSim(d, p); break;
+      case "mental_model_flow_sim": canvas.innerHTML = renderMentalModelFlowSim(d, p); break;
+      case "sql_execution_order_sim": canvas.innerHTML = renderSqlExecutionOrderSim(d, p); break;
+      case "code_builder_walkthrough_sim": canvas.innerHTML = renderCodeBuilderWalkthroughSim(d, p); break;
+      case "arrow_pipeline_trace_sim": canvas.innerHTML = renderArrowPipelineTraceSim(d, p); break;
+      case "tips_traps_cards_sim": canvas.innerHTML = renderTipsTrapsCardsSim(d, p); break;
       case "sql_join_anim": canvas.innerHTML = renderSqlJoinAnim(d, p); break;
       case "pii_masking_lens_sim": canvas.innerHTML = renderPiiMaskingLensSim(d, p); break;
       case "privatelink_vs_nat_sim": canvas.innerHTML = renderPrivatelinkVsNatSim(d, p); break;

@@ -186,8 +186,13 @@ def retrieve_relevant_engines(
     top_topo = [e for _, e in topo_scored[:limit_topo]]
     top_pack = [e for _, e in pack_scored[:limit_pack]]
 
-    # Always keep versatile story anchors accessible
-    for anchor in ("viral_hook", "comparison_matrix", "code_sql", "code_python", "data_table", "checklist_rules", "cta_outro"):
+    # Always keep versatile story & "Zero-to-Hero" teaching anchors accessible
+    for anchor in (
+        "viral_hook", "mental_model_flow_sim", "sql_execution_order_sim",
+        "code_builder_walkthrough_sim", "arrow_pipeline_trace_sim",
+        "tips_traps_cards_sim", "comparison_matrix", "code_sql",
+        "code_python", "data_table", "checklist_rules", "cta_outro",
+    ):
         if anchor not in top_core and anchor not in banned_set:
             top_core.append(anchor)
 
@@ -285,6 +290,11 @@ Engine "data" schemas (MUST fill with topic-specific values!):
 - self_join_matrix_sim (ANY self-join, unique pairs, teams/cities/employees/products): {{"tag":"SELF-JOIN MATRIX","cond":"a.team < b.team","items":["csk","dc","mi","rcb"]}}
 - fixture_schedule_sim (ANY match fixtures, shift rosters, flight pairs, date-gap schedules): {{"tag":"SCHEDULE","sep":"vs","rows":[{{"id":"M1","left":"CSK","right":"DC","date":"20-Nov-25"}}],"footer":"6 unique pairs • +2 day gap ✓"}}
 - sql_formula_step_sim (ANY SQL formula, ROW_NUMBER/DATEADD/LEAD/LAG/running total step math): {{"tag":"FORMULA TRACE","formula":"(ROW_NUMBER() - 1) × 2 days","headers":["ROW","CALC","RESULT"],"rows":[["rn = 1","(1-1)×2 = +0d","20-Nov-25 ✓"]],"note":"Starts at 0 offset!"}}
+- mental_model_flow_sim (How to THINK before coding, ANY topic): {{"tag":"HOW TO THINK","steps":[{{"ico":"🤔","tag":"1. UNDERSTAND","title":"...","sub":"..."}},{{"ico":"🧩","tag":"2. BREAK DOWN","title":"...","sub":"..."}},{{"ico":"🔑","tag":"3. PATTERN","title":"...","sub":"..."}},{{"ico":"🚀","tag":"4. SOLUTION","title":"...","sub":"..."}}],"note":"Think pattern first, code second!"}}
+- sql_execution_order_sim (How SQL ACTUALLY executes vs write order): {{"tag":"EXECUTION ORDER","write_order":["SELECT","FROM","JOIN","ON","ORDER BY"],"run_order":[{{"clause":"FROM","rows":"4 rows"}},{{"clause":"JOIN","rows":"16 rows"}},{{"clause":"ON a < b","rows":"6 rows ✓"}}],"note":"Filter happens BEFORE SELECT!"}}
+- code_builder_walkthrough_sim (How to WRITE code block-by-block with WHY): {{"tag":"BUILD STEP-BY-STEP","is_python":false,"blocks":[{{"label":"STEP 1","code":"FROM teams a","why":"Start base table"}}],"preview":"Live Output: 6 rows ✓"}}
+- arrow_pipeline_trace_sim (Single row/packet transforming step-by-step): {{"tag":"DATA JOURNEY","packet":"1 row flowing","stations":[{{"title":"Raw Input","val":"...","badge":"4 rows"}}]}}
+- tips_traps_cards_sim (Common Mistake + Pro Tip + Interviewer Twist ending beat): {{"tag":"TIPS & TRAPS","cards":[{{"kind":"trap","tag":"🚫 MISTAKE","title":"...","sub":"..."}},{{"kind":"tip","tag":"💡 PRO TIP","title":"...","sub":"..."}},{{"kind":"twist","tag":"🎯 TWIST","title":"...","sub":"..."}}]}}
 - elt_pipeline_sim: {{"stages":[{{"brand":"airflow","title":"1. Step","sub":"...","badge":"..."}}]}}
 Create as many scenes as this topic NATURALLY needs — NO hardcoded minimum or maximum scene limit. Simple concepts stay tight; complex architectures get every scene needed so the viewer understands 100%!
 - Simple quick tip: 3 beats (short & punchy).
