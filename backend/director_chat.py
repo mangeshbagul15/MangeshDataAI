@@ -30,7 +30,7 @@ def _call_llm_json(prompt: str) -> tuple[dict[str, Any] | None, str]:
     providers: list[tuple[str, str]] = []
     if groq_key:
         providers.append(("groq", groq_key))
-        providers.append(("groq_llama", groq_key))
+        providers.append(("groq_20b", groq_key))
     if gemini_key:
         providers.append(("gemini", gemini_key))
     if openrouter_key:
@@ -40,7 +40,7 @@ def _call_llm_json(prompt: str) -> tuple[dict[str, Any] | None, str]:
     if claude_key:
         providers.append(("claude", claude_key))
 
-    with httpx.Client(timeout=30) as client:
+    with httpx.Client(timeout=35) as client:
         for name, key in providers:
             try:
                 if name == "gemini":
@@ -48,7 +48,7 @@ def _call_llm_json(prompt: str) -> tuple[dict[str, Any] | None, str]:
                         f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={key}",
                         json={
                             "contents": [{"parts": [{"text": prompt}]}],
-                            "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": 2500},
+                            "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": 4000},
                         },
                     )
                     r.raise_for_status()
@@ -59,24 +59,28 @@ def _call_llm_json(prompt: str) -> tuple[dict[str, Any] | None, str]:
                         headers={"Authorization": f"Bearer {key}"},
                         json={
                             "model": "openai/gpt-oss-120b",
-                            "max_tokens": 3000,
+                            "max_tokens": 6000,
                             "temperature": 0.4,
-                            "messages": [{"role": "user", "content": prompt}],
-                            "response_format": {"type": "json_object"},
+                            "messages": [
+                                {"role": "system", "content": "Return ONLY a single valid JSON object. No markdown fences."},
+                                {"role": "user", "content": prompt},
+                            ],
                         },
                     )
                     r.raise_for_status()
                     raw = r.json()["choices"][0]["message"]["content"]
-                elif name == "groq_llama":
+                elif name == "groq_20b":
                     r = client.post(
                         "https://api.groq.com/openai/v1/chat/completions",
                         headers={"Authorization": f"Bearer {key}"},
                         json={
-                            "model": "llama-3.3-70b-versatile",
-                            "max_tokens": 3000,
+                            "model": "openai/gpt-oss-20b",
+                            "max_tokens": 6000,
                             "temperature": 0.4,
-                            "messages": [{"role": "user", "content": prompt}],
-                            "response_format": {"type": "json_object"},
+                            "messages": [
+                                {"role": "system", "content": "Return ONLY a single valid JSON object. No markdown fences."},
+                                {"role": "user", "content": prompt},
+                            ],
                         },
                     )
                     r.raise_for_status()
