@@ -1065,8 +1065,18 @@ with st.container(border=True):
             eng_idx = ALL_ENGINES.index(b["engine"]) if b.get("engine") in ALL_ENGINES else 0
             b["engine"] = ec2.selectbox(f"Engine ({len(ALL_ENGINES):,})", ALL_ENGINES, index=eng_idx, key=f"eng_{proj['id']}_{i}")
 
-            # --- Per-Beat Antigravity 3D Blender Clip Builder ---
-            ac1, ac2, ac3, ac4 = st.columns([1.2, 2.2, 1.1, 0.9])
+            # --- Per-Beat SELF-CONTAINED Blender 5.3 Live 3D Clip Chat & Progress ---
+            from backend.blender_beat_chat import render_beat_clip_live
+
+            _chat_log = b.get("clip_chat") or []
+            if _chat_log:
+                for _cm in _chat_log[-4:]:
+                    if _cm.get("role") == "user":
+                        st.markdown(f"<div style='font-size:12.5px;color:#C7D2FE;padding:4px 10px;background:rgba(99,102,241,0.14);border-radius:10px;margin-bottom:4px;'>🧑‍💻 <b>You:</b> {html.escape(str(_cm.get('text','')))}</div>", unsafe_allow_html=True)
+                    else:
+                        st.markdown(f"<div style='font-size:12.5px;color:#7CF5D0;padding:4px 10px;background:rgba(92,230,188,0.10);border-radius:10px;margin-bottom:6px;'>🤖 {html.escape(str(_cm.get('text','')))}</div>", unsafe_allow_html=True)
+
+            ac1, ac2, ac3, ac4 = st.columns([1.15, 2.15, 1.15, 0.85])
             cur_mat = (b.get("data") or {}).get("material", DEFAULT_CRAFT_MATERIAL)
             if cur_mat not in _mat_keys:
                 cur_mat = DEFAULT_CRAFT_MATERIAL
@@ -1078,25 +1088,29 @@ with st.container(border=True):
                 key=f"mat_{proj['id']}_{i}",
             )
             ag_prompt = ac2.text_input(
-                "✍️ Antigravity 3D Clip Prompt (custom base / movement / tweak)",
+                "💬 3D Clip Chat (e.g. 'toy_vinyl, 12 parcels, fast' or 'felt_wool, slow')",
                 value=b.get("antigravity_prompt", ""),
-                placeholder=f"e.g. Fresh {sel_mat} 3D scene for: {b.get('spoken_text', '')[:46]}...",
+                placeholder=f"Change material, parcels, speed, HD — stays right inside this UI!",
                 key=f"agp_{proj['id']}_{i}",
             )
             b["antigravity_prompt"] = ag_prompt
             b.setdefault("data", {})["material"] = sel_mat
-            if ac3.button("🚀 Send to Antigravity", key=f"ags_{proj['id']}_{i}", use_container_width=True):
-                enqueue_beat(
-                    proj["id"],
-                    proj.get("title", ""),
-                    i,
-                    b,
-                    sel_mat,
-                    ag_prompt,
-                )
-                save_json(PROJECTS_DIR / proj["id"] / "project.json", proj)
-                st.success(f"Beat {i+1} queued! Antigravity मध्ये **`queue build kar`** म्हणा.")
-                st.rerun()
+            if ac3.button("🎬 Generate / Update 3D", key=f"gen3d_{proj['id']}_{i}", use_container_width=True, disabled=not _blender_ok):
+                _prog = st.progress(0, text="Starting Blender 5.3...")
+                _stat = st.empty()
+                _instr = f"{sel_mat} {ag_prompt}".strip()
+
+                def _upd(pct: int, msg: str) -> None:
+                    _prog.progress(max(0, min(100, pct)), text=f"{pct}% — {msg}")
+                    _stat.caption(msg)
+
+                _res = render_beat_clip_live(proj["id"], b, _instr, progress_cb=_upd)
+                if _res.get("ok"):
+                    save_json(PROJECTS_DIR / proj["id"] / "project.json", proj)
+                    st.success(f"✅ Done! `{Path(_res['mp4']).name}` ({_res['size_kb']} KB) — " + " • ".join(_res["changes"]))
+                    st.rerun()
+                else:
+                    st.error(_res.get("error", "Blender render failed."))
             _done_btn_lbl = "↩ Unlock" if b.get("approved") else "✓ Mark Done"
             if ac4.button(_done_btn_lbl, key=f"done_{proj['id']}_{i}", use_container_width=True):
                 b["approved"] = not bool(b.get("approved"))
@@ -1108,7 +1122,7 @@ with st.container(border=True):
                 from urllib.parse import unquote
                 _vp = unquote(_vid_uri.replace("file:///", ""))
                 if Path(_vp).exists():
-                    st.caption(f"▶ Attached Blender 3D MP4: `{Path(_vp).name}`")
+                    st.caption(f"▶ Live 3D Clip Preview: `{Path(_vp).name}` ({Path(_vp).stat().st_size // 1024} KB)")
                     st.video(_vp)
 
     proj["full_script"] = " ".join(b.get("spoken_text", "") for b in _beats)
