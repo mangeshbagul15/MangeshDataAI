@@ -229,16 +229,17 @@
 
   /* ---- ENGINE: VERTICAL STACK (Progressive Active Step + Traveling Packet!) ---- */
   function renderVerticalStack(data, p) {
+    const c = dynCtx(data);
     const rawNodes = (data.nodes || []).slice(0, 4);
     const nodes = rawNodes.length ? rawNodes : [
-      { brand: "postgresql", title: "Source Events", desc: "Raw records captured" },
-      { brand: "kafka", title: "Kafka Broker", desc: "Distributed commit log" },
-      { brand: "spark", title: "Stream Processor", desc: "Clean, join & enrich" },
-      { brand: "snowflake", title: "Analytics DWH", desc: "BI-ready Gold tables" },
+      { brand: "database", title: "1. Input Source", desc: c.title.slice(0, 28) },
+      { brand: "server", title: "2. Core Step", desc: c.label },
+      { brand: "zap", title: "3. Process & Check", desc: "Validate & transform" },
+      { brand: "check", title: "4. Final Output", desc: "Clean & ready ✓" },
     ];
     // Animate active node progressively across the beat window
     const active = Math.min(nodes.length - 1, Math.floor(p * nodes.length * 0.999));
-    const pkt = data.packet || "12,400 rows/s";
+    const pkt = data.packet || c.label.slice(0, 18);
     const pktPct = Math.round(((p * nodes.length) % 1) * 76);
     const items = nodes.map((n, i) => {
       const stateCls = i === active ? "clay-gold" : (i < active ? "clay-white" : "clay-dim");
@@ -313,12 +314,13 @@
 
   /* ---- ENGINE: S-CURVE (ZIG-ZAG PROGRESSIVE) ---- */
   function renderSCurve(data, p) {
+    const c = dynCtx(data);
     const rawNodes = (data.nodes || []).slice(0, 4);
     const nodes = rawNodes.length ? rawNodes : [
-      { brand: "postgresql", title: "Raw Source", desc: "Ingest events & CSV" },
-      { brand: "databricks", title: "Bronze Table", desc: "Raw immutable layer" },
-      { brand: "spark", title: "Silver Clean", desc: "Dedup & schema fix" },
-      { brand: "snowflake", title: "Gold Analytics", desc: "BI-ready KPI marts" },
+      { brand: "database", title: "1. Source", desc: c.title.slice(0, 24) },
+      { brand: "layers", title: "2. Stage", desc: "Ingest & normalize" },
+      { brand: "zap", title: "3. Transform", desc: c.label.slice(0, 24) },
+      { brand: "check", title: "4. Output ✓", desc: "Verified result" },
     ];
     const active = Math.min(nodes.length - 1, Math.floor(p * nodes.length * 0.999));
     const coords = [
@@ -927,12 +929,13 @@
 
   /* ---- ENGINE: FAN-OUT (1 HUB → 4 CONSUMERS) ---- */
   function renderFanOut(data) {
-    const hub = data.hub || { brand: "kafka", title: "Kafka Events", sub: "1 stream → 4 consumers" };
+    const c = dynCtx(data);
+    const hub = data.hub || { brand: "zap", title: c.label.slice(0, 22), sub: `1 flow → 4 targets` };
     const targets = data.targets || [
-      { brand: "snowflake", title: "Snowflake DWH" },
-      { brand: "redis", title: "Redis Cache" },
-      { brand: "spark", title: "Spark ML" },
-      { brand: "gcp", title: "BigQuery BI" },
+      { brand: "database", title: "Target 1 • Store" },
+      { brand: "shield", title: "Target 2 • Check" },
+      { brand: "activity", title: "Target 3 • Metrics" },
+      { brand: "check", title: "Target 4 • Serve" },
     ];
     return `
       <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:38px;">
@@ -956,11 +959,12 @@
 
   /* ---- ENGINE: SWIMLANE ARCHITECTURE ---- */
   function renderSwimlane(data) {
+    const c = dynCtx(data);
     const lanes = data.lanes || [
-      { zone: "INGEST", item: "Kafka + Debezium", brand: "kafka", state: "ok" },
-      { zone: "PROCESS", item: "PySpark Transform", brand: "spark", state: "active" },
-      { zone: "STORE", item: "Snowflake Gold", brand: "snowflake", state: "next" },
-      { zone: "SERVE", item: "Superset BI", brand: "superset", state: "next" },
+      { zone: "INPUT", item: c.title.slice(0, 24), brand: "database", state: "ok" },
+      { zone: "PROCESS", item: c.label.slice(0, 24), brand: "zap", state: "active" },
+      { zone: "VERIFY", item: "Quality & Guard Check", brand: "shield", state: "next" },
+      { zone: "OUTPUT", item: "Final Ready Result ✓", brand: "check", state: "next" },
     ];
     return `
       <div style="width:900px;display:flex;flex-direction:column;gap:24px;">
@@ -980,11 +984,12 @@
 
   /* ---- ENGINE: HORIZONTAL PAN (WIDE PIPELINE) ---- */
   function renderHorizontalPan(data, p) {
+    const c = dynCtx(data);
     const nodes = data.nodes || [
-      { brand: "postgresql", title: "Postgres", desc: "OLTP Source" },
-      { brand: "kafka", title: "Kafka", desc: "Event Queue" },
-      { brand: "spark", title: "Spark", desc: "Clean & Join" },
-      { brand: "snowflake", title: "Snowflake", desc: "Gold DWH" },
+      { brand: "database", title: "1. Input", desc: c.title.slice(0, 18) },
+      { brand: "layers", title: "2. Process", desc: c.label.slice(0, 18) },
+      { brand: "shield", title: "3. Verify", desc: "Checks pass" },
+      { brand: "check", title: "4. Output", desc: "Ready ✓" },
     ];
     const shift = Math.round(p * 620);
     return `
@@ -1025,24 +1030,26 @@
 
   /* ---- ENGINE: TERMINAL ERROR → FIX ---- */
   function renderTerminalError(data) {
+    const c = dynCtx(data);
     return `
       <div style="width:900px;display:flex;flex-direction:column;gap:30px;">
         <div class="clay-card" style="background:linear-gradient(145deg,#3A161A,#240E12);border:3px solid #FF6B52;padding:34px;font-family:Consolas,monospace;color:#FFD0C7;">
-          <div style="font-size:24px;font-weight:900;color:#FF7A66;margin-bottom:14px;">✕ ${esc(data.err_title || "ERROR • OutOfMemoryError")}</div>
-          <div style="font-size:26px;line-height:1.55;">${esc(data.err_body || "Java heap space at Spark Executor #2\nShuffle partition size: 18.4 GB")}</div>
+          <div style="font-size:24px;font-weight:900;color:#FF7A66;margin-bottom:14px;">✕ ${esc(data.err_title || `ISSUE • ${c.label.slice(0, 26)}`)}</div>
+          <div style="font-size:26px;line-height:1.55;">${esc(data.err_body || `Unoptimized step in: ${c.title}\nHigh latency, wasted compute or bad output`)}</div>
         </div>
         <div style="text-align:center;font-size:40px;font-weight:900;color:#7CF5D0;">↓ FIX</div>
         <div class="clay-card clay-mint" style="padding:34px;font-family:Consolas,monospace;">
           <div style="font-size:24px;font-weight:900;margin-bottom:10px;">✓ ${esc(data.fix_title || "SOLVED")}</div>
-          <div style="font-size:27px;font-weight:900;line-height:1.5;">${esc(data.fix_body || "spark.sql.shuffle.partitions = 400\nrepartition('salt_key')")}</div>
+          <div style="font-size:27px;font-weight:900;line-height:1.5;">${esc(data.fix_body || c.shortSpoken)}</div>
         </div>
       </div>`;
   }
 
   /* ---- ENGINE: DIFF COMPARE (OLD vs NEW CODE) ---- */
   function renderDiffCompare(data) {
-    const oldLines = data.old_lines || ["- SELECT * FROM orders", "- WHERE YEAR(order_date) = 2026;"];
-    const newLines = data.new_lines || ["+ SELECT id, amount FROM orders", "+ WHERE order_date >= '2026-01-01';"];
+    const c = dynCtx(data);
+    const oldLines = data.old_lines || [`- Old: unoptimized ${c.isVs ? c.sideA : "approach"}`, `- Risk: slow or error-prone`];
+    const newLines = data.new_lines || [`+ New: clean ${c.isVs ? c.sideB : c.label}`, `+ Fast, safe & production-ready ✓`];
     return `
       <div style="width:900px;display:flex;flex-direction:column;gap:28px;font-family:Consolas,monospace;">
         <div class="clay-card" style="background:#3A1B20;border:2px solid #FF6B52;padding:30px;">
@@ -1095,11 +1102,12 @@
 
   /* ---- ENGINE: CHECKLIST / GOLDEN RULES ---- */
   function renderChecklistRules(data, p) {
+    const c = dynCtx(data);
     const rules = data.rules || [
-      "Always partition large tables by date",
-      "Avoid SELECT * in production queries",
-      "Add data quality checks (dbt tests)",
-      "Monitor query cost & skew daily",
+      `Understand core goal: ${c.title.slice(0, 26)}`,
+      `Apply key step: ${c.label.slice(0, 26)}`,
+      "Validate edge cases & data quality",
+      "Monitor performance & cost in prod",
     ];
     const active = Math.min(rules.length - 1, data.active_idx ?? Math.floor(p * rules.length));
     return `
@@ -1145,11 +1153,12 @@
 
   /* ---- ENGINE: COLUMN / TABLE LINEAGE MAP (BLAST RADIUS) ---- */
   function renderLineageMap(data) {
+    const c = dynCtx(data);
     const chain = data.chain || [
-      { stage: "RAW SOURCE", table: "orders_raw.amt", state: "changed" },
-      { stage: "STAGING (dbt)", table: "stg_orders.net_amt", state: "impact" },
-      { stage: "GOLD MART", table: "rev_mart.daily_rev", state: "impact" },
-      { stage: "BI DASHBOARD", table: "Exec Revenue KPI", state: "alert" },
+      { stage: "SOURCE", table: c.title.slice(0, 22), state: "changed" },
+      { stage: "PROCESS", table: c.label.slice(0, 22), state: "impact" },
+      { stage: "CURATED", table: "Downstream Model", state: "impact" },
+      { stage: "OUTPUT", table: "Consumer / Report", state: "alert" },
     ];
     return `
       <div style="width:900px;display:flex;flex-direction:column;align-items:center;gap:16px;">
@@ -1914,11 +1923,12 @@
 
   /* ---- ENGINE 3: CODE BUILDER WALKTHROUGH SIM (Block-by-Block How to Write It!) ---- */
   function renderCodeBuilderWalkthroughSim(data, p = 0.5) {
+    const ctx = dynCtx(data);
     const isPy = Boolean(data.is_python);
     const blocks = Array.isArray(data.blocks) && data.blocks.length ? data.blocks.slice(0, 4) : [
-      { label: "STEP 1 • Pick Source", code: "FROM teams a", why: "Start with base rows" },
-      { label: "STEP 2 • Pair Without Dups", code: "JOIN teams b ON a.team < b.team", why: "Cuts 16 → 6 unique pairs" },
-      { label: "STEP 3 • Add Date Gap", code: "DATE '2025-11-20' + (ROW_NUMBER()-1)*2", why: "0, +2, +4, +6, +8, +10 days" },
+      { label: "STEP 1 • Start Clean", code: `-- ${ctx.title.slice(0, 32)}`, why: "Define clear input grain" },
+      { label: "STEP 2 • Core Logic", code: `-- ${ctx.label.slice(0, 32)}`, why: "Apply exact rule" },
+      { label: "STEP 3 • Verify Output", code: "-- Check counts & edge cases", why: "Zero silent bugs ✓" },
     ];
     const vis = Math.max(1, Math.min(blocks.length, Math.ceil(p * (blocks.length + 0.25))));
     const items = blocks.map((b, i) => {
@@ -1936,7 +1946,7 @@
           </div>
         </div>${arrow}`;
     }).join("");
-    const preview = data.preview || "Live Result: csk vs dc • 20-Nov-25 → 6 rows ready ✓";
+    const preview = data.preview || `Live Result: ${ctx.title.slice(0, 30)} → verified ✓`;
     return `
       <div style="width:940px;display:flex;flex-direction:column;align-items:center;gap:12px;">
         ${items}
@@ -1948,11 +1958,12 @@
 
   /* ---- ENGINE 4: ARROW PIPELINE TRACE SIM (Animated Single-Row Journey!) ---- */
   function renderArrowPipelineTraceSim(data, p = 0.5) {
+    const ctx = dynCtx(data);
     const stations = Array.isArray(data.stations) && data.stations.length ? data.stations.slice(0, 4) : [
-      { title: "Raw Input", val: "rcb, mi, csk, dc", badge: "4 rows" },
-      { title: "Self-Join", val: "a.team × b.team", badge: "16 pairs" },
-      { title: "Filter a < b", val: "no self, no dup", badge: "6 pairs" },
-      { title: "Assign Date", val: "+2d each match", badge: "✓ DONE" },
+      { title: "1. Input", val: ctx.title.slice(0, 22), badge: "START" },
+      { title: "2. Core Step", val: ctx.label.slice(0, 22), badge: "ACTIVE" },
+      { title: "3. Validate", val: "Check rules & quality", badge: "SAFE" },
+      { title: "4. Output", val: "Final clean result", badge: "✓ DONE" },
     ];
     const active = Math.min(stations.length - 1, Math.floor(p * stations.length * 0.999));
     const pktPct = Math.round(Math.min(1, p) * 100);

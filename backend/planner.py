@@ -1,6 +1,7 @@
 """Storyboard-First beat_plan.json generator with anti-repetition history."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -128,106 +129,128 @@ def record_history(project_id: str, topic: str, palette: str, layout: str, engin
     save_json(HISTORY_FILE, history)
 
 
+_PROVIDER_COOLDOWN: dict[str, float] = {}
+_LAST_LLM_ERRORS: list[str] = []
+
+_STOP_WORDS = {
+    "the", "and", "for", "with", "that", "this", "from", "into", "your", "about",
+    "what", "when", "where", "which", "who", "how", "why", "explain", "describe",
+    "difference", "between", "main", "simple", "best", "guide", "tutorial", "basics",
+    "learn", "understand", "example", "examples", "using", "use", "used", "does",
+    "make", "works", "work", "real", "world", "production", "interview", "question",
+    "questions", "cleanly", "step", "steps", "concept", "theory", "overview",
+}
+
+
+def _has_kw(low: str, *kws: str) -> bool:
+    """Word-boundary keyword check so 'clean' never hits 'cleanly' and 'rag' never hits 'storage'."""
+    for kw in kws:
+        if " " in kw or "-" in kw or "/" in kw:
+            if kw in low:
+                return True
+        elif re.search(rf"\b{re.escape(kw)}\b", low):
+            return True
+    return False
+
+
 def retrieve_relevant_engines(
     topic: str,
     domain: str,
     banned: list[str] | None = None,
-    limit_core: int = 14,
-    limit_topo: int = 8,
-    limit_pack: int = 6,
+    limit_core: int = 20,
+    limit_topo: int = 10,
+    limit_pack: int = 8,
+    variant: int = 0,
 ) -> dict[str, list[str]]:
-    """2-Stage Smart Engine Retriever across ALL 2,224 engines (Core + 500 ctopo_* + 1,400 category packs)."""
+    """De-biased 2-Stage Smart Engine Retriever across ALL 2,243 engines."""
     from backend.engine_registry import ALL_ENGINES, CORE_ENGINES
 
     banned_set = set(banned or [])
-    tokens = {w for w in re.findall(r"[a-z0-9]+", (topic or "").lower()) if len(w) >= 3}
     low = (topic or "").lower()
-    is_vs = bool(re.search(r"\b(vs|versus|or|compare)\b", low))
-    is_fail = any(k in low for k in ("fail", "error", "crash", "slow", "skew", "oom", "trap", "fix", "latency", "bug"))
-    is_sec = any(k in low for k in ("security", "dpdpa", "gdpr", "hipaa", "pii", "iam", "auth", "vpc", "tls", "compliance", "zero trust"))
-    is_pair = bool(re.search(r"\b(self join|self-join|pair|fixture|schedule|match|round robin|ipl|flight route|mutual|roster|shift|date gap|market basket|combination|duplicate pair|no self)\b", low))
-    is_formula = any(k in low for k in ("row_number", "dateadd", "interval", "running total", "moving average", "lead", "lag", "formula", "gap", "step", "offset"))
-    is_analogy = any(k in low for k in ("what is", "explain", "concept", "theory", "how", "why", "index", "b-tree", "btree", "hash", "bloom", "token", "proxy", "api", "docker", "container", "kubernetes", "k8s", "dns", "cache", "queue", "kafka", "load balancer", "sharding", "partition", "lakehouse"))
-    is_story = any(k in low for k in ("why", "problem", "exist", "queue", "kafka", "rabbitmq", "buffer", "overload", "crash", "spike", "backpressure", "retry", "deadlock", "outage"))
-    is_storage = any(k in low for k in ("cache", "redis", "ram", "disk", "memory", "ssd", "tier", "hot", "cold", "glacier", "latency", "storage", "l1", "l2", "buffer pool"))
-    is_filter = any(k in low for k in ("where", "filter", "funnel", "prune", "pruning", "shrink", "distinct", "limit", "unique", "dedup", "clean", "conversion", "drop", "sieve", "selectivity"))
-    is_tradeoff = any(k in low for k in ("cap", "tradeoff", "trade-off", "balance", "consistency", "availability", "latency vs", "cost vs", "speed vs", "accuracy vs", "acid", "base", "eventual", "strong")) or is_vs
-    is_timetravel = any(k in low for k in ("time travel", "snapshot", "version", "restore", "rollback", "iceberg", "delta lake", "snowflake", "undo", "drop table", "backup", "point in time", "history", "cdc"))
-    is_arch = any(k in low for k in ("architecture", "system design", "pipeline", "kafka", "flink", "spark", "stream", "netflix", "uber", "scale", "etl", "elt", "microservice", "data warehouse", "cicd", "ci/cd"))
-    is_race = any(k in low for k in ("fast", "slow", "index", "scan", "benchmark", "latency", "speed", "optimize", "performance", "compare", "vs", "versus", "before after"))
+    raw_tokens = {w for w in re.findall(r"[a-z0-9]+", low) if len(w) >= 3}
+    tokens = {w for w in raw_tokens if w not in _STOP_WORDS} or raw_tokens
+    is_vs = bool(re.search(r"\b(vs|versus|compare|comparison|difference)\b", low))
+    is_fail = _has_kw(low, "fail", "error", "crash", "slow", "skew", "oom", "trap", "latency", "bug", "outage")
+    is_sec = _has_kw(low, "security", "dpdpa", "gdpr", "hipaa", "pii", "iam", "auth", "vpc", "tls", "compliance", "zero trust", "waf", "firewall")
+    is_pair = _has_kw(low, "self join", "self-join", "pair", "fixture", "schedule", "match", "round robin", "ipl", "flight route", "mutual", "roster", "shift", "date gap", "market basket", "combination", "duplicate pair")
+    is_formula = _has_kw(low, "row_number", "dateadd", "interval", "running total", "moving average", "lead", "lag", "formula", "offset", "dense_rank", "rank", "window function")
+    is_git = _has_kw(low, "git", "rebase", "merge", "branch", "commit", "cherry-pick", "pull request", "cicd", "ci/cd", "deploy", "pipeline")
+    is_storage = _has_kw(low, "cache", "redis", "ram", "disk", "memory", "ssd", "hot", "cold", "glacier", "buffer pool")
+    is_filter = _has_kw(low, "where", "filter", "funnel", "prune", "pruning", "shrink", "distinct", "limit", "dedup", "selectivity")
+    is_tradeoff = _has_kw(low, "cap", "tradeoff", "trade-off", "consistency", "availability", "acid", "base", "eventual", "strong")
+    is_timetravel = _has_kw(low, "time travel", "snapshot", "versioning", "restore", "rollback", "iceberg", "delta lake", "undo", "drop table", "point in time", "cdc")
+    is_etl = _has_kw(low, "etl", "elt", "warehouse", "data warehouse", "migration", "snowflake", "bigquery", "redshift", "medallion", "bronze", "silver", "gold", "dbt", "fivetran", "dms", "glue")
+    is_arch = _has_kw(low, "architecture", "system design", "kafka", "flink", "spark", "stream", "streaming", "microservice", "data pipeline")
+    is_race = _has_kw(low, "benchmark", "speedup", "fast vs slow", "index vs scan", "full scan", "optimize", "performance")
+    is_analogy = _has_kw(low, "b-tree", "btree", "hash index", "bloom filter", "token bucket", "proxy", "container", "kubernetes", "k8s", "dns", "load balancer", "sharding")
+    is_story = _has_kw(low, "backpressure", "deadlock", "overload", "spike", "retry storm", "thundering herd")
 
     def _score(eng: str) -> int:
         if eng in banned_set:
             return -50
         el = eng.lower()
         parts = set(el.split("_"))
-        sc = len(tokens & parts) * 5
-        # Partial substring hit for compound words (e.g. "redshift", "airflow", "partition")
+        sc = len(tokens & parts) * 12
         for tk in tokens:
-            if len(tk) >= 4 and tk in el:
-                sc += 3
+            if len(tk) >= 4 and tk in el and tk not in parts:
+                sc += 6
         if el.startswith(f"{domain}_"):
             sc += 5
         if domain in parts:
             sc += 4
-        if is_vs and any(k in el for k in ("vs", "split", "matrix", "duel", "diff", "tradeoff", "compare")):
-            sc += 4
-        if is_fail and any(k in el for k in ("error", "skew", "heatmap", "retry", "circuit", "deadlock", "recon")):
-            sc += 4
-        if is_sec and any(k in el for k in ("pii", "mask", "vpc", "tls", "iam", "zero_trust", "guard", "audit", "checklist")):
-            sc += 4
-        if is_pair and el in ("self_join_matrix_sim", "fixture_schedule_sim", "sql_formula_step_sim", "sql_join_anim", "code_sql", "data_table"):
-            sc += 18
-        if is_formula and el in ("sql_formula_step_sim", "rank_podium_sim", "group_vs_window_sim", "window_func", "code_sql"):
+        if is_vs and any(k in parts for k in ("vs", "split", "matrix", "duel", "diff", "tradeoff", "compare", "comparison")):
+            sc += 5
+        if is_fail and any(k in parts for k in ("error", "skew", "heatmap", "retry", "circuit", "deadlock", "recon")):
+            sc += 5
+        if is_sec and any(k in parts for k in ("pii", "mask", "vpc", "tls", "iam", "trust", "guard", "audit", "checklist", "security")):
+            sc += 5
+        if is_git and el in ("git_flow", "diff_compare", "code_diff", "state_machine", "dag_graph", "arrow_pipeline_trace_sim"):
             sc += 12
+        if is_etl and el in ("elt_pipeline_sim", "medallion_stack", "data_pipeline", "warehouse_star", "snowflake_clone_sim", "schema_evolution", "recon_gate", "comparison_matrix", "arrow_pipeline_trace_sim", "toy_clay_diorama_sim"):
+            sc += 10
+        if is_pair and el in ("self_join_matrix_sim", "fixture_schedule_sim", "sql_formula_step_sim", "sql_join_anim", "code_sql", "data_table"):
+            sc += 14
+        if is_formula and el in ("sql_formula_step_sim", "rank_podium_sim", "group_vs_window_sim", "window_func", "code_sql", "data_table"):
+            sc += 13
         if is_analogy and el == "analogy_metaphor_sim":
-            sc += 16
+            sc += 5
         if is_story and el == "story_comic_3panel_sim":
-            sc += 16
-        if is_storage and el == "memory_box_sim":
-            sc += 18
-        if is_filter and el == "traffic_funnel_filter_sim":
-            sc += 16
-        if is_tradeoff and el == "balance_seesaw_sim":
-            sc += 17
-        if is_timetravel and el == "snapshot_time_strip_sim":
-            sc += 18
-        if is_arch and el == "infinite_canvas_zoom_sim":
-            sc += 18
-        if is_race and el == "split_race_sim":
-            sc += 19
+            sc += 5
+        if is_storage and el in ("memory_box_sim", "cache_pattern_sim", "sequence"):
+            sc += 6
+        if is_filter and el in ("traffic_funnel_filter_sim", "sql_table_sim", "sql_execution_order_sim"):
+            sc += 6
+        if is_tradeoff and el in ("balance_seesaw_sim", "tradeoff_slider", "comparison_matrix"):
+            sc += 6
+        if is_timetravel and el in ("snapshot_time_strip_sim", "iceberg_snapshot", "scd_history_timeline_sim"):
+            sc += 7
+        if is_arch and el in ("infinite_canvas_zoom_sim", "live_packet_pipeline_sim", "fan_out", "swimlane", "dag_graph"):
+            sc += 5
+        if is_race and el in ("split_race_sim", "index_race", "metric_duel"):
+            sc += 6
         if el == "toy_clay_diorama_sim":
             from backend.clay_dioramas import match_diorama_key
             if match_diorama_key(topic, min_score=2):
-                sc += 14
-        if (is_fail or is_analogy) and el == "kinetic_cut_hook_sim":
-            sc += 15
-        if (is_analogy or is_story) and el == "whiteboard_sketch_sim":
-            sc += 16
+                sc += 9
         return sc
 
+    def _tie(eng: str) -> str:
+        return hashlib.md5(f"{low}|{variant}|{eng}".encode("utf-8")).hexdigest()
+
     core_set = set(CORE_ENGINES)
-    core_scored = sorted(((_score(e), e) for e in CORE_ENGINES), key=lambda x: (-x[0], x[1]))
+    core_scored = sorted(((_score(e), _tie(e), e) for e in CORE_ENGINES), key=lambda x: (-x[0], x[1]))
     topo_pool = [e for e in ALL_ENGINES if e.startswith("ctopo_")]
     pack_pool = [e for e in ALL_ENGINES if e not in core_set and not e.startswith("ctopo_")]
 
-    topo_scored = sorted(((_score(e), e) for e in topo_pool), key=lambda x: (-x[0], x[1]))
-    pack_scored = sorted(((_score(e), e) for e in pack_pool), key=lambda x: (-x[0], x[1]))
+    topo_scored = sorted(((_score(e), _tie(e), e) for e in topo_pool), key=lambda x: (-x[0], x[1]))
+    pack_scored = sorted(((_score(e), _tie(e), e) for e in pack_pool), key=lambda x: (-x[0], x[1]))
 
-    top_core = [e for _, e in core_scored[:limit_core]]
-    top_topo = [e for _, e in topo_scored[:limit_topo]]
-    top_pack = [e for _, e in pack_scored[:limit_pack]]
+    top_core = [e for _, _, e in core_scored[:limit_core]]
+    top_topo = [e for _, _, e in topo_scored[:limit_topo]]
+    top_pack = [e for _, _, e in pack_scored[:limit_pack]]
 
-    # Always keep versatile story & "Zero-to-Hero" teaching anchors accessible
-    for anchor in (
-        "viral_hook", "toy_clay_diorama_sim", "kinetic_cut_hook_sim", "whiteboard_sketch_sim",
-        "infinite_canvas_zoom_sim", "split_race_sim",
-        "analogy_metaphor_sim", "story_comic_3panel_sim",
-        "mental_model_flow_sim", "sql_execution_order_sim",
-        "code_builder_walkthrough_sim", "arrow_pipeline_trace_sim",
-        "tips_traps_cards_sim", "comparison_matrix", "code_sql",
-        "code_python", "data_table", "checklist_rules", "cta_outro",
-    ):
+    # Keep ONLY 6 minimal structural anchors so topic-matched engines always win!
+    for anchor in ("viral_hook", "code_sql", "code_python", "data_table", "checklist_rules", "cta_outro"):
         if anchor not in top_core and anchor not in banned_set:
             top_core.append(anchor)
 
@@ -277,8 +300,8 @@ def _try_llm_plan(
 
     domain = detect_domain(topic)
     style_id = pick_3d_style(domain)
-    # 2-STAGE SMART RETRIEVAL across ALL 2,224 engines + ALL 1,500 SVGs!
-    retrieved = retrieve_relevant_engines(topic, domain, banned=banned_engines)
+    # 2-STAGE SMART RETRIEVAL across ALL 2,243 engines + ALL 1,500 SVGs!
+    retrieved = retrieve_relevant_engines(topic, domain, banned=banned_engines, variant=fresh_variant)
     matched_brands = match_brands(topic, max_count=8)
     matched_3d = match_3d_assets(topic, style_id, limit=10)
     brand_hint = matched_brands + [k for k in matched_3d if k not in matched_brands]
@@ -304,7 +327,7 @@ STRICT QUALITY & ENGINE-MATCHING RULES:
 - NEVER pick bank_safety_shield or upi_geo_fraud_sim for non-banking topics!
 - For the final Outro/CTA/Summary beat, ALWAYS use checklist_rules, cta_outro, or metric_duel — NEVER agent_loop or vertical_stack!
 - Factuality: For Security/Compliance topics, NEVER claim fake speedups. Use recon_gate, kpi_quad, checklist_rules, vpc_network, or cta_outro!
-- Mentor Voice Quality (natural viral Hinglish): Write 1–2 COMPLETE, natural Hinglish sentences per beat (12–22 words each) so the viewer ACTUALLY understands WHY & HOW like a senior engineer mentoring a friend. Avoid robotic 4-word fragments ("bulk load fast.") and awkward literal Hindi ("dabake"). Put ZERO emojis in spoken_text.
+- Mentor Voice Quality (natural viral Hinglish): Write 1–2 COMPLETE, natural Hinglish sentences per beat (12–22 words each) in **Roman script (English alphabet ONLY, e.g. "Aaj simple mein samajhte hain") — NEVER Devanagari/Hindi Unicode script!** Avoid robotic 4-word fragments ("bulk load fast.") and awkward literal Hindi ("dabake"). Put ZERO emojis in spoken_text.
 - Populate REAL topic-specific data inside EVERY beat's "data" object (real SQL/Python lines, real table rows, real metrics, real labels). Never leave "data": {{}}.
 
 Return ONLY valid JSON with this exact shape. NEVER leave "data" empty — populate realistic, topic-specific values matching the engine schema!
@@ -357,13 +380,16 @@ Engine "data" schemas (MUST fill with topic-specific values!):
 - traffic_funnel_filter_sim (ONLY when rows/events/traffic shrink step-by-step via WHERE/JOIN/LIMIT/dedup/filters!): {{"tag":"DATA SIEVE FUNNEL","stages":[{{"label":"FROM orders","count":"1,000 rows","dots":10}},{{"label":"WHERE year = 2026","count":"400 rows","dots":7}},{{"label":"ON a < b","count":"60 unique","dots":4}},{{"label":"LIMIT 6 ✓","count":"Final Output!","dots":0}}]}}
 - balance_seesaw_sim (ONLY for real trade-offs like CAP, Consistency vs Availability, Cost vs Speed, Latency vs Accuracy!): {{"tag":"BALANCE SEESAW","left_ico":"🏦","left_title":"Consistency","left_sub":"Banks pick CP!","right_ico":"📱","right_title":"Availability","right_sub":"Social apps pick AP!","fulcrum":"PARTITION (P)","right_wins":false,"note":"You can NEVER max both during a split!"}}
 - snapshot_time_strip_sim (ONLY for Time Travel, Iceberg/Delta snapshots, rollback, versioning, DROP recovery!): {{"tag":"TIME MACHINE STRIP","snapshots":[{{"label":"v1 • Mon","sub":"100 rows","state":"past"}},{{"label":"⏪ v2 • Tue","sub":"142 rows ✓","state":"target"}},{{"label":"v3 • Wed","sub":"DROP! ❌","state":"bad"}},{{"label":"NOW","sub":"Restored ✓","state":"now"}}],"command":"SELECT * FROM orders AT (OFFSET => -86400);","note":""}}
-- kinetic_cut_hook_sim (VIRAL Hook beat! Fireship-style slam headline + error terminal + reaction sticker): {{"line1":"DON'T RUN","strike":"SELECT *","highlight":"IN PROD","cmd":"$ run_query --warehouse prod","error":"FATAL: BILL EXPLODED 💸","stat1":"Scanned: 18.4 TB","stat2":"Cost: $92/click","sticker":"SKILL ISSUE 💀","footer":"Fix in 3 seconds →"}}
-- whiteboard_sketch_sim (VIRAL Explain beat! Cream paper Excalidraw live-draw diagram): {{"title_lead":"Why","title_mark":"Kafka","title_tail":"Never Loses Data","top_box":"Producer App","mid_title":"Append-Only Log (on Disk!)","slots":["0","1","2","3"],"note":"Saved safely even if consumer crashes!","bot_title":"Consumer Group","bot_sub":"reads offset = 2 ✓"}}
-- infinite_canvas_zoom_sim (VIRAL Architecture/Pipeline beat! ByteByteGo auto-zoom + mini-map + packets): {{"crumb":"NODE 2 / 4 • KAFKA → FLINK","top_label":"Apps • 200M users","bot_label":"Iceberg Lakehouse","left_ico":"📨","left_title":"Kafka","left_sub":"Partitioned Log","left_stat":"12 ms lag","right_ico":"⚡","right_title":"Flink","right_sub":"Real-time Window","right_stat":"1.2M evt/s"}}
-- split_race_sim (VIRAL Proof/Benchmark beat! Slow vs Fast side-by-side animated race): {{"left_title":"FULL SCAN","left_time":"11.8s","left_sub":"Reading EVERY row...","right_title":"B-TREE INDEX","right_time":"0.04s","right_sub":"Jumped straight there!","footer":"295× faster with 1 line"}}
-- toy_clay_diorama_sim (PREMIUM 3D STOP-MOTION TOY CLAY! Use for Kafka/Queue/Streaming, Spark Skew/Salting, Zero-Trust Security/WAF/IAM, or Data Pipeline/ETL/Medallion/DWH!): {{"scene_key":"kafka_clay | spark_skew_clay | zero_trust_clay | data_pipeline_3d","tag":"TOY-CLAY 3D"}}
-- VIRAL 4-STYLE COMBO RULE: Mix visual styles across beats so the viewer never gets bored — Hook (kinetic_cut_hook_sim) → Explain (whiteboard_sketch_sim or toy_clay_diorama_sim) → Flow (infinite_canvas_zoom_sim) → Proof (split_race_sim) whenever the topic fits!
-- CONTEXTUAL ANALOGY RULE: Pick the exact visual metaphor engine (analogy_metaphor_sim / story_comic_3panel_sim / memory_box_sim / traffic_funnel_filter_sim / balance_seesaw_sim / snapshot_time_strip_sim) ONLY for the specific beat where it makes the concept click instantly ("picture in the viewer's mind"). Do NOT force an analogy engine into every beat or unrelated beats!
+- kinetic_cut_hook_sim (Hook beat ONLY for myth-busting/trap topics — populate with THIS topic's real trap, NEVER copy SELECT * or Kafka!): {{"line1":"<short punch>","strike":"<wrong practice>","highlight":"<real impact>","cmd":"<topic cmd>","error":"<real error>","stat1":"<metric 1>","stat2":"<metric 2>","sticker":"<short reaction>","footer":"<hook transition>"}}
+- whiteboard_sketch_sim (Explain beat — cream paper hand-drawn diagram with THIS topic's real components!): {{"title_lead":"<lead>","title_mark":"<key term>","title_tail":"<tail>","top_box":"<input component>","mid_title":"<core mechanism>","slots":["<s1>","<s2>","<s3>","<s4>"],"note":"<key insight>","bot_title":"<output component>","bot_sub":"<outcome>"}}
+- infinite_canvas_zoom_sim (Architecture/Pipeline beat — auto-zoom + packets for THIS topic's real nodes!): {{"crumb":"<STEP • A → B>","top_label":"<upstream source>","bot_label":"<downstream sink>","left_ico":"<emoji>","left_title":"<node A>","left_sub":"<role A>","left_stat":"<stat A>","right_ico":"<emoji>","right_title":"<node B>","right_sub":"<role B>","right_stat":"<stat B>"}}
+- split_race_sim (Proof/Benchmark beat — Approach A vs Approach B side-by-side race!): {{"left_title":"<approach A>","left_time":"<metric A>","left_sub":"<why A>","right_title":"<approach B>","right_time":"<metric B>","right_sub":"<why B>","footer":"<real takeaway>"}}
+- toy_clay_diorama_sim (3D Diorama — ONLY when topic directly matches kafka_clay, spark_skew_clay, zero_trust_clay, or data_pipeline_3d!): {{"scene_key":"kafka_clay | spark_skew_clay | zero_trust_clay | data_pipeline_3d","tag":"TOY-CLAY 3D"}}
+- STRICT VISUAL–VOICE ALIGNMENT & DIVERSITY RULE:
+  * NEVER repeat the same engine twice in one reel!
+  * NEVER blindly copy the same 4-engine combo across different topics — choose the SINGLE BEST engine from the retrieved lists above for EACH beat's exact concept!
+  * Every word in spoken_text, title, visual_goal, and data MUST directly describe THIS topic ("{topic}") and match the chosen engine's exact visual. Never mention Kafka, B-Tree, Snowflake, Redis, or SELECT * unless the topic actually asks about them!
+- CONTEXTUAL ANALOGY RULE: Pick an analogy engine (analogy_metaphor_sim / story_comic_3panel_sim / memory_box_sim / traffic_funnel_filter_sim / balance_seesaw_sim / snapshot_time_strip_sim) ONLY for a beat where it makes the concept click instantly!
 - elt_pipeline_sim: {{"stages":[{{"brand":"airflow","title":"1. Step","sub":"...","badge":"..."}}]}}
 Create as many scenes as this topic NATURALLY needs — NO hardcoded minimum or maximum scene limit. Simple concepts stay tight; complex architectures get every scene needed so the viewer understands 100%!
 - Simple quick tip: 3 beats (short & punchy).
@@ -374,20 +400,27 @@ Create as many scenes as this topic NATURALLY needs — NO hardcoded minimum or 
 - Total durations should sum to roughly ~{target_duration} seconds.
 """
 
-    providers = []
-    if gemini_key:
-        providers.append(("gemini", gemini_key))
+    global _LAST_LLM_ERRORS
+    _LAST_LLM_ERRORS = []
+    now = time.time()
+    all_providers: list[tuple[str, str]] = []
     if groq_key:
-        providers.append(("groq", groq_key))
-        providers.append(("groq_20b", groq_key))
+        all_providers.append(("groq", groq_key))
+        all_providers.append(("groq_20b", groq_key))
+    if gemini_key:
+        all_providers.append(("gemini", gemini_key))
     if openrouter_key:
-        providers.append(("openrouter", openrouter_key))
+        all_providers.append(("openrouter", openrouter_key))
     if mistral_key:
-        providers.append(("mistral", mistral_key))
+        all_providers.append(("mistral", mistral_key))
     if claude_key:
-        providers.append(("claude", claude_key))
+        all_providers.append(("claude", claude_key))
 
-    with httpx.Client(timeout=35) as client:
+    # Try healthy (non-cooldown) providers FIRST so dead 402/429 keys never stall generation!
+    active_providers = [p for p in all_providers if _PROVIDER_COOLDOWN.get(p[0], 0.0) <= now]
+    providers = active_providers or all_providers
+
+    with httpx.Client(timeout=28) as client:
         for name, key in providers:
             try:
                 if name == "gemini":
@@ -403,10 +436,10 @@ Create as many scenes as this topic NATURALLY needs — NO hardcoded minimum or 
                         headers={"Authorization": f"Bearer {key}"},
                         json={
                             "model": "openai/gpt-oss-120b",
-                            "max_tokens": 6000,
+                            "max_tokens": 5000,
                             "temperature": temp,
                             "messages": [
-                                {"role": "system", "content": "Return ONLY a single valid JSON object. No markdown fences, no prose outside JSON."},
+                                {"role": "system", "content": "Return ONLY a single valid JSON object. No markdown fences, no <think> tags, no prose outside JSON."},
                                 {"role": "user", "content": prompt},
                             ],
                         },
@@ -419,10 +452,10 @@ Create as many scenes as this topic NATURALLY needs — NO hardcoded minimum or 
                         headers={"Authorization": f"Bearer {key}"},
                         json={
                             "model": "openai/gpt-oss-20b",
-                            "max_tokens": 6000,
+                            "max_tokens": 5000,
                             "temperature": temp,
                             "messages": [
-                                {"role": "system", "content": "Return ONLY a single valid JSON object. No markdown fences, no prose outside JSON."},
+                                {"role": "system", "content": "Return ONLY a single valid JSON object. No markdown fences, no <think> tags, no prose outside JSON."},
                                 {"role": "user", "content": prompt},
                             ],
                         },
@@ -458,13 +491,24 @@ Create as many scenes as this topic NATURALLY needs — NO hardcoded minimum or 
                     r.raise_for_status()
                     raw = r.json()["content"][0]["text"]
 
-                match = re.search(r"\{.*\}", raw, re.DOTALL)
+                cleaned = re.sub(r"<think>.*?</think>", "", raw or "", flags=re.DOTALL)
+                cleaned = re.sub(r"```(?:json)?", "", cleaned, flags=re.IGNORECASE).strip()
+                match = re.search(r"\{.*\}", cleaned, re.DOTALL)
                 if match:
                     parsed = json.loads(match.group(0))
                     if isinstance(parsed.get("beats"), list) and parsed["beats"]:
                         parsed["_provider"] = name
                         return parsed
-            except Exception:
+                _LAST_LLM_ERRORS.append(f"{name}: invalid_json")
+            except httpx.HTTPStatusError as e:
+                code = e.response.status_code
+                _LAST_LLM_ERRORS.append(f"{name}: HTTP {code}")
+                if code in (400, 402, 429, 503):
+                    cd = 120.0 if name.startswith("groq") else 600.0
+                    _PROVIDER_COOLDOWN[name] = time.time() + cd
+                continue
+            except Exception as e:
+                _LAST_LLM_ERRORS.append(f"{name}: {type(e).__name__}")
                 continue
     return None
 
@@ -952,7 +996,7 @@ def _build_local_plan(
         }
 
     # Scenario 0K: Tech Interview & Quiz Prep (uses interview_pack_12.js!)
-    if any(k in low for k in ["quiz", "mcq", "interview", "mock test", "odd one out", "two truths"]):
+    if _has_kw(low, "quiz", "mcq", "mock test", "odd one out", "two truths"):
         return {
             "title": "DE Interview Rapid Quiz",
             "subtitle": "Test Your SQL & Pipeline Skills",
@@ -2106,7 +2150,8 @@ def _build_local_plan(
 
     # Scenario 1: SQL Partition Pruning / Full Scan
     if any(k in low for k in ["partition pruning", "full scan", "full table", "sql bill", "100gb"]) or (
-        "partition" in low and "micro-partition" not in low and "iceberg" not in low
+        "partition" in low
+        and not _has_kw(low, "micro-partition", "iceberg", "kafka", "consumer", "broker", "topic", "stream", "spark", "rebalance")
     ):
         return {
             "title": "SQL Partition Pruning",
@@ -2160,7 +2205,7 @@ def _build_local_plan(
         }
 
     # Scenario 2B: Medallion / Lakehouse
-    if any(k in low for k in ["medallion", "bronze", "silver", "gold", "lakehouse", "delta"]):
+    if _has_kw(low, "medallion", "bronze", "silver", "gold", "lakehouse", "delta lake"):
         return {
             "title": "Medallion Architecture",
             "subtitle": "Bronze → Silver → Gold Layers",
@@ -2254,7 +2299,7 @@ def _build_local_plan(
         }
 
     # Scenario 2F: Data Skew / Spark Shards (Complete 5-Beat Teaching Reel!)
-    if any(k in low for k in ["skew", "shuffle", "salting", "oom", "worker"]):
+    if _has_kw(low, "skew", "shuffle", "salting", "oom") or (_has_kw(low, "worker") and not _has_kw(low, "airflow", "celery", "dag")):
         return {
             "title": "Spark Data Skew Fix",
             "subtitle": "Root Cause → Salting → PySpark Code",
@@ -2358,7 +2403,7 @@ def _build_local_plan(
         }
 
     # Scenario 2H: Lineage Map / Blast Radius
-    if any(k in low for k in ["lineage", "blast radius", "upstream", "downstream", "schema change", "column"]):
+    if _has_kw(low, "lineage", "blast radius", "upstream", "downstream", "schema change"):
         return {
             "title": "Data Lineage & Impact",
             "subtitle": "Track Column Blast Radius",
@@ -2377,7 +2422,7 @@ def _build_local_plan(
         }
 
     # Scenario 2I: VPC Network / Cloud Security
-    if any(k in low for k in ["vpc", "subnet", "firewall", "private endpoint", "security group", "nat"]):
+    if _has_kw(low, "vpc", "subnet", "firewall", "private endpoint", "security group", "nat gateway"):
         return {
             "title": "Cloud VPC Security",
             "subtitle": "Public vs Private Subnets",
@@ -2397,7 +2442,7 @@ def _build_local_plan(
         }
 
     # Scenario 2J: AI Agent Loop / MCP / RAG
-    if any(k in low for k in ["agent", "mcp", "rag", "tool call", "gemini agent", "langchain", "llm loop"]):
+    if _has_kw(low, "agent", "mcp", "rag", "tool call", "gemini agent", "langchain", "llm loop"):
         return {
             "title": "How AI Agents Work",
             "subtitle": "Reason → Tool Call → Observe",
@@ -2419,7 +2464,7 @@ def _build_local_plan(
         }
 
     # Scenario 2: Mixed Code + Sample Data + Output
-    if any(k in low for k in ["duplicate", "dedup", "group by", "pyspark", "pandas", "code", "clean"]):
+    if _has_kw(low, "duplicate", "dedup", "group by", "pyspark", "pandas"):
         is_py = any(k in low for k in ["pyspark", "spark", "python", "pandas"])
         return {
             "title": "PySpark Data Dedup" if is_py else "SQL Remove Duplicates",
@@ -2541,12 +2586,71 @@ def _build_local_plan(
                 },
             ],
         }
-    is_vs = bool(re.search(r"\b(vs|versus|or|compared)\b", low))
+    # Scenario 2K: Git rebase / merge / branching
+    if _has_kw(low, "git", "rebase", "cherry-pick"):
+        return {
+            "title": short_title,
+            "subtitle": "Clean History vs Merge Commits",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Git Branch Graph", "engine": "git_flow", "duration": 7,
+                    "spoken_text": f"Aaj {display_topic} ko simple branch graph se samajhte hain — dono ka history result ekdam alag hota hai.",
+                    "highlight_word": "branch graph",
+                    "visual_goal": "Git branch graph showing commits moving vs merging",
+                    "data": {"title": short_title},
+                },
+                {
+                    "id": "b2", "label": "02. Diff & History View", "engine": "diff_compare", "duration": 8,
+                    "spoken_text": "Merge ek naya merge commit banakar dono branches jodta hai, jabki rebase aapke commits ko main ke upar cleanly replay karta hai.",
+                    "highlight_word": "rebase",
+                    "visual_goal": "Side-by-side merge commit vs linear rebased history",
+                    "data": {
+                        "old_lines": ["- merge: keeps branch bubble", "- git merge main -> merge commit"],
+                        "new_lines": ["+ rebase: linear clean history", "+ git rebase main -> replayed commits"],
+                    },
+                },
+                {
+                    "id": "b3", "label": "03. When to Pick What", "engine": "comparison_matrix", "duration": 7,
+                    "spoken_text": "Shared branches par hamesha merge safe hai, par apni private feature branch ko PR se pehle rebase karna best practice hai.",
+                    "highlight_word": "Shared branches",
+                    "visual_goal": "Git merge vs rebase decision matrix",
+                    "data": {
+                        "cols": ["Factor", "git merge", "git rebase"],
+                        "rows": [
+                            ["History", "Preserves branches", "Linear & clean ✓"],
+                            ["Shared Branch", "Safe ✓", "Risky (force-push)"],
+                            ["Conflicts", "Once at merge", "Per replayed commit"],
+                            ["Best For", "Team main/dev", "Local feature PRs ✓"],
+                        ],
+                    },
+                },
+                {
+                    "id": "b4", "label": "04. Golden Rule", "engine": "checklist_rules", "duration": 6,
+                    "spoken_text": "Golden rule yaad rakho — kabhi bhi pushed shared branch ko rebase mat karo. Save kar lo.",
+                    "highlight_word": "shared branch",
+                    "visual_goal": "Safe git workflow checklist",
+                    "data": {
+                        "rules": [
+                            "Rebase only your local feature branches",
+                            "Never rebase main or shared team branches",
+                            "Use merge commits to preserve release context",
+                            "Force-push safely with --force-with-lease",
+                        ]
+                    },
+                },
+            ],
+        }
+
+    is_vs = bool(re.search(r"\b(vs|versus|or|compared|difference between)\b", low))
     is_why = any(k in low for k in ["why", "fail", "error", "crash", "slow", "issue", "trap", "mistake", "fix", "problem"])
     is_how = any(k in low for k in ["how", "work", "internal", "behind", "explain", "architecture", "design", "flow"])
 
     if is_vs:
-        parts = re.split(r"\b(?:vs\.?|versus)\b", clean_topic, maxsplit=1, flags=re.IGNORECASE)
+        if re.search(r"\b(?:vs\.?|versus)\b", display_topic, flags=re.IGNORECASE):
+            parts = re.split(r"\b(?:vs\.?|versus)\b", display_topic, maxsplit=1, flags=re.IGNORECASE)
+        else:
+            m_btw = re.search(r"between\s+(.+?)\s+and\s+([^?.!]+)", display_topic, flags=re.IGNORECASE)
+            parts = [m_btw.group(1), m_btw.group(2)] if m_btw else re.split(r"\bor\b", display_topic, maxsplit=1, flags=re.IGNORECASE)
         left_name = (parts[0].strip()[:18] if len(parts) >= 1 and parts[0].strip() else (matched[0].title() if matched else "Option A"))
         right_name = (parts[1].strip()[:18] if len(parts) >= 2 and parts[1].strip() else (matched[1].title() if len(matched) > 1 else "Option B"))
         return {
@@ -2800,19 +2904,23 @@ def pick_3d_style(domain: str) -> str:
 def pick_smart_clay_engine(topic: str, domain: str, exclude: set[str] | None = None) -> str:
     """Select the highest-scoring live-animated Core Engine or Clay Topology Preset for any topic."""
     exclude = exclude or set()
-    tokens = {w for w in re.findall(r"[a-z0-9]+", (topic or "").lower()) if len(w) >= 3}
+    low = (topic or "").lower()
+    raw_tokens = {w for w in re.findall(r"[a-z0-9]+", low) if len(w) >= 3}
+    tokens = {w for w in raw_tokens if w not in _STOP_WORDS} or raw_tokens
     core_ids, topo_ids = _get_live_engine_pools()
     candidates = [e for e in core_ids if e not in exclude] + [e for e in topo_ids if e not in exclude]
-    best_eng, best_score = "", -1
+    best_eng, best_key = "", (-1, "")
     for eng in candidates:
         parts = set(eng.lower().split("_"))
-        score = len(tokens & parts) * 3
+        score = len(tokens & parts) * 4
         if eng.startswith(f"{domain}_"):
             score += 4
         if eng.startswith("ctopo_") and domain in eng:
             score += 2
-        if score > best_score:
-            best_eng, best_score = eng, score
+        tie = hashlib.md5(f"{low}|{eng}".encode("utf-8")).hexdigest()
+        key = (score, tie)
+        if key > best_key:
+            best_eng, best_key = eng, key
     return best_eng or "live_packet_pipeline_sim"
 
 
@@ -2928,24 +3036,37 @@ def create_project_plan(
         bank_topic = any(k in (topic or "").lower() for k in ("bank", "upi", "ledger", "payment", "fraud", "kyc", "aml", "neft", "rtgs"))
         bank_only_engines = {"upi_geo_fraud_sim", "bank_safety_shield", "double_entry_ledger_sim", "ledger_match_sim"}
         beats = plan_core["beats"]
+        used_in_reel: set[str] = set()
         for i, b in enumerate(beats):
             eng = str(b.get("engine") or "")
             txt_blob = f"{b.get('label', '')} {b.get('spoken_text', '')} {b.get('data', '')}".lower()
             is_last = (i == len(beats) - 1)
             # Fix obvious LLM engine mismatches while keeping the AI's custom script & data!
             if eng in ai_only_engines and not ai_topic:
-                eng = "checklist_rules" if is_last else pick_smart_clay_engine(f"{topic} {txt_blob}", domain)
+                eng = "checklist_rules" if is_last else pick_smart_clay_engine(f"{topic} {txt_blob}", domain, exclude=used_in_reel)
             elif eng in bank_only_engines and not bank_topic:
-                eng = "checklist_rules" if is_last else pick_smart_clay_engine(f"{topic} {txt_blob}", domain)
+                eng = "checklist_rules" if is_last else pick_smart_clay_engine(f"{topic} {txt_blob}", domain, exclude=used_in_reel)
             elif eng == "code_python" and any(k in txt_blob for k in ("select ", "from ", "copy ", "merge ", "distkey", "sortkey", "group by", "where ")):
                 eng = "code_sql"
             elif is_last and any(k in txt_blob for k in ("outro", "cta", "save", "follow", "interview ready")) and eng in ("vertical_stack", "s_curve", "fan_out"):
                 eng = "checklist_rules"
-            if not eng or (valid_eng and eng not in valid_eng):
-                eng = pick_smart_clay_engine(f"{topic} {b.get('spoken_text', '')}", domain)
+            if not eng or (valid_eng and eng not in valid_eng) or eng in used_in_reel:
+                eng = pick_smart_clay_engine(f"{topic} {b.get('spoken_text', '')}", domain, exclude=used_in_reel)
             b["engine"] = eng
+            used_in_reel.add(eng)
+            if not isinstance(b.get("data"), dict) or not b["data"]:
+                b["data"] = {
+                    "title": b.get("label") or plan_core.get("title", topic),
+                    "subtitle": b.get("visual_goal") or "",
+                }
     else:
         beats = _upgrade_generic_beats(plan_core["beats"], topic, domain, chosen_style)
+        for b in beats:
+            if not isinstance(b.get("data"), dict) or not b["data"]:
+                b["data"] = {
+                    "title": b.get("label") or plan_core.get("title", topic),
+                    "subtitle": b.get("visual_goal") or "",
+                }
 
     # Assign natural, speech-length-aware start/end timestamps to beats
     cursor = 0.0
@@ -2972,6 +3093,7 @@ def create_project_plan(
         "title": plan_core.get("title", topic),
         "subtitle": plan_core.get("subtitle", ""),
         "source": source,
+        "llm_errors": list(_LAST_LLM_ERRORS) if source == "local_director" and use_ai else [],
         "palette": chosen_palette,
         "flow_layout": chosen_flow,
         "duration_mode": duration_mode,
