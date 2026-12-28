@@ -989,15 +989,34 @@ with col_mid:
                 unsafe_allow_html=True,
             )
 
-# --- Bottom Multi-Track Beat Timeline & Editor ---
+# --- Bottom Multi-Track Beat Timeline & Per-Beat Antigravity 3D Builder ---
+from backend.antigravity_queue import enqueue_beat, get_beat_status, load_queue, pending_count
+from backend.craft_materials import CRAFT_MATERIALS, DEFAULT_CRAFT_MATERIAL
+from backend.blender_bridge import find_blender_exe
+
+_beats = proj.get("beats", [])
+_done_cnt = sum(1 for _b in _beats if _b.get("approved"))
+_queued_cnt = pending_count()
+_blender_ok = bool(find_blender_exe())
+
 with st.container(border=True):
     st.markdown(
         f'<div class="panel-head">'
         f'<span class="panel-title">🎬 Multi-Track Beat Timeline — {html.escape(proj.get("title", ""))}</span>'
-        f'<span class="panel-badge">{proj.get("source", "local_director")} • {len(proj.get("beats", []))} beats</span>'
+        f'<span class="panel-badge">'
+        f'{proj.get("source", "local_director")} • {len(_beats)} beats • '
+        f'{_done_cnt}/{len(_beats)} Done ✓'
+        f'{f" • {_queued_cnt} Queued 🚀" if _queued_cnt else ""}'
+        f'{" • Blender 5.3 ✓" if _blender_ok else ""}'
+        f'</span>'
         f'</div>',
         unsafe_allow_html=True,
     )
+    if _queued_cnt:
+        st.info(
+            f"🚀 **{_queued_cnt} beat(s) Antigravity Queue मध्ये आहेत** (`data/antigravity_queue.json`). "
+            "Antigravity chat मध्ये फक्त **`queue build kar`** म्हणा — fresh Blender 5.3 `.mp4` थेट त्या beat ला attach होईल!"
+        )
     track_colors = [
         "linear-gradient(145deg,#FF8E72,#E25735)",
         "linear-gradient(145deg,#7A67EC,#5341C4)",
@@ -1006,25 +1025,79 @@ with st.container(border=True):
         "linear-gradient(145deg,#F2B84B,#C98A20)",
     ]
     chips_html = []
-    for idx, b in enumerate(proj.get("beats", [])):
+    for idx, b in enumerate(_beats):
         dur = max(1.0, float(b.get("end", 4)) - float(b.get("start", 0)))
         bg = track_colors[idx % len(track_colors)]
+        bid = b.get("id", f"b{idx+1}")
+        q_st = get_beat_status(proj["id"], bid)
+        tag_ico = "✓ " if b.get("approved") else ("🚀 " if q_st == "queued" else ("▶ " if (b.get("data") or {}).get("video_uri") else ""))
         chips_html.append(
             f'<div class="tl-chip" style="flex:{dur:.1f};background:{bg};">'
-            f'<div class="tl-top">{html.escape(b.get("label", f"Beat {idx+1}"))}</div>'
+            f'<div class="tl-top">{tag_ico}{html.escape(b.get("label", f"Beat {idx+1}"))}</div>'
             f'<div class="tl-sub">{html.escape(b.get("engine", ""))} • {b.get("start", 0)}s–{b.get("end", 0)}s</div>'
             f'</div>'
         )
     st.markdown(f'<div class="timeline-wrap">{"".join(chips_html)}</div>', unsafe_allow_html=True)
 
-    for i, b in enumerate(proj.get("beats", [])):
-        with st.expander(f"{b['label']} — `{b['engine']}` ({b['start']}s–{b['end']}s)", expanded=False):
+    _mat_keys = list(CRAFT_MATERIALS.keys())
+    for i, b in enumerate(_beats):
+        bid = b.get("id", f"b{i+1}")
+        q_st = get_beat_status(proj["id"], bid)
+        _has_mp4 = bool((b.get("data") or {}).get("video_uri"))
+        _status_lbl = "✓ DONE" if b.get("approved") else ("● QUEUED" if q_st == "queued" else ("▶ .MP4" if _has_mp4 else "DRAFT"))
+        with st.expander(f"{b['label']} — `{b['engine']}` ({b['start']}s–{b['end']}s) • {_status_lbl}", expanded=False):
             ec1, ec2 = st.columns([1.8, 1.0])
-            b["spoken_text"] = ec1.text_input("Narration", value=b.get("spoken_text", ""), key=f"spk_{proj['id']}_{i}")
+            b["spoken_text"] = ec1.text_input("🎤 Narration / Karaoke Line", value=b.get("spoken_text", ""), key=f"spk_{proj['id']}_{i}")
             eng_idx = ALL_ENGINES.index(b["engine"]) if b.get("engine") in ALL_ENGINES else 0
             b["engine"] = ec2.selectbox(f"Engine ({len(ALL_ENGINES):,})", ALL_ENGINES, index=eng_idx, key=f"eng_{proj['id']}_{i}")
 
-    proj["full_script"] = " ".join(b.get("spoken_text", "") for b in proj.get("beats", []))
+            # --- Per-Beat Antigravity 3D Blender Clip Builder ---
+            ac1, ac2, ac3, ac4 = st.columns([1.2, 2.2, 1.1, 0.9])
+            cur_mat = (b.get("data") or {}).get("material", DEFAULT_CRAFT_MATERIAL)
+            if cur_mat not in _mat_keys:
+                cur_mat = DEFAULT_CRAFT_MATERIAL
+            sel_mat = ac1.selectbox(
+                "3D Craft Material",
+                _mat_keys,
+                index=_mat_keys.index(cur_mat),
+                format_func=lambda k: f"{CRAFT_MATERIALS[k]['emoji']} {k}",
+                key=f"mat_{proj['id']}_{i}",
+            )
+            ag_prompt = ac2.text_input(
+                "✍️ Antigravity 3D Clip Prompt (custom base / movement / tweak)",
+                value=b.get("antigravity_prompt", ""),
+                placeholder=f"e.g. Fresh {sel_mat} 3D scene for: {b.get('spoken_text', '')[:46]}...",
+                key=f"agp_{proj['id']}_{i}",
+            )
+            b["antigravity_prompt"] = ag_prompt
+            b.setdefault("data", {})["material"] = sel_mat
+            if ac3.button("🚀 Send to Antigravity", key=f"ags_{proj['id']}_{i}", use_container_width=True):
+                enqueue_beat(
+                    proj["id"],
+                    proj.get("title", ""),
+                    i,
+                    b,
+                    sel_mat,
+                    ag_prompt,
+                )
+                save_json(PROJECTS_DIR / proj["id"] / "project.json", proj)
+                st.success(f"Beat {i+1} queued! Antigravity मध्ये **`queue build kar`** म्हणा.")
+                st.rerun()
+            _done_btn_lbl = "↩ Unlock" if b.get("approved") else "✓ Mark Done"
+            if ac4.button(_done_btn_lbl, key=f"done_{proj['id']}_{i}", use_container_width=True):
+                b["approved"] = not bool(b.get("approved"))
+                save_json(PROJECTS_DIR / proj["id"] / "project.json", proj)
+                st.rerun()
+
+            _vid_uri = (b.get("data") or {}).get("video_uri", "")
+            if _vid_uri and _vid_uri.startswith("file:///"):
+                from urllib.parse import unquote
+                _vp = unquote(_vid_uri.replace("file:///", ""))
+                if Path(_vp).exists():
+                    st.caption(f"▶ Attached Blender 3D MP4: `{Path(_vp).name}`")
+                    st.video(_vp)
+
+    proj["full_script"] = " ".join(b.get("spoken_text", "") for b in _beats)
     st.download_button(
         "📋 Download project.json",
         data=json.dumps(proj, indent=2, ensure_ascii=False),

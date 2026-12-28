@@ -1267,6 +1267,20 @@
         ? `<img src="${imgUri}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(${camScale.toFixed(3)}) translate(${camTx.toFixed(2)}%, ${camTy.toFixed(2)}%);will-change:transform;"/>`
         : `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#1E293B,#090D16);"></div>`;
 
+    const stripHtml = kfs.map((kf, i) => {
+      const done = isHero || i < activeIdx;
+      const on = !isHero && i === activeIdx;
+      const kCol = kf.color || "#FFD84D";
+      const lbl = esc(kf.short || `STEP ${i + 1}`);
+      if (on) {
+        return `<div style="background:${kCol}26;border:2px solid ${kCol};border-radius:14px;padding:8px 6px;color:${kCol};font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lbl} ●</div>`;
+      }
+      if (done) {
+        return `<div style="padding:8px 6px;color:#5CE6BC;font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lbl} ✓</div>`;
+      }
+      return `<div style="padding:8px 6px;color:#64748B;font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lbl}</div>`;
+    }).join("");
+
     return `
       <div style="position:relative;width:960px;max-width:100%;height:1320px;border-radius:42px;overflow:hidden;border:3px solid ${isHero ? "#5CE6BC" : col}88;box-shadow:0 30px 70px rgba(0,0,0,0.65),0 0 44px ${isHero ? "#5CE6BC" : col}33;background:#080B14;">
         ${imgTag}
@@ -1276,11 +1290,14 @@
         </div>
         ${isHero ? heroPins : `
           <div style="position:absolute;left:${active.rx || 50}%;top:${active.ry || 48}%;width:154px;height:154px;border-radius:999px;border:5px solid ${col};box-shadow:0 0 44px ${col}CC;transform:translate(-50%,-50%) scale(${ringPulse});pointer-events:none;"></div>
-          <div style="position:absolute;left:50%;top:${Math.min(76, (active.ry || 48) + 13)}%;transform:translateX(-50%);background:rgba(6,10,18,0.88);border:3px solid ${col};color:#FFFFFF;padding:16px 34px;border-radius:999px;font-size:30px;font-weight:900;white-space:nowrap;box-shadow:0 16px 36px rgba(0,0,0,0.6),0 0 28px ${col}55;">
+          <div style="position:absolute;left:50%;top:${Math.min(73, (active.ry || 48) + 12)}%;transform:translateX(-50%);background:rgba(6,10,18,0.88);border:3px solid ${col};color:#FFFFFF;padding:15px 32px;border-radius:999px;font-size:28px;font-weight:900;white-space:nowrap;box-shadow:0 16px 36px rgba(0,0,0,0.6),0 0 28px ${col}55;">
             ${esc(active.label || "")}
           </div>
         `}
-        <div style="position:absolute;bottom:24px;left:36px;right:36px;height:8px;border-radius:999px;background:rgba(255,255,255,0.18);overflow:hidden;">
+        <div style="position:absolute;bottom:48px;left:32px;right:32px;display:grid;grid-template-columns:repeat(${n},1fr);gap:8px;background:rgba(6,10,18,0.84);border:2px solid rgba(255,255,255,0.14);border-radius:20px;padding:8px;text-align:center;">
+          ${stripHtml}
+        </div>
+        <div style="position:absolute;bottom:22px;left:36px;right:36px;height:8px;border-radius:999px;background:rgba(255,255,255,0.18);overflow:hidden;">
           <div style="width:${Math.round(p * 100)}%;height:100%;border-radius:999px;background:linear-gradient(90deg,#FF6B57,#FFD84D,#5CE6BC);"></div>
         </div>
       </div>`;
