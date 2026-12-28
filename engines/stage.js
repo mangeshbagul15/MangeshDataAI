@@ -1303,19 +1303,35 @@
       </div>`;
   }
 
+  /* ---- DYNAMIC TOPIC CONTEXT HELPER (Zero hardcoded Kafka/B-Tree/Snowflake fallbacks!) ---- */
+  function dynCtx(data) {
+    const beat = window.__CUR_BEAT__ || {};
+    const title = String(project.title || "System Design").replace(/\s*[—–-]\s*[a-z]+_[a-z0-9_]+\b/i, "").trim();
+    const label = String(beat.label || "Key Step").replace(/^\d+\.\s*/, "").trim();
+    const spoken = String(beat.spoken_text || "").trim();
+    const shortSpoken = spoken.length > 68 ? spoken.slice(0, 65) + "…" : (spoken || title);
+    const vsMatch = title.match(/([A-Za-z0-9/+#._ -]{2,22})\s+(?:vs\.?|versus)\s+([A-Za-z0-9/+#._ -]{2,22})/i);
+    const sideA = vsMatch ? vsMatch[1].trim() : "Approach A";
+    const sideB = vsMatch ? vsMatch[2].trim().split(/[:•—–]/)[0].trim() : "Approach B";
+    const idx = (window.__CUR_BEAT_IDX__ || 0) + 1;
+    const total = (beats && beats.length) || 4;
+    return { title, label, spoken, shortSpoken, sideA, sideB, isVs: !!vsMatch, idx, total };
+  }
+
   /* ---- ENGINE: INFINITE CANVAS ZOOM-PAN (ByteByteGo + Mini-Map + Packets) ---- */
   function renderInfiniteCanvasZoomSim(data, p = 0.5) {
-    const leftTitle = esc(data.left_title || "Kafka");
-    const leftSub = esc(data.left_sub || "Partitioned Log");
-    const leftStat = esc(data.left_stat || "12 ms lag");
-    const leftIco = esc(data.left_ico || "📨");
-    const rightTitle = esc(data.right_title || "Flink");
-    const rightSub = esc(data.right_sub || "Real-time Window");
-    const rightStat = esc(data.right_stat || "1.2M evt/s");
+    const c = dynCtx(data);
+    const leftTitle = esc(data.left_title || (c.isVs ? c.sideA : "Input Stage"));
+    const leftSub = esc(data.left_sub || c.label);
+    const leftStat = esc(data.left_stat || `Step ${c.idx}`);
+    const leftIco = esc(data.left_ico || "📥");
+    const rightTitle = esc(data.right_title || (c.isVs ? c.sideB : "Process Stage"));
+    const rightSub = esc(data.right_sub || c.title.slice(0, 26));
+    const rightStat = esc(data.right_stat || "Live Flow");
     const rightIco = esc(data.right_ico || "⚡");
-    const topLabel = esc(data.top_label || "Apps • 200M users");
-    const botLabel = esc(data.bot_label || "Iceberg Lakehouse");
-    const crumb = esc(data.crumb || `NODE 2 / 4 • ${leftTitle.toUpperCase()} → ${rightTitle.toUpperCase()}`);
+    const topLabel = esc(data.top_label || `Source • ${c.title.slice(0, 22)}`);
+    const botLabel = esc(data.bot_label || "Target Output • Ready ✓");
+    const crumb = esc(data.crumb || `NODE ${c.idx} / ${c.total} • ${leftTitle.toUpperCase()} → ${rightTitle.toUpperCase()}`);
     const zoomNum = (1.15 + Math.min(1, p * 1.4) * 0.65).toFixed(1);
     const pkt1 = 395 + ((p * 260) % 255);
     const pkt2 = 395 + (((p * 260) + 85) % 255);
@@ -1371,15 +1387,16 @@
 
   /* ---- ENGINE: FIRESHIP-STYLE RAPID KINETIC CUT (Editorial Hook + Terminal + Sticker) ---- */
   function renderKineticCutHookSim(data, p = 0.5) {
-    const line1 = esc(data.line1 || "DON'T RUN");
-    const strike = esc(data.strike || "SELECT *");
-    const highlight = esc(data.highlight || "IN PROD");
-    const cmd = esc(data.cmd || "$ run_query --warehouse prod");
-    const error = esc(data.error || "FATAL: BILL EXPLODED 💸");
-    const stat1 = esc(data.stat1 || "Scanned: 18.4 TB");
-    const stat2 = esc(data.stat2 || "Cost: $92.00 / click");
-    const sticker = esc(data.sticker || "SKILL ISSUE 💀");
-    const footer = esc(data.footer || "Fix in 3 seconds →");
+    const c = dynCtx(data);
+    const line1 = esc(data.line1 || (c.isVs ? c.sideA.toUpperCase() + " VS" : "WATCH OUT"));
+    const strike = esc(data.strike || (c.isVs ? "OLD WAY" : c.label.slice(0, 14).toUpperCase()));
+    const highlight = esc(data.highlight || (c.isVs ? c.sideB.toUpperCase() : "FIX IT NOW"));
+    const cmd = esc(data.cmd || `$ analyze "${c.title.slice(0, 28)}"`);
+    const error = esc(data.error || `INSIGHT: ${c.label.toUpperCase()}`);
+    const stat1 = esc(data.stat1 || c.shortSpoken.slice(0, 38));
+    const stat2 = esc(data.stat2 || `Step ${c.idx} / ${c.total} • Key Takeaway`);
+    const sticker = esc(data.sticker || (c.isVs ? "BIG DIFF ⚡" : "MUST KNOW 🔥"));
+    const footer = esc(data.footer || "Watch next step →");
     const activeBars = Math.max(1, Math.min(4, Math.ceil(p * 4)));
     const showTerm = p >= 0.22;
     const showSticker = p >= 0.52;
@@ -1418,15 +1435,16 @@
 
   /* ---- ENGINE: EXCALIDRAW HAND-DRAWN WHITEBOARD SKETCH (Cream Paper + Live Draw!) ---- */
   function renderWhiteboardSketchSim(data, p = 0.5) {
-    const titleLead = esc(data.title_lead || "Why");
-    const titleMark = esc(data.title_mark || "Kafka");
-    const titleTail = esc(data.title_tail || "Never Loses Data");
-    const topBox = esc(data.top_box || "Producer App");
-    const midTitle = esc(data.mid_title || "Append-Only Log (on Disk!)");
-    const note = esc(data.note || "Saved safely even if consumer crashes!");
-    const botTitle = esc(data.bot_title || "Consumer Group");
-    const botSub = esc(data.bot_sub || "reads offset = 2 ✓");
-    const slots = Array.isArray(data.slots) && data.slots.length ? data.slots.slice(0, 4) : ["0", "1", "2", "3"];
+    const c = dynCtx(data);
+    const titleLead = esc(data.title_lead || "How");
+    const titleMark = esc(data.title_mark || (c.isVs ? `${c.sideA} vs ${c.sideB}` : c.title.slice(0, 20)));
+    const titleTail = esc(data.title_tail || "Actually Works");
+    const topBox = esc(data.top_box || (c.isVs ? c.sideA : "1. Input Source"));
+    const midTitle = esc(data.mid_title || `2. ${c.label.slice(0, 26)}`);
+    const note = esc(data.note || c.shortSpoken.slice(0, 44));
+    const botTitle = esc(data.bot_title || (c.isVs ? c.sideB : "3. Final Output"));
+    const botSub = esc(data.bot_sub || "verified clean result ✓");
+    const slots = Array.isArray(data.slots) && data.slots.length ? data.slots.slice(0, 4) : ["S1", "S2", "S3", "✓"];
     const pct = Math.min(100, Math.round(p * 100));
     const showMid = p >= 0.22;
     const showNote = p >= 0.55;
@@ -1483,13 +1501,14 @@
 
   /* ---- ENGINE: LIVE SPLIT-SCREEN RACE (Slow vs Fast High-Retention VS) ---- */
   function renderSplitRaceSim(data, p = 0.5) {
-    const leftTitle = esc(data.left_title || "FULL SCAN");
-    const leftTime = esc(data.left_time || "11.8s");
-    const leftSub = esc(data.left_sub || "Reading EVERY row...");
-    const rightTitle = esc(data.right_title || "B-TREE INDEX");
-    const rightTime = esc(data.right_time || "0.04s");
-    const rightSub = esc(data.right_sub || "Jumped straight there!");
-    const footer = esc(data.footer || "295× faster with 1 line");
+    const c = dynCtx(data);
+    const leftTitle = esc(data.left_title || (c.isVs ? c.sideA.toUpperCase() : "BEFORE"));
+    const leftTime = esc(data.left_time || "SLOW");
+    const leftSub = esc(data.left_sub || "Manual / unoptimized path");
+    const rightTitle = esc(data.right_title || (c.isVs ? c.sideB.toUpperCase() : "AFTER"));
+    const rightTime = esc(data.right_time || "FAST");
+    const rightSub = esc(data.right_sub || "Optimized modern path ✓");
+    const footer = esc(data.footer || `${c.label} — Smarter approach wins!`);
 
     const slowPct = Math.min(48, Math.max(6, Math.round(p * 48)));
     const fastPct = Math.min(100, Math.max(12, Math.round(p * 185)));
@@ -1540,16 +1559,17 @@
 
   /* ---- ENGINE: ANALOGY METAPHOR SIM (Real-Life Example → Tech Concept) ---- */
   function renderAnalogyMetaphorSim(data, p = 0.5) {
+    const c = dynCtx(data);
     const tag = esc(data.tag || "ANALOGY METAPHOR");
-    const realIco = esc(data.real_ico || "📚");
+    const realIco = esc(data.real_ico || "💡");
     const realTag = esc(data.real_tag || "REAL LIFE");
-    const realTitle = esc(data.real_title || "Book Index Page");
-    const realDesc = esc(data.real_desc || "Jump straight to Page 142 without reading 500 pages!");
+    const realTitle = esc(data.real_title || "Everyday Shortcut");
+    const realDesc = esc(data.real_desc || "Simple mental picture before diving into code!");
     const techIco = esc(data.tech_ico || "⚡");
-    const techTag = esc(data.tech_tag || "TECH CONCEPT");
-    const techTitle = esc(data.tech_title || "B-Tree Index");
-    const techDesc = esc(data.tech_desc || "Jump straight to row #9M in 4ms — zero full scan!");
-    const takeaway = esc(data.takeaway || "💡 Same Idea: Skip Scanning → Jump Directly!");
+    const techTag = esc(data.tech_tag || "IN PRODUCTION");
+    const techTitle = esc(data.tech_title || c.label);
+    const techDesc = esc(data.tech_desc || c.shortSpoken);
+    const takeaway = esc(data.takeaway || `💡 Core Idea: ${c.title.slice(0, 34)}`);
 
     const showArrow = p >= 0.25;
     const arrowPct = Math.max(0, Math.min(100, Math.round(((p - 0.2) / 0.35) * 100)));
@@ -1587,11 +1607,12 @@
 
   /* ---- ENGINE: 3-PANEL STORY COMIC SIM (Chaos → Trick → Aha!) ---- */
   function renderStoryComic3PanelSim(data, p = 0.5) {
+    const c = dynCtx(data);
     const tag = esc(data.tag || "3-PANEL STORY");
     const panels = Array.isArray(data.panels) && data.panels.length ? data.panels.slice(0, 3) : [
-      { ico: "🤯", tag: "PANEL 1 • THE CHAOS", title: "10,000 Requests Hit 1 Server!", desc: "No buffer → System gets overwhelmed & slows down.", tone: "bad" },
-      { ico: "🎟️", tag: "PANEL 2 • THE TRICK", title: "Add a Token Board Queue!", desc: "Waiter pins tickets; worker processes smoothly.", tone: "warn" },
-      { ico: "😌", tag: "PANEL 3 • AHA!", title: "Zero Lost Orders • Zero Crash ✓", desc: "Peak traffic buffered safely without drops.", tone: "good" },
+      { ico: "🤯", tag: "PANEL 1 • PROBLEM", title: `Why ${c.title.slice(0, 26)} matters`, desc: "Doing it blindly causes errors, lag, or high cost.", tone: "bad" },
+      { ico: "🔑", tag: "PANEL 2 • THE TRICK", title: c.label, desc: c.shortSpoken, tone: "warn" },
+      { ico: "😌", tag: "PANEL 3 • RESULT ✓", title: "Clean, Fast & Reliable ✓", desc: "Production-ready outcome with zero surprises.", tone: "good" },
     ];
     const active = Math.min(panels.length - 1, Math.floor(p * panels.length * 0.999));
     const toneMap = {
@@ -1626,13 +1647,14 @@
 
   /* ---- ENGINE: MEMORY BOX SIM (Tiered Storage / Desk → Room → Warehouse) ---- */
   function renderMemoryBoxSim(data, p = 0.5) {
-    const tag = esc(data.tag || "MEMORY SHELVES");
+    const c = dynCtx(data);
+    const tag = esc(data.tag || "TIERED LAYERS");
     const tiers = Array.isArray(data.tiers) && data.tiers.length ? data.tiers.slice(0, 4) : [
-      { ico: "🔥", title: "L1 / Redis Cache (On Desk)", desc: "Hot items right in front of you!", badge: "1 ms", color: "mint" },
-      { ico: "⚡", title: "RAM Memory (In Room)", desc: "Active working tables & variables", badge: "10 ms", color: "sky" },
-      { ico: "🗄️", title: "Disk / Database (Warehouse)", desc: "Huge storage — slow trip on MISS!", badge: "120 ms", color: "coral" },
+      { ico: "🔥", title: "Hot / Fast Layer", desc: `Priority path for ${c.title.slice(0, 24)}`, badge: "FAST", color: "mint" },
+      { ico: "⚡", title: "Warm / Processing Layer", desc: c.label, badge: "ACTIVE", color: "sky" },
+      { ico: "🗄️", title: "Cold / Archive Storage", desc: "Full history retained safely on disk", badge: "STORE", color: "coral" },
     ];
-    const note = esc(data.note || "✓ HIT = Instant Fast Path • MISS = Slower Trip!");
+    const note = esc(data.note || c.shortSpoken.slice(0, 52));
     const active = Math.min(tiers.length - 1, Math.floor(p * tiers.length * 0.999));
     const styles = {
       mint:  { bg: "linear-gradient(145deg,#0E3F33,#07241D)", bd: "#5CE6BC", txt: "#5CE6BC", sub: "#A7F3D0", bbg: "#5CE6BC", btx: "#05281C", glow: "rgba(92,230,188,0.38)" },
@@ -1668,12 +1690,13 @@
 
   /* ---- ENGINE: TRAFFIC FUNNEL FILTER SIM (Data Sieve / Row Shrinker) ---- */
   function renderTrafficFunnelFilterSim(data, p = 0.5) {
-    const tag = esc(data.tag || "DATA SIEVE FUNNEL");
+    const c = dynCtx(data);
+    const tag = esc(data.tag || "STAGE FUNNEL");
     const stages = Array.isArray(data.stages) && data.stages.length ? data.stages.slice(0, 4) : [
-      { label: "FROM orders", count: "1,000 rows", dots: 10 },
-      { label: "WHERE year = 2026", count: "400 rows", dots: 7 },
-      { label: "ON a < b", count: "60 unique", dots: 4 },
-      { label: "LIMIT 6 ✓", count: "Final Gold Output!", dots: 0 },
+      { label: "Raw Input", count: "100%", dots: 10 },
+      { label: "Clean & Filter", count: "60%", dots: 7 },
+      { label: c.label.slice(0, 22), count: "20%", dots: 4 },
+      { label: "Final Output ✓", count: "Ready!", dots: 0 },
     ];
     const active = Math.min(stages.length - 1, Math.floor(p * stages.length * 0.999));
     const widths = [890, 720, 550, 400];
@@ -1708,15 +1731,16 @@
 
   /* ---- ENGINE: BALANCE SEESAW SIM (Trade-off Tilting Clay Beam) ---- */
   function renderBalanceSeesawSim(data, p = 0.5) {
-    const tag = esc(data.tag || "BALANCE SEESAW");
-    const leftIco = esc(data.left_ico || "🏦");
-    const leftTitle = esc(data.left_title || "Consistency");
-    const leftSub = esc(data.left_sub || "Banks pick CP!");
-    const rightIco = esc(data.right_ico || "📱");
-    const rightTitle = esc(data.right_title || "Availability");
-    const rightSub = esc(data.right_sub || "Social apps pick AP!");
-    const fulcrum = esc(data.fulcrum || "PARTITION (P)");
-    const note = esc(data.note || "You can NEVER max both at the same time!");
+    const c = dynCtx(data);
+    const tag = esc(data.tag || "TRADE-OFF BALANCE");
+    const leftIco = esc(data.left_ico || "⚡");
+    const leftTitle = esc(data.left_title || (c.isVs ? c.sideA : "Option A"));
+    const leftSub = esc(data.left_sub || "Key strength");
+    const rightIco = esc(data.right_ico || "🛡️");
+    const rightTitle = esc(data.right_title || (c.isVs ? c.sideB : "Option B"));
+    const rightSub = esc(data.right_sub || "Key trade-off");
+    const fulcrum = esc(data.fulcrum || c.label.toUpperCase().slice(0, 18));
+    const note = esc(data.note || c.shortSpoken.slice(0, 56));
 
     // Smoothly tilt beam from +4deg → -11deg as progress advances (or flip if right_wins)
     const dir = data.right_wins ? 1 : -1;
@@ -1751,14 +1775,15 @@
 
   /* ---- ENGINE: SNAPSHOT TIME STRIP SIM (Time Travel / Version Restore) ---- */
   function renderSnapshotTimeStripSim(data, p = 0.5) {
-    const tag = esc(data.tag || "TIME MACHINE STRIP");
+    const c = dynCtx(data);
+    const tag = esc(data.tag || "VERSION TIMELINE");
     const snaps = Array.isArray(data.snapshots) && data.snapshots.length ? data.snapshots.slice(0, 4) : [
-      { label: "v1 • Mon", sub: "100 rows", state: "past" },
-      { label: "⏪ v2 • Tue", sub: "142 rows ✓", state: "target" },
-      { label: "v3 • Wed", sub: "DROP! ❌", state: "bad" },
-      { label: "NOW", sub: "Restored ✓", state: "now" },
+      { label: "v1 • Start", sub: "Baseline", state: "past" },
+      { label: `⏪ ${c.label.slice(0, 12)}`, sub: "Checkpoint ✓", state: "target" },
+      { label: "v3 • Issue", sub: "Rolled back", state: "bad" },
+      { label: "NOW", sub: "Healthy ✓", state: "now" },
     ];
-    const cmd = esc(data.command || "SELECT * FROM orders AT (OFFSET => -86400);");
+    const cmd = esc(data.command || c.shortSpoken.slice(0, 46));
     const note = esc(data.note || "");
     const active = Math.min(snaps.length - 1, Math.floor(p * snaps.length * 0.999));
 
@@ -4977,6 +5002,8 @@
   ]);
 
   function renderBeat(beat, idx, p) {
+    window.__CUR_BEAT__ = beat;
+    window.__CUR_BEAT_IDX__ = idx;
     const preset = CORE_PRIORITY_ENGINES.has(beat.engine) ? null : presets[beat.engine];
     const effectiveEngine = preset ? preset.base : beat.engine;
     const d = { ...(preset?.data || {}), ...(beat.data || {}) };
