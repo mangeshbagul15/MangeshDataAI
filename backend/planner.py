@@ -3019,5 +3019,9 @@ def create_project_plan(
         if b.get("engine") == "toy_clay_diorama_sim":
             b["data"] = enrich_diorama_data(topic, b.get("spoken_text", ""), b.get("data"))
 
+    # Compute objective Blueprint Intelligence QA Report
+    from backend.engine_catalog import score_blueprint_qa
+    project["blueprint_qa"] = score_blueprint_qa(project)
+
     record_history(project_id, topic, chosen_palette, chosen_flow, [b.get("engine", "") for b in beats])
     return project

@@ -1732,10 +1732,189 @@ def validate_and_explain_plan(
         meta = get_engine_meta(eng)
         b["role"] = beat_role
         b["engine_reason"] = f"{meta['visual']}"
-        if not isinstance(b.get("data"), dict) or not b["data"]:
-            b["data"] = {
-                "title": b.get("label") or title or topic[:36],
-                "subtitle": b.get("visual_goal") or meta["visual"][:70],
-            }
+        b["data"] = hydrate_beat_data(b, topic=topic, title=title)
+        _sync_highlight_word(b)
 
     return beats, notes
+
+
+def _sync_highlight_word(beat: dict[str, Any]) -> None:
+    """Ensure highlight_word ACTUALLY appears inside spoken_text so Karaoke pops on a real spoken word."""
+    spoken = str(beat.get("spoken_text") or "").strip()
+    if not spoken:
+        return
+    # Strip any stray emojis from spoken narration for clean TTS
+    spoken = re.sub(r"[\U00010000-\U0010ffff]", "", spoken).strip()
+    beat["spoken_text"] = spoken
+    hl = str(beat.get("highlight_word") or "").strip()
+    if hl and hl.lower() in spoken.lower():
+        return
+    words = [w.strip(".,!?;:\"'()[]") for w in spoken.split()]
+    candidates = [w for w in words if len(w) >= 4 and w.lower() not in _STOP and w.lower() not in {"aaj", "mein", "karo", "hota", "hain", "kaise", "dekho", "simple", "ekdam", "jaise", "wala", "liye", "nahi", "kuch", "sirf", "poora", "agar", "toh", "aur", "par", "se", "ke", "ki", "ka", "ko"}]
+    if candidates:
+        # Prefer uppercase acronyms or longest technical term
+        candidates.sort(key=lambda w: (not w.isupper(), -len(w)))
+        beat["highlight_word"] = candidates[0]
+
+
+def hydrate_beat_data(beat: dict[str, Any], topic: str, title: str = "") -> dict[str, Any]:
+    """Guarantee EVERY beat's `data` dict has clean, topic-derived keys matching its assigned engine schema."""
+    eng = str(beat.get("engine") or "")
+    d = dict(beat.get("data")) if isinstance(beat.get("data"), dict) else {}
+    short_title = (title or topic or "Tech Concept")[:34].strip()
+    spoken = str(beat.get("spoken_text") or "")
+    label = str(beat.get("label") or short_title)
+    goal = str(beat.get("visual_goal") or "")
+
+    # Extract clean A vs B parts if topic is a comparison
+    m_vs = re.split(r"\b(?:vs\.?|versus)\b", re.sub(r"^(?:explain|what is|how does)\s+", "", topic or "", flags=re.I), maxsplit=1, flags=re.I)
+    a_name = m_vs[0].strip()[:20] if len(m_vs) == 2 and m_vs[0].strip() else "Approach A"
+    b_name = m_vs[1].split("—")[0].split("-")[0].strip()[:20] if len(m_vs) == 2 and m_vs[1].strip() else "Approach B"
+
+    d.setdefault("title", label or short_title)
+    if goal:
+        d.setdefault("subtitle", goal[:90])
+
+    if eng == "viral_hook":
+        d.setdefault("kicker", "2026 DEEP DIVE")
+        d.setdefault("headline", short_title)
+        d.setdefault("cta", "Watch 30s → Clear Picture")
+        if "left_brand" not in d:
+            d.setdefault("hero", label.replace("01.", "").strip()[:18] or "KEY FIX")
+    elif eng == "comparison_matrix":
+        d.setdefault("cols", ["Factor", a_name, b_name])
+        if not isinstance(d.get("rows"), list) or not d["rows"]:
+            d["rows"] = [
+                ["Core Goal", f"{a_name} strength", f"{b_name} strength"],
+                ["Speed", "Fast setup", "Scales further"],
+                ["Best For", "Focused workloads", "High-volume systems"],
+            ]
+    elif eng == "checklist_rules":
+        if not isinstance(d.get("rules"), list) or not d["rules"]:
+            d["rules"] = [
+                f"Understand core tradeoff of {short_title}",
+                "Measure real latency & cost first",
+                "Add guardrails & monitoring early",
+                "Document the decision clearly",
+            ]
+    elif eng == "diff_compare":
+        d.setdefault("old_lines", [f"- Before: manual / unoptimized {a_name}"])
+        d.setdefault("new_lines", [f"+ After: clean {b_name if len(m_vs) == 2 else short_title}"])
+    elif eng == "metric_duel":
+        d.setdefault("tag", short_title[:22].upper())
+        d.setdefault("headline", f"{a_name} vs {b_name}" if len(m_vs) == 2 else short_title)
+        d.setdefault("left_label", a_name)
+        d.setdefault("left_val", "High")
+        d.setdefault("left_sub", "baseline")
+        d.setdefault("left_pct", 82)
+        d.setdefault("right_label", b_name)
+        d.setdefault("right_val", "Optimal")
+        d.setdefault("right_sub", "improved")
+        d.setdefault("right_pct", 34)
+    elif eng == "cta_outro":
+        d.setdefault("headline", short_title)
+        d.setdefault("sub", "Save & follow for daily Tech & DE reels")
+    elif eng == "tips_traps_cards_sim":
+        if not isinstance(d.get("cards"), list) or not d["cards"]:
+            d["cards"] = [
+                {"kind": "trap", "tag": "COMMON MISTAKE", "title": f"Skipping {short_title} basics", "sub": "Check edge cases before shipping"},
+                {"kind": "tip", "tag": "PRO TIP", "title": "Start simple & measure", "sub": "Benchmark on realistic data volume"},
+                {"kind": "twist", "tag": "INTERVIEW TWIST", "title": "Explain the tradeoff", "sub": "State when you'd pick the alternative"},
+            ]
+    elif eng == "arrow_pipeline_trace_sim":
+        d.setdefault("tag", "STEP TRACE")
+        d.setdefault("packet", short_title[:20])
+        if not isinstance(d.get("stations"), list) or not d["stations"]:
+            d["stations"] = [
+                {"title": "1. Input", "val": a_name, "badge": "START"},
+                {"title": "2. Process", "val": short_title[:20], "badge": "CORE"},
+                {"title": "3. Output", "val": b_name if len(m_vs) == 2 else "Verified", "badge": "DONE"},
+            ]
+    elif eng == "data_table":
+        d.setdefault("headers", ["Item", "Role", "Status"])
+        if not isinstance(d.get("rows"), list) or not d["rows"]:
+            d["rows"] = [
+                {"cells": [a_name, "Baseline", "warn"], "state": "ok"},
+                {"cells": [b_name if len(m_vs) == 2 else short_title[:16], "Target", "ok"], "state": "good"},
+            ]
+    elif eng in ("code_sql", "code_python"):
+        is_sql = (eng == "code_sql")
+        d.setdefault("file", "query.sql" if is_sql else "main.py")
+        if not isinstance(d.get("lines"), list) or not d["lines"]:
+            d["lines"] = (
+                [f"-- {short_title}", "SELECT * FROM source_table", "WHERE is_valid = TRUE;"]
+                if is_sql
+                else [f"# {short_title}", "def run(items):", "    return [x for x in items if x]"]
+            )
+        d.setdefault("active_line", min(1, len(d["lines"]) - 1))
+    elif eng == "kinetic_cut_hook_sim":
+        d.setdefault("line1", "STOP DOING")
+        d.setdefault("strike", f"OLD {a_name.upper()}" if len(m_vs) == 2 else "BLIND GUESSES")
+        d.setdefault("highlight", short_title[:20].upper())
+        d.setdefault("footer", "Here's how it works →")
+    elif eng == "split_race_sim":
+        d.setdefault("left_title", a_name.upper())
+        d.setdefault("left_time", "Slow")
+        d.setdefault("left_sub", "Baseline path")
+        d.setdefault("right_title", b_name.upper())
+        d.setdefault("right_time", "Fast")
+        d.setdefault("right_sub", "Optimized path")
+        d.setdefault("footer", f"{short_title} comparison")
+    elif eng == "whiteboard_sketch_sim":
+        d.setdefault("title_lead", "How")
+        d.setdefault("title_mark", short_title[:22])
+        d.setdefault("title_tail", "Works")
+        d.setdefault("top_box", a_name)
+        d.setdefault("mid_title", short_title[:26])
+        d.setdefault("slots", ["1", "2", "3", "4"])
+        d.setdefault("bot_title", b_name if len(m_vs) == 2 else "Result")
+        d.setdefault("bot_sub", spoken[:48] or "Clean output")
+    elif eng == "venn_overlap":
+        d.setdefault("left", a_name)
+        d.setdefault("right", b_name)
+        d.setdefault("center", "Shared")
+    elif eng == "tradeoff_slider":
+        d.setdefault("left_label", a_name)
+        d.setdefault("right_label", b_name)
+        d.setdefault("headline", short_title)
+
+    return d
+
+
+def score_blueprint_qa(project: dict[str, Any]) -> dict[str, Any]:
+    """Compute objective Blueprint Intelligence QA score (0-100) for any generated reel."""
+    beats = project.get("beats") or []
+    n = max(1, len(beats))
+    topic = str(project.get("topic") or "")
+    flags = _detect_topic_flags(topic)
+
+    engs = [str(b.get("engine") or "") for b in beats]
+    unique_ratio = len(set(engs)) / n
+    schema_ready = sum(1 for b in beats if isinstance(b.get("data"), dict) and len(b["data"]) >= 2) / n
+    disq_violations = sum(1 for b in beats if is_engine_disqualified(str(b.get("engine") or ""), flags, topic=topic))
+    real_count = sum(1 for e in engs if ENGINE_CATALOG.get(e, {}).get("tier") in ("sim", "diag"))
+    real_ratio = real_count / n
+    hl_ok = sum(
+        1 for b in beats
+        if b.get("highlight_word") and str(b["highlight_word"]).lower() in str(b.get("spoken_text") or "").lower()
+    ) / n
+    devanagari = any(any("\u0900" <= ch <= "\u097F" for ch in str(b.get("spoken_text") or "")) for b in beats)
+    role_arc = " → ".join(str(b.get("role") or "beat").upper() for b in beats)
+
+    raw_score = (
+        unique_ratio * 30
+        + schema_ready * 25
+        + real_ratio * 20
+        + hl_ok * 15
+        + (10 if disq_violations == 0 and not devanagari else 0)
+    )
+    return {
+        "score": int(round(min(100, raw_score))),
+        "unique_engines": f"{len(set(engs))}/{len(beats)}",
+        "schema_ready": f"{int(round(schema_ready * len(beats)))}/{len(beats)}",
+        "real_engines": f"{real_count}/{len(beats)}",
+        "highlight_sync": f"{int(round(hl_ok * len(beats)))}/{len(beats)}",
+        "disq_violations": disq_violations,
+        "devanagari_leak": devanagari,
+        "role_arc": role_arc,
+    }

@@ -769,10 +769,22 @@ with col_right:
 
             proj = st.session_state["project"]
             _src = str(proj.get("source", "local_director"))
+            _qa = proj.get("blueprint_qa") or {}
+            _qa_score = _qa.get("score")
+            _qa_badge = f" • QA `{_qa_score}/100`" if _qa_score is not None else ""
+            _uniq_badge = f" • `{_qa.get('unique_engines', '')}` unique" if _qa.get("unique_engines") else ""
             if _src.startswith("llm:"):
-                st.caption(f"🟢 AI Blueprint (`{_src}`) • **`{proj.get('title', '')}`** • `{len(proj.get('beats', []))} beats` • ID: `{proj.get('id', '')[-6:]}`")
+                st.caption(f"🟢 AI Blueprint (`{_src}`){_qa_badge}{_uniq_badge} • **`{proj.get('title', '')}`** • ID: `{proj.get('id', '')[-6:]}`")
             else:
-                st.warning(f"🟡 Offline Draft (`{_src}`) वापरला गेला — custom AI blueprint साठी **`✨ AI Blueprint`** वर क्लिक करा!")
+                _errs = proj.get("llm_errors") or []
+                _err_hint = f" (AI note: `{', '.join(_errs[:2])}`)" if _errs else ""
+                st.warning(f"🟡 Offline Semantic Director (`{_src}`){_qa_badge}{_uniq_badge}{_err_hint} — live AI blueprint साठी **`✨ AI Blueprint`** वर क्लिक करा!")
+            if _qa.get("role_arc"):
+                st.caption(f"🧭 **Arc:** `{_qa['role_arc']}` • Schema: `{_qa.get('schema_ready', '')}` • Highlight sync: `{_qa.get('highlight_sync', '')}`")
+            if proj.get("critic_notes"):
+                with st.expander(f"🧠 AI Critic auto-fixed {len(proj['critic_notes'])} beat(s)", expanded=False):
+                    for _cn in proj["critic_notes"]:
+                        st.caption(f"• {_cn}")
             prev_spd = float(proj.get("speed", 1.0))
             proj["karaoke_style"] = k_style
             proj["voice"] = voice
