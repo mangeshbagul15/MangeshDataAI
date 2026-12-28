@@ -732,7 +732,10 @@ with col_right:
             if gen_local or gen_ai or force_replan or topic_changed or "project" not in st.session_state:
                 st.session_state.pop("last_export", None)
                 st.session_state["stage_view_mode"] = "📱 Live Stage Scrub"
-                with st.spinner("Directing storyboard..."):
+                # AI-BLUEPRINT-FIRST: always use live AI (Groq/Gemini/OpenRouter/Mistral/Claude)
+                # unless the user explicitly clicks "Plan (Local)".
+                want_ai = False if gen_local else True
+                with st.spinner("✨ AI Director building custom blueprint..." if want_ai else "Directing local storyboard..."):
                     st.session_state["project"] = create_project_plan(
                         topic=clean_topic,
                         prewritten_script=prewritten.strip(),
@@ -743,11 +746,13 @@ with col_right:
                         karaoke_style=k_style,
                         palette=None if chosen_pal.startswith("Auto") else chosen_pal,
                         palette_mode=pal_mode,
-                        use_ai=bool(gen_ai),
+                        use_ai=want_ai,
                     )
 
             proj = st.session_state["project"]
-            st.caption(f"🎯 Active Reel: **`{proj.get('title', '')}`** • `{proj.get('source', 'local_director')}` • `{len(proj.get('beats', []))} beats` • ID: `{proj.get('id', '')[-6:]}`")
+            _src = str(proj.get("source", "local_director"))
+            _src_badge = f"🟢 AI Blueprint (`{_src}`)" if _src.startswith("llm:") else f"🟡 Offline Fallback (`{_src}`)"
+            st.caption(f"{_src_badge} • **`{proj.get('title', '')}`** • `{len(proj.get('beats', []))} beats` • ID: `{proj.get('id', '')[-6:]}`")
             prev_spd = float(proj.get("speed", 1.0))
             proj["karaoke_style"] = k_style
             proj["voice"] = voice

@@ -2644,7 +2644,7 @@ def create_project_plan(
     karaoke_style: str = "pill",
     palette: str | None = None,
     palette_mode: str = "auto",
-    use_ai: bool = False,
+    use_ai: bool = True,
 ) -> dict[str, Any]:
     if duration_mode == "manual":
         target_dur = max(15, min(90, int(manual_duration)))
@@ -2668,8 +2668,21 @@ def create_project_plan(
     if not plan_core:
         plan_core = _build_local_plan(clean_for_speech, target_dur, chosen_flow, prewritten_script)
 
-    # Upgrade any generic fallback beats to live-animated domain-matched 3D clay engines
-    beats = _upgrade_generic_beats(plan_core["beats"], topic, domain, chosen_style)
+    # Respect AI's exact blueprint when LLM succeeded (only validate unknown/empty engines!)
+    # Only run aggressive local engine upgrading when using offline local_director fallback.
+    if source.startswith("llm:"):
+        try:
+            from backend.engine_registry import ALL_ENGINES
+            valid_eng = set(ALL_ENGINES)
+        except Exception:
+            valid_eng = set()
+        beats = plan_core["beats"]
+        for b in beats:
+            eng = str(b.get("engine") or "")
+            if not eng or (valid_eng and eng not in valid_eng):
+                b["engine"] = pick_smart_clay_engine(f"{topic} {b.get('spoken_text', '')}", domain)
+    else:
+        beats = _upgrade_generic_beats(plan_core["beats"], topic, domain, chosen_style)
 
     # Assign natural, speech-length-aware start/end timestamps to beats
     cursor = 0.0

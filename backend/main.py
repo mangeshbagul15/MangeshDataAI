@@ -54,7 +54,7 @@ class PlanRequest(BaseModel):
     karaoke_style: str = "pill"
     palette: str | None = None
     palette_mode: str = "auto"
-    use_ai: bool = False
+    use_ai: bool = True
 
 
 class TTSRequest(BaseModel):
