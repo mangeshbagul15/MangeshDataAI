@@ -1213,6 +1213,241 @@
       </div>`;
   }
 
+  /* ---- ENGINE: INFINITE CANVAS ZOOM-PAN (ByteByteGo + Mini-Map + Packets) ---- */
+  function renderInfiniteCanvasZoomSim(data, p = 0.5) {
+    const leftTitle = esc(data.left_title || "Kafka");
+    const leftSub = esc(data.left_sub || "Partitioned Log");
+    const leftStat = esc(data.left_stat || "12 ms lag");
+    const leftIco = esc(data.left_ico || "📨");
+    const rightTitle = esc(data.right_title || "Flink");
+    const rightSub = esc(data.right_sub || "Real-time Window");
+    const rightStat = esc(data.right_stat || "1.2M evt/s");
+    const rightIco = esc(data.right_ico || "⚡");
+    const topLabel = esc(data.top_label || "Apps • 200M users");
+    const botLabel = esc(data.bot_label || "Iceberg Lakehouse");
+    const crumb = esc(data.crumb || `NODE 2 / 4 • ${leftTitle.toUpperCase()} → ${rightTitle.toUpperCase()}`);
+    const zoomNum = (1.15 + Math.min(1, p * 1.4) * 0.65).toFixed(1);
+    const pkt1 = 395 + ((p * 260) % 255);
+    const pkt2 = 395 + (((p * 260) + 85) % 255);
+    const pkt3 = 395 + (((p * 260) + 170) % 255);
+    const scaleCard = (0.94 + Math.min(1, p * 1.4) * 0.08).toFixed(3);
+
+    return `
+      <div style="position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;">
+        <div style="position:absolute;top:16px;left:18px;background:rgba(15,23,42,0.92);border:1.5px solid #334155;padding:10px 20px;border-radius:999px;font-size:19px;font-weight:800;color:#7DD3FC;">${crumb}</div>
+        <div style="width:360px;padding:18px 24px;border-radius:20px;background:#1E293B;border:2px solid #475569;text-align:center;font-size:22px;font-weight:800;color:#94A3B8;opacity:0.32;filter:blur(1px);">${topLabel}</div>
+        <div style="width:4px;height:66px;border-left:4px dashed #475569;opacity:0.55;margin:8px 0;"></div>
+
+        <div style="position:relative;width:930px;max-width:100%;padding:56px 28px;border:2.5px dashed #38BDF8;border-radius:38px;background:rgba(15,23,42,0.72);box-shadow:0 0 60px rgba(56,189,248,0.18);display:flex;align-items:center;justify-content:space-between;gap:18px;transform:scale(${scaleCard});">
+          <div style="position:absolute;top:-20px;left:32px;background:#38BDF8;color:#020617;font-size:18px;font-weight:900;padding:6px 18px;border-radius:999px;letter-spacing:0.8px;">● AUTO ZOOM ${zoomNum}×</div>
+
+          <div style="width:296px;padding:30px 20px;border-radius:24px;background:#0F2942;border:3px solid #38BDF8;box-shadow:0 22px 50px rgba(56,189,248,0.24);text-align:center;">
+            <div style="font-size:58px;line-height:1;">${leftIco}</div>
+            <div style="font-size:34px;font-weight:900;color:#FFFFFF;margin-top:10px;">${leftTitle}</div>
+            <div style="font-size:19px;color:#7DD3FC;margin-top:4px;">${leftSub}</div>
+            <div style="display:inline-block;margin-top:14px;background:#064E3B;color:#34D399;padding:6px 14px;border-radius:999px;font-family:Consolas,monospace;font-size:17px;font-weight:800;">${leftStat}</div>
+          </div>
+
+          <svg width="240" height="60" viewBox="390 920 270 60" style="flex:1;overflow:visible;">
+            <defs><marker id="icArr" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#38BDF8"/></marker></defs>
+            <line x1="395" y1="950" x2="650" y2="950" stroke="#38BDF8" stroke-width="7" marker-end="url(#icArr)"/>
+            <circle cx="${pkt1.toFixed(0)}" cy="950" r="10" fill="#34D399"/>
+            <circle cx="${pkt2.toFixed(0)}" cy="950" r="9" fill="#38BDF8"/>
+            <circle cx="${pkt3.toFixed(0)}" cy="950" r="8" fill="#FACC15"/>
+          </svg>
+
+          <div style="width:296px;padding:30px 20px;border-radius:24px;background:#0F2942;border:3px solid #38BDF8;box-shadow:0 22px 50px rgba(56,189,248,0.24);text-align:center;">
+            <div style="font-size:58px;line-height:1;">${rightIco}</div>
+            <div style="font-size:34px;font-weight:900;color:#FFFFFF;margin-top:10px;">${rightTitle}</div>
+            <div style="font-size:19px;color:#7DD3FC;margin-top:4px;">${rightSub}</div>
+            <div style="display:inline-block;margin-top:14px;background:#451A03;color:#FACC15;padding:6px 14px;border-radius:999px;font-family:Consolas,monospace;font-size:17px;font-weight:800;">${rightStat}</div>
+          </div>
+        </div>
+
+        <div style="width:4px;height:66px;border-left:4px dashed #475569;opacity:0.55;margin:8px 0;"></div>
+        <div style="width:360px;padding:18px 24px;border-radius:20px;background:#1E293B;border:2px solid #475569;text-align:center;font-size:22px;font-weight:800;color:#94A3B8;opacity:0.32;filter:blur(1px);">${botLabel}</div>
+
+        <div style="position:absolute;right:18px;bottom:16px;width:196px;background:rgba(15,23,42,0.92);border:2px solid #334155;border-radius:20px;padding:12px;box-shadow:0 16px 36px rgba(0,0,0,0.5);">
+          <div style="font-size:12px;font-weight:900;color:#94A3B8;text-align:center;letter-spacing:1.2px;">MINI-MAP</div>
+          <div style="width:34px;height:12px;border-radius:4px;background:#475569;margin:8px auto;"></div>
+          <div style="border:2px solid #38BDF8;background:rgba(56,189,248,0.16);border-radius:8px;padding:8px;display:flex;justify-content:center;gap:10px;">
+            <div style="width:38px;height:14px;border-radius:4px;background:#38BDF8;"></div>
+            <div style="width:38px;height:14px;border-radius:4px;background:#38BDF8;"></div>
+          </div>
+          <div style="width:34px;height:12px;border-radius:4px;background:#475569;margin:8px auto 2px;"></div>
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: FIRESHIP-STYLE RAPID KINETIC CUT (Editorial Hook + Terminal + Sticker) ---- */
+  function renderKineticCutHookSim(data, p = 0.5) {
+    const line1 = esc(data.line1 || "DON'T RUN");
+    const strike = esc(data.strike || "SELECT *");
+    const highlight = esc(data.highlight || "IN PROD");
+    const cmd = esc(data.cmd || "$ run_query --warehouse prod");
+    const error = esc(data.error || "FATAL: BILL EXPLODED 💸");
+    const stat1 = esc(data.stat1 || "Scanned: 18.4 TB");
+    const stat2 = esc(data.stat2 || "Cost: $92.00 / click");
+    const sticker = esc(data.sticker || "SKILL ISSUE 💀");
+    const footer = esc(data.footer || "Fix in 3 seconds →");
+    const activeBars = Math.max(1, Math.min(4, Math.ceil(p * 4)));
+    const showTerm = p >= 0.22;
+    const showSticker = p >= 0.52;
+    const slamScale = (0.86 + Math.min(1, p * 4) * 0.14).toFixed(3);
+    const bars = [0, 1, 2, 3].map((i) => `<div style="height:12px;border-radius:999px;background:${i < activeBars ? "#FACC15" : "#27272A"};"></div>`).join("");
+
+    return `
+      <div style="width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:24px 30px;text-align:left;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="background:#27272A;border:1.5px solid #FACC15;color:#FACC15;padding:9px 20px;border-radius:999px;font-size:19px;font-weight:900;">🔊 HIT CUT • SNAP</span>
+        </div>
+
+        <div style="transform:scale(${slamScale});transform-origin:left center;">
+          <div style="font-size:102px;font-weight:900;line-height:0.95;letter-spacing:-3.5px;color:#FFFFFF;">${line1}</div>
+          <div style="font-size:102px;font-weight:900;line-height:0.95;letter-spacing:-3.5px;color:#52525B;text-decoration:line-through;">${strike}</div>
+          <div style="display:inline-block;margin-top:10px;background:#FACC15;color:#09090B;font-size:96px;font-weight:900;line-height:0.98;letter-spacing:-3px;padding:4px 20px;transform:rotate(-2deg);">${highlight}</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;opacity:${showTerm ? 1 : 0.18};transform:translateY(${showTerm ? 0 : 28}px);">
+          <div style="background:#000000;border:3px solid #EF4444;border-radius:20px;padding:30px 32px;font-family:Consolas,monospace;font-size:26px;line-height:1.55;box-shadow:14px 14px 0 #EF4444;">
+            <div style="color:#71717A;">${cmd}</div>
+            <div style="color:#EF4444;font-weight:900;margin-top:12px;">${error}</div>
+            <div style="color:#E4E4E7;margin-top:8px;">${stat1}</div>
+            <div style="color:#FACC15;font-weight:900;">${stat2}</div>
+          </div>
+          <div style="align-self:flex-end;background:#EF4444;color:#FFFFFF;font-size:34px;font-weight:900;padding:12px 28px;border:4px solid #FFFFFF;transform:rotate(5deg);margin-top:-22px;margin-right:10px;box-shadow:0 16px 32px rgba(0,0,0,0.55);opacity:${showSticker ? 1 : 0};">${sticker}</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:26px;">${bars}</div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;border-top:2px solid #27272A;padding-top:18px;font-size:26px;font-weight:800;color:#FFFFFF;">
+          <span>${footer}</span>
+          <span style="color:#4ADE80;">NEXT</span>
+        </div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: EXCALIDRAW HAND-DRAWN WHITEBOARD SKETCH (Cream Paper + Live Draw!) ---- */
+  function renderWhiteboardSketchSim(data, p = 0.5) {
+    const titleLead = esc(data.title_lead || "Why");
+    const titleMark = esc(data.title_mark || "Kafka");
+    const titleTail = esc(data.title_tail || "Never Loses Data");
+    const topBox = esc(data.top_box || "Producer App");
+    const midTitle = esc(data.mid_title || "Append-Only Log (on Disk!)");
+    const note = esc(data.note || "Saved safely even if consumer crashes!");
+    const botTitle = esc(data.bot_title || "Consumer Group");
+    const botSub = esc(data.bot_sub || "reads offset = 2 ✓");
+    const slots = Array.isArray(data.slots) && data.slots.length ? data.slots.slice(0, 4) : ["0", "1", "2", "3"];
+    const pct = Math.min(100, Math.round(p * 100));
+    const showMid = p >= 0.22;
+    const showNote = p >= 0.55;
+    const showBot = p >= 0.68;
+    const slotHtml = slots.map((s, i) => {
+      const done = p >= 0.28 + i * 0.14;
+      const isActive = !done && p >= 0.2 + i * 0.14;
+      const x = 165 + i * 162;
+      const fill = i === 2 && done ? "#4ADE80" : done ? "#FDE047" : "none";
+      const stroke = isActive ? "#EA580C" : "#0F172A";
+      const dash = isActive ? 'stroke-dasharray="14 10"' : "";
+      return `<rect x="${x}" y="438" width="130" height="86" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="${isActive ? 5 : 4}" ${dash}/><text x="${x + 65}" y="492" text-anchor="middle" font-size="30" font-weight="900" fill="${isActive ? "#EA580C" : "#0F172A"}">${esc(s)}</text>`;
+    }).join("");
+    const pencilX = Math.min(790, 220 + Math.round(p * 560));
+
+    return `
+      <div style="width:100%;height:100%;border-radius:42px;background:#FAF7F2;color:#0F172A;padding:34px 30px;display:flex;flex-direction:column;justify-content:space-between;font-family:'Segoe Print','Comic Sans MS','Inter',cursive;box-shadow:0 26px 60px rgba(0,0,0,0.45);">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Inter',sans-serif;">
+          <span style="background:#0F172A;color:#FDE047;padding:8px 18px;border-radius:999px;font-size:18px;font-weight:900;">✎ LIVE DRAW • ${pct}%</span>
+        </div>
+        <div style="font-size:52px;font-weight:900;text-align:center;line-height:1.12;">
+          ${titleLead} <span style="background:linear-gradient(180deg,transparent 56%,#FDE047 56%);padding:0 10px;">${titleMark}</span> ${titleTail}
+        </div>
+        <svg width="920" height="890" viewBox="0 0 960 920" style="width:100%;height:auto;margin:auto;">
+          <rect x="290" y="20" width="380" height="118" rx="22" fill="#DBEAFE" stroke="#0F172A" stroke-width="6" transform="rotate(-1.2 480 79)"/>
+          <text x="480" y="92" text-anchor="middle" font-size="36" font-weight="900" fill="#1E3A8A">${topBox}</text>
+
+          <path d="M480 148 C472 200, 488 238, 480 286" fill="none" stroke="#0F172A" stroke-width="6" stroke-linecap="round" opacity="${p >= 0.12 ? 1 : 0.2}"/>
+          <path d="M454 260 L480 292 L506 260" fill="none" stroke="#0F172A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="${p >= 0.12 ? 1 : 0.2}"/>
+
+          <g opacity="${showMid ? 1 : 0.22}">
+            <rect x="108" y="310" width="744" height="248" rx="26" fill="#FEF9C3" stroke="#0F172A" stroke-width="6" transform="rotate(0.7 480 434)"/>
+            <text x="480" y="392" text-anchor="middle" font-size="32" font-weight="900" fill="#713F12">${midTitle}</text>
+            ${slotHtml}
+            <text x="${pencilX}" y="428" font-size="56">✏️</text>
+          </g>
+
+          <g opacity="${showNote ? 1 : 0.15}">
+            <rect x="115" y="596" width="730" height="62" rx="16" fill="#FFF7ED" stroke="#EA580C" stroke-width="3" stroke-dasharray="10 8"/>
+            <text x="480" y="637" text-anchor="middle" font-size="27" font-weight="900" fill="#C2410C">${note}</text>
+          </g>
+
+          <path d="M480 668 L480 728" fill="none" stroke="#16A34A" stroke-width="6" stroke-dasharray="12 8" opacity="${showBot ? 1 : 0.15}"/>
+
+          <g opacity="${showBot ? 1 : 0.2}">
+            <rect x="275" y="736" width="410" height="142" rx="22" fill="#DCFCE7" stroke="#0F172A" stroke-width="6" transform="rotate(-1 480 807)"/>
+            <text x="480" y="800" text-anchor="middle" font-size="35" font-weight="900" fill="#14532D">${botTitle}</text>
+            <text x="480" y="846" text-anchor="middle" font-size="24" font-weight="800" fill="#15803D">${botSub}</text>
+          </g>
+        </svg>
+        <div style="text-align:center;font-family:'Inter',sans-serif;font-size:24px;font-weight:800;color:#475569;">Draws stroke-by-stroke with narration</div>
+      </div>`;
+  }
+
+  /* ---- ENGINE: LIVE SPLIT-SCREEN RACE (Slow vs Fast High-Retention VS) ---- */
+  function renderSplitRaceSim(data, p = 0.5) {
+    const leftTitle = esc(data.left_title || "FULL SCAN");
+    const leftTime = esc(data.left_time || "11.8s");
+    const leftSub = esc(data.left_sub || "Reading EVERY row...");
+    const rightTitle = esc(data.right_title || "B-TREE INDEX");
+    const rightTime = esc(data.right_time || "0.04s");
+    const rightSub = esc(data.right_sub || "Jumped straight there!");
+    const footer = esc(data.footer || "295× faster with 1 line");
+
+    const slowPct = Math.min(48, Math.max(6, Math.round(p * 48)));
+    const fastPct = Math.min(100, Math.max(12, Math.round(p * 185)));
+    const scanCount = Math.max(1, Math.min(10, Math.ceil((slowPct / 48) * 6)));
+    const leftRows = Array.from({ length: 10 }, (_, i) => `<div style="height:26px;border-radius:8px;background:${i < scanCount ? "#EF4444" : "rgba(255,255,255,0.08)"};"></div>`).join("");
+    const rightRows = Array.from({ length: 10 }, (_, i) => `<div style="height:26px;border-radius:8px;background:${i === 4 ? "#10B981" : "rgba(255,255,255,0.08)"};box-shadow:${i === 4 ? "0 0 20px rgba(16,185,129,0.65)" : "none"};"></div>`).join("");
+
+    return `
+      <div style="position:relative;width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:12px;">
+        <div style="position:relative;flex:1;display:grid;grid-template-columns:1fr 6px 1fr;border-radius:36px;overflow:hidden;border:2px solid rgba(255,255,255,0.12);">
+          <div style="background:linear-gradient(180deg,rgba(127,29,29,0.38),rgba(9,9,11,0.92));padding:42px 30px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">
+            <div style="text-align:center;">
+              <div style="font-size:22px;font-weight:900;color:#F87171;letter-spacing:2px;">${leftTitle}</div>
+              <div style="font-size:76px;font-weight:900;color:#EF4444;font-family:Consolas,monospace;margin-top:6px;">${leftTime}</div>
+              <div style="font-size:20px;color:#FCA5A5;font-weight:700;">${leftSub}</div>
+            </div>
+            <div style="width:100%;display:flex;flex-direction:column;gap:12px;margin:20px 0;">${leftRows}</div>
+            <div style="width:100%;">
+              <div style="height:24px;background:rgba(255,255,255,0.1);border-radius:999px;overflow:hidden;">
+                <div style="width:${slowPct}%;height:100%;background:#EF4444;border-radius:999px;"></div>
+              </div>
+              <div style="font-size:21px;font-weight:900;color:#F87171;text-align:center;margin-top:12px;">${slowPct}% RUNNING...</div>
+            </div>
+          </div>
+
+          <div style="background:#27272A;"></div>
+
+          <div style="background:linear-gradient(180deg,rgba(6,78,59,0.42),rgba(9,9,11,0.92));padding:42px 30px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">
+            <div style="text-align:center;">
+              <div style="font-size:22px;font-weight:900;color:#34D399;letter-spacing:2px;">${rightTitle}</div>
+              <div style="font-size:76px;font-weight:900;color:#10B981;font-family:Consolas,monospace;margin-top:6px;">${rightTime}</div>
+              <div style="font-size:20px;color:#6EE7B7;font-weight:700;">${rightSub}</div>
+            </div>
+            <div style="width:100%;display:flex;flex-direction:column;gap:12px;margin:20px 0;">${rightRows}</div>
+            <div style="width:100%;">
+              <div style="height:24px;background:rgba(255,255,255,0.1);border-radius:999px;overflow:hidden;">
+                <div style="width:${fastPct}%;height:100%;background:#10B981;border-radius:999px;box-shadow:0 0 22px rgba(16,185,129,0.55);"></div>
+              </div>
+              <div style="font-size:21px;font-weight:900;color:#34D399;text-align:center;margin-top:12px;">${fastPct >= 100 ? "100% DONE • WINNER 🏆" : `${fastPct}% RACING...`}</div>
+            </div>
+          </div>
+
+          <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:78px;height:78px;border-radius:999px;background:#FAFAFA;color:#09090B;font-size:26px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 16px 36px rgba(0,0,0,0.6);">VS</div>
+        </div>
+        <div style="text-align:center;font-size:32px;font-weight:900;color:#34D399;margin-top:20px;">${footer}</div>
+      </div>`;
+  }
+
   /* ---- ENGINE: ANALOGY METAPHOR SIM (Real-Life Example → Tech Concept) ---- */
   function renderAnalogyMetaphorSim(data, p = 0.5) {
     const tag = esc(data.tag || "ANALOGY METAPHOR");
@@ -4736,6 +4971,10 @@
       case "traffic_funnel_filter_sim": canvas.innerHTML = renderTrafficFunnelFilterSim(d, p); break;
       case "balance_seesaw_sim": canvas.innerHTML = renderBalanceSeesawSim(d, p); break;
       case "snapshot_time_strip_sim": canvas.innerHTML = renderSnapshotTimeStripSim(d, p); break;
+      case "infinite_canvas_zoom_sim": canvas.innerHTML = renderInfiniteCanvasZoomSim(d, p); break;
+      case "kinetic_cut_hook_sim": canvas.innerHTML = renderKineticCutHookSim(d, p); break;
+      case "whiteboard_sketch_sim": canvas.innerHTML = renderWhiteboardSketchSim(d, p); break;
+      case "split_race_sim": canvas.innerHTML = renderSplitRaceSim(d, p); break;
       case "sql_join_anim": canvas.innerHTML = renderSqlJoinAnim(d, p); break;
       case "pii_masking_lens_sim": canvas.innerHTML = renderPiiMaskingLensSim(d, p); break;
       case "privatelink_vs_nat_sim": canvas.innerHTML = renderPrivatelinkVsNatSim(d, p); break;

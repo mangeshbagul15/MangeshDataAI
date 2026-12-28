@@ -153,6 +153,8 @@ def retrieve_relevant_engines(
     is_filter = any(k in low for k in ("where", "filter", "funnel", "prune", "pruning", "shrink", "distinct", "limit", "unique", "dedup", "clean", "conversion", "drop", "sieve", "selectivity"))
     is_tradeoff = any(k in low for k in ("cap", "tradeoff", "trade-off", "balance", "consistency", "availability", "latency vs", "cost vs", "speed vs", "accuracy vs", "acid", "base", "eventual", "strong")) or is_vs
     is_timetravel = any(k in low for k in ("time travel", "snapshot", "version", "restore", "rollback", "iceberg", "delta lake", "snowflake", "undo", "drop table", "backup", "point in time", "history", "cdc"))
+    is_arch = any(k in low for k in ("architecture", "system design", "pipeline", "kafka", "flink", "spark", "stream", "netflix", "uber", "scale", "etl", "elt", "microservice", "data warehouse", "cicd", "ci/cd"))
+    is_race = any(k in low for k in ("fast", "slow", "index", "scan", "benchmark", "latency", "speed", "optimize", "performance", "compare", "vs", "versus", "before after"))
 
     def _score(eng: str) -> int:
         if eng in banned_set:
@@ -190,6 +192,14 @@ def retrieve_relevant_engines(
             sc += 17
         if is_timetravel and el == "snapshot_time_strip_sim":
             sc += 18
+        if is_arch and el == "infinite_canvas_zoom_sim":
+            sc += 18
+        if is_race and el == "split_race_sim":
+            sc += 19
+        if (is_fail or is_analogy) and el == "kinetic_cut_hook_sim":
+            sc += 15
+        if (is_analogy or is_story) and el == "whiteboard_sketch_sim":
+            sc += 16
         return sc
 
     core_set = set(CORE_ENGINES)
@@ -206,7 +216,9 @@ def retrieve_relevant_engines(
 
     # Always keep versatile story & "Zero-to-Hero" teaching anchors accessible
     for anchor in (
-        "viral_hook", "analogy_metaphor_sim", "story_comic_3panel_sim",
+        "viral_hook", "kinetic_cut_hook_sim", "whiteboard_sketch_sim",
+        "infinite_canvas_zoom_sim", "split_race_sim",
+        "analogy_metaphor_sim", "story_comic_3panel_sim",
         "mental_model_flow_sim", "sql_execution_order_sim",
         "code_builder_walkthrough_sim", "arrow_pipeline_trace_sim",
         "tips_traps_cards_sim", "comparison_matrix", "code_sql",
@@ -320,6 +332,11 @@ Engine "data" schemas (MUST fill with topic-specific values!):
 - traffic_funnel_filter_sim (ONLY when rows/events/traffic shrink step-by-step via WHERE/JOIN/LIMIT/dedup/filters!): {{"tag":"DATA SIEVE FUNNEL","stages":[{{"label":"FROM orders","count":"1,000 rows","dots":10}},{{"label":"WHERE year = 2026","count":"400 rows","dots":7}},{{"label":"ON a < b","count":"60 unique","dots":4}},{{"label":"LIMIT 6 ✓","count":"Final Output!","dots":0}}]}}
 - balance_seesaw_sim (ONLY for real trade-offs like CAP, Consistency vs Availability, Cost vs Speed, Latency vs Accuracy!): {{"tag":"BALANCE SEESAW","left_ico":"🏦","left_title":"Consistency","left_sub":"Banks pick CP!","right_ico":"📱","right_title":"Availability","right_sub":"Social apps pick AP!","fulcrum":"PARTITION (P)","right_wins":false,"note":"You can NEVER max both during a split!"}}
 - snapshot_time_strip_sim (ONLY for Time Travel, Iceberg/Delta snapshots, rollback, versioning, DROP recovery!): {{"tag":"TIME MACHINE STRIP","snapshots":[{{"label":"v1 • Mon","sub":"100 rows","state":"past"}},{{"label":"⏪ v2 • Tue","sub":"142 rows ✓","state":"target"}},{{"label":"v3 • Wed","sub":"DROP! ❌","state":"bad"}},{{"label":"NOW","sub":"Restored ✓","state":"now"}}],"command":"SELECT * FROM orders AT (OFFSET => -86400);","note":""}}
+- kinetic_cut_hook_sim (VIRAL Hook beat! Fireship-style slam headline + error terminal + reaction sticker): {{"line1":"DON'T RUN","strike":"SELECT *","highlight":"IN PROD","cmd":"$ run_query --warehouse prod","error":"FATAL: BILL EXPLODED 💸","stat1":"Scanned: 18.4 TB","stat2":"Cost: $92/click","sticker":"SKILL ISSUE 💀","footer":"Fix in 3 seconds →"}}
+- whiteboard_sketch_sim (VIRAL Explain beat! Cream paper Excalidraw live-draw diagram): {{"title_lead":"Why","title_mark":"Kafka","title_tail":"Never Loses Data","top_box":"Producer App","mid_title":"Append-Only Log (on Disk!)","slots":["0","1","2","3"],"note":"Saved safely even if consumer crashes!","bot_title":"Consumer Group","bot_sub":"reads offset = 2 ✓"}}
+- infinite_canvas_zoom_sim (VIRAL Architecture/Pipeline beat! ByteByteGo auto-zoom + mini-map + packets): {{"crumb":"NODE 2 / 4 • KAFKA → FLINK","top_label":"Apps • 200M users","bot_label":"Iceberg Lakehouse","left_ico":"📨","left_title":"Kafka","left_sub":"Partitioned Log","left_stat":"12 ms lag","right_ico":"⚡","right_title":"Flink","right_sub":"Real-time Window","right_stat":"1.2M evt/s"}}
+- split_race_sim (VIRAL Proof/Benchmark beat! Slow vs Fast side-by-side animated race): {{"left_title":"FULL SCAN","left_time":"11.8s","left_sub":"Reading EVERY row...","right_title":"B-TREE INDEX","right_time":"0.04s","right_sub":"Jumped straight there!","footer":"295× faster with 1 line"}}
+- VIRAL 4-STYLE COMBO RULE: Mix visual styles across beats so the viewer never gets bored — Hook (kinetic_cut_hook_sim) → Explain (whiteboard_sketch_sim) → Flow (infinite_canvas_zoom_sim) → Proof (split_race_sim) whenever the topic fits!
 - CONTEXTUAL ANALOGY RULE: Pick the exact visual metaphor engine (analogy_metaphor_sim / story_comic_3panel_sim / memory_box_sim / traffic_funnel_filter_sim / balance_seesaw_sim / snapshot_time_strip_sim) ONLY for the specific beat where it makes the concept click instantly ("picture in the viewer's mind"). Do NOT force an analogy engine into every beat or unrelated beats!
 - elt_pipeline_sim: {{"stages":[{{"brand":"airflow","title":"1. Step","sub":"...","badge":"..."}}]}}
 Create as many scenes as this topic NATURALLY needs — NO hardcoded minimum or maximum scene limit. Simple concepts stay tight; complex architectures get every scene needed so the viewer understands 100%!
