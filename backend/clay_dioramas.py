@@ -48,12 +48,22 @@ DIORAMA_SCENES: dict[str, dict[str, Any]] = {
     },
     "data_pipeline_3d": {
         "file": "data_pipeline_3d.jpg",
-        "title": "Data Pipeline (Raw → Clean → Gold)",
+        "title": "Devices → Conveyor → Snowflake Vault",
         "keywords": ("pipeline", "etl", "elt", "medallion", "bronze", "silver", "gold", "ingest", "ingestion", "lakehouse", "warehouse", "dwh", "snowflake", "bigquery", "redshift", "databricks", "airflow", "dbt", "glue"),
         "keyframes": [
-            {"scale": 1.66, "tx": 0, "ty": 21, "rx": 50, "ry": 42, "label": "☁️ RAW INGEST", "short": "RAW", "color": "#FBBF24", "hx": 50, "hy": 19},
-            {"scale": 1.74, "tx": 0, "ty": -1, "rx": 52, "ry": 48, "label": "⚙️ DEDUP & CLEAN 99.4%", "short": "CLEAN 99.4%", "color": "#5CE6BC", "hx": 50, "hy": 49},
-            {"scale": 1.72, "tx": 0, "ty": -22, "rx": 56, "ry": 52, "label": "🏆 GOLD VAULT • 0.3s ✓", "short": "GOLD 0.3s ✓", "color": "#FFD84D", "hx": 50, "hy": 74},
+            {"scale": 1.72, "tx": 14, "ty": 18, "rx": 46, "ry": 38, "label": "📱 PHONE & LAPTOP SEND", "short": "DEVICES", "color": "#38BDF8", "hx": 36, "hy": 26},
+            {"scale": 1.78, "tx": -6, "ty": -4, "rx": 54, "ry": 52, "label": "⚙️ CONVEYOR + SERVERS", "short": "CONVEYOR", "color": "#FFD84D", "hx": 56, "hy": 52},
+            {"scale": 1.82, "tx": -18, "ty": -22, "rx": 54, "ry": 56, "label": "❄️ SNOWFLAKE VAULT ✓", "short": "SNOWFLAKE ✓", "color": "#5CE6BC", "hx": 72, "hy": 78},
+        ],
+    },
+    "cloud_security_devices": {
+        "file": "cloud_security_devices.jpg",
+        "title": "Hacker Laptop vs Shield & DB Racks",
+        "keywords": ("hacker", "cyber", "ddos", "laptop", "phone", "malware", "breach", "exploit", "phishing", "intrusion", "bot", "rate limit", "sql injection", "sqli"),
+        "keyframes": [
+            {"scale": 1.80, "tx": 18, "ty": 14, "rx": 42, "ry": 42, "label": "💻 HACKER ATTACKS", "short": "ATTACK ✕", "color": "#FF5A4E", "hx": 26, "hy": 31},
+            {"scale": 1.82, "tx": -16, "ty": 12, "rx": 54, "ry": 44, "label": "🔑 VALID USER KEY", "short": "AUTH KEY ✓", "color": "#5CE6BC", "hx": 74, "hy": 36},
+            {"scale": 1.78, "tx": 0, "ty": -18, "rx": 50, "ry": 54, "label": "🖥️ SERVERS & DB SAFE ✓", "short": "DB SAFE ✓", "color": "#FFD84D", "hx": 50, "hy": 74},
         ],
     },
 }
@@ -70,6 +80,15 @@ def match_diorama_key(text: str) -> str | None:
             best_score = score
             best_key = key
     return best_key if best_score > 0 else None
+
+
+def get_diorama_video_path(scene_key: str) -> Path | None:
+    """Return a real animated 3D clay MP4/WebM path if present for this scene."""
+    for ext in (".mp4", ".webm"):
+        candidate = DIORAMA_DIR / f"{scene_key}{ext}"
+        if candidate.exists() and candidate.stat().st_size > 10_000:
+            return candidate
+    return None
 
 
 def get_diorama_data_uri(scene_key: str) -> str:
@@ -94,6 +113,10 @@ def enrich_diorama_data(topic: str, beat_text: str, data: dict[str, Any] | None)
         scene_key = match_diorama_key(f"{topic} {beat_text}") or "data_pipeline_3d"
     meta = DIORAMA_SCENES[scene_key]
     out["scene_key"] = scene_key
+    vid_path = get_diorama_video_path(scene_key)
+    if vid_path and not out.get("video_uri"):
+        out["video_uri"] = vid_path.resolve().as_uri()
+        out["has_real_video"] = True
     if not out.get("image_uri"):
         out["image_uri"] = get_diorama_data_uri(scene_key)
     if not out.get("keyframes"):

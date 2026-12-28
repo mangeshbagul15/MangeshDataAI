@@ -1260,16 +1260,19 @@
         ${esc(kf.short || kf.label || "")}
       </div>`).join("");
 
-    const imgTag = imgUri
-      ? `<img src="${imgUri}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(${camScale.toFixed(3)}) translate(${camTx.toFixed(2)}%, ${camTy.toFixed(2)}%);will-change:transform;"/>`
-      : `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#1E293B,#090D16);"></div>`;
+    const videoUri = data.video_uri || data.video_url || "";
+    const imgTag = videoUri
+      ? `<video id="clayDioramaVid" src="${videoUri}" muted playsinline loop preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(${(1.0 + Math.sin(p * Math.PI) * 0.04).toFixed(3)});"></video>`
+      : imgUri
+        ? `<img src="${imgUri}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(${camScale.toFixed(3)}) translate(${camTx.toFixed(2)}%, ${camTy.toFixed(2)}%);will-change:transform;"/>`
+        : `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#1E293B,#090D16);"></div>`;
 
     return `
       <div style="position:relative;width:960px;max-width:100%;height:1320px;border-radius:42px;overflow:hidden;border:3px solid ${isHero ? "#5CE6BC" : col}88;box-shadow:0 30px 70px rgba(0,0,0,0.65),0 0 44px ${isHero ? "#5CE6BC" : col}33;background:#080B14;">
         ${imgTag}
         <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.42) 0%,transparent 28%,transparent 72%,rgba(0,0,0,0.72) 100%);pointer-events:none;"></div>
         <div style="position:absolute;top:24px;left:24px;background:rgba(6,10,18,0.78);border:2px solid ${isHero ? "#5CE6BC" : col};color:${isHero ? "#5CE6BC" : col};padding:10px 22px;border-radius:999px;font-size:19px;font-weight:900;letter-spacing:1px;">
-          ${isHero ? "● FULL HERO VIEW" : `● STEP ${activeIdx + 1} / ${n} • ${tag}`}
+          ${videoUri ? "● LIVE 3D CLAY MOTION" : isHero ? "● FULL HERO VIEW" : `● STEP ${activeIdx + 1} / ${n} • ${tag}`}
         </div>
         ${isHero ? heroPins : `
           <div style="position:absolute;left:${active.rx || 50}%;top:${active.ry || 48}%;width:154px;height:154px;border-radius:999px;border:5px solid ${col};box-shadow:0 0 44px ${col}CC;transform:translate(-50%,-50%) scale(${ringPulse});pointer-events:none;"></div>
@@ -5232,6 +5235,11 @@
     }
     canvas.style.opacity = Math.min(1, 0.32 + Math.min(1, tr) * 0.68).toFixed(3);
     renderBeat(beat, index, progress);
+    const dv = document.getElementById("clayDioramaVid");
+    if (dv && dv.duration && Number.isFinite(dv.duration)) {
+      const targetT = Math.min(dv.duration - 0.05, Math.max(0, (clamped - (beat.start || 0)) % dv.duration));
+      if (Math.abs(dv.currentTime - targetT) > 0.04) dv.currentTime = targetT;
+    }
     renderKaraoke(clamped, beat);
   };
 
