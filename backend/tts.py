@@ -717,6 +717,12 @@ def _try_gemini_tts(text: str, style: str, voice_name: str = "Puck") -> bytes:
 
     import httpx
 
+    # Load .env cleanly if caller didn't import backend.config yet
+    if not os.getenv("GEMINI_API_KEY"):
+        try:
+            from . import config as _cfg  # noqa: F401
+        except Exception:
+            pass
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key or not text.strip():
         return b""
@@ -750,10 +756,15 @@ def _try_gemini_tts(text: str, style: str, voice_name: str = "Puck") -> bytes:
         if resp.status_code != 200:
             return b""
         data = resp.json()
+        # Official v1beta/interactions REST response returns WAV base64 inside steps[].content[].data
+        for step in (data.get("steps") or []):
+            for item in (step.get("content") or []):
+                if isinstance(item, dict) and item.get("data"):
+                    return base64.b64decode(item["data"])
+        # Fallback for SDK/alternate shape
         out_audio = data.get("output_audio") or {}
-        b64 = out_audio.get("data")
-        if b64:
-            return base64.b64decode(b64)
+        if out_audio.get("data"):
+            return base64.b64decode(out_audio["data"])
     except Exception:
         return b""
     return b""
