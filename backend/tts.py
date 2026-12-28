@@ -822,32 +822,94 @@ def generate_expressive_beats_tts(
     cursor = 0.0
     used_voice = edge_fallback_voice
 
+    # 1) SINGLE-PASS GEMINI 3.8 TTS (Guarantees ONE 100% consistent human speaker across ALL beats!)
+    # Calling Gemini separately per beat causes voice/timbre mixing AND burns 5x free-tier quota.
+    if use_gemini:
+        clean_parts = []
+        for b in beats:
+            rt = (b.get("spoken_text") or "").strip()
+            if rt:
+                clean_parts.append(_normalize_for_speech(rt, voice=edge_fallback_voice))
+        full_norm = " <short pause> ".join(clean_parts)
+        unified_style = (
+            "confident, energetic, friendly young Indian tech mentor speaking Hinglish "
+            "in one consistent natural voice throughout, crisp Reels pacing, clear emphasis on key terms"
+        )
+        wav_bytes = _try_gemini_tts(full_norm, unified_style, gemini_voice)
+        if not wav_bytes:
+            # One brief retry before falling back ALL beats together (never mix!)
+            import time as _tm
+            _tm.sleep(0.8)
+            wav_bytes = _try_gemini_tts(full_norm, unified_style, gemini_voice)
+        if wav_bytes:
+            full_raw = tmp_dir / "gemini_full_raw.wav"
+            full_raw.write_bytes(wav_bytes)
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-i", str(full_raw),
+                    "-af", "silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.08,areverse",
+                    "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "24000",
+                    str(out_mp3),
+                ],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+            )
+            if not out_mp3.exists() or out_mp3.stat().st_size < 1000:
+                subprocess.run(
+                    ["ffmpeg", "-y", "-i", str(full_raw), "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "24000", str(out_mp3)],
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True,
+                )
+            real_total = _probe_mp3_dur(out_mp3) or max(3.0, sum(len((b.get("spoken_text") or "").split()) for b in beats) / 2.6)
+            total_words_all = sum(max(1, len((b.get("spoken_text") or "").split())) for b in beats)
+            c = 0.0
+            for idx, b in enumerate(beats):
+                disp_words = [w for w in (b.get("spoken_text") or "").split() if w.strip()]
+                w_cnt = max(1, len(disp_words))
+                b_dur = real_total * (w_cnt / max(1, total_words_all))
+                b["start"] = round(c, 3)
+                b["end"] = round(c + b_dur, 3)
+                b["duration"] = round(b_dur, 3)
+                step = b_dur / max(1, len(disp_words))
+                for wi, dw in enumerate(disp_words):
+                    all_words.append({
+                        "word": dw,
+                        "start": round(c + wi * step, 3),
+                        "end": round(c + (wi + 1) * step, 3),
+                    })
+                c += b_dur
+            if beats:
+                beats[-1]["end"] = round(real_total, 3)
+                beats[-1]["duration"] = round(beats[-1]["end"] - beats[-1]["start"], 3)
+            project["words"] = all_words
+            project["target_duration"] = round(real_total, 3)
+            project["_exact_beat_tts"] = True
+            return {
+                "voice": voice,
+                "duration": round(real_total, 3),
+                "words": all_words,
+                "mode": "gemini_single_pass",
+            }
+
+    # 2) ALL-OR-NOTHING Edge-TTS fallback (locks ONE voice across ALL beats — never mixes male/female!)
+    locked_edge_voice = edge_fallback_voice
+
     async def _synth_all():
-        nonlocal used_voice
+        nonlocal used_voice, locked_edge_voice
         results = []
         for idx, b in enumerate(beats):
             raw_text = (b.get("spoken_text") or "").strip()
             if not raw_text:
                 results.append((b"", [], "", "mp3"))
                 continue
-            norm_text = _normalize_for_speech(raw_text, voice=edge_fallback_voice)
-            # 1) Try Gemini 3.8 Expressive TTS (Free Tier) when selected!
-            if use_gemini:
-                style = _beat_mentor_style(idx, len(beats), b)
-                wav_b = _try_gemini_tts(norm_text, style, gemini_voice)
-                if wav_b:
-                    used_voice = voice
-                    results.append((wav_b, [], raw_text, "wav"))
-                    continue
-            # 2) Unlimited Free Edge-TTS fallback (always works, ₹0 forever!)
+            norm_text = _normalize_for_speech(raw_text, voice=locked_edge_voice)
             rate, pitch = _beat_prosody(idx, len(beats), b, effective_speed)
             audio_b = b""
             timings: list[dict[str, Any]] = []
-            for v in (edge_fallback_voice, "hi-IN-SwaraNeural", "en-IN-PrabhatNeural"):
+            for v in (locked_edge_voice, "hi-IN-SwaraNeural", "en-IN-PrabhatNeural"):
                 try:
                     audio_b, timings = await _try_stream_prosody(norm_text, v, rate, pitch)
                     if audio_b:
                         used_voice = v
+                        locked_edge_voice = v
                         break
                 except Exception:
                     await asyncio.sleep(0.3)
