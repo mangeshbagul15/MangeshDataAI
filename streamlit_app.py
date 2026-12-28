@@ -735,10 +735,23 @@ with col_right:
                 is_first_open = ("project" not in st.session_state) and not (gen_local or gen_ai or force_replan)
                 st.session_state.pop("last_export", None)
                 st.session_state["stage_view_mode"] = "📱 Live Stage Scrub"
+                # Track regenerate clicks on the SAME topic so every click on "✨ AI Blueprint"
+                # forces a COMPLETELY FRESH angle, higher creativity temperature & bans previous engines!
+                prev_engines = []
+                if gen_ai and cur_proj:
+                    prev_engines = [b.get("engine", "") for b in cur_proj.get("beats", []) if b.get("engine")]
+                    if cur_topic_norm == clean_topic:
+                        st.session_state["bp_variant"] = int(st.session_state.get("bp_variant", 0)) + 1
+                    else:
+                        st.session_state["bp_variant"] = 0
+                else:
+                    st.session_state["bp_variant"] = 0
+                _variant = int(st.session_state.get("bp_variant", 0))
                 # INSTANT DEFAULT PAGE: never block first app load with an LLM call or heavy render!
-                # Full AI Blueprint runs immediately when the user enters a topic or clicks "✨ AI Blueprint".
+                # Full AI Blueprint runs immediately when the user clicks "✨ AI Blueprint".
                 want_ai = False if (gen_local or is_first_open) else True
-                with st.spinner("✨ AI Director building custom blueprint..." if want_ai else "Loading studio..."):
+                _spin_lbl = f"✨ AI Director building fresh Take #{_variant + 1}..." if (want_ai and _variant > 0) else ("✨ AI Director building custom blueprint..." if want_ai else "Loading studio...")
+                with st.spinner(_spin_lbl):
                     st.session_state["project"] = create_project_plan(
                         topic=clean_topic,
                         prewritten_script=prewritten.strip(),
@@ -750,6 +763,8 @@ with col_right:
                         palette=None if chosen_pal.startswith("Auto") else chosen_pal,
                         palette_mode=pal_mode,
                         use_ai=want_ai,
+                        avoid_engines=prev_engines,
+                        fresh_variant=_variant,
                     )
 
             proj = st.session_state["project"]

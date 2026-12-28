@@ -239,7 +239,13 @@ def retrieve_relevant_engines(
     }
 
 
-def _try_llm_plan(topic: str, target_duration: int, prewritten: str) -> dict[str, Any] | None:
+def _try_llm_plan(
+    topic: str,
+    target_duration: int,
+    prewritten: str,
+    avoid_engines: list[str] | None = None,
+    fresh_variant: int = 0,
+) -> dict[str, Any] | None:
     gemini_key = os.getenv("GEMINI_API_KEY")
     groq_key = os.getenv("GROQ_API_KEY")
     openrouter_key = os.getenv("OPENROUTER_API_KEY")
@@ -249,10 +255,25 @@ def _try_llm_plan(topic: str, target_duration: int, prewritten: str) -> dict[str
         return None
 
     history = load_json(HISTORY_FILE, {"recent_engines": []})
-    banned_engines = list(dict.fromkeys(e for e in history.get("recent_engines", [])[-8:] if e not in ("viral_hook", "cta_outro")))
+    recent_hist = [e for e in history.get("recent_engines", [])[-8:] if e not in ("viral_hook", "cta_outro")]
+    extra_avoid = [e for e in (avoid_engines or []) if e not in ("viral_hook", "cta_outro")]
+    banned_engines = list(dict.fromkeys(recent_hist + extra_avoid))
     banned_note = (
-        f"\nCRITICAL ANTI-REPETITION BAN: Do NOT use these recently used engines: {banned_engines}."
+        f"\nCRITICAL ANTI-REPETITION BAN: Do NOT use these recently/previously used engines: {banned_engines}."
     ) if banned_engines else ""
+    _angles = [
+        "Direct Practical Walkthrough",
+        "Common Production Mistake & Horror Story Fix",
+        "Real-World Everyday Analogy First (Zero Jargon)",
+        "Senior Interviewer Trick & Twist Angle",
+        "Cost, Latency & Benchmark Showdown (Fast vs Slow)",
+    ]
+    _angle = _angles[fresh_variant % len(_angles)]
+    variant_note = (
+        f"\nFRESH TAKE #{fresh_variant + 1} (CREATIVE ANGLE: {_angle}) — "
+        f"The user clicked Regenerate! Write a COMPLETELY DIFFERENT title, hook, narration phrasing, examples, and engine sequence than before!"
+    ) if fresh_variant > 0 else ""
+    temp = 0.92 if fresh_variant > 0 else 0.55
 
     domain = detect_domain(topic)
     style_id = pick_3d_style(domain)
@@ -273,7 +294,7 @@ Matched Brand & 3D SVG Asset keys (use these verbatim inside "brand" fields!): {
 2-STAGE RETRIEVED ENGINES (searched across ALL {retrieved['total_searched']} engines for THIS exact topic — pick the best match for EACH beat!):
 - Best Core Simulators: {", ".join(retrieved["core"])}
 - Best 3D Clay Topologies (500 pool): {", ".join(retrieved["topologies"])}
-- Best Category Pack Engines (1,400 pool): {", ".join(retrieved["packs"])}{banned_note}
+- Best Category Pack Engines (1,400 pool): {", ".join(retrieved["packs"])}{banned_note}{variant_note}
 
 Match EVERY beat's engine to what the voice actually explains — do NOT default to vertical_stack/code_sql/metric_duel!
 STRICT QUALITY & ENGINE-MATCHING RULES:
@@ -372,7 +393,7 @@ Create as many scenes as this topic NATURALLY needs — NO hardcoded minimum or 
                 if name == "gemini":
                     r = client.post(
                         f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={key}",
-                        json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": 4000}},
+                        json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": 4000, "temperature": temp}},
                     )
                     r.raise_for_status()
                     raw = r.json()["candidates"][0]["content"]["parts"][0]["text"]
@@ -383,7 +404,7 @@ Create as many scenes as this topic NATURALLY needs — NO hardcoded minimum or 
                         json={
                             "model": "openai/gpt-oss-120b",
                             "max_tokens": 6000,
-                            "temperature": 0.4,
+                            "temperature": temp,
                             "messages": [
                                 {"role": "system", "content": "Return ONLY a single valid JSON object. No markdown fences, no prose outside JSON."},
                                 {"role": "user", "content": prompt},
@@ -399,7 +420,7 @@ Create as many scenes as this topic NATURALLY needs — NO hardcoded minimum or 
                         json={
                             "model": "openai/gpt-oss-20b",
                             "max_tokens": 6000,
-                            "temperature": 0.4,
+                            "temperature": temp,
                             "messages": [
                                 {"role": "system", "content": "Return ONLY a single valid JSON object. No markdown fences, no prose outside JSON."},
                                 {"role": "user", "content": prompt},
@@ -2864,6 +2885,8 @@ def create_project_plan(
     palette: str | None = None,
     palette_mode: str = "auto",
     use_ai: bool = True,
+    avoid_engines: list[str] | None = None,
+    fresh_variant: int = 0,
 ) -> dict[str, Any]:
     if duration_mode == "manual":
         target_dur = max(15, min(90, int(manual_duration)))
@@ -2882,7 +2905,13 @@ def create_project_plan(
 
     # Clean format slugs (e.g. "— vs_comparison") out of topic before planning spoken text
     clean_for_speech = re.sub(r"\s*[—–-]\s*[a-z]+_[a-z0-9_]+\b", "", topic or "").strip() or topic
-    plan_core = _try_llm_plan(clean_for_speech, target_dur, prewritten_script) if use_ai else None
+    plan_core = _try_llm_plan(
+        clean_for_speech,
+        target_dur,
+        prewritten_script,
+        avoid_engines=avoid_engines,
+        fresh_variant=fresh_variant,
+    ) if use_ai else None
     source = f"llm:{plan_core.pop('_provider', 'ai')}" if plan_core else "local_director"
     if not plan_core:
         plan_core = _build_local_plan(clean_for_speech, target_dur, chosen_flow, prewritten_script)
