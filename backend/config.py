@@ -155,8 +155,10 @@ MOOD_PALETTES = {
 
 DEFAULT_VOICE = "hi-IN-MadhurNeural"
 AVAILABLE_VOICES = [
-    {"id": "hi-IN-MadhurNeural", "label": "hi-IN-MadhurNeural (Hindi M)"},
-    {"id": "hi-IN-SwaraNeural", "label": "hi-IN-SwaraNeural (Hindi F)"},
+    {"id": "gemini:Puck", "label": "✨ Gemini Mentor (Puck • Free → Edge Fallback)"},
+    {"id": "gemini:Charon", "label": "✨ Gemini Senior Dev (Charon • Free → Edge Fallback)"},
+    {"id": "hi-IN-MadhurNeural", "label": "hi-IN-MadhurNeural (Hindi M • Unlimited Free)"},
+    {"id": "hi-IN-SwaraNeural", "label": "hi-IN-SwaraNeural (Hindi F • Unlimited Free)"},
     {"id": "en-IN-PrabhatNeural", "label": "en-IN-PrabhatNeural (Indian EN M)"},
     {"id": "en-IN-NeerjaNeural", "label": "en-IN-NeerjaNeural (Indian EN F)"},
     {"id": "en-IN-NeerjaExpressiveNeural", "label": "en-IN-NeerjaExpressiveNeural (Expressive)"},

@@ -164,6 +164,7 @@ Match EVERY beat's engine to what the voice actually explains — do NOT default
 STRICT QUALITY RULES:
 - In viral_hook: ONLY use VS mode (left_brand/right_brand) if BOTH brands exist verbatim in Available brand keys above. Otherwise use Shock mode (kicker, hero, headline, cta) OR start with quote_myth / terminal_error / heatmap_grid!
 - Factuality: For Security/Compliance topics, NEVER claim fake speedups. Use recon_gate, kpi_quad, checklist_rules, vpc_network, or cta_outro!
+- Mentor Voice Rhythm (natural viral Hinglish): Write like a confident young Indian senior dev talking to a friend before an interview! Use short punchy 3-7 word sentences, contrast hooks ("itna to sab bolte hain", "config badalta hai, image nahi"), avoid awkward literal Hindi words like "dabake", and end warmly ("Bas! Save kar lo.").
 - Populate REAL topic-specific data inside EVERY beat's "data" object. Never leave "data": {{}}.
 
 Return ONLY valid JSON with this exact shape. NEVER leave "data" empty — populate realistic, topic-specific values matching the engine schema!

@@ -625,6 +625,68 @@ async def _try_stream_prosody(text: str, voice: str, rate: str, pitch: str) -> t
     return bytes(audio_bytes), word_timings
 
 
+def _beat_mentor_style(idx: int, total: int, beat: dict[str, Any]) -> str:
+    """Return expressive human delivery style string for Gemini 3.8 TTS."""
+    eng = str(beat.get("engine") or "").lower()
+    if idx == 0 or "hook" in eng:
+        return "energetic, curious, slightly teasing young Indian tech mentor speaking Hinglish, punchy Reels hook pace"
+    if idx == total - 1 or "cta" in eng or "checklist" in eng:
+        return "warm, reassuring, friendly senior developer wrapping up with upbeat confidence"
+    return "confident, crisp, conversational Indian tech mentor explaining step by step with sharp emphasis on key terms"
+
+
+def _try_gemini_tts(text: str, style: str, voice_name: str = "Puck") -> bytes:
+    """Synthesize expressive WAV audio via Gemini 3.8 Flash TTS REST API (free tier).
+    Returns empty bytes on missing key, quota limit (429), or any transient error so caller
+    cleanly falls back to unlimited free Edge-TTS with zero crash.
+    """
+    import base64
+    import os
+
+    import httpx
+
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key or not text.strip():
+        return b""
+    try:
+        resp = httpx.post(
+            "https://generativelanguage.googleapis.com/v1beta/interactions",
+            headers={
+                "x-goog-api-key": api_key,
+                "Content-Type": "application/json",
+            },
+            json={
+                "model": "gemini-3.8-flash-tts",
+                "input": [{
+                    "type": "user_input",
+                    "content": [{
+                        "type": "text",
+                        "text": text,
+                        "annotations": [{
+                            "type": "speech_metadata",
+                            "style": style,
+                        }],
+                    }],
+                }],
+                "response_format": {"type": "audio"},
+                "generation_config": {
+                    "speech_config": [{"voice": voice_name}],
+                },
+            },
+            timeout=30.0,
+        )
+        if resp.status_code != 200:
+            return b""
+        data = resp.json()
+        out_audio = data.get("output_audio") or {}
+        b64 = out_audio.get("data")
+        if b64:
+            return base64.b64decode(b64)
+    except Exception:
+        return b""
+    return b""
+
+
 def generate_expressive_beats_tts(
     project: dict[str, Any],
     out_mp3: Path,
@@ -632,17 +694,19 @@ def generate_expressive_beats_tts(
     speed: float = 1.0,
     pause_sec: float = 0.11,
 ) -> dict[str, Any]:
-    """Synthesize EACH beat with natural human prosody (rate+pitch) and concatenate with breath pauses.
-
-    Guarantees MATHEMATICAL 0.000s audio-visual-karaoke sync: visuals NEVER end early
-    while voice keeps playing, and voice NEVER cuts off mid-word!
+    """Synthesize EACH beat with natural human prosody (Gemini 3.8 TTS free tier -> Edge-TTS fallback)
+    and concatenate with crisp Reels breath pauses.
     """
     import shutil
     import subprocess
 
     beats = project.get("beats") or []
+    use_gemini = voice.startswith("gemini:")
+    gemini_voice = voice.split(":", 1)[1].strip() if use_gemini else "Puck"
+    edge_fallback_voice = "hi-IN-MadhurNeural" if use_gemini else voice
+
     if not beats or shutil.which("ffmpeg") is None:
-        return generate_tts(project.get("full_script", ""), out_mp3, voice=voice, speed=speed)
+        return generate_tts(project.get("full_script", ""), out_mp3, voice=edge_fallback_voice, speed=speed)
 
     # Smart Manual Duration Mode pacing: gently adjust effective_speed so real audio lands near target_sec
     effective_speed = float(speed)
@@ -652,7 +716,6 @@ def generate_expressive_beats_tts(
         if target_sec >= 15 and total_words >= 8:
             est_at_1x = total_words / 2.55 + len(beats) * pause_sec
             ratio = est_at_1x / max(target_sec, 10.0)
-            # Clamp inside natural human-sounding bounds (0.82x .. 1.32x)
             effective_speed = max(0.82, min(1.32, ratio))
 
     out_mp3.parent.mkdir(parents=True, exist_ok=True)
@@ -671,7 +734,7 @@ def generate_expressive_beats_tts(
     concat_files: list[Path] = []
     all_words: list[dict[str, Any]] = []
     cursor = 0.0
-    used_voice = voice
+    used_voice = edge_fallback_voice
 
     async def _synth_all():
         nonlocal used_voice
@@ -679,13 +742,22 @@ def generate_expressive_beats_tts(
         for idx, b in enumerate(beats):
             raw_text = (b.get("spoken_text") or "").strip()
             if not raw_text:
-                results.append((b"", [], ""))
+                results.append((b"", [], "", "mp3"))
                 continue
-            norm_text = _normalize_for_speech(raw_text, voice=voice)
+            norm_text = _normalize_for_speech(raw_text, voice=edge_fallback_voice)
+            # 1) Try Gemini 3.8 Expressive TTS (Free Tier) when selected!
+            if use_gemini:
+                style = _beat_mentor_style(idx, len(beats), b)
+                wav_b = _try_gemini_tts(raw_text, style, gemini_voice)
+                if wav_b:
+                    used_voice = voice
+                    results.append((wav_b, [], raw_text, "wav"))
+                    continue
+            # 2) Unlimited Free Edge-TTS fallback (always works, ₹0 forever!)
             rate, pitch = _beat_prosody(idx, len(beats), b, effective_speed)
             audio_b = b""
             timings: list[dict[str, Any]] = []
-            for v in (voice, "hi-IN-SwaraNeural", "en-IN-PrabhatNeural"):
+            for v in (edge_fallback_voice, "hi-IN-SwaraNeural", "en-IN-PrabhatNeural"):
                 try:
                     audio_b, timings = await _try_stream_prosody(norm_text, v, rate, pitch)
                     if audio_b:
@@ -693,20 +765,20 @@ def generate_expressive_beats_tts(
                         break
                 except Exception:
                     await asyncio.sleep(0.3)
-            results.append((audio_b, timings, raw_text))
+            results.append((audio_b, timings, raw_text, "mp3"))
         return results
 
     beat_results = asyncio.run(_synth_all())
 
-    for idx, (b, (audio_b, raw_timings, raw_text)) in enumerate(zip(beats, beat_results)):
+    for idx, (b, (audio_b, raw_timings, raw_text, ext)) in enumerate(zip(beats, beat_results)):
         b_mp3 = tmp_dir / f"beat_{idx:02d}.mp3"
-        b_raw_mp3 = tmp_dir / f"beat_{idx:02d}_raw.mp3"
+        b_raw = tmp_dir / f"beat_{idx:02d}_raw.{ext}"
         if audio_b:
-            b_raw_mp3.write_bytes(audio_b)
-            # CRITICAL FIX: Trim Edge-TTS's built-in 0.6-0.8s leading/trailing dead silence!
+            b_raw.write_bytes(audio_b)
+            # Trim built-in leading/trailing dead silence for crisp Reels pacing!
             subprocess.run(
                 [
-                    "ffmpeg", "-y", "-i", str(b_raw_mp3),
+                    "ffmpeg", "-y", "-i", str(b_raw),
                     "-af", "silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.06,areverse",
                     "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "24000",
                     str(b_mp3),
@@ -714,7 +786,13 @@ def generate_expressive_beats_tts(
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
             )
             if not b_mp3.exists() or b_mp3.stat().st_size < 500:
-                b_mp3.write_bytes(audio_b)
+                if ext == "mp3":
+                    b_mp3.write_bytes(audio_b)
+                else:
+                    subprocess.run(
+                        ["ffmpeg", "-y", "-i", str(b_raw), "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "24000", str(b_mp3)],
+                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+                    )
             dur = _probe_mp3_dur(b_mp3)
             if dur <= 0.1:
                 dur = max(1.0, (raw_timings[-1]["end"] + 0.15) if raw_timings else len(raw_text.split()) / 2.5)
