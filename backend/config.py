@@ -153,7 +153,7 @@ MOOD_PALETTES = {
     "slate_zero": {"name": "Slate Zero", "mode": "dark", "bg": "linear-gradient(165deg, #020305 0%, #0A0D12 58%, #121720 100%)", "accent": "#7CF5D0", "accent_text": "#092B20", "sub_text": "#CBD5E1", "highlight": "#FF9E8A", "highlight_text": "#2B100A"},
 }
 
-DEFAULT_VOICE = "hi-IN-MadhurNeural"
+DEFAULT_VOICE = "gemini:Puck"
 AVAILABLE_VOICES = [
     {"id": "gemini:Puck", "label": "✨ Gemini Mentor (Puck • Free → Edge Fallback)"},
     {"id": "gemini:Charon", "label": "✨ Gemini Senior Dev (Charon • Free → Edge Fallback)"},
