@@ -988,13 +988,16 @@ with col_mid:
             st.caption(f"✓ Playing rendered video: `{mp4_preview.name}` ({last_exp.get('res', 'MP4')})")
         else:
             total_dur = float(proj.get("target_duration", 24.0))
+            _init_t = float(st.session_state.pop("stage_jump_t", min(1.0, total_dur)))
+            _init_t = max(0.0, min(max(total_dur, 1.0), _init_t))
             t_val = st.slider(
                 "Scrub Frame",
                 0.0,
                 max(total_dur, 1.0),
-                min(1.0, total_dur),
+                _init_t,
                 0.2,
                 label_visibility="collapsed",
+                key=f"scrub_{proj['id']}_{int(round(_init_t * 10))}",
             )
             components.html(build_stage_html(proj, t_val), height=514)
             frame_no = int(round(t_val * 30))
@@ -1074,11 +1077,37 @@ with st.container(border=True):
         q_st = get_beat_status(proj["id"], bid)
         _has_mp4 = bool((b.get("data") or {}).get("video_uri"))
         _status_lbl = "✓ DONE" if b.get("approved") else ("● QUEUED" if q_st == "queued" else ("▶ .MP4" if _has_mp4 else "DRAFT"))
-        with st.expander(f"{b['label']} — `{b['engine']}` ({b['start']}s–{b['end']}s) • {_status_lbl}", expanded=False):
-            ec1, ec2 = st.columns([1.8, 1.0])
+        with st.expander(f"{b['label']} — `{b['engine']}` ({b['start']}s–{b['end']}s) • {_status_lbl}", expanded=(st.session_state.get("inline_preview_beat") == bid)):
+            ec1, ec2, ec3 = st.columns([1.65, 1.05, 0.72])
             b["spoken_text"] = ec1.text_input("🎤 Narration / Karaoke Line", value=b.get("spoken_text", ""), key=f"spk_{proj['id']}_{i}")
             eng_idx = ALL_ENGINES.index(b["engine"]) if b.get("engine") in ALL_ENGINES else 0
             b["engine"] = ec2.selectbox(f"Engine ({len(ALL_ENGINES):,})", ALL_ENGINES, index=eng_idx, key=f"eng_{proj['id']}_{i}")
+            ec3.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
+            if ec3.button("👁 Preview Beat", key=f"prv_{proj['id']}_{i}", use_container_width=True):
+                _bstart = float(b.get("start", 0.0))
+                _bend = float(b.get("end", _bstart + 4.0))
+                _mid_t = round(_bstart + max(0.4, (_bend - _bstart) * 0.65), 1)
+                save_json(PROJECTS_DIR / proj["id"] / "project.json", proj)
+                st.session_state["stage_view_mode"] = "📱 Live Stage Scrub"
+                st.session_state["stage_jump_t"] = _mid_t
+                st.session_state["inline_preview_beat"] = bid
+                st.rerun()
+
+            if st.session_state.get("inline_preview_beat") == bid:
+                _pstart = float(b.get("start", 0.0))
+                _pend = float(b.get("end", _pstart + 4.0))
+                _pcol1, _pcol2 = st.columns([1.0, 1.6])
+                with _pcol1:
+                    _pct = st.slider("Beat Scrub (%)", 0, 100, 65, 5, key=f"bpscrub_{proj['id']}_{i}")
+                    _pt = round(_pstart + (_pend - _pstart) * (_pct / 100.0), 2)
+                    components.html(build_stage_html(proj, _pt), height=440)
+                with _pcol2:
+                    st.markdown(f"**👁 Live Engine Preview: `{b['engine']}`**")
+                    st.caption(f"Time: `{_pt}s` (`{_pstart}s–{_pend}s`) • Narration: *{b.get('spoken_text', '')}*")
+                    st.info("वरच्या `Engine (2,243)` dropdown मधून कोणताही engine बदलला की हा preview **लगेच live update** होतो! आवडल्यावर **`✓ Mark Done`** दाबा आणि मग **`🎬 Render & Export MP4`**.")
+                    if st.button("✖ Close Preview", key=f"clsprv_{proj['id']}_{i}"):
+                        st.session_state.pop("inline_preview_beat", None)
+                        st.rerun()
 
             # --- Per-Beat SELF-CONTAINED Blender 5.3 Live 3D Clip Chat & Progress ---
             from backend.blender_beat_chat import render_beat_clip_live
