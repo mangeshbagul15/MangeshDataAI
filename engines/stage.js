@@ -3960,7 +3960,8 @@
     const effectiveEngine = preset ? preset.base : beat.engine;
     const d = { ...(preset?.data || {}), ...(beat.data || {}) };
     document.getElementById("topTag").textContent = `● ${(d.tag || preset?.tag || beat.engine || "REEL").toUpperCase().replace(/_/g, " ")}`;
-    document.getElementById("topStep").textContent = `STEP ${idx + 1} / ${beats.length || 1}`;
+    const topStepEl = document.getElementById("topStep");
+    if (topStepEl) topStepEl.textContent = `STEP ${idx + 1} / ${beats.length || 1}`;
     document.getElementById("headTitle").textContent = preset?.title || project.title || "ClayReel Studio";
     document.getElementById("headSub").textContent = preset?.sub || beat.label || project.subtitle || "";
 

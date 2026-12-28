@@ -2103,75 +2103,179 @@ def _build_local_plan(
             ],
         }
 
-    # Scenario 3: Default Dynamic Data Engineering Pipeline (using anti-repeating flow_layout + official brand logos!)
-    brands = matched if len(matched) >= 3 else ["postgresql", "kafka", "spark", "snowflake", "redis"]
+    # Scenario 3: Dynamic Topic-Driven Director (ZERO cookie-cutter 4-beat vertical_stack!)
+    clean_topic = (topic or "Modern Tech Architecture").strip()
+    words_t = [w for w in re.findall(r"[A-Za-z0-9_+.-]+", clean_topic) if len(w) >= 2]
+    short_title = clean_topic[:36].strip() or "Tech Deep Dive"
+    is_vs = bool(re.search(r"\b(vs|versus|or|compared)\b", low))
+    is_why = any(k in low for k in ["why", "fail", "error", "crash", "slow", "issue", "trap", "mistake", "fix", "problem"])
+    is_how = any(k in low for k in ["how", "work", "internal", "behind", "explain", "architecture", "design", "flow"])
+
+    if is_vs:
+        parts = re.split(r"\b(?:vs\.?|versus)\b", clean_topic, maxsplit=1, flags=re.IGNORECASE)
+        left_name = (parts[0].strip()[:18] if len(parts) >= 1 and parts[0].strip() else (matched[0].title() if matched else "Option A"))
+        right_name = (parts[1].strip()[:18] if len(parts) >= 2 and parts[1].strip() else (matched[1].title() if len(matched) > 1 else "Option B"))
+        return {
+            "title": f"{left_name} vs {right_name}"[:36],
+            "subtitle": "Real-World Tradeoffs & When to Pick What",
+            "beats": [
+                {
+                    "id": "b1", "label": f"01. {left_name} vs {right_name}", "engine": "clay_diamond_split", "duration": 6,
+                    "spoken_text": f"Aaj simple mein samajhte hain — {left_name} aur {right_name} mein asli difference kya hai aur interview mein kya bolna chahiye.",
+                    "highlight_word": right_name,
+                    "visual_goal": "Diamond split comparing both technologies side by side",
+                    "data": {
+                        "tag": "TECH FACE-OFF",
+                        "left_title": left_name, "left_sub": "Strength & primary use",
+                        "right_title": right_name, "right_sub": "Key advantage & scale",
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. Core Difference", "engine": "comparison_matrix", "duration": 8,
+                    "spoken_text": f"{left_name} apne core strengths ke liye best hai, jabki {right_name} alag workload pattern mein better perform karta hai.",
+                    "highlight_word": "workload",
+                    "visual_goal": "Side-by-side matrix comparing speed, scale, and use case",
+                    "data": {
+                        "tag": "HEAD TO HEAD",
+                        "left_head": left_name, "right_head": right_name,
+                        "rows": [
+                            {"metric": "Primary Goal", "left": "Core workload", "right": "Specialized scale"},
+                            {"metric": "Speed", "left": "Fast setup", "right": "High throughput"},
+                            {"metric": "Best For", "left": "Daily production", "right": "Heavy pipelines"},
+                        ],
+                    },
+                },
+                {
+                    "id": "b3", "label": "03. How They Interact", "engine": "venn_overlap", "duration": 7,
+                    "spoken_text": f"Production systems mein aksar dono compete nahi karte — sahi jagah par {left_name} aur {right_name} saath mein best result dete hain.",
+                    "highlight_word": "saath mein",
+                    "visual_goal": "Venn overlap showing shared capabilities",
+                    "data": {"left": left_name, "right": right_name, "center": "Modern Stack"},
+                },
+                {
+                    "id": "b4", "label": "04. Tradeoff Meter", "engine": "tradeoff_slider", "duration": 7,
+                    "spoken_text": f"Agar priority simplicity aur fast launch hai to {left_name} pick karo. Agar extreme scale chahiye to {right_name} better choice hai.",
+                    "highlight_word": "priority",
+                    "visual_goal": "Balance slider showing exact decision tradeoff",
+                    "data": {"left": left_name, "right": right_name, "label": "Pick Based on Workload"},
+                },
+                {
+                    "id": "b5", "label": "05. Decision Rules", "engine": "checklist_rules", "duration": 6,
+                    "spoken_text": f"Interview ya design review mein hamesha workload, latency aur cost bolke {left_name} ya {right_name} choose karo. Save kar lo.",
+                    "highlight_word": "Save kar lo",
+                    "visual_goal": "Actionable decision checklist",
+                    "data": {
+                        "rules": [
+                            f"Use {left_name} for core simplicity & fast delivery",
+                            f"Use {right_name} when workload demands extra scale",
+                            "Measure latency, cost & maintenance before locking",
+                            "Combine both when requirements clearly split",
+                        ]
+                    },
+                },
+            ],
+        }
+
+    if is_why:
+        return {
+            "title": short_title,
+            "subtitle": "Root Cause → Impact → Clean Fix",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. What Goes Wrong", "engine": "terminal_error", "duration": 6,
+                    "spoken_text": f"{clean_topic} mein sabse bada trap tab aata hai jab scale badhta hai aur system silently bottleneck ban jata hai.",
+                    "highlight_word": "bottleneck",
+                    "visual_goal": "Error alert explaining real production failure",
+                    "data": {},
+                },
+                {
+                    "id": "b2", "label": "02. Root Cause Breakdown", "engine": "heatmap_grid", "duration": 7,
+                    "spoken_text": "Root cause aksar ek hidden hot spot ya wrong config hota hai jo normal testing mein dikhai nahi deta.",
+                    "highlight_word": "hot spot",
+                    "visual_goal": "Heatmap highlighting bottleneck zone",
+                    "data": {},
+                },
+                {
+                    "id": "b3", "label": "03. Fix Architecture", "engine": pick_smart_clay_engine(clean_topic, detect_domain(clean_topic)), "duration": 8,
+                    "spoken_text": f"Isko solve karne ke liye architecture mein proper guardrails aur smart routing add karni padti hai.",
+                    "highlight_word": "guardrails",
+                    "visual_goal": "Domain-specific visual simulator showing the fix",
+                    "data": {},
+                },
+                {
+                    "id": "b4", "label": "04. Safe Checklist", "engine": "checklist_rules", "duration": 6,
+                    "spoken_text": "Production deploy karne se pehle monitoring, alerts aur fallback limits hamesha verify karo. Save kar lo.",
+                    "highlight_word": "verify karo",
+                    "visual_goal": "Production checklist",
+                    "data": {
+                        "rules": [
+                            "Identify the real bottleneck with metrics",
+                            "Add retries, timeouts & circuit limits",
+                            "Test at realistic peak production load",
+                            "Monitor alerting before shipping live",
+                        ]
+                    },
+                },
+            ],
+        }
+
+    # Dynamic Concept / How-It-Works / Deep Dive (5 varied engines rotated by topic hash!)
+    topic_hash = sum(ord(c) for c in clean_topic)
+    opener_pool = ["radial_hub", "pyramid_tier", "kpi_quad", "quote_myth", "clay_diamond_split"]
+    mid_pool = ["sequence", "state_machine", "funnel_chart", "kanban_board", "heatmap_grid"]
+    opener = opener_pool[topic_hash % len(opener_pool)]
+    mid_eng = mid_pool[(topic_hash // 3) % len(mid_pool)]
+    smart_eng = pick_smart_clay_engine(clean_topic, detect_domain(clean_topic), exclude={opener, mid_eng})
+
+    beats = [
+        {
+            "id": "b1", "label": "01. Core Idea", "engine": opener, "duration": 6,
+            "spoken_text": f"Aaj {clean_topic} ko ekdam practical angle se samajhte hain — ye real production systems mein kyun itna important hai.",
+            "highlight_word": words_t[0] if words_t else "concept",
+            "visual_goal": f"Visual overview of {clean_topic}",
+            "data": {"title": short_title, "center": words_t[0] if words_t else "Core"},
+        },
+        {
+            "id": "b2", "label": "02. Inside the Engine", "engine": smart_eng, "duration": 8,
+            "spoken_text": prewritten.strip() if prewritten.strip() else f"{clean_topic} mein har layer ek specific responsibility handle karta hai taaki speed aur reliability dono maintain rahein.",
+            "highlight_word": "reliability",
+            "visual_goal": "Domain-matched animated clay engine",
+            "data": {},
+        },
+        {
+            "id": "b3", "label": "03. Step-by-Step Flow", "engine": mid_eng, "duration": 7,
+            "spoken_text": "Request ya data aate hi yeh clear sequence follow hoti hai — har step measurable aur debug-friendly rehta hai.",
+            "highlight_word": "measurable",
+            "visual_goal": "Dynamic mid-beat diagram matched to topic",
+            "data": {},
+        },
+    ]
+    if is_how or len(words_t) >= 4:
+        beats.append({
+            "id": "b4", "label": "04. Key Metrics", "engine": "kpi_quad" if opener != "kpi_quad" else "tradeoff_slider", "duration": 6,
+            "spoken_text": "Sahi implementation se latency kam hoti hai, debugging easy hoti hai aur cloud cost control mein rehta hai.",
+            "highlight_word": "cloud cost",
+            "visual_goal": "Impact metrics & tradeoffs",
+            "data": {},
+        })
+    beats.append({
+        "id": f"b{len(beats)+1}", "label": f"0{len(beats)+1}. Takeaway Rules", "engine": "checklist_rules", "duration": 6,
+        "spoken_text": f"{clean_topic} apply karte waqt clear goals, metrics aur clean design rakho. Save kar lo.",
+        "highlight_word": "Save kar lo",
+        "visual_goal": "Concise actionable rules",
+        "data": {
+            "rules": [
+                f"Start with the core problem {short_title} solves",
+                "Keep architecture modular & easy to observe",
+                "Benchmark real cost & latency early",
+                "Document tradeoffs for your team",
+            ]
+        },
+    })
     return {
-        "title": topic[:36].strip() or "Modern Data Pipeline",
-        "subtitle": "Step-by-step live clay architecture",
-        "beats": [
-            {
-                "id": "b1", "label": "01. Source Capture", "engine": flow_layout, "duration": b1,
-                "spoken_text": f"Aaj dekhte hain {topic} real world mein kaise kaam karta hai!",
-                "highlight_word": topic.split()[0] if topic.split() else "pipeline",
-                "visual_goal": "Source node active with official brand logo",
-                "data": {
-                    "active_step": 0,
-                    "brands": brands,
-                    "nodes": [
-                        {"brand": brands[0], "title": brands[0].title(), "desc": "Source events / CDC", "badge": "LIVE"},
-                        {"brand": brands[1], "title": brands[1].title(), "desc": "Real-time stream", "badge": "STREAM"},
-                        {"brand": brands[2], "title": brands[2].title(), "desc": "Clean & transform", "badge": "ACTIVE"},
-                        {"brand": brands[3] if len(brands) > 3 else "snowflake", "title": (brands[3] if len(brands) > 3 else "snowflake").title(), "desc": "Gold analytics DWH", "badge": "NEXT"},
-                    ],
-                    "packet": "12,400 rows/s",
-                },
-            },
-            {
-                "id": "b2", "label": "02. Streaming Layer", "engine": flow_layout, "duration": b2,
-                "spoken_text": prewritten.strip() if prewritten.strip() else "Pehle raw data source se stream hokar queue mein safe store hota hai.",
-                "highlight_word": "stream",
-                "visual_goal": "Second node active with glowing clay pipe",
-                "data": {
-                    "active_step": 1,
-                    "brands": brands,
-                    "nodes": [
-                        {"brand": brands[0], "title": brands[0].title(), "desc": "Source events / CDC", "badge": "DONE"},
-                        {"brand": brands[1], "title": brands[1].title(), "desc": "Real-time stream", "badge": "ACTIVE"},
-                        {"brand": brands[2], "title": brands[2].title(), "desc": "Clean & transform", "badge": "QUEUE"},
-                        {"brand": brands[3] if len(brands) > 3 else "snowflake", "title": (brands[3] if len(brands) > 3 else "snowflake").title(), "desc": "Gold analytics DWH", "badge": "NEXT"},
-                    ],
-                    "packet": '{"id":101,"amt":500}',
-                },
-            },
-            {
-                "id": "b3", "label": "03. Transform Engine", "engine": flow_layout, "duration": b3,
-                "spoken_text": "Phir processing engine data ko clean, deduplicate aur join karta hai!",
-                "highlight_word": "clean",
-                "visual_goal": "Third node glowing golden yellow",
-                "data": {
-                    "active_step": 2,
-                    "brands": brands,
-                    "nodes": [
-                        {"brand": brands[0], "title": brands[0].title(), "desc": "Source events / CDC", "badge": "DONE"},
-                        {"brand": brands[1], "title": brands[1].title(), "desc": "Real-time stream", "badge": "STREAM"},
-                        {"brand": brands[2], "title": brands[2].title(), "desc": "Clean & transform", "badge": "ACTIVE"},
-                        {"brand": brands[3] if len(brands) > 3 else "snowflake", "title": (brands[3] if len(brands) > 3 else "snowflake").title(), "desc": "Gold analytics DWH", "badge": "NEXT"},
-                    ],
-                    "packet": "2 dups → 1 clean ✓",
-                },
-            },
-            {
-                "id": "b4", "label": "04. Gold Output & CTA", "engine": "metric_duel", "duration": b4,
-                "spoken_text": "Final gold table seconds mein ready! Follow karo aise DE architectures ke liye.",
-                "highlight_word": "seconds mein",
-                "visual_goal": "Before vs After performance duel",
-                "data": {
-                    "tag": "PIPELINE IMPACT", "badge": "LIVE ✓", "headline": "10× FASTER",
-                    "left_label": "Batch Job", "left_val": "4 hrs", "left_sub": "old way", "left_pct": 92,
-                    "right_label": "New Flow", "right_val": "2 min", "right_sub": "real-time ✓", "right_pct": 22,
-                },
-            },
-        ],
+        "title": short_title,
+        "subtitle": "Deep Dive • Visual Breakdown",
+        "beats": beats,
     }
 
 
@@ -2298,12 +2402,20 @@ def match_3d_assets(topic: str, style_id: str, limit: int = 8) -> list[str]:
 def _upgrade_generic_beats(beats: list[dict[str, Any]], topic: str, domain: str, style_id: str) -> list[dict[str, Any]]:
     """Ensure zero generic/repeated engines AND rotate opening hook engine against recent history."""
     generic_set = {"vertical_stack", "horizontal_pan", "step_stepper", "fork_join", "s_curve", "fan_out", "swimlane"}
-    # Read last 2 reels' opening hook engine to stop repeating the same hook visual!
+    # Read last 3 reels' engines from dict OR list history format so anti-repeat ACTUALLY works!
     recent_hooks: set[str] = set()
+    recent_all: set[str] = set()
     try:
-        hist = load_json(HISTORY_FILE, [])
-        if isinstance(hist, list):
-            for entry in hist[-2:]:
+        hist = load_json(HISTORY_FILE, {})
+        if isinstance(hist, dict):
+            for e in (hist.get("recent_engines") or [])[-8:]:
+                recent_all.add(str(e))
+            for entry in (hist.get("projects") or [])[:3]:
+                engs = entry.get("engines") or []
+                if engs:
+                    recent_hooks.add(str(engs[0]))
+        elif isinstance(hist, list):
+            for entry in hist[-3:]:
                 engs = entry.get("engines") or []
                 if engs:
                     recent_hooks.add(str(engs[0]))
@@ -2313,11 +2425,12 @@ def _upgrade_generic_beats(beats: list[dict[str, Any]], topic: str, domain: str,
     for i, b in enumerate(beats):
         eng = str(b.get("engine", ""))
         need_swap = (not eng) or (eng in generic_set) or (eng in seen)
-        # If the opening hook matches a recent reel's hook and is a generic duel/hook, rotate it cleanly!
-        if i == 0 and eng in recent_hooks and eng in {"viral_hook", "metric_duel", "quote_myth"}:
+        # Rotate opening hook if it matches a recent reel's opening hook
+        if i == 0 and eng in recent_hooks and eng in {"viral_hook", "metric_duel", "quote_myth", "clay_diamond_split"}:
             need_swap = True
         if need_swap:
-            smart = pick_smart_clay_engine(f"{topic} {b.get('spoken_text', '')}", domain, exclude=(seen | (recent_hooks if i == 0 else set())))
+            excl = seen | (recent_hooks if i == 0 else set()) | (recent_all if i == 0 else set())
+            smart = pick_smart_clay_engine(f"{topic} {b.get('spoken_text', '')}", domain, exclude=excl)
             b["engine"] = smart
             eng = smart
             b.setdefault("data", {})
