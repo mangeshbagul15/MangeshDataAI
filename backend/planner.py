@@ -1868,30 +1868,83 @@ def _build_local_plan(
             ],
         }
 
-    # Scenario 2F: Data Skew / Spark Shards
+    # Scenario 2F: Data Skew / Spark Shards (Complete 5-Beat Teaching Reel!)
     if any(k in low for k in ["skew", "shuffle", "salting", "oom", "worker"]):
         return {
             "title": "Spark Data Skew Fix",
-            "subtitle": "Why 1 Worker Kills Your Job",
+            "subtitle": "Root Cause → Salting → PySpark Code",
             "beats": [
-                {"id": "b1", "label": "01. Skewed Cluster", "engine": "cluster_shards", "duration": b1 + b2,
-                 "spoken_text": "Data skew mein 96 percent load ek hi worker pe chala jata hai aur job crash hoti hai!",
-                 "highlight_word": "96 percent", "visual_goal": "Worker 2 overloaded red bar", "data": {}},
-                {"id": "b2", "label": "02. After Salting", "engine": "cluster_shards", "duration": b3,
-                 "spoken_text": "Salting lagate hi load charo workers mein equally divide ho jata hai.",
-                 "highlight_word": "equally divide", "visual_goal": "All 4 workers green balanced",
-                 "data": {"workers": [
-                     {"name": "Worker 1", "load": 42, "status": "ok"},
-                     {"name": "Worker 2", "load": 44, "status": "ok"},
-                     {"name": "Worker 3", "load": 40, "status": "ok"},
-                     {"name": "Worker 4", "load": 43, "status": "ok"},
-                 ]}},
-                {"id": "b3", "label": "03. Speedup", "engine": "metric_duel", "duration": b4,
-                 "spoken_text": "45 minute ka job ab 4 minute mein complete! Follow karo.",
-                 "highlight_word": "4 minute", "visual_goal": "45m vs 4m",
-                 "data": {"tag": "SPARK TUNING", "headline": "11× FASTER ⚡",
-                          "left_label": "Skewed", "left_val": "45 min", "left_sub": "OOM risk", "left_pct": 94,
-                          "right_label": "Salted", "right_val": "4 min", "right_sub": "balanced ✓", "right_pct": 16}},
+                {
+                    "id": "b1", "label": "01. The Skew Trap", "engine": "cluster_shards", "duration": 6,
+                    "spoken_text": "Spark mein 99 tasks 10 second mein complete ho jate hain — par ek akela task 96 percent load lekar stuck ho jata hai. Isko Data Skew kehte hain.",
+                    "highlight_word": "Data Skew",
+                    "visual_goal": "Worker 2 overloaded red bar at 96% while others sit idle",
+                    "data": {},
+                },
+                {
+                    "id": "b2", "label": "02. Why It Happens", "engine": "data_table", "duration": 8,
+                    "spoken_text": "Aisa kyun hota hai? Jab kisi ek hot key — jaise NULL ya guest user zero — ke crore rows same partition par hash ho jate hain.",
+                    "highlight_word": "hot key",
+                    "visual_goal": "Sample orders table showing repeated NULL/0 hot key rows in red",
+                    "data": {
+                        "tag": "ROOT CAUSE",
+                        "title": "orders_raw (Skewed Key)",
+                        "status": "90% rows → 1 key!",
+                        "headers": ["order_id", "user_id", "target"],
+                        "rows": [
+                            {"cells": ["101", "NULL (hot!)", "Worker 2"], "state": "bad"},
+                            {"cells": ["102", "NULL (hot!)", "Worker 2"], "state": "bad"},
+                            {"cells": ["103", "NULL (hot!)", "Worker 2"], "state": "bad"},
+                            {"cells": ["104", "u_482", "Worker 1"], "state": "ok"},
+                        ],
+                    },
+                },
+                {
+                    "id": "b3", "label": "03. The Salting Trick", "engine": "data_skew_salting_sim", "duration": 9,
+                    "spoken_text": "Solution simple hai: Salting. Hot key ke aage random number zero se teen jod do. Ab wahi ek key chaaron workers mein equally split ho jati hai.",
+                    "highlight_word": "Salting",
+                    "visual_goal": "Before skew (96%) transforming into balanced 4-worker load after adding _0.._3 salt",
+                    "data": {
+                        "workers": ["Worker 1", "Worker 2", "Worker 3", "Worker 4"],
+                        "before_loads": [14, 96, 12, 15],
+                        "after_loads": [38, 41, 37, 39],
+                        "before_banner": "⚠️ 1 Hot Key → Worker 2 at 96% (OOM!)",
+                        "after_banner": "🧂 SALTED: key_0..key_3 → Balanced ✓",
+                        "code": 'salt_key = concat(user_id, "_", rand_0_to_3)',
+                    },
+                },
+                {
+                    "id": "b4", "label": "04. PySpark Code", "engine": "code_python", "duration": 9,
+                    "spoken_text": "Code mein bas do steps: pehle salt key par groupBy karo, aur phir original user_id par final sum nikaal lo. Zero OOM crash.",
+                    "highlight_word": "groupBy",
+                    "visual_goal": "Clean 2-phase salting aggregation in PySpark",
+                    "data": {
+                        "tag": "PYSPARK SALTING",
+                        "file": "fix_skew.py",
+                        "lines": [
+                            "df = df.withColumn('salt', (rand()*4).cast('int'))",
+                            "p1 = df.groupBy('user_id', 'salt').sum('amt')",
+                            "final = p1.groupBy('user_id').sum('sum(amt)')",
+                            "# Bonus: spark.sql.adaptive.skewJoin.enabled=true",
+                        ],
+                        "active_line": 1,
+                        "input_title": "BEFORE (1 KEY)",
+                        "input_rows": [["NULL", "90M rows → W2"]],
+                        "output_title": "AFTER (4 SALTS)",
+                        "output_rows": [["NULL_0..3", "22M each ✓"]],
+                    },
+                },
+                {
+                    "id": "b5", "label": "05. Result & Pro Tip", "engine": "metric_duel", "duration": 6,
+                    "spoken_text": "Jo job 45 minute lekar crash ho raha tha, ab 4 minute mein smoothly finish! Aur join skew ke liye Spark AQE on rakhna mat bhulo. Save kar lo.",
+                    "highlight_word": "4 minute",
+                    "visual_goal": "45 min vs 4 min speedup comparison",
+                    "data": {
+                        "tag": "SPARK TUNING", "headline": "11× FASTER ⚡",
+                        "left_label": "Skewed", "left_val": "45 min", "left_sub": "OOM risk", "left_pct": 94,
+                        "right_label": "Salted", "right_val": "4 min", "right_sub": "balanced ✓", "right_pct": 16,
+                    },
+                },
             ],
         }
 
