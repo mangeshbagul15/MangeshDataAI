@@ -92,6 +92,18 @@ def parse_clip_instruction(instruction: str, current_cfg: dict[str, Any] | None 
     return cfg, changes
 
 
+def pick_blender_script(beat_text: str, instruction: str = "") -> tuple[str, str]:
+    """Choose the exact Blender 5.3 3D script matching THIS beat's narration & prompt."""
+    low = f"{beat_text} {instruction}".lower()
+    if any(k in low for k in ("kafka", "queue", "message", "stream", "streaming", "event", "broker", "producer", "consumer", "rabbitmq", "sqs", "kinesis", "pubsub")):
+        return "kafka_conveyor_3d.py", "kafka_clay"
+    if any(k in low for k in ("skew", "salt", "salting", "hotspot", "hot key", "rebalance", "load balanc", "shard", "sharding", "oom", "worker")):
+        return "skew_slide_3d.py", "spark_skew_clay"
+    if any(k in low for k in ("zero trust", "waf", "firewall", "ddos", "hacker", "attack", "security", "iam", "oauth", "jwt", "tls", "encrypt", "vault", "shield", "vpc")):
+        return "security_dome_3d.py", "zero_trust_clay"
+    return "enterprise_pipeline_3d.py", "oracle_aws_sf_l0_l1_l2_3d"
+
+
 def render_beat_clip_live(
     project_id: str,
     beat: dict[str, Any],
@@ -107,21 +119,26 @@ def render_beat_clip_live(
     if not exe:
         return {"ok": False, "error": "Blender 5.3 not found on this machine (Local only)."}
 
-    script = BLENDER_ENGINES_DIR / "enterprise_pipeline_3d.py"
+    script_name, scene_key = pick_blender_script(
+        f"{beat.get('label', '')} {beat.get('spoken_text', '')}",
+        instruction,
+    )
+    script = BLENDER_ENGINES_DIR / script_name
     if not script.exists():
         return {"ok": False, "error": f"Missing Blender script: {script}"}
 
     bid = beat.get("id", "b1")
     cur_cfg = (beat.get("data") or {}).get("blender_cfg") or {}
     new_cfg, changes = parse_clip_instruction(instruction, cur_cfg)
+    changes.insert(0, f"3D scene: **`{script_name}`**")
 
     out_dir = PROJECTS_DIR / project_id
     out_dir.mkdir(parents=True, exist_ok=True)
     ts = int(time.time())
-    out_mp4 = out_dir / f"{bid}_{new_cfg['material']}_{ts}.mp4"
+    out_mp4 = out_dir / f"{bid}_{scene_key}_{new_cfg['material']}_{ts}.mp4"
     new_cfg["output_mp4"] = str(out_mp4)
 
-    _emit(8, f"Preparing Blender 5.3 config ({new_cfg['material']}, {new_cfg['parcel_count']} parcels)...")
+    _emit(8, f"Selected {script_name} ({new_cfg['material']}, {new_cfg['parcel_count']} parcels)...")
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
         json.dump(new_cfg, tf)
         cfg_file = Path(tf.name)
