@@ -1078,6 +1078,8 @@ with st.container(border=True):
         _has_mp4 = bool((b.get("data") or {}).get("video_uri"))
         _status_lbl = "✓ DONE" if b.get("approved") else ("● QUEUED" if q_st == "queued" else ("▶ .MP4" if _has_mp4 else "DRAFT"))
         with st.expander(f"{b['label']} — `{b['engine']}` ({b['start']}s–{b['end']}s) • {_status_lbl}", expanded=(st.session_state.get("inline_preview_beat") == bid)):
+            if b.get("engine_reason"):
+                st.caption(f"🎯 **Visual (`{b.get('role', 'beat')}`):** {b['engine_reason']}")
             ec1, ec2, ec3 = st.columns([1.65, 1.05, 0.72])
             b["spoken_text"] = ec1.text_input("🎤 Narration / Karaoke Line", value=b.get("spoken_text", ""), key=f"spk_{proj['id']}_{i}")
             eng_idx = ALL_ENGINES.index(b["engine"]) if b.get("engine") in ALL_ENGINES else 0

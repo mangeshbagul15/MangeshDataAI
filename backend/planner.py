@@ -300,105 +300,50 @@ def _try_llm_plan(
 
     domain = detect_domain(topic)
     style_id = pick_3d_style(domain)
-    # 2-STAGE SMART RETRIEVAL across ALL 2,243 engines + ALL 1,500 SVGs!
-    retrieved = retrieve_relevant_engines(topic, domain, banned=banned_engines, variant=fresh_variant)
+    # SEMANTIC ENGINE CATALOG: gives the LLM actual visual descriptions, roles, and exact schemas!
+    from backend.engine_catalog import format_catalog_for_llm
+    semantic_menu = format_catalog_for_llm(topic, domain, banned=banned_engines, variant=fresh_variant, max_entries=26)
     matched_brands = match_brands(topic, max_count=8)
     matched_3d = match_3d_assets(topic, style_id, limit=10)
     brand_hint = matched_brands + [k for k in matched_3d if k not in matched_brands]
 
-    prompt = f"""You are a Visual Director for 9:16 vertical Claymorphism tech reels in Hinglish.
-Current year: 2026 (NEVER say 2024 or 2025!).
+    prompt = f"""You are a Senior Visual Director for 9:16 vertical Claymorphism tech reels.
+Current year: 2026 (NEVER say 2024 or 2025).
 Domain: {domain.upper()} | 3D Style: {style_id}
 Topic: {topic}
-Pre-written script (if provided, keep narration faithful): {prewritten or "None"}
-Target duration: {target_duration} seconds.
-Matched Brand & 3D SVG Asset keys (use these verbatim inside "brand" fields!): {brand_hint[:16]}
+Pre-written script (if given, stay faithful): {prewritten or "None"}
+Target duration: ~{target_duration}s | Brand/SVG keys: {brand_hint[:10]}{banned_note}{variant_note}
 
-2-STAGE RETRIEVED ENGINES (searched across ALL {retrieved['total_searched']} engines for THIS exact topic — pick the best match for EACH beat!):
-- Best Core Simulators: {", ".join(retrieved["core"])}
-- Best 3D Clay Topologies (500 pool): {", ".join(retrieved["topologies"])}
-- Best Category Pack Engines (1,400 pool): {", ".join(retrieved["packs"])}{banned_note}{variant_note}
+AVAILABLE ENGINES (read WHAT EACH ACTUALLY RENDERS — choose by visual meaning, NOT name!):
+{semantic_menu}
 
-Match EVERY beat's engine to what the voice actually explains — do NOT default to vertical_stack/code_sql/metric_duel!
-STRICT QUALITY & ENGINE-MATCHING RULES:
-- In viral_hook: ONLY use VS mode (left_brand/right_brand) if BOTH brands exist verbatim in Available brand keys above. Otherwise use Shock mode (kicker, hero, headline, cta) OR start with clay_diamond_split / quote_myth / terminal_error!
-- NEVER pick AI engines (agent_loop, rag_pipeline, mcp_architecture, vector_search, multi_agent_crew) unless the topic is genuinely about AI/LLMs/Agents/RAG/MCP!
-- NEVER pick code_python for SQL/COPY/MERGE/SELECT/Snowflake/Redshift/Athena queries — ALWAYS use code_sql!
-- NEVER pick bank_safety_shield or upi_geo_fraud_sim for non-banking topics!
-- For the final Outro/CTA/Summary beat, ALWAYS use checklist_rules, cta_outro, or metric_duel — NEVER agent_loop or vertical_stack!
-- Factuality: For Security/Compliance topics, NEVER claim fake speedups. Use recon_gate, kpi_quad, checklist_rules, vpc_network, or cta_outro!
-- Mentor Voice Quality (natural viral Hinglish): Write 1–2 COMPLETE, natural Hinglish sentences per beat (12–22 words each) in **Roman script (English alphabet ONLY, e.g. "Aaj simple mein samajhte hain") — NEVER Devanagari/Hindi Unicode script!** Avoid robotic 4-word fragments ("bulk load fast.") and awkward literal Hindi ("dabake"). Put ZERO emojis in spoken_text.
-- Populate REAL topic-specific data inside EVERY beat's "data" object (real SQL/Python lines, real table rows, real metrics, real labels). Never leave "data": {{}}.
+DIRECTOR RULES:
+1. Choose 4–6 natural beats matched to THIS topic (hook -> concept -> mechanism/flow/code -> compare/proof -> outro).
+2. Read each engine's visual description above. Pick the SINGLE engine whose animation literally shows what spoken_text says!
+3. Include "role" on every beat (hook | analogy | concept | flow | compare | code | data | proof | trap_fix | outro).
+4. NEVER repeat the same engine twice in one reel. NEVER use wrapper IDs not listed above.
+5. NEVER invent AI/banking/SQL/Kafka/Redis/SELECT * concepts unless the topic genuinely asks about them!
+6. spoken_text: 1–2 crisp, natural Hinglish sentences (12–20 words) in **Roman script (English alphabet ONLY — NEVER Devanagari!)**, zero emojis.
+7. Fill EVERY beat's "data" strictly using the schema printed next to that engine — with REAL topic-specific values. Never leave "data": {{}}.
 
-Return ONLY valid JSON with this exact shape. NEVER leave "data" empty — populate realistic, topic-specific values matching the engine schema!
+Return ONLY valid JSON:
 {{
   "title": "short catchy title (max 34 chars)",
   "subtitle": "short subtitle",
   "beats": [
     {{
       "id": "b1",
-      "label": "01. Hook",
-      "engine": "metric_duel",
-      "duration": 5,
-      "spoken_text": "Hinglish narration sentence",
+      "label": "01. Short Title",
+      "role": "hook",
+      "engine": "<exact id from list above>",
+      "duration": 6,
+      "spoken_text": "Roman-script Hinglish narration matching the visual",
       "highlight_word": "key word",
-      "visual_goal": "what viewer sees",
-      "data": {{ ...exact fields for that engine... }}
+      "visual_goal": "why this visual makes the concept click",
+      "data": {{ ...exact schema keys filled with topic data... }}
     }}
   ]
-}}
-
-Engine "data" schemas (MUST fill with topic-specific values!):
-- viral_hook (VS mode): {{"kicker":"🔥 WHO WINS?","left_brand":"kafka","left_label":"Kafka","right_brand":"rabbitmq","right_label":"RabbitMQ","headline":"Which One Wins in 2026?"}}
-- viral_hook (Shock mode): {{"kicker":"⚠️ 90% DEs MISS THIS!","hero":"₹500?!","headline":"Why 1 SQL Query Costs 10× More","cta":"Watch 20 sec → Fixed ✓"}}
-- metric_duel: {{"tag":"SHORT TAG","headline":"e.g. 10x FASTER","left_label":"Option A","left_val":"1M/s","left_sub":"detail","left_pct":90,"right_label":"Option B","right_val":"50K/s","right_sub":"detail","right_pct":35}}
-- vertical_stack / s_curve: {{"active_step":2,"packet":"short flow label","nodes":[{{"brand":"kafka","title":"Node 1","desc":"short desc"}},{{"brand":"spark","title":"Node 2","desc":"short desc"}},{{"brand":"snowflake","title":"Node 3","desc":"short desc"}}]}}
-- fan_out: {{"hub":{{"brand":"kafka","title":"Hub","sub":"1 stream -> 4"}},"targets":[{{"brand":"snowflake","title":"DWH"}},{{"brand":"redis","title":"Cache"}},{{"brand":"spark","title":"ML"}},{{"brand":"gcp","title":"BI"}}]}}
-- code_python / code_sql: {{"file":"producer.py or query.sql","lines":["line 1","line 2","line 3","line 4"],"active_line":2,"input_title":"INPUT","input_rows":[["col1","col2"]],"output_title":"OUTPUT","output_rows":[["val1","val2"]]}}
-- data_table: {{"title":"table_name","status":"badge","headers":["c1","c2","c3"],"rows":[{{"cells":["a","b","c"],"state":"ok"}},{{"cells":["d","e","f"],"state":"bad"}}]}}
-- diff_compare: {{"old_lines":["- old line"],"new_lines":["+ new line"]}}
-- checklist_rules: {{"rules":["Rule 1","Rule 2","Rule 3","Rule 4"]}}
-- sequence: {{"actors":["Client","API","Broker"],"messages":[{{"from":0,"to":1,"text":"1. Send msg","badge":"REQ","state":"normal"}},{{"from":1,"to":2,"text":"2. Push topic","badge":"ACK","state":"hit"}}],"footer":"summary"}}
-- recon_gate: {{"gate_pass":false,"checks":[{{"label":"Row Count","src":"100K","tgt":"99.8K","ok":false}}]}}
-- agent_loop: {{"active_step":2,"steps":[{{"label":"GOAL","title":"...","icon":"🎯"}},{{"label":"PLAN","title":"...","icon":"🧠"}},{{"label":"TOOL","title":"...","icon":"🔧"}},{{"label":"REPLY","title":"...","icon":"✅"}}]}}
-- upi_geo_fraud_sim (ANY anomaly/2-location check): {{"header":"...","loc_a":"...","time_a":"...","action_a":"...","sub_a":"...","loc_b":"...","time_b":"...","action_b":"...","sub_b":"...","jump_label":"...","risk_title":"...","risk_start":15,"risk_end":94,"hold_text":"..."}}
-- ledger_match_sim (ANY 2-system row match/recon): {{"left_title":"System A","right_title":"System B","mid_title":"MATCH?","rows":[{{"id":"ID #1","left":"val","right":"val","state":"ok","label":"MATCH ✓"}},{{"id":"ID #2","left":"val","right":"MISSING","state":"bad","label":"MISSING ✕"}}],"bad_summary":"..."}}
-- idempotency_sim (ANY duplicate-request/retry guard): {{"tap1_title":"...","tap1_key":"key: X","tap1_result":"...","tap2_title":"...","tap2_key":"key: X","tap2_result":"...","bad_title":"...","bad_val":"...","good_title":"...","good_val":"..."}}
-- bank_safety_shield (ANY 3-layer guard summary): {{"start_label":"...","shields":[{{"ico":"🛡️","t":"...","s":"..."}},{{"ico":"🔑","t":"...","s":"..."}},{{"ico":"⚖️","t":"...","s":"..."}}],"end_label":"..."}}
-- schema_evolution: {{"map_title":"...","id_col":"id","old_col":"old","new_col":"new","added_col":"extra","old_file":"old.parquet","new_file":"new.parquet","rows":[["1","A"]],"new_row":["2","B","val ✓"]}}
-- self_join_matrix_sim (ANY self-join, unique pairs, teams/cities/employees/products): {{"tag":"SELF-JOIN MATRIX","cond":"a.team < b.team","items":["csk","dc","mi","rcb"]}}
-- fixture_schedule_sim (ANY match fixtures, shift rosters, flight pairs, date-gap schedules): {{"tag":"SCHEDULE","sep":"vs","rows":[{{"id":"M1","left":"CSK","right":"DC","date":"20-Nov-25"}}],"footer":"6 unique pairs • +2 day gap ✓"}}
-- sql_formula_step_sim (ANY SQL formula, ROW_NUMBER/DATEADD/LEAD/LAG/running total step math): {{"tag":"FORMULA TRACE","formula":"(ROW_NUMBER() - 1) × 2 days","headers":["ROW","CALC","RESULT"],"rows":[["rn = 1","(1-1)×2 = +0d","20-Nov-25 ✓"]],"note":"Starts at 0 offset!"}}
-- mental_model_flow_sim (How to THINK before coding, ANY topic): {{"tag":"HOW TO THINK","steps":[{{"ico":"🤔","tag":"1. UNDERSTAND","title":"...","sub":"..."}},{{"ico":"🧩","tag":"2. BREAK DOWN","title":"...","sub":"..."}},{{"ico":"🔑","tag":"3. PATTERN","title":"...","sub":"..."}},{{"ico":"🚀","tag":"4. SOLUTION","title":"...","sub":"..."}}],"note":"Think pattern first, code second!"}}
-- sql_execution_order_sim (How SQL ACTUALLY executes vs write order): {{"tag":"EXECUTION ORDER","write_order":["SELECT","FROM","JOIN","ON","ORDER BY"],"run_order":[{{"clause":"FROM","rows":"4 rows"}},{{"clause":"JOIN","rows":"16 rows"}},{{"clause":"ON a < b","rows":"6 rows ✓"}}],"note":"Filter happens BEFORE SELECT!"}}
-- code_builder_walkthrough_sim (How to WRITE code block-by-block with WHY): {{"tag":"BUILD STEP-BY-STEP","is_python":false,"blocks":[{{"label":"STEP 1","code":"FROM teams a","why":"Start base table"}}],"preview":"Live Output: 6 rows ✓"}}
-- arrow_pipeline_trace_sim (Single row/packet transforming step-by-step): {{"tag":"DATA JOURNEY","packet":"1 row flowing","stations":[{{"title":"Raw Input","val":"...","badge":"4 rows"}}]}}
-- tips_traps_cards_sim (Common Mistake + Pro Tip + Interviewer Twist ending beat): {{"tag":"TIPS & TRAPS","cards":[{{"kind":"trap","tag":"🚫 MISTAKE","title":"...","sub":"..."}},{{"kind":"tip","tag":"💡 PRO TIP","title":"...","sub":"..."}},{{"kind":"twist","tag":"🎯 TWIST","title":"...","sub":"..."}}]}}
-- analogy_metaphor_sim (ONLY when a beat introduces an abstract theory/concept via a crisp real-world metaphor!): {{"tag":"ANALOGY METAPHOR","real_ico":"📚","real_tag":"REAL LIFE","real_title":"Book Index Page","real_desc":"Jump straight to page 142!","tech_ico":"⚡","tech_tag":"IN DATABASE","tech_title":"B-Tree Index","tech_desc":"Jump to row #9M in 4ms!","takeaway":"💡 Same Idea: Skip Scanning → Jump Directly!"}}
-- story_comic_3panel_sim (ONLY when explaining WHY a tech/pattern exists via Chaos → Trick → Aha!): {{"tag":"3-PANEL STORY","panels":[{{"ico":"🤯","tag":"PANEL 1 • THE CHAOS","title":"...","desc":"...","tone":"bad"}},{{"ico":"🎟️","tag":"PANEL 2 • THE TRICK","title":"...","desc":"...","tone":"warn"}},{{"ico":"😌","tag":"PANEL 3 • AHA!","title":"...","desc":"...","tone":"good"}}]}}
-- memory_box_sim (ONLY for tiered storage/cache/RAM/Disk/hot-warm-cold latency comparisons!): {{"tag":"MEMORY SHELVES","tiers":[{{"ico":"🔥","title":"Redis Cache (On Desk)","desc":"Hot items right in front!","badge":"1 ms","color":"mint"}},{{"ico":"⚡","title":"RAM (In Room)","desc":"Active working data","badge":"10 ms","color":"sky"}},{{"ico":"🗄️","title":"Disk / DB (Warehouse)","desc":"Slow trip on cache MISS","badge":"120 ms","color":"coral"}}],"note":"✓ HIT = 1 ms • MISS = Trip to Disk!"}}
-- traffic_funnel_filter_sim (ONLY when rows/events/traffic shrink step-by-step via WHERE/JOIN/LIMIT/dedup/filters!): {{"tag":"DATA SIEVE FUNNEL","stages":[{{"label":"FROM orders","count":"1,000 rows","dots":10}},{{"label":"WHERE year = 2026","count":"400 rows","dots":7}},{{"label":"ON a < b","count":"60 unique","dots":4}},{{"label":"LIMIT 6 ✓","count":"Final Output!","dots":0}}]}}
-- balance_seesaw_sim (ONLY for real trade-offs like CAP, Consistency vs Availability, Cost vs Speed, Latency vs Accuracy!): {{"tag":"BALANCE SEESAW","left_ico":"🏦","left_title":"Consistency","left_sub":"Banks pick CP!","right_ico":"📱","right_title":"Availability","right_sub":"Social apps pick AP!","fulcrum":"PARTITION (P)","right_wins":false,"note":"You can NEVER max both during a split!"}}
-- snapshot_time_strip_sim (ONLY for Time Travel, Iceberg/Delta snapshots, rollback, versioning, DROP recovery!): {{"tag":"TIME MACHINE STRIP","snapshots":[{{"label":"v1 • Mon","sub":"100 rows","state":"past"}},{{"label":"⏪ v2 • Tue","sub":"142 rows ✓","state":"target"}},{{"label":"v3 • Wed","sub":"DROP! ❌","state":"bad"}},{{"label":"NOW","sub":"Restored ✓","state":"now"}}],"command":"SELECT * FROM orders AT (OFFSET => -86400);","note":""}}
-- kinetic_cut_hook_sim (Hook beat ONLY for myth-busting/trap topics — populate with THIS topic's real trap, NEVER copy SELECT * or Kafka!): {{"line1":"<short punch>","strike":"<wrong practice>","highlight":"<real impact>","cmd":"<topic cmd>","error":"<real error>","stat1":"<metric 1>","stat2":"<metric 2>","sticker":"<short reaction>","footer":"<hook transition>"}}
-- whiteboard_sketch_sim (Explain beat — cream paper hand-drawn diagram with THIS topic's real components!): {{"title_lead":"<lead>","title_mark":"<key term>","title_tail":"<tail>","top_box":"<input component>","mid_title":"<core mechanism>","slots":["<s1>","<s2>","<s3>","<s4>"],"note":"<key insight>","bot_title":"<output component>","bot_sub":"<outcome>"}}
-- infinite_canvas_zoom_sim (Architecture/Pipeline beat — auto-zoom + packets for THIS topic's real nodes!): {{"crumb":"<STEP • A → B>","top_label":"<upstream source>","bot_label":"<downstream sink>","left_ico":"<emoji>","left_title":"<node A>","left_sub":"<role A>","left_stat":"<stat A>","right_ico":"<emoji>","right_title":"<node B>","right_sub":"<role B>","right_stat":"<stat B>"}}
-- split_race_sim (Proof/Benchmark beat — Approach A vs Approach B side-by-side race!): {{"left_title":"<approach A>","left_time":"<metric A>","left_sub":"<why A>","right_title":"<approach B>","right_time":"<metric B>","right_sub":"<why B>","footer":"<real takeaway>"}}
-- toy_clay_diorama_sim (3D Diorama — ONLY when topic directly matches kafka_clay, spark_skew_clay, zero_trust_clay, or data_pipeline_3d!): {{"scene_key":"kafka_clay | spark_skew_clay | zero_trust_clay | data_pipeline_3d","tag":"TOY-CLAY 3D"}}
-- STRICT VISUAL–VOICE ALIGNMENT & DIVERSITY RULE:
-  * NEVER repeat the same engine twice in one reel!
-  * NEVER blindly copy the same 4-engine combo across different topics — choose the SINGLE BEST engine from the retrieved lists above for EACH beat's exact concept!
-  * Every word in spoken_text, title, visual_goal, and data MUST directly describe THIS topic ("{topic}") and match the chosen engine's exact visual. Never mention Kafka, B-Tree, Snowflake, Redis, or SELECT * unless the topic actually asks about them!
-- CONTEXTUAL ANALOGY RULE: Pick an analogy engine (analogy_metaphor_sim / story_comic_3panel_sim / memory_box_sim / traffic_funnel_filter_sim / balance_seesaw_sim / snapshot_time_strip_sim) ONLY for a beat where it makes the concept click instantly!
-- elt_pipeline_sim: {{"stages":[{{"brand":"airflow","title":"1. Step","sub":"...","badge":"..."}}]}}
-Create as many scenes as this topic NATURALLY needs — NO hardcoded minimum or maximum scene limit. Simple concepts stay tight; complex architectures get every scene needed so the viewer understands 100%!
-- Simple quick tip: 3 beats (short & punchy).
-- Comparison / interview concept: 4 to 5 beats.
-- Deep architecture / real-world bank or cloud pipeline: 5 to 7 beats.
-- Vary beat durations naturally based on concept depth: short hooks/verdicts (3–5s), deep animated walkthroughs (8–14s).
-- STRICT "SHOW, DON'T TELL": prefer animated visual simulators (spark_join_sim, snowflake_clone_sim, index_race, cache_pattern_sim, elt_pipeline_sim, lakehouse_intro, iceberg_snapshot, schema_evolution, lakehouse_engines, upi_geo_fraud_sim, ledger_match_sim, idempotency_sim, bank_safety_shield, rank_podium_sim, group_vs_window_sim) over static text slides!
-- Total durations should sum to roughly ~{target_duration} seconds.
-"""
+}}"""
 
     global _LAST_LLM_ERRORS
     _LAST_LLM_ERRORS = []
@@ -767,8 +712,8 @@ def _build_local_plan(
             ],
         }
 
-    # Scenario 0G: Zero Trust Security, OAuth JWT & Rate Limiting
-    if any(k in low for k in ["zero trust", "mtls", "oauth", "jwt", "rate limit", "token bucket"]):
+    # Scenario 0G: Zero Trust Security, OAuth JWT & Rate Limiting (exclude specific PKCE-only topics)
+    if _has_kw(low, "zero trust", "mtls", "rate limit", "token bucket") or (_has_kw(low, "oauth", "jwt") and not _has_kw(low, "pkce")):
         return {
             "title": "Zero Trust & API Security",
             "subtitle": "mTLS, JWT & Rate Limiting",
@@ -1415,19 +1360,17 @@ def _build_local_plan(
                     },
                 },
                 {
-                    "id": "b4", "label": "04. Which One When?", "engine": "bank_safety_shield", "duration": max(5, b4 - 1),
+                    "id": "b4", "label": "04. Which One When?", "role": "trap_fix", "engine": "tips_traps_cards_sim", "duration": max(5, b4 - 1),
                     "spoken_text": "Dedup ke liye ROW_NUMBER, sports leaderboard ke liye RANK, aur 2nd highest salary ke liye DENSE_RANK use karo. Save kar lo.",
                     "highlight_word": "2nd highest",
-                    "visual_goal": "3 crisp visual picker cards for when to use each ranking function",
+                    "visual_goal": "3 crisp picker cards showing when to use each SQL ranking function",
                     "data": {
                         "tag": "WHICH ONE WHEN",
-                        "start_label": "Which SQL Rank Function Should I Pick?",
-                        "shields": [
-                            {"ico": "🔢", "t": "ROW_NUMBER() → 1, 2, 3", "s": "Best for dedup & top-1 per user"},
-                            {"ico": "🏆", "t": "RANK() → 1, 1, —, 3", "s": "Best for sports / exam leaderboard"},
-                            {"ico": "💰", "t": "DENSE_RANK() → 1, 1, 2 ✓", "s": "Best for 2nd highest salary"},
+                        "cards": [
+                            {"kind": "tip", "tag": "ROW_NUMBER()", "title": "1, 2, 3 (Always Unique)", "sub": "Best for dedup & top-1 per group"},
+                            {"kind": "twist", "tag": "RANK()", "title": "1, 1, —, 3 (Skips Tie)", "sub": "Best for sports / exam leaderboards"},
+                            {"kind": "tip", "tag": "DENSE_RANK()", "title": "1, 1, 2 (No Gap ✓)", "sub": "Best for 2nd highest salary queries"},
                         ],
-                        "end_label": "✓ Never Fail This SQL Interview Question!",
                     },
                 },
             ],
@@ -2231,8 +2174,8 @@ def _build_local_plan(
             ],
         }
 
-    # Scenario 2C: Sequence / Caching / Redis
-    if any(k in low for k in ["sequence", "redis", "cache hit", "api latency", "caching"]):
+    # Scenario 2C: Sequence / Caching / Redis (exclude consistent hashing / bloom filter)
+    if _has_kw(low, "sequence", "redis", "cache hit", "api latency", "caching") and not _has_kw(low, "consistent hashing", "hash ring", "bloom"):
         return {
             "title": "Redis Cache Hit Flow",
             "subtitle": "How APIs Reply in 4ms",
@@ -2757,47 +2700,56 @@ def _build_local_plan(
             ],
         }
 
-    # Dynamic Concept / How-It-Works / Deep Dive (5 varied engines rotated by topic hash!)
-    topic_hash = sum(ord(c) for c in clean_topic)
-    opener_pool = ["radial_hub", "pyramid_tier", "kpi_quad", "quote_myth", "clay_diamond_split"]
-    mid_pool = ["sequence", "state_machine", "funnel_chart", "kanban_board", "heatmap_grid"]
-    opener = opener_pool[topic_hash % len(opener_pool)]
-    mid_eng = mid_pool[(topic_hash // 3) % len(mid_pool)]
-    smart_eng = pick_smart_clay_engine(clean_topic, detect_domain(clean_topic), exclude={opener, mid_eng})
+    # Semantic Role-Based Director (reads ENGINE_CATALOG visual/roles/avoid — ZERO random hash pools!)
+    from backend.engine_catalog import rank_engines_semantic
+    dom = detect_domain(clean_topic)
+    picked_local: list[str] = []
+
+    def _pick_role(role: str, extra_text: str = "") -> str:
+        ranked = rank_engines_semantic(f"{clean_topic} {extra_text}", dom, role=role, banned=picked_local, limit=5)
+        eng = ranked[0][0] if ranked else ("checklist_rules" if role == "outro" else "whiteboard_sketch_sim")
+        picked_local.append(eng)
+        return eng
+
+    opener = _pick_role("hook", "intro overview")
+    core_eng = _pick_role("concept", prewritten[:80] if prewritten else "mechanism internals")
+    flow_eng = _pick_role("flow", "step by step architecture flow")
+    proof_eng = _pick_role("proof" if is_how else "compare", "impact tradeoff benchmark")
+    outro_eng = _pick_role("outro", "summary rules takeaway")
 
     beats = [
         {
-            "id": "b1", "label": "01. Core Idea", "engine": opener, "duration": 6,
+            "id": "b1", "label": "01. Core Idea", "role": "hook", "engine": opener, "duration": 6,
             "spoken_text": f"Aaj {display_topic} ko ekdam practical angle se samajhte hain — ye real-world systems mein kyun itna important hai.",
             "highlight_word": words_t[0] if words_t else "concept",
             "visual_goal": f"Visual overview of {clean_topic}",
             "data": {"title": short_title, "center": words_t[0] if words_t else "Core"},
         },
         {
-            "id": "b2", "label": "02. Inside the Engine", "engine": smart_eng, "duration": 8,
+            "id": "b2", "label": "02. How It Works", "role": "concept", "engine": core_eng, "duration": 8,
             "spoken_text": prewritten.strip() if prewritten.strip() else f"{display_topic} mein har layer ek specific responsibility handle karta hai taaki reliability aur clarity maintain rahe.",
             "highlight_word": "reliability",
-            "visual_goal": "Domain-matched animated clay engine",
-            "data": {},
+            "visual_goal": f"Semantic visual explaining {clean_topic}",
+            "data": {"title": short_title},
         },
         {
-            "id": "b3", "label": "03. Step-by-Step Flow", "engine": mid_eng, "duration": 7,
+            "id": "b3", "label": "03. Step-by-Step Flow", "role": "flow", "engine": flow_eng, "duration": 7,
             "spoken_text": "Request ya data aate hi yeh clear sequence follow hoti hai — har step measurable aur debug-friendly rehta hai.",
             "highlight_word": "measurable",
-            "visual_goal": "Dynamic mid-beat diagram matched to topic",
-            "data": {},
+            "visual_goal": f"Animated flow for {clean_topic}",
+            "data": {"title": short_title},
         },
     ]
     if is_how or len(words_t) >= 4:
         beats.append({
-            "id": "b4", "label": "04. Key Metrics", "engine": "kpi_quad" if opener != "kpi_quad" else "tradeoff_slider", "duration": 6,
+            "id": "b4", "label": "04. Key Tradeoff & Proof", "role": "proof" if is_how else "compare", "engine": proof_eng, "duration": 6,
             "spoken_text": "Sahi implementation se latency kam hoti hai, debugging easy hoti hai aur cloud cost control mein rehta hai.",
             "highlight_word": "cloud cost",
             "visual_goal": "Impact metrics & tradeoffs",
-            "data": {},
+            "data": {"title": short_title},
         })
     beats.append({
-        "id": f"b{len(beats)+1}", "label": f"0{len(beats)+1}. Takeaway Rules", "engine": "checklist_rules", "duration": 6,
+        "id": f"b{len(beats)+1}", "label": f"0{len(beats)+1}. Takeaway Rules", "role": "outro", "engine": outro_eng, "duration": 6,
         "spoken_text": f"{clean_topic} apply karte waqt clear goals, metrics aur clean design rakho. Save kar lo.",
         "highlight_word": "Save kar lo",
         "visual_goal": "Concise actionable rules",
@@ -2901,27 +2853,11 @@ def pick_3d_style(domain: str) -> str:
     return DOMAIN_3D_STYLE.get(domain, "matte_pastel")
 
 
-def pick_smart_clay_engine(topic: str, domain: str, exclude: set[str] | None = None) -> str:
-    """Select the highest-scoring live-animated Core Engine or Clay Topology Preset for any topic."""
-    exclude = exclude or set()
-    low = (topic or "").lower()
-    raw_tokens = {w for w in re.findall(r"[a-z0-9]+", low) if len(w) >= 3}
-    tokens = {w for w in raw_tokens if w not in _STOP_WORDS} or raw_tokens
-    core_ids, topo_ids = _get_live_engine_pools()
-    candidates = [e for e in core_ids if e not in exclude] + [e for e in topo_ids if e not in exclude]
-    best_eng, best_key = "", (-1, "")
-    for eng in candidates:
-        parts = set(eng.lower().split("_"))
-        score = len(tokens & parts) * 4
-        if eng.startswith(f"{domain}_"):
-            score += 4
-        if eng.startswith("ctopo_") and domain in eng:
-            score += 2
-        tie = hashlib.md5(f"{low}|{eng}".encode("utf-8")).hexdigest()
-        key = (score, tie)
-        if key > best_key:
-            best_eng, best_key = eng, key
-    return best_eng or "live_packet_pipeline_sim"
+def pick_smart_clay_engine(topic: str, domain: str, exclude: set[str] | None = None, role: str | None = None) -> str:
+    """Select the highest-scoring REAL engine semantically via ENGINE_CATALOG (never filename guessing!)."""
+    from backend.engine_catalog import rank_engines_semantic
+    ranked = rank_engines_semantic(topic, domain, role=role, banned=list(exclude or []), limit=5)
+    return ranked[0][0] if ranked else "whiteboard_sketch_sim"
 
 
 def match_3d_assets(topic: str, style_id: str, limit: int = 8) -> list[str]:
@@ -2973,7 +2909,12 @@ def _upgrade_generic_beats(beats: list[dict[str, Any]], topic: str, domain: str,
             need_swap = True
         if need_swap:
             excl = seen | (recent_hooks if i == 0 else set()) | (recent_all if i == 0 else set())
-            smart = pick_smart_clay_engine(f"{topic} {b.get('spoken_text', '')}", domain, exclude=excl)
+            smart = pick_smart_clay_engine(
+                f"{topic} {b.get('spoken_text', '')}",
+                domain,
+                exclude=excl,
+                role=("hook" if i == 0 else ("outro" if i == len(beats) - 1 else b.get("role"))),
+            )
             b["engine"] = smart
             eng = smart
             b.setdefault("data", {})
@@ -3024,49 +2965,10 @@ def create_project_plan(
     if not plan_core:
         plan_core = _build_local_plan(clean_for_speech, target_dur, chosen_flow, prewritten_script)
 
-    # Respect AI's exact blueprint when LLM succeeded, with smart domain-mismatch guardrails!
-    if source.startswith("llm:"):
-        try:
-            from backend.engine_registry import ALL_ENGINES
-            valid_eng = set(ALL_ENGINES)
-        except Exception:
-            valid_eng = set()
-        ai_topic = any(k in (topic or "").lower() for k in ("ai", "llm", "agent", "rag", "mcp", "vector", "embedding", "prompt"))
-        ai_only_engines = {"agent_loop", "rag_pipeline", "mcp_architecture", "vector_search", "multi_agent_crew"}
-        bank_topic = any(k in (topic or "").lower() for k in ("bank", "upi", "ledger", "payment", "fraud", "kyc", "aml", "neft", "rtgs"))
-        bank_only_engines = {"upi_geo_fraud_sim", "bank_safety_shield", "double_entry_ledger_sim", "ledger_match_sim"}
-        beats = plan_core["beats"]
-        used_in_reel: set[str] = set()
-        for i, b in enumerate(beats):
-            eng = str(b.get("engine") or "")
-            txt_blob = f"{b.get('label', '')} {b.get('spoken_text', '')} {b.get('data', '')}".lower()
-            is_last = (i == len(beats) - 1)
-            # Fix obvious LLM engine mismatches while keeping the AI's custom script & data!
-            if eng in ai_only_engines and not ai_topic:
-                eng = "checklist_rules" if is_last else pick_smart_clay_engine(f"{topic} {txt_blob}", domain, exclude=used_in_reel)
-            elif eng in bank_only_engines and not bank_topic:
-                eng = "checklist_rules" if is_last else pick_smart_clay_engine(f"{topic} {txt_blob}", domain, exclude=used_in_reel)
-            elif eng == "code_python" and any(k in txt_blob for k in ("select ", "from ", "copy ", "merge ", "distkey", "sortkey", "group by", "where ")):
-                eng = "code_sql"
-            elif is_last and any(k in txt_blob for k in ("outro", "cta", "save", "follow", "interview ready")) and eng in ("vertical_stack", "s_curve", "fan_out"):
-                eng = "checklist_rules"
-            if not eng or (valid_eng and eng not in valid_eng) or eng in used_in_reel:
-                eng = pick_smart_clay_engine(f"{topic} {b.get('spoken_text', '')}", domain, exclude=used_in_reel)
-            b["engine"] = eng
-            used_in_reel.add(eng)
-            if not isinstance(b.get("data"), dict) or not b["data"]:
-                b["data"] = {
-                    "title": b.get("label") or plan_core.get("title", topic),
-                    "subtitle": b.get("visual_goal") or "",
-                }
-    else:
-        beats = _upgrade_generic_beats(plan_core["beats"], topic, domain, chosen_style)
-        for b in beats:
-            if not isinstance(b.get("data"), dict) or not b["data"]:
-                b["data"] = {
-                    "title": b.get("label") or plan_core.get("title", topic),
-                    "subtitle": b.get("visual_goal") or "",
-                }
+    # Stage 2 SEMANTIC CRITIC: validates EVERY beat against ENGINE_CATALOG (visual fit, roles, zero dupes, attach engine_reason!)
+    from backend.engine_catalog import validate_and_explain_plan
+    raw_beats = plan_core["beats"] if source.startswith("llm:") else _upgrade_generic_beats(plan_core["beats"], topic, domain, chosen_style)
+    beats, critic_notes = validate_and_explain_plan(raw_beats, clean_for_speech, domain, title=plan_core.get("title", topic))
 
     # Assign natural, speech-length-aware start/end timestamps to beats
     cursor = 0.0
@@ -3093,6 +2995,7 @@ def create_project_plan(
         "title": plan_core.get("title", topic),
         "subtitle": plan_core.get("subtitle", ""),
         "source": source,
+        "critic_notes": critic_notes,
         "llm_errors": list(_LAST_LLM_ERRORS) if source == "local_director" and use_ai else [],
         "palette": chosen_palette,
         "flow_layout": chosen_flow,
