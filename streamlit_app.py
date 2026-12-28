@@ -730,12 +730,13 @@ with col_right:
                 st.session_state["active_tpl"] = ""
             force_replan = st.session_state.pop("force_replan", False)
             if gen_local or gen_ai or force_replan or topic_changed or "project" not in st.session_state:
+                is_first_open = ("project" not in st.session_state) and not (gen_local or gen_ai or force_replan or topic_changed)
                 st.session_state.pop("last_export", None)
                 st.session_state["stage_view_mode"] = "📱 Live Stage Scrub"
-                # AI-BLUEPRINT-FIRST: always use live AI (Groq/Gemini/OpenRouter/Mistral/Claude)
-                # unless the user explicitly clicks "Plan (Local)".
-                want_ai = False if gen_local else True
-                with st.spinner("✨ AI Director building custom blueprint..." if want_ai else "Directing local storyboard..."):
+                # INSTANT DEFAULT PAGE: never block first app load with an LLM call or heavy render!
+                # Full AI Blueprint runs immediately when the user enters a topic or clicks "✨ AI Blueprint".
+                want_ai = False if (gen_local or is_first_open) else True
+                with st.spinner("✨ AI Director building custom blueprint..." if want_ai else "Loading studio..."):
                     st.session_state["project"] = create_project_plan(
                         topic=clean_topic,
                         prewritten_script=prewritten.strip(),
