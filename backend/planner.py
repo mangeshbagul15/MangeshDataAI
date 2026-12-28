@@ -1468,8 +1468,104 @@ def _build_local_plan(
             ],
         }
 
+    # Scenario 0L2: Step Functions + Glue + Lambda + Athena Orchestration
+    if any(k in low for k in ["step functions", "stepfunction", "orchestration", "exponential backoff", "catch branch"]):
+        return {
+            "title": "Fault-Tolerant AWS Pipeline",
+            "subtitle": "Lambda → Glue → Step Functions → Athena",
+            "beats": [
+                {
+                    "id": "b1", "label": "01. Orchestration Hook", "engine": "clay_diamond_split", "duration": 6,
+                    "spoken_text": "Lambda, Glue aur Athena to sab use karte hain — par pipeline fail ho jaye to retry aur reconcile kaise karein? Paanch steps save kar lo.",
+                    "highlight_word": "reconcile",
+                    "visual_goal": "Compare basic pipeline vs fault-tolerant orchestrated flow",
+                    "data": {
+                        "tag": "ORCHESTRATION",
+                        "left_title": "Naive Trigger", "left_sub": "Silent drops & duplicates",
+                        "right_title": "Step Functions", "right_sub": "Retries + Catch + Audit ✓",
+                    },
+                },
+                {
+                    "id": "b2", "label": "02. Lambda Validation", "engine": "code_python", "duration": 7,
+                    "spoken_text": "Pehle Lambda lightweight validation karta hai aur unique batch_id ke saath idempotency key generate karta hai.",
+                    "highlight_word": "idempotency key",
+                    "visual_goal": "Python Lambda validator creating idempotent batch key",
+                    "data": {
+                        "tag": "LAMBDA VALIDATE",
+                        "file": "validate.py",
+                        "lines": [
+                            "batch_id = sha256(s3_key + etag)",
+                            "if already_processed(batch_id): return",
+                            "validate_schema(s3_key)",
+                            "return {'batch_id': batch_id}",
+                        ],
+                        "active_line": 1,
+                        "input_title": "INPUT EVENT",
+                        "input_rows": [["s3_key + etag", "raw drop"]],
+                        "output_title": "GUARDED",
+                        "output_rows": [["batch_id", "Unique ✓"]],
+                    },
+                },
+                {
+                    "id": "b3", "label": "03. Glue Transform", "engine": "data_table", "duration": 6,
+                    "spoken_text": "Heavy lifting ke liye Glue PySpark job raw files ko clean karke partitioned Parquet format mein likhta hai.",
+                    "highlight_word": "Parquet",
+                    "visual_goal": "Raw CSV to clean partitioned Parquet table",
+                    "data": {
+                        "tag": "GLUE PYSPARK",
+                        "title": "gold_events (Partitioned)",
+                        "status": "dt=YYYY-MM-DD",
+                        "headers": ["batch_id", "format", "status"],
+                        "rows": [
+                            {"cells": ["b_901", "raw CSV", "cleaned →"], "state": "ok"},
+                            {"cells": ["b_901", "Parquet", "saved ✓"], "state": "good"},
+                        ],
+                    },
+                },
+                {
+                    "id": "b4", "label": "04. Retry & Catch Flow", "engine": "sequence", "duration": 7,
+                    "spoken_text": "Step Functions mein exponential backoff ke saath retry lagao — aur permanent failure pe Catch branch alert bhej ke DLQ mein daal dega.",
+                    "highlight_word": "exponential backoff",
+                    "visual_goal": "Step Functions Retry -> Catch -> DLQ sequence",
+                    "data": {
+                        "actors": ["StepFn", "Glue", "DLQ/SNS"],
+                        "messages": [
+                            {"from": 0, "to": 1, "text": "1. Start Glue Job", "badge": "RUN", "state": "normal"},
+                            {"from": 1, "to": 0, "text": "2. Transient Fail", "badge": "RETRY 2x", "state": "hit"},
+                            {"from": 0, "to": 2, "text": "3. Catch → Alert", "badge": "SAFE ✓", "state": "ok"},
+                        ],
+                        "footer": "Zero silent data loss",
+                    },
+                },
+                {
+                    "id": "b5", "label": "05. Athena Recon Gate", "engine": "recon_gate", "duration": 6,
+                    "spoken_text": "Job complete hote hi Athena row-count aur missing partition reconcile karta hai — data match nahi hua to alert turant.",
+                    "highlight_word": "reconcile",
+                    "visual_goal": "Source vs target row count reconciliation gate",
+                    "data": {
+                        "gate_pass": True,
+                        "checks": [
+                            {"label": "Row Count", "src": "1.24M", "tgt": "1.24M", "ok": True},
+                            {"label": "Partitions", "src": "24 hrs", "tgt": "24 hrs", "ok": True},
+                            {"label": "Null PKs", "src": "0", "tgt": "0", "ok": True},
+                        ],
+                    },
+                },
+                {
+                    "id": "b6", "label": "06. Idempotency Guard", "engine": "idempotency_sim", "duration": 6,
+                    "spoken_text": "Bas! Control table mein batch_id aur watermark lock rakho — retry kitni bhi baar chale, duplicate zero. Save kar lo.",
+                    "highlight_word": "duplicate zero",
+                    "visual_goal": "Idempotency key blocking duplicate retry writes",
+                    "data": {},
+                },
+            ],
+        }
+
     # Scenario 0M: AWS Serverless Data Lake (S3 + Glue + Athena)
-    if ("athena" in low or "glue" in low or ("aws" in low and "serverless" in low)) and "privatelink" not in low and "nat" not in low and "redshift" not in low:
+    if (
+        ("athena" in low or "glue" in low or ("aws" in low and "serverless" in low))
+        and not any(x in low for x in ["privatelink", "nat", "redshift", "distkey", "sortkey", "step function", "stepfunction", "orchestration"])
+    ):
         return {
             "title": "AWS Serverless Data Lake",
             "subtitle": "S3 + Glue Catalog + Athena SQL",

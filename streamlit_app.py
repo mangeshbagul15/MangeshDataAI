@@ -721,10 +721,11 @@ with col_right:
                 st.session_state["stage_view_mode"] = "📱 Live Stage Scrub"
                 st.rerun()
 
-            # Build / Refresh Project Plan automatically whenever Topic changes (prevents stale template renders!)
-            clean_topic = topic.strip() or "Modern Data Pipeline"
+            # Build / Refresh Project Plan automatically whenever Topic changes (normalize CRLF so multi-line Q&A never glitches!)
+            clean_topic = topic.replace("\r\n", "\n").strip() or "Modern Data Pipeline"
             cur_proj = st.session_state.get("project")
-            topic_changed = bool(cur_proj) and (str(cur_proj.get("topic", "")).strip() != clean_topic)
+            cur_topic_norm = str(cur_proj.get("topic", "")).replace("\r\n", "\n").strip() if cur_proj else ""
+            topic_changed = bool(cur_proj) and (cur_topic_norm != clean_topic)
             if topic_changed and not any(t_prompt == clean_topic for _, t_prompt in TEMPLATES):
                 st.session_state["active_tpl"] = ""
             force_replan = st.session_state.pop("force_replan", False)
@@ -746,6 +747,7 @@ with col_right:
                     )
 
             proj = st.session_state["project"]
+            st.caption(f"🎯 Active Reel: **`{proj.get('title', '')}`** • `{proj.get('source', 'local_director')}` • `{len(proj.get('beats', []))} beats` • ID: `{proj.get('id', '')[-6:]}`")
             prev_spd = float(proj.get("speed", 1.0))
             proj["karaoke_style"] = k_style
             proj["voice"] = voice
