@@ -39,7 +39,7 @@ DIORAMA_SCENES: dict[str, dict[str, Any]] = {
     "zero_trust_clay": {
         "file": "zero_trust_clay.jpg",
         "title": "Zero-Trust Cloud Security",
-        "keywords": ("zero trust", "security", "waf", "firewall", "ddos", "vpc", "iam", "auth", "oauth", "jwt", "tls", "encrypt", "compliance", "dpdpa", "gdpr", "hipaa", "pii", "attack", "shield", "vault", "privatelink"),
+        "keywords": ("zero trust", "waf", "firewall", "ddos", "vpc", "iam", "oauth", "jwt", "tls", "encrypt", "encrypted", "attack", "shield", "vault", "privatelink", "access control"),
         "keyframes": [
             {"scale": 1.82, "tx": 15, "ty": 12, "rx": 45, "ry": 43, "label": "⚡ WAF BLOCKS ATTACK", "short": "DDoS ✕", "color": "#FF5A4E", "hx": 28, "hy": 28},
             {"scale": 1.82, "tx": -17, "ty": 12, "rx": 55, "ry": 44, "label": "🚪 IAM VERIFIED DOOR", "short": "IAM ✓", "color": "#FFD84D", "hx": 76, "hy": 27},
@@ -81,17 +81,28 @@ DIORAMA_SCENES: dict[str, dict[str, Any]] = {
 }
 
 
-def match_diorama_key(text: str) -> str | None:
-    """Return the best matching Toy-Clay 3D diorama scene key for a topic/beat, or None."""
+def match_diorama_key(text: str, min_score: int = 2) -> str | None:
+    """Return a Toy-Clay 3D diorama ONLY when the topic clearly describes that scenario.
+
+    Avoids naive single-word hijacks (e.g. 'report' alone will NOT trigger Oracle->AWS->Snowflake).
+    Multi-word phrases score 2; single domain keywords score 1 and need >=2 matching signals.
+    """
+    import re
     low = (text or "").lower()
     best_key = None
     best_score = 0
     for key, meta in DIORAMA_SCENES.items():
-        score = sum(2 if " " in kw else 1 for kw in meta["keywords"] if kw in low)
+        score = 0
+        for kw in meta["keywords"]:
+            if " " in kw:
+                if kw in low:
+                    score += 2
+            elif re.search(rf"\b{re.escape(kw)}\b", low):
+                score += 1
         if score > best_score:
             best_score = score
             best_key = key
-    return best_key if best_score > 0 else None
+    return best_key if best_score >= min_score else None
 
 
 def get_diorama_video_path(scene_key: str) -> Path | None:

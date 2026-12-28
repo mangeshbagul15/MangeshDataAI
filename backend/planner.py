@@ -198,8 +198,8 @@ def retrieve_relevant_engines(
             sc += 19
         if el == "toy_clay_diorama_sim":
             from backend.clay_dioramas import match_diorama_key
-            if match_diorama_key(topic):
-                sc += 24
+            if match_diorama_key(topic, min_score=2):
+                sc += 14
         if (is_fail or is_analogy) and el == "kinetic_cut_hook_sim":
             sc += 15
         if (is_analogy or is_story) and el == "whiteboard_sketch_sim":
@@ -2958,14 +2958,9 @@ def create_project_plan(
         "output_url": None,
     }
 
-    # Auto-enrich toy_clay_diorama_sim beats (and inject a real 3D Toy-Clay showcase beat when topic matches!)
-    from backend.clay_dioramas import enrich_diorama_data, match_diorama_key
-    _dkey = match_diorama_key(topic)
-    _has_diorama = any(b.get("engine") == "toy_clay_diorama_sim" for b in beats)
-    if _dkey and not _has_diorama and len(beats) >= 3:
-        # Upgrade beat #2 (core visual explainer) to our real handcrafted 3D Toy-Clay diorama!
-        beats[1]["engine"] = "toy_clay_diorama_sim"
-        beats[1]["data"] = enrich_diorama_data(topic, beats[1].get("spoken_text", ""), {"scene_key": _dkey})
+    # Auto-enrich ONLY beats that the AI Director genuinely chose as toy_clay_diorama_sim
+    # (NO blind keyword hijack overwriting beat #2!)
+    from backend.clay_dioramas import enrich_diorama_data
     for b in beats:
         if b.get("engine") == "toy_clay_diorama_sim":
             b["data"] = enrich_diorama_data(topic, b.get("spoken_text", ""), b.get("data"))
