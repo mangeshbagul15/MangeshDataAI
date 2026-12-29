@@ -173,7 +173,7 @@ def render_project_mp4(
 
     # Pre-extract any Blender 5.3 clip engines OR on-demand dynamic transparent 3D craft engines!
     from hashlib import sha256
-    from .engine_registry import BLENDER_CLIP_ENGINES, DYNAMIC_CRAFT_ENGINES
+    from .engine_registry import BLENDER_CLIP_ENGINES, BLENDER_CLIP_TAIL_STARTS, DYNAMIC_CRAFT_ENGINES
     from .craft_overlay import composite_craft_frame
 
     blender_exe = Path(r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe")
@@ -245,7 +245,11 @@ def render_project_mp4(
                 return (b_idx, b, c_list[local_idx], local_t)
         return None
 
+    _seam_blend_png = clip_tmp_root / "_seam_blend.png"
+
     def _active_clip_frame(t_sec: float) -> Path | None:
+        from PIL import Image as _BlendImg
+
         for b in beats_for_clips:
             b_eng = str(b.get("engine") or "")
             if b_eng not in clip_frames_map:
@@ -254,10 +258,32 @@ def render_project_mp4(
             b_end = float(b.get("end", b_start + 1.0))
             if b_start <= t_sec < b_end:
                 c_list = clip_frames_map[b_eng]
-                if not c_list:
+                n_frames = len(c_list)
+                if n_frames == 0:
                     return None
                 local_idx = max(0, int(round((t_sec - b_start) * fps)))
-                return c_list[min(local_idx, len(c_list) - 1)]  # Hold final frame — NEVER loop!
+                # Play intro + full clip ONCE (0 -> n_frames - 1)
+                if local_idx < n_frames:
+                    return c_list[local_idx]
+                # Option B: Forward alive-tail loop + smooth 0.4s crossfade (never replays intro, never freezes!)
+                tail_start_sec = BLENDER_CLIP_TAIL_STARTS.get(b_eng)
+                if tail_start_sec is None or n_frames < 12:
+                    return c_list[-1]
+                tail_start_idx = min(n_frames - 2, max(0, int(round(tail_start_sec * fps))))
+                tail_len = n_frames - tail_start_idx
+                if tail_len < 4:
+                    return c_list[-1]
+                tail_pos = (local_idx - n_frames) % tail_len
+                fade_frames = max(1, min(int(round(0.40 * fps)), tail_len // 4))
+                if tail_pos < fade_frames:
+                    src_a = c_list[max(tail_start_idx, n_frames - 1 - (fade_frames - tail_pos))]
+                    src_b = c_list[tail_start_idx + tail_pos]
+                    alpha = (tail_pos + 1) / float(fade_frames + 1)
+                    im_a = _BlendImg.open(src_a).convert("RGB")
+                    im_b = _BlendImg.open(src_b).convert("RGB")
+                    _BlendImg.blend(im_a, im_b, alpha).save(_seam_blend_png, "PNG", compress_level=1)
+                    return _seam_blend_png
+                return c_list[tail_start_idx + tail_pos]
         return None
 
     stage_html = (ENGINES_DIR / "stage.html").read_text(encoding="utf-8")

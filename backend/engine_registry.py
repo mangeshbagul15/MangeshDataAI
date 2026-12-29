@@ -383,7 +383,7 @@ BLENDER_CLIP_ENGINES: dict[str, str] = {
     "clip_interview_s2_code": "clay_dioramas/interview_s2_code.mp4",
     "clip_interview_s3_match": "clay_dioramas/interview_s3_match.mp4",
     "clip_interview_s4_followups": "clay_dioramas/interview_s4_followups.mp4",
-    # Vivid 7-Beat Data Warehouse Clay Robot Series (6.5s each, 0 loop!)
+    # Vivid 7-Beat Data Warehouse Clay Robot Series (6.5s each, intro once + alive tail loop!)
     "clip_dw_b1_pile": "clay_dioramas/dw_robot/dw_b1_pile.mp4",
     "clip_dw_b2_sources": "clay_dioramas/dw_robot/dw_b2_sources.mp4",
     "clip_dw_b3_etl": "clay_dioramas/dw_robot/dw_b3_etl.mp4",
@@ -391,4 +391,16 @@ BLENDER_CLIP_ENGINES: dict[str, str] = {
     "clip_dw_b5_oltp_olap": "clay_dioramas/dw_robot/dw_b5_oltp_olap.mp4",
     "clip_dw_b6_cloud": "clay_dioramas/dw_robot/dw_b6_cloud.mp4",
     "clip_dw_b7_growth": "clay_dioramas/dw_robot/dw_b7_growth.mp4",
+}
+
+# Option B: Intro plays ONCE (0 -> end), then ONLY the alive steady-state tail
+# loops forward with a smooth 0.4s crossfade (never restarts from frame 0, never freezes!).
+BLENDER_CLIP_TAIL_STARTS: dict[str, float] = {
+    "clip_dw_b1_pile": 4.5,       # Pile settled -> robot shrugs/blinks + sign gently sways
+    "clip_dw_b2_sources": 2.0,    # All 4 shelves built -> 26 packets keep streaming forward
+    "clip_dw_b3_etl": 2.0,        # Machine/warehouse built -> gears spin, broom & conveyor flow
+    "clip_dw_b4_cutaway": 1.0,    # 3-floor cutaway ready -> LEDs blink, forklift bots glide
+    "clip_dw_b5_oltp_olap": 1.0,  # Checkout & library ready -> items, receipt, bars & magnifier
+    "clip_dw_b6_cloud": 1.0,      # Clouds ready -> packets climb pipes, rocket & robot wave
+    "clip_dw_b7_growth": 1.0,     # Board & 3 bots ready -> bars rise, pie spins, bots celebrate
 }
