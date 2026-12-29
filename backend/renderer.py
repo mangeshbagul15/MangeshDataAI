@@ -171,6 +171,43 @@ def render_project_mp4(
     duration = max(float(render_payload.get("target_duration", 10.0)), 2.0)
     total_frames = max(1, int(round(duration * fps)))
 
+    # Pre-extract any Blender 5.3 clip engines used in this project (play once, hold last frame — 0 loop!)
+    from .engine_registry import BLENDER_CLIP_ENGINES
+    clip_frames_map: dict[str, list[Path]] = {}
+    beats_for_clips = render_payload.get("beats", [])
+    clip_tmp_root = frames_dir / "_clips"
+    for b in beats_for_clips:
+        b_eng = str(b.get("engine") or "")
+        if b_eng in BLENDER_CLIP_ENGINES and b_eng not in clip_frames_map:
+            clip_mp4 = ASSETS_DIR / BLENDER_CLIP_ENGINES[b_eng]
+            if clip_mp4.exists():
+                c_dir = clip_tmp_root / b_eng
+                c_dir.mkdir(parents=True, exist_ok=True)
+                subprocess.run(
+                    [
+                        "ffmpeg", "-y", "-i", str(clip_mp4),
+                        "-vf", f"fps={fps},scale={out_w}:{out_h}:force_original_aspect_ratio=decrease,pad={out_w}:{out_h}:(ow-iw)/2:(oh-ih)/2:color=#141824",
+                        str(c_dir / "c_%05d.png"),
+                    ],
+                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+                clip_frames_map[b_eng] = sorted(c_dir.glob("c_*.png"))
+
+    def _active_clip_frame(t_sec: float) -> Path | None:
+        for b in beats_for_clips:
+            b_eng = str(b.get("engine") or "")
+            if b_eng not in clip_frames_map:
+                continue
+            b_start = float(b.get("start", 0.0))
+            b_end = float(b.get("end", b_start + 1.0))
+            if b_start <= t_sec < b_end:
+                c_list = clip_frames_map[b_eng]
+                if not c_list:
+                    return None
+                local_idx = max(0, int(round((t_sec - b_start) * fps)))
+                return c_list[min(local_idx, len(c_list) - 1)]  # Hold final frame — NEVER loop!
+        return None
+
     stage_html = (ENGINES_DIR / "stage.html").read_text(encoding="utf-8")
     presets_js = (ENGINES_DIR / "presets_200.js").read_text(encoding="utf-8") if (ENGINES_DIR / "presets_200.js").exists() else ""
     domain_js = (ENGINES_DIR / "domain_presets_200.js").read_text(encoding="utf-8") if (ENGINES_DIR / "domain_presets_200.js").exists() else ""
@@ -194,8 +231,13 @@ def render_project_mp4(
         _emit(0.22, f"🎬 Launching browser renderer ({total_frames} frames @ {fps} FPS)...")
         for i in range(total_frames):
             t = i / fps
-            page.evaluate(f"window.seekToFrame({t:.4f})")
-            page.screenshot(path=str(frames_dir / f"frame_{i:05d}.png"))
+            out_png = frames_dir / f"frame_{i:05d}.png"
+            clip_png = _active_clip_frame(t)
+            if clip_png is not None:
+                shutil.copyfile(clip_png, out_png)
+            else:
+                page.evaluate(f"window.seekToFrame({t:.4f})")
+                page.screenshot(path=str(out_png))
             if i == 0 or (i + 1) % 5 == 0 or (i + 1) == total_frames:
                 done_n = i + 1
                 elapsed = _t.time() - _render_t0
@@ -207,8 +249,12 @@ def render_project_mp4(
         # Export high-contrast Cover / Thumbnail frame (IG Reels / YT Shorts)
         _emit(0.89, "🖼 Capturing high-contrast cover thumbnail...")
         cover_t = min(max(0.8, duration * 0.08), max(0.2, duration - 0.1))
-        page.evaluate(f"window.seekToFrame({cover_t:.4f})")
-        page.screenshot(path=str(cover_png))
+        cover_clip = _active_clip_frame(cover_t)
+        if cover_clip is not None:
+            shutil.copyfile(cover_clip, cover_png)
+        else:
+            page.evaluate(f"window.seekToFrame({cover_t:.4f})")
+            page.screenshot(path=str(cover_png))
 
         browser.close()
 

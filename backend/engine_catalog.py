@@ -21,6 +21,43 @@ from typing import Any
 #   tier     : "sim" (rich animated simulator), "diag" (clean diagram/chart), "layout" (generic clay layout)
 
 ENGINE_CATALOG: dict[str, dict[str, Any]] = {
+    # ── BLENDER 5.3 3D CRAFT CLIP ENGINES (Play Once + Hold Final Frame, 0 Loop) ──
+    "clip_interview_s1_prompt": {
+        "visual": "Blender 3D clay_plasticine clip (4.5s, 0 loop): Interviewer badge + Question + INPUT: teams (4 tiles) + EXPECTED (6) all 6 rows + rule pill",
+        "roles": ["hook", "data"],
+        "concepts": ["interview", "prompt", "input", "expected", "table", "sql", "ipl", "schedule"],
+        "domains": ["sql", "de", "any"],
+        "avoid": [],
+        "schema": "{}",
+        "tier": "sim",
+    },
+    "clip_interview_s2_code": {
+        "visual": "Blender 3D wood_montessori + papercraft clip (4.5s, 0 loop): Complete 17-line indented SQL IDE + glowing left-gutter cursor + 3 logic pills",
+        "roles": ["code", "concept"],
+        "concepts": ["sql", "query", "cte", "self-join", "row_number", "dateadd", "code", "walkthrough"],
+        "domains": ["sql", "de", "any"],
+        "avoid": [],
+        "schema": "{}",
+        "tier": "sim",
+    },
+    "clip_interview_s3_match": {
+        "visual": "Blender 3D toy_vinyl clip (4.5s, 0 loop): Dual glossy tablets EXPECTED vs YOUR SQL + 6 mint check-orbs + 6/6 EXACT MATCH PASS",
+        "roles": ["proof", "data"],
+        "concepts": ["verify", "match", "output", "pass", "result", "expected", "sql"],
+        "domains": ["sql", "de", "any"],
+        "avoid": [],
+        "schema": "{}",
+        "tier": "sim",
+    },
+    "clip_interview_s4_followups": {
+        "visual": "Blender 3D felt_wool + clay clip (4.5s, 0 loop): ROUND 2 FOLLOW-UPS + 3 plush Q&A cards (Home & Away, DISTINCT/NULL, 10 Teams = 45)",
+        "roles": ["trap_fix", "outro"],
+        "concepts": ["followup", "interview", "twist", "distinct", "null", "round2", "tips"],
+        "domains": ["sql", "de", "any"],
+        "avoid": [],
+        "schema": "{}",
+        "tier": "sim",
+    },
     # ── HOOKS & OPENERS ───────────────────────────────────────────────────────
     "viral_hook": {
         "visual": "Bold VS showdown (2 brand logos) OR shock metric hero banner + headline",
