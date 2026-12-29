@@ -46,13 +46,13 @@ def cf(frac: float) -> int:
     return max(1, min(frames, int(round(frac * frames))))
 
 
-def fit_size(text: str, max_width: float, base_size: float, char_factor: float = 0.56) -> float:
+def fit_size(text: str, max_width: float, base_size: float, char_factor: float = 0.58) -> float:
     """Auto-scale Blender text size so ANY topic string fits cleanly inside its slab."""
     n = max(1, len(text or ""))
     est_w = n * base_size * char_factor
     if est_w <= max_width:
         return base_size
-    return max(0.08, base_size * (max_width / est_w))
+    return max(0.045, base_size * (max_width / est_w))
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)

@@ -17,43 +17,135 @@ import urllib.request
 from typing import Any
 
 
-_SYSTEM_PROMPT = """You generate compact structured JSON for a 4-scene vertical 3D coding interview reel.
+_SYSTEM_PROMPT = """You generate compact structured JSON for a 4-scene vertical 9:16 3D coding interview reel.
 Return ONLY valid JSON (no markdown fences, no commentary) with EXACTLY these 4 keys:
 {
   "prompt": {
     "badge": "INTERVIEWER",
-    "question": "<short <=28 chars>",
-    "subtitle": "<short <=32 chars>",
-    "input_title": "INPUT: <tbl>",
-    "input_items": ["<compact row>", ...],  // 3-6 short items, each <=16 chars
-    "output_title": "EXPECTED (<N>)",
-    "output_rows": ["<compact row>", ...],  // 2-6 short items, each <=18 chars
-    "rule_pill": "<short key rule <=30 chars>"
+    "question": "Short question (<=24 chars)",
+    "subtitle": "Short rule (<=28 chars)",
+    "input_title": "INPUT: table_name",
+    "input_items": ["row 1 (<=15 chars)", "row 2", "row 3"],
+    "output_title": "EXPECTED (3)",
+    "output_rows": ["val 1 (<=18 chars)", "val 2", "val 3"],
+    "rule_pill": "Key rule (<=26 chars)"
   },
   "code": {
-    "badge": "CANDIDATE • LIVE SQL",  // or LIVE PYTHON / PYSPARK matching topic
-    "filename": "<short_name.sql|.py>",
-    "lines": ["<indented line 1>", ...],  // 10-16 COMPLETE, runnable, properly indented lines (<=32 chars each)
-    "callouts": ["1. <key>", "2. <key>", "3. <key>"]  // exactly 3 short labels <=14 chars each
+    "badge": "CANDIDATE • LIVE SQL",
+    "filename": "solution.sql",
+    "lines": [
+      "SELECT col_a,",
+      "  FUNC() OVER (",
+      "    PARTITION BY key",
+      "    ORDER BY dt",
+      "  ) AS result",
+      "FROM table_name;"
+    ],
+    "callouts": ["1. Key", "2. Logic", "3. Output"]
   },
   "verify": {
     "badge": "RUN • VERIFY",
     "left_title": "EXPECTED",
     "right_title": "YOUR OUTPUT",
-    "rows": ["<compact match row>", ...],  // 2-6 short items matching prompt.output_rows
-    "result_badge": "<N> / <N> EXACT MATCH • PASS"
+    "rows": ["val 1 (<=18 chars)", "val 2", "val 3"],
+    "result_badge": "3 / 3 EXACT MATCH • PASS"
   },
   "followups": {
     "badge": "ROUND 2 • FOLLOW-UPS",
     "cards": [
-      {"q": "Q1: <short <=24 chars>", "a": "<concise answer <=32 chars>"},
-      {"q": "Q2: <short <=24 chars>", "a": "<concise answer <=32 chars>"},
-      {"q": "Q3: <short <=24 chars>", "a": "<concise answer <=32 chars>"}
+      {"q": "Q1: Short (<=22 chars)", "a": "Concise answer (<=32 chars)"},
+      {"q": "Q2: Short (<=22 chars)", "a": "Concise answer (<=32 chars)"},
+      {"q": "Q3: Short (<=22 chars)", "a": "Concise answer (<=32 chars)"}
     ],
     "footer_pill": "SAVE FOR NEXT INTERVIEW"
   }
 }
-CRITICAL: Write the COMPLETE real solution code in `code.lines` (never truncate, never placeholder)."""
+STRICT RULES:
+- `prompt.input_items` and `prompt.output_rows` MUST be concrete SAMPLE DATA VALUES (e.g. "A | Jan 1 | 100"), NEVER column names only.
+- `prompt.output_title` count MUST match len(prompt.output_rows).
+- `code.lines` MUST be complete, clean, indented solution code (NO dummy UNION ALL sample data!), 8-16 lines, EVERY line <=32 characters.
+- `followups.cards[i].a` MUST be <=34 characters (no full long SQL query inside answer).
+- Replace table placeholders with real names (never write "<tbl>")."""
+
+
+def _wrap_code_lines(lines: list[str], max_chars: int = 34, max_lines: int = 17) -> list[str]:
+    """Smartly wrap long code lines at spaces/commas preserving indentation for crisp 9:16 readability."""
+    out: list[str] = []
+    for raw in lines:
+        s = str(raw).rstrip()
+        if not s.strip():
+            continue
+        indent = s[: len(s) - len(s.lstrip())]
+        if len(s) <= max_chars:
+            out.append(s)
+            continue
+        cur = indent
+        tokens = s.strip().split(" ")
+        for tok in tokens:
+            cand = f"{cur}{tok}" if cur == indent else f"{cur} {tok}"
+            if len(cand) <= max_chars or cur == indent:
+                cur = cand
+            else:
+                out.append(cur)
+                cur = indent + "  " + tok
+        if cur.strip():
+            out.append(cur)
+    return out[:max_lines]
+
+
+def _clamp_str(val: Any, max_len: int) -> str:
+    s = str(val or "").replace("\u2011", "-").replace("\u2013", "-").replace("\u2014", "-").strip()
+    if "<tbl>" in s:
+        s = s.replace("<tbl>", "data")
+    if len(s) <= max_len:
+        return s
+    return s[: max_len - 3].rstrip() + "..."
+
+
+def _sanitize_pack(pack: dict[str, Any]) -> dict[str, Any]:
+    """Normalize lengths, counts, and wrapping so NOTHING ever clips or shrinks unreadably in 3D."""
+    p = pack.get("prompt")
+    if isinstance(p, dict):
+        p["badge"] = _clamp_str(p.get("badge", "INTERVIEWER"), 20)
+        p["question"] = _clamp_str(p.get("question", "Interview Question"), 32)
+        p["subtitle"] = _clamp_str(p.get("subtitle", ""), 38)
+        p["input_title"] = _clamp_str(p.get("input_title", "INPUT: data"), 20)
+        p["input_items"] = [_clamp_str(x, 28) for x in (p.get("input_items") or []) if str(x).strip()][:6]
+        out_rows = [_clamp_str(x, 30) for x in (p.get("output_rows") or []) if str(x).strip()][:6]
+        p["output_rows"] = out_rows
+        p["output_title"] = f"EXPECTED ({len(out_rows)})" if out_rows else "EXPECTED"
+        p["rule_pill"] = _clamp_str(p.get("rule_pill", "Handle Edge Cases"), 42)
+
+    c = pack.get("code")
+    if isinstance(c, dict):
+        c["badge"] = _clamp_str(c.get("badge", "CANDIDATE • LIVE SQL"), 26)
+        c["filename"] = _clamp_str(c.get("filename", "solution.sql"), 24)
+        c["lines"] = _wrap_code_lines([str(x) for x in (c.get("lines") or [])], max_chars=34, max_lines=17)
+        c["callouts"] = [_clamp_str(x, 18) for x in (c.get("callouts") or [])][:3]
+
+    v = pack.get("verify")
+    if isinstance(v, dict):
+        v["badge"] = _clamp_str(v.get("badge", "RUN • VERIFY"), 22)
+        v["left_title"] = _clamp_str(v.get("left_title", "EXPECTED"), 16)
+        v["right_title"] = _clamp_str(v.get("right_title", "YOUR OUTPUT"), 16)
+        rows = [_clamp_str(x, 30) for x in (v.get("rows") or []) if str(x).strip()][:6]
+        v["rows"] = rows
+        n = len(rows)
+        v["result_badge"] = _clamp_str(v.get("result_badge") or f"{n} / {n} EXACT MATCH • PASS", 32)
+
+    f = pack.get("followups")
+    if isinstance(f, dict):
+        f["badge"] = _clamp_str(f.get("badge", "ROUND 2 • FOLLOW-UPS"), 26)
+        cards = []
+        for item in (f.get("cards") or [])[:3]:
+            if isinstance(item, dict):
+                cards.append({
+                    "q": _clamp_str(item.get("q", "Follow-Up"), 30),
+                    "a": _clamp_str(item.get("a", ""), 48),
+                })
+        f["cards"] = cards
+        f["footer_pill"] = _clamp_str(f.get("footer_pill", "SAVE FOR NEXT INTERVIEW"), 28)
+    return pack
 
 
 def _extract_json(raw: str) -> dict[str, Any] | None:
@@ -170,6 +262,8 @@ def hydrate_dynamic_craft_beats(topic: str, prewritten: str, beats: list[dict[st
         return
 
     pack = _llm_generate_craft_pack(topic, prewritten)
+    if pack:
+        pack = _sanitize_pack(pack)
     topic_short = (topic.splitlines()[0] if topic else "Interview Q").replace("SQL Interview Question:", "").strip()[:28]
 
     label_map = {
