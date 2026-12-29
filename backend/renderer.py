@@ -171,14 +171,52 @@ def render_project_mp4(
     duration = max(float(render_payload.get("target_duration", 10.0)), 2.0)
     total_frames = max(1, int(round(duration * fps)))
 
-    # Pre-extract any Blender 5.3 clip engines used in this project (play once, hold last frame — 0 loop!)
-    from .engine_registry import BLENDER_CLIP_ENGINES
+    # Pre-extract any Blender 5.3 clip engines OR on-demand dynamic transparent 3D craft engines!
+    from hashlib import sha256
+    from .engine_registry import BLENDER_CLIP_ENGINES, DYNAMIC_CRAFT_ENGINES
+    from .craft_overlay import composite_craft_frame
+
+    blender_exe = Path(r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe")
+    dynamic_script = Path(__file__).resolve().parent.parent / "blender_engines" / "dynamic_craft_3d.py"
+    cache_root = ASSETS_DIR / "clay_dioramas" / "cache"
+    palette_key = str(render_payload.get("palette") or "ocean_teal")
     clip_frames_map: dict[str, list[Path]] = {}
+    dynamic_frames_map: dict[int, list[Path]] = {}
     beats_for_clips = render_payload.get("beats", [])
     clip_tmp_root = frames_dir / "_clips"
-    for b in beats_for_clips:
+    total_beats_n = len(beats_for_clips)
+    for b_idx, b in enumerate(beats_for_clips):
         b_eng = str(b.get("engine") or "")
-        if b_eng in BLENDER_CLIP_ENGINES and b_eng not in clip_frames_map:
+        if b_eng in DYNAMIC_CRAFT_ENGINES:
+            s_type = DYNAMIC_CRAFT_ENGINES[b_eng]
+            b_data = b.get("data") or {}
+            digest = sha256(json.dumps({"s": s_type, "d": b_data}, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:12]
+            c_dir = cache_root / f"{s_type}_{digest}"
+            existing = sorted(c_dir.glob("frame_*.png")) if c_dir.exists() else []
+            if not existing and blender_exe.exists() and dynamic_script.exists():
+                c_dir.mkdir(parents=True, exist_ok=True)
+                cfg_p = c_dir / "_cfg.json"
+                cfg_p.write_text(
+                    json.dumps({
+                        "scene_type": s_type,
+                        "output_dir": str(c_dir),
+                        "width": 720,
+                        "height": 1280,
+                        "fps": 24,
+                        "duration": 4.5,
+                        "data": b_data,
+                    }, ensure_ascii=False),
+                    encoding="utf-8",
+                )
+                _emit(0.18, f"🧊 Rendering dynamic 3D {s_type} clip ({b_idx + 1}/{total_beats_n})...")
+                subprocess.run(
+                    [str(blender_exe), "--background", "--python", str(dynamic_script), "--", "--config", str(cfg_p)],
+                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+                existing = sorted(c_dir.glob("frame_*.png"))
+            if existing:
+                dynamic_frames_map[b_idx] = existing
+        elif b_eng in BLENDER_CLIP_ENGINES and b_eng not in clip_frames_map:
             clip_mp4 = ASSETS_DIR / BLENDER_CLIP_ENGINES[b_eng]
             if clip_mp4.exists():
                 c_dir = clip_tmp_root / b_eng
@@ -192,6 +230,20 @@ def render_project_mp4(
                     check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 )
                 clip_frames_map[b_eng] = sorted(c_dir.glob("c_*.png"))
+
+    def _active_dynamic_frame(t_sec: float) -> tuple[int, dict[str, Any], Path, float] | None:
+        for b_idx, b in enumerate(beats_for_clips):
+            if b_idx not in dynamic_frames_map:
+                continue
+            b_start = float(b.get("start", 0.0))
+            b_end = float(b.get("end", b_start + 1.0))
+            if b_start <= t_sec < b_end:
+                c_list = dynamic_frames_map[b_idx]
+                local_t = max(0.0, t_sec - b_start)
+                # Source dynamic craft frames are 24fps @ 4.5s — hold last frame smoothly (0 loop!)
+                local_idx = min(int(round(local_t * 24.0)), len(c_list) - 1)
+                return (b_idx, b, c_list[local_idx], local_t)
+        return None
 
     def _active_clip_frame(t_sec: float) -> Path | None:
         for b in beats_for_clips:
@@ -232,12 +284,30 @@ def render_project_mp4(
         for i in range(total_frames):
             t = i / fps
             out_png = frames_dir / f"frame_{i:05d}.png"
-            clip_png = _active_clip_frame(t)
-            if clip_png is not None:
-                shutil.copyfile(clip_png, out_png)
+            dyn_hit = _active_dynamic_frame(t)
+            if dyn_hit is not None:
+                b_idx, b_obj, fg_png, loc_t = dyn_hit
+                cta = str((b_obj.get("data") or {}).get("cta_comment") or 'Comment "CODE" for full query')
+                comp = composite_craft_frame(
+                    fg_rgba_path=fg_png,
+                    palette_key=palette_key,
+                    width=out_w,
+                    height=out_h,
+                    beat=b_obj,
+                    beat_idx=b_idx,
+                    total_beats=total_beats_n,
+                    local_t=loc_t,
+                    global_progress=(t / max(duration, 0.1)),
+                    cta_text=cta,
+                )
+                comp.save(out_png, "PNG")
             else:
-                page.evaluate(f"window.seekToFrame({t:.4f})")
-                page.screenshot(path=str(out_png))
+                clip_png = _active_clip_frame(t)
+                if clip_png is not None:
+                    shutil.copyfile(clip_png, out_png)
+                else:
+                    page.evaluate(f"window.seekToFrame({t:.4f})")
+                    page.screenshot(path=str(out_png))
             if i == 0 or (i + 1) % 5 == 0 or (i + 1) == total_frames:
                 done_n = i + 1
                 elapsed = _t.time() - _render_t0
@@ -249,12 +319,28 @@ def render_project_mp4(
         # Export high-contrast Cover / Thumbnail frame (IG Reels / YT Shorts)
         _emit(0.89, "🖼 Capturing high-contrast cover thumbnail...")
         cover_t = min(max(0.8, duration * 0.08), max(0.2, duration - 0.1))
-        cover_clip = _active_clip_frame(cover_t)
-        if cover_clip is not None:
-            shutil.copyfile(cover_clip, cover_png)
+        cover_dyn = _active_dynamic_frame(cover_t)
+        if cover_dyn is not None:
+            b_idx, b_obj, fg_png, loc_t = cover_dyn
+            composite_craft_frame(
+                fg_rgba_path=fg_png,
+                palette_key=palette_key,
+                width=out_w,
+                height=out_h,
+                beat=b_obj,
+                beat_idx=b_idx,
+                total_beats=total_beats_n,
+                local_t=loc_t,
+                global_progress=(cover_t / max(duration, 0.1)),
+                cta_text=None,
+            ).save(cover_png, "PNG")
         else:
-            page.evaluate(f"window.seekToFrame({cover_t:.4f})")
-            page.screenshot(path=str(cover_png))
+            cover_clip = _active_clip_frame(cover_t)
+            if cover_clip is not None:
+                shutil.copyfile(cover_clip, cover_png)
+            else:
+                page.evaluate(f"window.seekToFrame({cover_t:.4f})")
+                page.screenshot(path=str(cover_png))
 
         browser.close()
 

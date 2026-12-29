@@ -21,6 +21,43 @@ from typing import Any
 #   tier     : "sim" (rich animated simulator), "diag" (clean diagram/chart), "layout" (generic clay layout)
 
 ENGINE_CATALOG: dict[str, dict[str, Any]] = {
+    # ── UNIVERSAL DYNAMIC BLENDER 5.3 3D CRAFT ENGINES (Transparent + Live Palette Mode) ──
+    "dynamic_craft_prompt": {
+        "visual": "Dynamic transparent 3D clay_plasticine scene (4.5s, 0 loop, live Palette Mode): Badge + Question + Input rows + Expected rows + Rule pill",
+        "roles": ["hook", "data"],
+        "concepts": ["interview", "prompt", "input", "expected", "table", "question", "dynamic", "3d"],
+        "domains": ["any"],
+        "avoid": [],
+        "schema": '{"badge":"INTERVIEWER","question":"...","subtitle":"...","input_title":"INPUT","input_items":["..."],"output_title":"EXPECTED","output_rows":["..."],"rule_pill":"..."}',
+        "tier": "sim",
+    },
+    "dynamic_craft_code": {
+        "visual": "Dynamic transparent 3D wood_montessori + papercraft IDE (4.5s, 0 loop, live Palette Mode): Complete indented SQL/Python code + gutter cursor + 3 pills",
+        "roles": ["code", "concept"],
+        "concepts": ["sql", "python", "pyspark", "code", "query", "cte", "walkthrough", "dynamic", "3d"],
+        "domains": ["any"],
+        "avoid": [],
+        "schema": '{"badge":"CANDIDATE • LIVE CODE","filename":"solution.sql","lines":["..."],"callouts":["1. ...","2. ...","3. ..."]}',
+        "tier": "sim",
+    },
+    "dynamic_craft_verify": {
+        "visual": "Dynamic transparent 3D toy_vinyl tablets (4.5s, 0 loop, live Palette Mode): EXPECTED vs ACTUAL rows + glowing check-orbs + PASS badge",
+        "roles": ["proof", "data"],
+        "concepts": ["verify", "match", "output", "pass", "result", "test", "dynamic", "3d"],
+        "domains": ["any"],
+        "avoid": [],
+        "schema": '{"badge":"RUN • VERIFY","left_title":"EXPECTED","right_title":"OUTPUT","rows":["..."],"result_badge":"PASS"}',
+        "tier": "sim",
+    },
+    "dynamic_craft_followups": {
+        "visual": "Dynamic transparent 3D felt_wool + clay cards (4.5s, 0 loop, live Palette Mode): 3 plush Q&A follow-up cards + Save pill",
+        "roles": ["trap_fix", "outro"],
+        "concepts": ["followup", "twist", "tips", "interview", "round2", "dynamic", "3d"],
+        "domains": ["any"],
+        "avoid": [],
+        "schema": '{"badge":"ROUND 2 • FOLLOW-UPS","cards":[{"q":"...","a":"..."}],"footer_pill":"SAVE FOR NEXT INTERVIEW"}',
+        "tier": "sim",
+    },
     # ── BLENDER 5.3 3D CRAFT CLIP ENGINES (Play Once + Hold Final Frame, 0 Loop) ──
     "clip_interview_s1_prompt": {
         "visual": "Blender 3D clay_plasticine clip (4.5s, 0 loop): Interviewer badge + Question + INPUT: teams (4 tiles) + EXPECTED (6) all 6 rows + rule pill",
