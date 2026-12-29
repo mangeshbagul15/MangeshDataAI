@@ -741,66 +741,93 @@ def _apply_studio_voice_eq(src_audio: Path, dst_mp3: Path, trim_silence: bool = 
     return dst_mp3.exists() and dst_mp3.stat().st_size >= 1000
 
 
-def _try_sarvam_tts(text: str, speaker: str = "abhilash", pace: float = 1.05) -> bytes:
-    """Synthesize natural Indian Hinglish WAV via Sarvam AI Bulbul v2 (if SARVAM_API_KEY is set)."""
-    import base64
+def _collect_env_keys(prefix: str) -> list[str]:
+    """Collect base + all numbered env keys (e.g. PREFIX, PREFIX_1..12, PREFIX1..12), deduped."""
     import os
+    if not os.getenv(prefix):
+        try:
+            from . import config as _cfg  # noqa: F401
+        except Exception:
+            pass
+    found: list[str] = []
+    seen: set[str] = set()
+    names = [prefix]
+    for i in range(1, 13):
+        names.append(f"{prefix}_{i}")
+        names.append(f"{prefix}{i}")
+    # Also pick up any other matching env var like PREFIX_TEAM etc.
+    for k in sorted(os.environ.keys()):
+        if k.startswith(prefix) and k not in names and "VOICE_ID" not in k:
+            names.append(k)
+    for n in names:
+        val = (os.getenv(n) or "").strip()
+        if val and val not in seen:
+            seen.add(val)
+            found.append(val)
+    return found
+
+
+def _try_sarvam_tts(text: str, speaker: str = "abhilash", pace: float = 1.05) -> bytes:
+    """Synthesize natural Indian Hinglish WAV via Sarvam AI Bulbul v2 with full multi-key rotation."""
+    import base64
     import httpx
 
-    api_key = os.getenv("SARVAM_API_KEY", "").strip()
-    if not api_key or not text.strip():
+    keys = _collect_env_keys("SARVAM_API_KEY")
+    if not keys or not text.strip():
         return b""
-    try:
-        resp = httpx.post(
-            "https://api.sarvam.ai/text-to-speech",
-            headers={"api-subscription-key": api_key, "Content-Type": "application/json"},
-            json={
-                "inputs": [text[:1400]],
-                "target_language_code": "hi-IN",
-                "speaker": speaker or "abhilash",
-                "pace": max(0.7, min(1.5, float(pace))),
-                "pitch": 0,
-                "loudness": 1.4,
-                "speech_sample_rate": 24000,
-                "enable_preprocessing": True,
-                "model": "bulbul:v2",
-            },
-            timeout=30.0,
-        )
-        if resp.status_code != 200:
-            return b""
-        audios = (resp.json() or {}).get("audios") or []
-        if audios and isinstance(audios[0], str):
-            return base64.b64decode(audios[0])
-    except Exception:
-        return b""
+    for api_key in keys:
+        try:
+            resp = httpx.post(
+                "https://api.sarvam.ai/text-to-speech",
+                headers={"api-subscription-key": api_key, "Content-Type": "application/json"},
+                json={
+                    "inputs": [text[:1400]],
+                    "target_language_code": "hi-IN",
+                    "speaker": speaker or "abhilash",
+                    "pace": max(0.7, min(1.5, float(pace))),
+                    "pitch": 0,
+                    "loudness": 1.4,
+                    "speech_sample_rate": 24000,
+                    "enable_preprocessing": True,
+                    "model": "bulbul:v2",
+                },
+                timeout=30.0,
+            )
+            if resp.status_code != 200:
+                continue
+            audios = (resp.json() or {}).get("audios") or []
+            if audios and isinstance(audios[0], str):
+                return base64.b64decode(audios[0])
+        except Exception:
+            continue
     return b""
 
 
 def _try_elevenlabs_tts(text: str, voice_id: str = "") -> bytes:
-    """Synthesize expressive MP3 via ElevenLabs Free Tier (if ELEVENLABS_API_KEY is set)."""
+    """Synthesize expressive MP3 via ElevenLabs Free Tier with full multi-key rotation."""
     import os
     import httpx
 
-    api_key = os.getenv("ELEVENLABS_API_KEY", "").strip()
-    if not api_key or not text.strip():
+    keys = _collect_env_keys("ELEVENLABS_API_KEY")
+    if not keys or not text.strip():
         return b""
     vid = (voice_id or os.getenv("ELEVENLABS_VOICE_ID", "")).strip() or "pNInz6obpgDQGcFmaJgB"  # Adam
-    try:
-        resp = httpx.post(
-            f"https://api.elevenlabs.io/v1/text-to-speech/{vid}",
-            headers={"xi-api-key": api_key, "Content-Type": "application/json", "Accept": "audio/mpeg"},
-            json={
-                "text": text[:2400],
-                "model_id": "eleven_multilingual_v2",
-                "voice_settings": {"stability": 0.42, "similarity_boost": 0.78, "style": 0.35, "use_speaker_boost": True},
-            },
-            timeout=30.0,
-        )
-        if resp.status_code == 200 and len(resp.content) > 500:
-            return resp.content
-    except Exception:
-        return b""
+    for api_key in keys:
+        try:
+            resp = httpx.post(
+                f"https://api.elevenlabs.io/v1/text-to-speech/{vid}",
+                headers={"xi-api-key": api_key, "Content-Type": "application/json", "Accept": "audio/mpeg"},
+                json={
+                    "text": text[:2400],
+                    "model_id": "eleven_multilingual_v2",
+                    "voice_settings": {"stability": 0.42, "similarity_boost": 0.78, "style": 0.35, "use_speaker_boost": True},
+                },
+                timeout=30.0,
+            )
+            if resp.status_code == 200 and len(resp.content) > 500:
+                return resp.content
+        except Exception:
+            continue
     return b""
 
 
@@ -858,23 +885,13 @@ def _finish_single_pass_audio(
 
 
 def _try_gemini_tts(text: str, style: str, voice_name: str = "Puck") -> bytes:
-    """Synthesize expressive WAV audio via Gemini 3.8 Flash TTS REST API (multi-key rotation!)."""
+    """Synthesize expressive WAV audio via Gemini 3.8 Flash TTS REST API (full multi-key rotation!)."""
     global _LAST_GEMINI_TTS_ERROR
     _LAST_GEMINI_TTS_ERROR = ""
     import base64
-    import os
     import httpx
 
-    if not os.getenv("GEMINI_API_KEY"):
-        try:
-            from . import config as _cfg  # noqa: F401
-        except Exception:
-            pass
-    keys = [
-        os.getenv(k, "").strip()
-        for k in ("GEMINI_API_KEY", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3")
-        if os.getenv(k, "").strip()
-    ]
+    keys = _collect_env_keys("GEMINI_API_KEY")
     if not keys or not text.strip():
         _LAST_GEMINI_TTS_ERROR = "GEMINI_API_KEY missing"
         return b""
