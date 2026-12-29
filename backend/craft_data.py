@@ -61,7 +61,7 @@ Return ONLY valid JSON (no markdown fences, no commentary) with EXACTLY these 4 
   }
 }
 STRICT RULES:
-- `prompt.input_items` and `prompt.output_rows` MUST be concrete SAMPLE DATA VALUES (e.g. "A | Jan 1 | 100"), NEVER column names only.
+- `prompt.input_items` and `prompt.output_rows` MUST be ultra-short concrete SAMPLE VALUES (e.g. "A | Jan 1 | 100", max 15 chars, NO full YYYY-MM-DD dates!), NEVER column names only.
 - `prompt.output_title` count MUST match len(prompt.output_rows).
 - `code.lines` MUST be complete, clean, indented solution code (NO dummy UNION ALL sample data!), 8-16 lines, EVERY line <=32 characters.
 - `followups.cards[i].a` MUST be <=34 characters (no full long SQL query inside answer).

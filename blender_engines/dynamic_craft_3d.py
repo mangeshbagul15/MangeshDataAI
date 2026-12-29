@@ -221,12 +221,12 @@ cam_d.lens = 46
 cam = bpy.data.objects.new("Cam", cam_d)
 bpy.context.collection.objects.link(cam)
 scene.camera = cam
-cam_y = -12.2 if scene_type == "code" else -12.0
+cam_y = -10.5 if scene_type == "code" else -10.0
 if frames <= 1:
     cam.location = (0.0, cam_y, 0.05)
     cam.rotation_euler = (Vector((0, 0, 0.05)) - cam.location).to_track_quat("-Z", "Y").to_euler()
 else:
-    for f, cx, cy, cz in [(1, -0.25, cam_y - 0.4, 0.20), (frames // 2, 0.0, cam_y, 0.05), (frames, 0.18, cam_y - 0.1, 0.0)]:
+    for f, cx, cy, cz in [(1, -0.18, cam_y - 0.35, 0.16), (frames // 2, 0.0, cam_y, 0.05), (frames, 0.14, cam_y - 0.08, 0.0)]:
         cam.location = (cx, cy, cz)
         cam.rotation_euler = (Vector((0, 0, 0.05)) - cam.location).to_track_quat("-Z", "Y").to_euler()
         cam.keyframe_insert("location", frame=f)
@@ -270,27 +270,27 @@ if scene_type == "prompt":
     in_n = max(1, len(in_rows))
     in_step = min(0.44, 1.72 / in_n)
     in_h = max(0.22, in_step * 0.76)
-    in_top = 0.22 - 0.34 - (1.72 - in_n * in_step) * 0.4
+    in_top = 0.22 - 0.38 - (1.72 - in_n * in_step) * 0.35
     for i, rw in enumerate(in_rows):
         rz = in_top - i * in_step
-        r_obj = slab(f"InR{i}", 1.60, 0.24, in_h, (-1.08, -0.17, rz), m_cream, 0.06)
-        r_txt = txt(rw, (-1.08, -0.31, rz), 0.145, m_ink, max_w=1.42)
+        r_obj = slab(f"InR{i}", 1.68, 0.24, in_h, (-1.08, -0.17, rz), m_cream, 0.06)
+        r_txt = txt(rw, (-1.08, -0.31, rz), 0.175, m_ink, max_w=1.52)
         sf = cf(0.20 + i * 0.05)
         pop_in(r_obj, sf, min(frames, sf + max(6, cf(0.10))), dy=-1.1)
         pop_in(r_txt, sf, min(frames, sf + max(6, cf(0.10))), dy=-1.1)
 
     ouc = slab("Out", 2.14, 0.32, 2.38, (1.06, 0, -0.68), m_mint, 0.12)
-    ouh = txt(out_title, (1.06, -0.19, 0.22), 0.16, m_white, max_w=1.88)
+    ouh = txt(out_title, (1.06, -0.19, 0.22), 0.185, m_white, max_w=1.92)
     pop_in(ouc, cf(0.32), cf(0.42), dz=-0.8)
     pop_in(ouh, cf(0.32), cf(0.42), dz=-0.8)
     ou_n = max(1, len(out_rows))
     ou_step = min(0.56, 1.78 / ou_n)
     ou_h = max(0.22, ou_step * 0.76)
-    ou_top = 0.22 - 0.32 - (1.78 - ou_n * ou_step) * 0.4
+    ou_top = 0.22 - 0.36 - (1.78 - ou_n * ou_step) * 0.35
     for i, rw in enumerate(out_rows):
         rz = ou_top - i * ou_step
-        r_obj = slab(f"OuR{i}", 1.84, 0.26, ou_h, (1.06, -0.17, rz), m_cream, 0.06)
-        r_txt = txt(rw, (1.06, -0.32, rz), 0.145, m_ink, max_w=1.66)
+        r_obj = slab(f"OuR{i}", 1.92, 0.26, ou_h, (1.06, -0.17, rz), m_cream, 0.06)
+        r_txt = txt(rw, (1.06, -0.32, rz), 0.175, m_ink, max_w=1.76)
         sf = cf(0.40 + i * 0.055)
         pop_in(r_obj, sf, min(frames, sf + max(6, cf(0.10))), dy=-1.1)
         pop_in(r_txt, sf, min(frames, sf + max(6, cf(0.10))), dy=-1.1)
@@ -428,10 +428,10 @@ elif scene_type == "verify":
     r_top = 0.96 - (2.22 - rn * r_step) * 0.25
     for i, rw in enumerate(rows):
         rz = r_top - i * r_step
-        lb = slab(f"L{i}", 1.62, 0.22, r_h, (-1.18, -0.17, rz), m_dark, 0.06)
-        lt = txt(rw, (-1.18, -0.30, rz), 0.14, m_white, max_w=1.44)
-        rb = slab(f"R{i}", 1.62, 0.22, r_h, (1.18, -0.17, rz), m_dark, 0.06)
-        rt = txt(rw, (1.18, -0.30, rz), 0.14, m_white, max_w=1.44)
+        lb = slab(f"L{i}", 1.70, 0.22, r_h, (-1.18, -0.17, rz), m_dark, 0.06)
+        lt = txt(rw, (-1.18, -0.30, rz), 0.17, m_white, max_w=1.54)
+        rb = slab(f"R{i}", 1.70, 0.22, r_h, (1.18, -0.17, rz), m_dark, 0.06)
+        rt = txt(rw, (1.18, -0.30, rz), 0.17, m_white, max_w=1.54)
         lsf = cf(0.10 + i * 0.03)
         pop_in(lb, lsf, min(frames, lsf + max(5, cf(0.07))))
         pop_in(lt, lsf, min(frames, lsf + max(5, cf(0.07))))
@@ -497,9 +497,9 @@ else:  # "followups"
     for i, (q, a) in enumerate(cards):
         cm, tc, dx = c_mats[i % 3]
         cz = c_zs[i]
-        c_obj = slab(f"C{i}", 4.14, 0.36, 0.90, (0, 0, cz), cm, 0.16)
-        qt = txt(q, (0, -0.21, cz + 0.18), 0.185, tc, max_w=3.75)
-        at = txt(a, (0, -0.21, cz - 0.16), 0.145, tc, max_w=3.75)
+        c_obj = slab(f"C{i}", 4.18, 0.36, 0.92, (0, 0, cz), cm, 0.16)
+        qt = txt(q, (0, -0.21, cz + 0.19), 0.225, tc, max_w=3.82)
+        at = txt(a, (0, -0.21, cz - 0.17), 0.18, tc, max_w=3.82)
         sf = cf(0.14 + i * 0.22)
         ef = min(frames, sf + max(7, cf(0.14)))
         for o in (c_obj, qt, at):
