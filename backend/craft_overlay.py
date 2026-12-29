@@ -79,15 +79,63 @@ def build_palette_background(palette_key: str, width: int, height: int) -> Image
     return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
 
 
-def _active_karaoke_chunk(beat: dict[str, Any], local_t: float, beat_dur: float) -> tuple[list[str], int]:
-    """Return a clean 4-word window and active highlighted word index."""
+_PUNCT_ONLY_RE = re.compile(r"^[\s—–\-•·.,!?;:'\"()]+$")
+
+
+def _is_spoken_token(tok: str) -> bool:
+    return bool(tok) and not _PUNCT_ONLY_RE.match(tok)
+
+
+def _active_karaoke_chunk(
+    beat: dict[str, Any],
+    local_t: float,
+    beat_dur: float,
+    all_words: list[dict[str, Any]] | None = None,
+    global_t: float | None = None,
+) -> tuple[list[str], int]:
+    """Return a tight 4-word karaoke window synced to EXACT spoken timestamps (never lagging!)."""
+    chunk_size = 4
+    # Priority 1: Use exact TTS word timestamps with a tiny +0.08s anticipation so highlight hits ON the beat!
+    if all_words and global_t is not None:
+        b_start = float(beat.get("start", 0.0))
+        b_end = float(beat.get("end", b_start + beat_dur))
+        b_words = [
+            w for w in all_words
+            if _is_spoken_token(str(w.get("word") or "").strip())
+            and float(w.get("end", 0.0)) > b_start - 0.02
+            and float(w.get("start", 0.0)) < b_end + 0.02
+        ]
+        if b_words:
+            probe_t = global_t + 0.08
+            active_global = 0
+            for wi, w in enumerate(b_words):
+                ws = float(w.get("start", 0.0))
+                we = float(w.get("end", ws + 0.05))
+                if probe_t >= ws:
+                    active_global = wi
+                if ws <= probe_t <= we:
+                    active_global = wi
+                    break
+            c_start = (active_global // chunk_size) * chunk_size
+            chunk = [str(w.get("word") or "").strip() for w in b_words[c_start : c_start + chunk_size]]
+            return (chunk, active_global - c_start)
+
+    # Priority 2: Smart char-weighted fallback (strips em-dashes & excludes trailing breath pause!)
     text = str(beat.get("spoken_text") or "").strip()
-    words = [w for w in text.split() if w]
+    words = [w for w in text.split() if _is_spoken_token(w)]
     if not words:
         return ([], -1)
-    frac = max(0.0, min(0.999, local_t / max(beat_dur, 0.2)))
-    active_global = int(frac * len(words))
-    chunk_size = 4
+    weights = [max(2.0, float(len(re.sub(r"[^A-Za-z0-9]", "", w)))) for w in words]
+    total_w = sum(weights)
+    speech_dur = max(0.3, beat_dur * 0.92)
+    target = max(0.0, min(speech_dur - 0.001, local_t + 0.06)) * (total_w / speech_dur)
+    acc = 0.0
+    active_global = len(words) - 1
+    for wi, wt in enumerate(weights):
+        acc += wt
+        if target < acc:
+            active_global = wi
+            break
     c_start = (active_global // chunk_size) * chunk_size
     chunk = words[c_start : c_start + chunk_size]
     return (chunk, active_global - c_start)
@@ -105,6 +153,8 @@ def composite_craft_frame(
     global_progress: float,
     cta_text: str | None = None,
     fg_image: Image.Image | None = None,
+    all_words: list[dict[str, Any]] | None = None,
+    global_t: float | None = None,
 ) -> Image.Image:
     """Composite one transparent 3D Blender frame over live Palette Mode + viral UI overlays."""
     s = width / 360.0  # Scale everything cleanly across 540p, 1080p, and 4K!
@@ -145,9 +195,9 @@ def composite_craft_frame(
         d.rounded_rectangle((cx, cy, cx + cw, cy + ch), radius=ch // 2, fill=(14, 18, 28, 232), outline=(250, 204, 21, 225), width=max(1, int(s * 1.3)))
         d.text((cx + int(14 * s), cy + int(4 * s)), cta_text, fill=(250, 204, 21, 255), font=f_cta)
 
-    # 5. Bold Bottom Safe-Zone Karaoke Captions
+    # 5. Bold Bottom Safe-Zone Karaoke Captions (synced to real TTS word timestamps!)
     beat_dur = max(0.5, float(beat.get("end", 4.5)) - float(beat.get("start", 0.0)))
-    words, hi = _active_karaoke_chunk(beat, local_t, beat_dur)
+    words, hi = _active_karaoke_chunk(beat, local_t, beat_dur, all_words=all_words, global_t=global_t)
     if words:
         ky = height - int(74 * s)
         d.rounded_rectangle((int(18 * s), height - int(84 * s), width - int(18 * s), height - int(36 * s)), radius=int(14 * s), fill=(8, 10, 18, 160))

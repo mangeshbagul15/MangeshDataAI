@@ -353,6 +353,8 @@ def render_project_mp4(
                     global_progress=(t / max(duration, 0.1)),
                     cta_text=cta,
                     fg_image=_last_fg_img,
+                    all_words=render_payload.get("words"),
+                    global_t=t,
                 )
                 comp.save(out_png, "PNG", compress_level=1)
             else:
@@ -375,6 +377,8 @@ def render_project_mp4(
                             global_progress=(t / max(duration, 0.1)),
                             cta_text=None,
                             fg_image=_last_fg_img,
+                            all_words=render_payload.get("words"),
+                            global_t=t,
                         )
                         comp.save(out_png, "PNG", compress_level=1)
                     else:
@@ -407,6 +411,8 @@ def render_project_mp4(
                 local_t=loc_t,
                 global_progress=(cover_t / max(duration, 0.1)),
                 cta_text=None,
+                all_words=render_payload.get("words"),
+                global_t=cover_t,
             ).save(cover_png, "PNG")
         else:
             cover_hit = _active_clip_frame(cover_t)
@@ -424,6 +430,8 @@ def render_project_mp4(
                         local_t=loc_t,
                         global_progress=(cover_t / max(duration, 0.1)),
                         cta_text=None,
+                        all_words=render_payload.get("words"),
+                        global_t=cover_t,
                     ).save(cover_png, "PNG")
                 else:
                     shutil.copyfile(cover_clip, cover_png)
