@@ -155,12 +155,15 @@ MOOD_PALETTES = {
 
 DEFAULT_VOICE = "gemini:Puck"
 AVAILABLE_VOICES = [
-    {"id": "gemini:Puck", "label": "✨ Gemini Mentor (Puck • Free → Edge Fallback)"},
-    {"id": "gemini:Charon", "label": "✨ Gemini Senior Dev (Charon • Free → Edge Fallback)"},
-    {"id": "hi-IN-MadhurNeural", "label": "hi-IN-MadhurNeural (Hindi M • Unlimited Free)"},
-    {"id": "hi-IN-SwaraNeural", "label": "hi-IN-SwaraNeural (Hindi F • Unlimited Free)"},
-    {"id": "en-IN-PrabhatNeural", "label": "en-IN-PrabhatNeural (Indian EN M)"},
-    {"id": "en-IN-NeerjaNeural", "label": "en-IN-NeerjaNeural (Indian EN F)"},
+    {"id": "gemini:Puck", "label": "✨ Gemini Mentor (Puck • Auto Fallback Chain)"},
+    {"id": "gemini:Charon", "label": "✨ Gemini Senior Dev (Charon • Auto Fallback Chain)"},
+    {"id": "sarvam:abhilash", "label": "🇮🇳 Sarvam Hinglish Mentor (Abhilash • Bulbul)"},
+    {"id": "sarvam:anushka", "label": "🇮🇳 Sarvam Hinglish (Anushka • Bulbul)"},
+    {"id": "elevenlabs:default", "label": "🎙 ElevenLabs Expressive (Free Tier)"},
+    {"id": "hi-IN-MadhurNeural", "label": "hi-IN-MadhurNeural (Hindi M • Studio EQ Free)"},
+    {"id": "hi-IN-SwaraNeural", "label": "hi-IN-SwaraNeural (Hindi F • Studio EQ Free)"},
+    {"id": "en-IN-PrabhatNeural", "label": "en-IN-PrabhatNeural (Indian EN M • Studio EQ)"},
+    {"id": "en-IN-NeerjaNeural", "label": "en-IN-NeerjaNeural (Indian EN F • Studio EQ)"},
     {"id": "en-IN-NeerjaExpressiveNeural", "label": "en-IN-NeerjaExpressiveNeural (Expressive)"},
     {"id": "en-US-AndrewMultilingualNeural", "label": "en-US-AndrewMultilingualNeural (Global)"},
 ]

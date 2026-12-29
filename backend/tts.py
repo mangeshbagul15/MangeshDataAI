@@ -713,73 +713,207 @@ def _beat_mentor_style(idx: int, total: int, beat: dict[str, Any]) -> str:
 _LAST_GEMINI_TTS_ERROR = ""
 
 
+_STUDIO_EQ_FILTER = (
+    "highpass=f=80,"
+    "equalizer=f=180:width_type=o:width=1.2:g=2.5,"
+    "equalizer=f=3400:width_type=o:width=1.5:g=3.0,"
+    "acompressor=threshold=-18dB:ratio=3:attack=8:release=120:makeup=2,"
+    "loudnorm=I=-15:TP=-1.5:LRA=9"
+)
+
+
+def _apply_studio_voice_eq(src_audio: Path, dst_mp3: Path, trim_silence: bool = True) -> bool:
+    """Master raw TTS audio with warm podcast/Reels EQ + gentle compression + loudness norm."""
+    import subprocess
+    af_parts = []
+    if trim_silence:
+        af_parts.append("silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.08,areverse")
+    af_parts.append(_STUDIO_EQ_FILTER)
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-i", str(src_audio),
+            "-af", ",".join(af_parts),
+            "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "24000",
+            str(dst_mp3),
+        ],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+    )
+    return dst_mp3.exists() and dst_mp3.stat().st_size >= 1000
+
+
+def _try_sarvam_tts(text: str, speaker: str = "abhilash", pace: float = 1.05) -> bytes:
+    """Synthesize natural Indian Hinglish WAV via Sarvam AI Bulbul v2 (if SARVAM_API_KEY is set)."""
+    import base64
+    import os
+    import httpx
+
+    api_key = os.getenv("SARVAM_API_KEY", "").strip()
+    if not api_key or not text.strip():
+        return b""
+    try:
+        resp = httpx.post(
+            "https://api.sarvam.ai/text-to-speech",
+            headers={"api-subscription-key": api_key, "Content-Type": "application/json"},
+            json={
+                "inputs": [text[:1400]],
+                "target_language_code": "hi-IN",
+                "speaker": speaker or "abhilash",
+                "pace": max(0.7, min(1.5, float(pace))),
+                "pitch": 0,
+                "loudness": 1.4,
+                "speech_sample_rate": 24000,
+                "enable_preprocessing": True,
+                "model": "bulbul:v2",
+            },
+            timeout=30.0,
+        )
+        if resp.status_code != 200:
+            return b""
+        audios = (resp.json() or {}).get("audios") or []
+        if audios and isinstance(audios[0], str):
+            return base64.b64decode(audios[0])
+    except Exception:
+        return b""
+    return b""
+
+
+def _try_elevenlabs_tts(text: str, voice_id: str = "") -> bytes:
+    """Synthesize expressive MP3 via ElevenLabs Free Tier (if ELEVENLABS_API_KEY is set)."""
+    import os
+    import httpx
+
+    api_key = os.getenv("ELEVENLABS_API_KEY", "").strip()
+    if not api_key or not text.strip():
+        return b""
+    vid = (voice_id or os.getenv("ELEVENLABS_VOICE_ID", "")).strip() or "pNInz6obpgDQGcFmaJgB"  # Adam
+    try:
+        resp = httpx.post(
+            f"https://api.elevenlabs.io/v1/text-to-speech/{vid}",
+            headers={"xi-api-key": api_key, "Content-Type": "application/json", "Accept": "audio/mpeg"},
+            json={
+                "text": text[:2400],
+                "model_id": "eleven_multilingual_v2",
+                "voice_settings": {"stability": 0.42, "similarity_boost": 0.78, "style": 0.35, "use_speaker_boost": True},
+            },
+            timeout=30.0,
+        )
+        if resp.status_code == 200 and len(resp.content) > 500:
+            return resp.content
+    except Exception:
+        return b""
+    return b""
+
+
+def _finish_single_pass_audio(
+    raw_bytes: bytes,
+    ext: str,
+    tmp_dir: Path,
+    out_mp3: Path,
+    beats: list[dict[str, Any]],
+    project: dict[str, Any],
+    voice_label: str,
+    mode_label: str,
+) -> dict[str, Any]:
+    """Master a single-pass cloud TTS clip with Studio EQ and distribute word timings evenly per beat."""
+    import subprocess
+
+    full_raw = tmp_dir / f"{mode_label}_raw.{ext}"
+    full_raw.write_bytes(raw_bytes)
+    if not _apply_studio_voice_eq(full_raw, out_mp3, trim_silence=True):
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", str(full_raw), "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "24000", str(out_mp3)],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True,
+        )
+    real_total = _probe_mp3_dur(out_mp3) or max(3.0, sum(len((b.get("spoken_text") or "").split()) for b in beats) / 2.6)
+    total_words_all = sum(max(1, len((b.get("spoken_text") or "").split())) for b in beats)
+    all_words: list[dict[str, Any]] = []
+    c = 0.0
+    for b in beats:
+        disp_words = [w for w in (b.get("spoken_text") or "").split() if w.strip()]
+        w_cnt = max(1, len(disp_words))
+        b_dur = real_total * (w_cnt / max(1, total_words_all))
+        b["start"] = round(c, 3)
+        b["end"] = round(c + b_dur, 3)
+        b["duration"] = round(b_dur, 3)
+        step = b_dur / max(1, len(disp_words))
+        for wi, dw in enumerate(disp_words):
+            all_words.append({
+                "word": dw,
+                "start": round(c + wi * step, 3),
+                "end": round(c + (wi + 1) * step, 3),
+            })
+        c += b_dur
+    if beats:
+        beats[-1]["end"] = round(real_total, 3)
+        beats[-1]["duration"] = round(beats[-1]["end"] - beats[-1]["start"], 3)
+    project["words"] = all_words
+    project["target_duration"] = round(real_total, 3)
+    project["_exact_beat_tts"] = True
+    return {
+        "voice": voice_label,
+        "duration": round(real_total, 3),
+        "words": all_words,
+        "mode": mode_label,
+    }
+
+
 def _try_gemini_tts(text: str, style: str, voice_name: str = "Puck") -> bytes:
-    """Synthesize expressive WAV audio via Gemini 3.8 Flash TTS REST API (free tier).
-    Returns empty bytes on missing key, quota limit (429), or any transient error so caller
-    cleanly falls back to unlimited free Edge-TTS with zero crash.
-    """
+    """Synthesize expressive WAV audio via Gemini 3.8 Flash TTS REST API (multi-key rotation!)."""
     global _LAST_GEMINI_TTS_ERROR
     _LAST_GEMINI_TTS_ERROR = ""
     import base64
     import os
-
     import httpx
 
-    # Load .env cleanly if caller didn't import backend.config yet
     if not os.getenv("GEMINI_API_KEY"):
         try:
             from . import config as _cfg  # noqa: F401
         except Exception:
             pass
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key or not text.strip():
+    keys = [
+        os.getenv(k, "").strip()
+        for k in ("GEMINI_API_KEY", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3")
+        if os.getenv(k, "").strip()
+    ]
+    if not keys or not text.strip():
         _LAST_GEMINI_TTS_ERROR = "GEMINI_API_KEY missing"
         return b""
-    try:
-        resp = httpx.post(
-            "https://generativelanguage.googleapis.com/v1beta/interactions",
-            headers={
-                "x-goog-api-key": api_key,
-                "Content-Type": "application/json",
-            },
-            json={
-                "model": "gemini-3.8-flash-tts",
-                "input": [{
-                    "type": "user_input",
-                    "content": [{
-                        "type": "text",
-                        "text": text,
-                        "annotations": [{
-                            "type": "speech_metadata",
-                            "style": style,
+    for api_key in keys:
+        try:
+            resp = httpx.post(
+                "https://generativelanguage.googleapis.com/v1beta/interactions",
+                headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+                json={
+                    "model": "gemini-3.8-flash-tts",
+                    "input": [{
+                        "type": "user_input",
+                        "content": [{
+                            "type": "text",
+                            "text": text,
+                            "annotations": [{"type": "speech_metadata", "style": style}],
                         }],
                     }],
-                }],
-                "response_format": {"type": "audio"},
-                "generation_config": {
-                    "speech_config": [{"voice": voice_name}],
+                    "response_format": {"type": "audio"},
+                    "generation_config": {"speech_config": [{"voice": voice_name}]},
                 },
-            },
-            timeout=30.0,
-        )
-        if resp.status_code != 200:
-            if resp.status_code == 429:
-                _LAST_GEMINI_TTS_ERROR = "HTTP 429 (free tier 10 req/day quota exhausted)"
-            else:
-                _LAST_GEMINI_TTS_ERROR = f"HTTP {resp.status_code}"
-            return b""
-        data = resp.json()
-        # Official v1beta/interactions REST response returns WAV base64 inside steps[].content[].data
-        for step in (data.get("steps") or []):
-            for item in (step.get("content") or []):
-                if isinstance(item, dict) and item.get("data"):
-                    return base64.b64decode(item["data"])
-        # Fallback for SDK/alternate shape
-        out_audio = data.get("output_audio") or {}
-        if out_audio.get("data"):
-            return base64.b64decode(out_audio["data"])
-    except Exception:
-        return b""
+                timeout=30.0,
+            )
+            if resp.status_code != 200:
+                if resp.status_code == 429:
+                    _LAST_GEMINI_TTS_ERROR = "HTTP 429 (free tier 10 req/day quota exhausted)"
+                else:
+                    _LAST_GEMINI_TTS_ERROR = f"HTTP {resp.status_code}"
+                continue
+            data = resp.json()
+            for step in (data.get("steps") or []):
+                for item in (step.get("content") or []):
+                    if isinstance(item, dict) and item.get("data"):
+                        return base64.b64decode(item["data"])
+            out_audio = data.get("output_audio") or {}
+            if out_audio.get("data"):
+                return base64.b64decode(out_audio["data"])
+        except Exception:
+            continue
     return b""
 
 
@@ -798,8 +932,17 @@ def generate_expressive_beats_tts(
 
     beats = project.get("beats") or []
     use_gemini = voice.startswith("gemini:")
+    use_sarvam = voice.startswith("sarvam:")
+    use_eleven = voice.startswith("elevenlabs:")
     gemini_voice = voice.split(":", 1)[1].strip() if use_gemini else "Puck"
-    edge_fallback_voice = "hi-IN-MadhurNeural" if use_gemini else voice
+    sarvam_speaker = voice.split(":", 1)[1].strip() if use_sarvam else "abhilash"
+    eleven_vid = voice.split(":", 1)[1].strip() if use_eleven else ""
+    if eleven_vid == "default":
+        eleven_vid = ""
+    edge_fallback_voice = (
+        "hi-IN-SwaraNeural" if (use_sarvam and sarvam_speaker in ("anushka", "manisha", "vidya", "arya"))
+        else ("hi-IN-MadhurNeural" if (use_gemini or use_sarvam or use_eleven) else voice)
+    )
 
     if not beats or shutil.which("ffmpeg") is None:
         return generate_tts(project.get("full_script", ""), out_mp3, voice=edge_fallback_voice, speed=speed)
@@ -832,72 +975,35 @@ def generate_expressive_beats_tts(
     cursor = 0.0
     used_voice = edge_fallback_voice
 
-    # 1) SINGLE-PASS GEMINI 3.8 TTS (Guarantees ONE 100% consistent human speaker across ALL beats!)
-    # Calling Gemini separately per beat causes voice/timbre mixing AND burns 5x free-tier quota.
+    # 1) SMART MULTI-TIER EXPRESSIVE CLOUD TTS CHAIN (Gemini -> Sarvam AI Bulbul -> ElevenLabs -> Studio EQ Edge-TTS!)
+    clean_parts = [_normalize_for_speech((b.get("spoken_text") or "").strip(), voice=edge_fallback_voice) for b in beats if (b.get("spoken_text") or "").strip()]
+    full_norm = " <short pause> ".join(clean_parts)
+    full_plain = " ... ".join(clean_parts)
+
     if use_gemini:
-        clean_parts = []
-        for b in beats:
-            rt = (b.get("spoken_text") or "").strip()
-            if rt:
-                clean_parts.append(_normalize_for_speech(rt, voice=edge_fallback_voice))
-        full_norm = " <short pause> ".join(clean_parts)
         unified_style = (
             "confident, energetic, friendly young Indian tech mentor speaking Hinglish "
             "in one consistent natural voice throughout, crisp Reels pacing, clear emphasis on key terms"
         )
         wav_bytes = _try_gemini_tts(full_norm, unified_style, gemini_voice)
-        if not wav_bytes:
-            # One brief retry before falling back ALL beats together (never mix!)
-            import time as _tm
-            _tm.sleep(0.8)
-            wav_bytes = _try_gemini_tts(full_norm, unified_style, gemini_voice)
         if wav_bytes:
-            full_raw = tmp_dir / "gemini_full_raw.wav"
-            full_raw.write_bytes(wav_bytes)
-            subprocess.run(
-                [
-                    "ffmpeg", "-y", "-i", str(full_raw),
-                    "-af", "silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.04,areverse,silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.08,areverse",
-                    "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "24000",
-                    str(out_mp3),
-                ],
-                stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
-            )
-            if not out_mp3.exists() or out_mp3.stat().st_size < 1000:
-                subprocess.run(
-                    ["ffmpeg", "-y", "-i", str(full_raw), "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "24000", str(out_mp3)],
-                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True,
-                )
-            real_total = _probe_mp3_dur(out_mp3) or max(3.0, sum(len((b.get("spoken_text") or "").split()) for b in beats) / 2.6)
-            total_words_all = sum(max(1, len((b.get("spoken_text") or "").split())) for b in beats)
-            c = 0.0
-            for idx, b in enumerate(beats):
-                disp_words = [w for w in (b.get("spoken_text") or "").split() if w.strip()]
-                w_cnt = max(1, len(disp_words))
-                b_dur = real_total * (w_cnt / max(1, total_words_all))
-                b["start"] = round(c, 3)
-                b["end"] = round(c + b_dur, 3)
-                b["duration"] = round(b_dur, 3)
-                step = b_dur / max(1, len(disp_words))
-                for wi, dw in enumerate(disp_words):
-                    all_words.append({
-                        "word": dw,
-                        "start": round(c + wi * step, 3),
-                        "end": round(c + (wi + 1) * step, 3),
-                    })
-                c += b_dur
-            if beats:
-                beats[-1]["end"] = round(real_total, 3)
-                beats[-1]["duration"] = round(beats[-1]["end"] - beats[-1]["start"], 3)
-            project["words"] = all_words
-            project["target_duration"] = round(real_total, 3)
-            project["_exact_beat_tts"] = True
-            return {
-                "voice": voice,
-                "duration": round(real_total, 3),
-                "words": all_words,
-                "mode": "gemini_single_pass",
-            }
+            return _finish_single_pass_audio(wav_bytes, "wav", tmp_dir, out_mp3, beats, project, voice, "gemini_single_pass")
+
+    # Tier 2: Sarvam AI Bulbul v2 (India's best Hinglish voice — automatic if SARVAM_API_KEY is set!)
+    if use_sarvam or (use_gemini and full_plain):
+        s_wav = _try_sarvam_tts(full_plain, speaker=sarvam_speaker, pace=max(0.95, min(1.25, effective_speed * 1.04)))
+        if s_wav:
+            res_s = _finish_single_pass_audio(s_wav, "wav", tmp_dir, out_mp3, beats, project, f"sarvam:{sarvam_speaker}", "sarvam_bulbul_v2")
+            res_s["gemini_fallback_reason"] = _LAST_GEMINI_TTS_ERROR if use_gemini else ""
+            return res_s
+
+    # Tier 3: ElevenLabs Free Tier (expressive studio voice — automatic if ELEVENLABS_API_KEY is set!)
+    if use_eleven or (use_gemini and full_plain):
+        el_mp3 = _try_elevenlabs_tts(full_plain, voice_id=eleven_vid)
+        if el_mp3:
+            res_e = _finish_single_pass_audio(el_mp3, "mp3", tmp_dir, out_mp3, beats, project, "elevenlabs:multilingual_v2", "elevenlabs_free")
+            res_e["gemini_fallback_reason"] = _LAST_GEMINI_TTS_ERROR if use_gemini else ""
+            return res_e
 
     # 2) ALL-OR-NOTHING Edge-TTS fallback (locks ONE single consistent voice across ALL beats — NEVER mixes male/female!)
     locked_edge_voice = edge_fallback_voice
@@ -1004,10 +1110,14 @@ def generate_expressive_beats_tts(
     concat_files.append(silence_mp3)
     list_txt = tmp_dir / "concat.txt"
     list_txt.write_text("\n".join(f"file '{p.as_posix()}'" for p in concat_files), encoding="utf-8")
+    # Apply Warm Studio EQ + Compressor + Loudness Mastering to the concatenated Edge-TTS clip!
+    raw_concat = tmp_dir / "concat_raw.mp3"
     subprocess.run(
-        ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(list_txt), "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "24000", str(out_mp3)],
+        ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(list_txt), "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "24000", str(raw_concat)],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True,
     )
+    if not _apply_studio_voice_eq(raw_concat, out_mp3, trim_silence=False):
+        out_mp3.write_bytes(raw_concat.read_bytes())
     real_total = _probe_mp3_dur(out_mp3) or cursor
     final_total = round(max(real_total, cursor), 3)
     if beats:
@@ -1021,7 +1131,7 @@ def generate_expressive_beats_tts(
         "voice": used_voice,
         "duration": final_total,
         "words": all_words,
-        "mode": "edge_single_voice_locked",
+        "mode": "edge_studio_eq_locked",
         "gemini_fallback_reason": _LAST_GEMINI_TTS_ERROR if use_gemini else "",
     }
 
