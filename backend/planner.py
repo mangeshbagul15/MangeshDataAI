@@ -307,23 +307,42 @@ def _try_llm_plan(
     matched_3d = match_3d_assets(topic, style_id, limit=10)
     brand_hint = matched_brands + [k for k in matched_3d if k not in matched_brands]
 
+    pre_paras = [p.strip() for p in re.split(r"\n\s*\n", (prewritten or "").strip()) if p.strip()]
+    script_lock_note = (
+        f"\nSTRICT VERBATIM SCRIPT LOCK ({len(pre_paras)} paragraphs provided): "
+        f"Create EXACTLY {len(pre_paras)} beats — 1 beat per paragraph in exact order! "
+        f"Copy EVERY paragraph VERBATIM into its beat's spoken_text (DO NOT summarize, DO NOT shorten, DO NOT rewrite, DO NOT drop numbers or follow-up questions!)."
+        if pre_paras
+        else ""
+    )
+    rule_6 = (
+        "6. spoken_text: COPY the corresponding paragraph from the user's Pre-written script VERBATIM (zero rewriting, zero shortening!)."
+        if pre_paras
+        else '6. spoken_text: 1–2 crisp, natural Hinglish sentences (12–20 words) in **Roman script (English alphabet ONLY — NEVER Devanagari!)**, zero emojis.'
+    )
+    rule_1 = (
+        f"1. Create EXACTLY {len(pre_paras)} beats matching the {len(pre_paras)} paragraphs of the Pre-written script in exact order."
+        if pre_paras
+        else "1. Choose 4–6 natural beats matched to THIS topic (hook -> concept -> mechanism/flow/code -> compare/proof -> outro)."
+    )
+
     prompt = f"""You are a Senior Visual Director for 9:16 vertical Claymorphism tech reels.
 Current year: 2026 (NEVER say 2024 or 2025).
 Domain: {domain.upper()} | 3D Style: {style_id}
 Topic: {topic}
-Pre-written script (if given, stay faithful): {prewritten or "None"}
-Target duration: ~{target_duration}s | Brand/SVG keys: {brand_hint[:10]}{banned_note}{variant_note}
+Pre-written script (if given, COPY VERBATIM): {prewritten or "None"}
+Target duration: ~{target_duration}s | Brand/SVG keys: {brand_hint[:10]}{banned_note}{variant_note}{script_lock_note}
 
 AVAILABLE ENGINES (read WHAT EACH ACTUALLY RENDERS — choose by visual meaning, NOT name!):
 {semantic_menu}
 
 DIRECTOR RULES:
-1. Choose 4–6 natural beats matched to THIS topic (hook -> concept -> mechanism/flow/code -> compare/proof -> outro).
+{rule_1}
 2. Read each engine's visual description above. Pick the SINGLE engine whose animation literally shows what spoken_text says!
 3. Include "role" on every beat (hook | analogy | concept | flow | compare | code | data | proof | trap_fix | outro).
 4. NEVER repeat the same engine twice in one reel. NEVER use wrapper IDs not listed above.
 5. NEVER invent AI/banking/SQL/Kafka/Redis/SELECT * concepts unless the topic genuinely asks about them!
-6. spoken_text: 1–2 crisp, natural Hinglish sentences (12–20 words) in **Roman script (English alphabet ONLY — NEVER Devanagari!)**, zero emojis.
+{rule_6}
 7. Fill EVERY beat's "data" strictly using the schema printed next to that engine — with REAL topic-specific values. Never leave "data": {{}}.
 
 Return ONLY valid JSON:
@@ -2965,9 +2984,45 @@ def create_project_plan(
     if not plan_core:
         plan_core = _build_local_plan(clean_for_speech, target_dur, chosen_flow, prewritten_script)
 
-    # Stage 2 SEMANTIC CRITIC: validates EVERY beat against ENGINE_CATALOG (visual fit, roles, zero dupes, attach engine_reason!)
-    from backend.engine_catalog import validate_and_explain_plan
+    # Verbatim Pre-written Script Lock: if user pasted paragraphs, guarantee 100% of their exact words are spoken!
+    from backend.engine_catalog import rank_engines_semantic, validate_and_explain_plan
     raw_beats = plan_core["beats"] if source.startswith("llm:") else _upgrade_generic_beats(plan_core["beats"], topic, domain, chosen_style)
+    _pre_paras = [p.strip() for p in re.split(r"\n\s*\n", (prewritten_script or "").strip()) if p.strip()]
+    if _pre_paras:
+        _pre_wc = sum(len(p.split()) for p in _pre_paras)
+        _got_wc = sum(len(str(b.get("spoken_text") or "").split()) for b in raw_beats)
+        if len(raw_beats) != len(_pre_paras) or _got_wc < int(_pre_wc * 0.8):
+            _used_pre: list[str] = []
+            _locked_beats: list[dict[str, Any]] = []
+            for _pi, _para in enumerate(_pre_paras):
+                _role = "hook" if _pi == 0 else ("outro" if _pi == len(_pre_paras) - 1 else "concept")
+                if _pi < len(raw_beats):
+                    _b = dict(raw_beats[_pi])
+                    _b["spoken_text"] = _para
+                    _b["id"] = f"b{_pi + 1}"
+                    _b["label"] = _b.get("label") or f"{_pi + 1:02d}. Scene {_pi + 1}"
+                    _eng = str(_b.get("engine") or "")
+                    if not _eng or _eng in _used_pre:
+                        _rk = rank_engines_semantic(f"{clean_for_speech} {_para}", domain, role=_role, banned=_used_pre, limit=5)
+                        _b["engine"] = _rk[0][0] if _rk else "whiteboard_sketch_sim"
+                else:
+                    _rk = rank_engines_semantic(f"{clean_for_speech} {_para}", domain, role=_role, banned=_used_pre, limit=5)
+                    _eng = _rk[0][0] if _rk else "checklist_rules"
+                    _b = {
+                        "id": f"b{_pi + 1}",
+                        "label": f"{_pi + 1:02d}. {'Outro' if _role == 'outro' else 'Step ' + str(_pi + 1)}",
+                        "role": _role,
+                        "engine": _eng,
+                        "spoken_text": _para,
+                        "highlight_word": "",
+                        "visual_goal": _para[:80],
+                        "data": {},
+                    }
+                _used_pre.append(str(_b.get("engine") or ""))
+                _locked_beats.append(_b)
+            raw_beats = _locked_beats
+
+    # Stage 2 SEMANTIC CRITIC: validates EVERY beat against ENGINE_CATALOG (visual fit, roles, zero dupes, attach engine_reason!)
     beats, critic_notes = validate_and_explain_plan(raw_beats, clean_for_speech, domain, title=plan_core.get("title", topic))
 
     # Assign natural, speech-length-aware start/end timestamps to beats
