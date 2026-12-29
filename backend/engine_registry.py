@@ -383,14 +383,14 @@ BLENDER_CLIP_ENGINES: dict[str, str] = {
     "clip_interview_s2_code": "clay_dioramas/interview_s2_code.mp4",
     "clip_interview_s3_match": "clay_dioramas/interview_s3_match.mp4",
     "clip_interview_s4_followups": "clay_dioramas/interview_s4_followups.mp4",
-    # Vivid 7-Beat Data Warehouse Clay Robot Series (6.5s each, intro once + alive tail loop!)
-    "clip_dw_b1_pile": "clay_dioramas/dw_robot/dw_b1_pile.mp4",
-    "clip_dw_b2_sources": "clay_dioramas/dw_robot/dw_b2_sources.mp4",
-    "clip_dw_b3_etl": "clay_dioramas/dw_robot/dw_b3_etl.mp4",
-    "clip_dw_b4_cutaway": "clay_dioramas/dw_robot/dw_b4_cutaway.mp4",
-    "clip_dw_b5_oltp_olap": "clay_dioramas/dw_robot/dw_b5_oltp_olap.mp4",
-    "clip_dw_b6_cloud": "clay_dioramas/dw_robot/dw_b6_cloud.mp4",
-    "clip_dw_b7_growth": "clay_dioramas/dw_robot/dw_b7_growth.mp4",
+    # Vivid 7-Beat Data Warehouse Clay Robot Series (6.5s each, TRANSPARENT VP9 WebM + live Palette Mode!)
+    "clip_dw_b1_pile": "clay_dioramas/dw_robot/dw_b1_pile.webm",
+    "clip_dw_b2_sources": "clay_dioramas/dw_robot/dw_b2_sources.webm",
+    "clip_dw_b3_etl": "clay_dioramas/dw_robot/dw_b3_etl.webm",
+    "clip_dw_b4_cutaway": "clay_dioramas/dw_robot/dw_b4_cutaway.webm",
+    "clip_dw_b5_oltp_olap": "clay_dioramas/dw_robot/dw_b5_oltp_olap.webm",
+    "clip_dw_b6_cloud": "clay_dioramas/dw_robot/dw_b6_cloud.webm",
+    "clip_dw_b7_growth": "clay_dioramas/dw_robot/dw_b7_growth.webm",
 }
 
 # Option B: Intro plays ONCE (0 -> end), then ONLY the alive steady-state tail

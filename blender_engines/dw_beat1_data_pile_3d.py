@@ -184,7 +184,7 @@ mk_cube("Plaque", 3.65, 0.26, 0.94, (0, 0, -1.68), m_wood, 0.11, 4, parent=sign_
 mk_txt("DATA PILE!", (0, -0.15, -1.68), 0.46, m_white, 0.022, parent=sign_pivot)
 mk_cube("SubRib", 3.05, 0.22, 0.48, (0, -0.04, -2.32), m_ribbon, 0.09, 3, parent=sign_pivot)
 mk_txt("How do you use it?", (0, -0.17, -2.32), 0.21, m_ink, 0.012, parent=sign_pivot)
-mk_txt("What is Data Warehouse?", (0, -0.15, -2.76), 0.19, m_ink, 0.010, parent=sign_pivot)
+mk_txt("What is Data Warehouse?", (0, -0.15, -2.76), 0.19, m_white, 0.012, parent=sign_pivot)
 
 for f in range(1, frames + 1, 5):
     t = f / fps

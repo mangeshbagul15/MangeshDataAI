@@ -217,18 +217,29 @@ def render_project_mp4(
             if existing:
                 dynamic_frames_map[b_idx] = existing
         elif b_eng in BLENDER_CLIP_ENGINES and b_eng not in clip_frames_map:
-            clip_mp4 = ASSETS_DIR / BLENDER_CLIP_ENGINES[b_eng]
-            if clip_mp4.exists():
+            clip_path = ASSETS_DIR / BLENDER_CLIP_ENGINES[b_eng]
+            if clip_path.exists():
                 c_dir = clip_tmp_root / b_eng
                 c_dir.mkdir(parents=True, exist_ok=True)
-                subprocess.run(
-                    [
-                        "ffmpeg", "-y", "-i", str(clip_mp4),
-                        "-vf", f"fps={fps},scale={out_w}:{out_h}:force_original_aspect_ratio=decrease,pad={out_w}:{out_h}:(ow-iw)/2:(oh-ih)/2:color=#141824",
-                        str(c_dir / "c_%05d.png"),
-                    ],
-                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                )
+                if clip_path.suffix.lower() == ".webm":
+                    # Decode VP9+alpha WebM preserving FULL RGBA transparency for live Palette Mode!
+                    subprocess.run(
+                        [
+                            "ffmpeg", "-y", "-c:v", "libvpx-vp9", "-i", str(clip_path),
+                            "-vf", f"fps={fps}", "-pix_fmt", "rgba",
+                            str(c_dir / "c_%05d.png"),
+                        ],
+                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    )
+                else:
+                    subprocess.run(
+                        [
+                            "ffmpeg", "-y", "-i", str(clip_path),
+                            "-vf", f"fps={fps},scale={out_w}:{out_h}:force_original_aspect_ratio=decrease,pad={out_w}:{out_h}:(ow-iw)/2:(oh-ih)/2:color=#141824",
+                            str(c_dir / "c_%05d.png"),
+                        ],
+                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    )
                 clip_frames_map[b_eng] = sorted(c_dir.glob("c_*.png"))
 
     def _active_dynamic_frame(t_sec: float) -> tuple[int, dict[str, Any], Path, float] | None:
@@ -247,10 +258,10 @@ def render_project_mp4(
 
     _seam_blend_png = clip_tmp_root / "_seam_blend.png"
 
-    def _active_clip_frame(t_sec: float) -> Path | None:
+    def _active_clip_frame(t_sec: float) -> tuple[int, dict[str, Any], Path, float, bool] | None:
         from PIL import Image as _BlendImg
 
-        for b in beats_for_clips:
+        for b_idx, b in enumerate(beats_for_clips):
             b_eng = str(b.get("engine") or "")
             if b_eng not in clip_frames_map:
                 continue
@@ -261,29 +272,32 @@ def render_project_mp4(
                 n_frames = len(c_list)
                 if n_frames == 0:
                     return None
-                local_idx = max(0, int(round((t_sec - b_start) * fps)))
+                is_rgba = str(BLENDER_CLIP_ENGINES.get(b_eng, "")).lower().endswith(".webm")
+                local_t = max(0.0, t_sec - b_start)
+                local_idx = max(0, int(round(local_t * fps)))
                 # Play intro + full clip ONCE (0 -> n_frames - 1)
                 if local_idx < n_frames:
-                    return c_list[local_idx]
+                    return (b_idx, b, c_list[local_idx], local_t, is_rgba)
                 # Option B: Forward alive-tail loop + smooth 0.4s crossfade (never replays intro, never freezes!)
                 tail_start_sec = BLENDER_CLIP_TAIL_STARTS.get(b_eng)
                 if tail_start_sec is None or n_frames < 12:
-                    return c_list[-1]
+                    return (b_idx, b, c_list[-1], local_t, is_rgba)
                 tail_start_idx = min(n_frames - 2, max(0, int(round(tail_start_sec * fps))))
                 tail_len = n_frames - tail_start_idx
                 if tail_len < 4:
-                    return c_list[-1]
+                    return (b_idx, b, c_list[-1], local_t, is_rgba)
                 tail_pos = (local_idx - n_frames) % tail_len
                 fade_frames = max(1, min(int(round(0.40 * fps)), tail_len // 4))
                 if tail_pos < fade_frames:
                     src_a = c_list[max(tail_start_idx, n_frames - 1 - (fade_frames - tail_pos))]
                     src_b = c_list[tail_start_idx + tail_pos]
                     alpha = (tail_pos + 1) / float(fade_frames + 1)
-                    im_a = _BlendImg.open(src_a).convert("RGB")
-                    im_b = _BlendImg.open(src_b).convert("RGB")
+                    mode = "RGBA" if is_rgba else "RGB"
+                    im_a = _BlendImg.open(src_a).convert(mode)
+                    im_b = _BlendImg.open(src_b).convert(mode)
                     _BlendImg.blend(im_a, im_b, alpha).save(_seam_blend_png, "PNG", compress_level=1)
-                    return _seam_blend_png
-                return c_list[tail_start_idx + tail_pos]
+                    return (b_idx, b, _seam_blend_png, local_t, is_rgba)
+                return (b_idx, b, c_list[tail_start_idx + tail_pos], local_t, is_rgba)
         return None
 
     stage_html = (ENGINES_DIR / "stage.html").read_text(encoding="utf-8")
@@ -342,9 +356,29 @@ def render_project_mp4(
                 )
                 comp.save(out_png, "PNG", compress_level=1)
             else:
-                clip_png = _active_clip_frame(t)
-                if clip_png is not None:
-                    shutil.copyfile(clip_png, out_png)
+                clip_hit = _active_clip_frame(t)
+                if clip_hit is not None:
+                    b_idx, b_obj, clip_png, loc_t, is_rgba = clip_hit
+                    if is_rgba:
+                        if clip_png != _last_fg_path or clip_png == _seam_blend_png:
+                            _last_fg_img = _PILImage.open(clip_png).convert("RGBA")
+                            _last_fg_path = clip_png
+                        comp = composite_craft_frame(
+                            fg_rgba_path=clip_png,
+                            palette_key=palette_key,
+                            width=dyn_w,
+                            height=dyn_h,
+                            beat=b_obj,
+                            beat_idx=b_idx,
+                            total_beats=total_beats_n,
+                            local_t=loc_t,
+                            global_progress=(t / max(duration, 0.1)),
+                            cta_text=None,
+                            fg_image=_last_fg_img,
+                        )
+                        comp.save(out_png, "PNG", compress_level=1)
+                    else:
+                        shutil.copyfile(clip_png, out_png)
                 else:
                     page.evaluate(f"window.seekToFrame({t:.4f})")
                     page.screenshot(path=str(out_png))
@@ -375,9 +409,24 @@ def render_project_mp4(
                 cta_text=None,
             ).save(cover_png, "PNG")
         else:
-            cover_clip = _active_clip_frame(cover_t)
-            if cover_clip is not None:
-                shutil.copyfile(cover_clip, cover_png)
+            cover_hit = _active_clip_frame(cover_t)
+            if cover_hit is not None:
+                b_idx, b_obj, cover_clip, loc_t, is_rgba = cover_hit
+                if is_rgba:
+                    composite_craft_frame(
+                        fg_rgba_path=cover_clip,
+                        palette_key=palette_key,
+                        width=out_w,
+                        height=out_h,
+                        beat=b_obj,
+                        beat_idx=b_idx,
+                        total_beats=total_beats_n,
+                        local_t=loc_t,
+                        global_progress=(cover_t / max(duration, 0.1)),
+                        cta_text=None,
+                    ).save(cover_png, "PNG")
+                else:
+                    shutil.copyfile(cover_clip, cover_png)
             else:
                 page.evaluate(f"window.seekToFrame({cover_t:.4f})")
                 page.screenshot(path=str(cover_png))
