@@ -3062,6 +3062,9 @@ def create_project_plan(
 
     # Stage 2 SEMANTIC CRITIC: validates EVERY beat against ENGINE_CATALOG (visual fit, roles, zero dupes, attach engine_reason!)
     beats, critic_notes = validate_and_explain_plan(raw_beats, clean_for_speech, domain, title=plan_core.get("title", topic))
+    # Hydrate `dynamic_craft_*` Blender 5.3 beats with complete topic-matched SQL, tables & follow-ups!
+    from backend.craft_data import hydrate_dynamic_craft_beats
+    hydrate_dynamic_craft_beats(clean_for_speech, prewritten_script, beats)
     for _b in beats:
         _b.pop("_locked_engine", None)
 

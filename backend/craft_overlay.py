@@ -104,11 +104,12 @@ def composite_craft_frame(
     local_t: float,
     global_progress: float,
     cta_text: str | None = None,
+    fg_image: Image.Image | None = None,
 ) -> Image.Image:
     """Composite one transparent 3D Blender frame over live Palette Mode + viral UI overlays."""
     s = width / 360.0  # Scale everything cleanly across 540p, 1080p, and 4K!
     bg = build_palette_background(palette_key, width, height)
-    fg = Image.open(fg_rgba_path).convert("RGBA")
+    fg = fg_image.copy() if fg_image is not None else Image.open(fg_rgba_path).convert("RGBA")
     if fg.size != (width, height):
         fg = fg.resize((width, height), Image.Resampling.LANCZOS)
 
