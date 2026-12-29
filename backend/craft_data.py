@@ -1,275 +1,236 @@
-"""Topic-aware structured data hydrator for Universal Dynamic Blender 5.3 3D Craft beats.
+"""100% Dynamic LLM-Powered Data Hydrator for Universal Blender 5.3 3D Craft Beats.
 
-Ensures `dynamic_craft_prompt`, `dynamic_craft_code`, `dynamic_craft_verify`, and
-`dynamic_craft_followups` ALWAYS receive complete, topic-matched, properly indented
-SQL/code, real input/expected tables, verify rows, and 3 real follow-up Q&As —
-NEVER generic `SELECT * FROM table_a` or mismatched titles!
+ZERO hardcoded topics! For ANY topic (SQL, Python, PySpark, Kafka, Snowflake, Airflow,
+System Design, etc.), makes ONE compact JSON call to Groq (with Gemini fallback) to
+generate exact, topic-specific structured JSON for all 4 3D craft templates:
+  - dynamic_craft_prompt    (badge, question, subtitle, input_title, input_items, output_title, output_rows, rule_pill)
+  - dynamic_craft_code      (badge, filename, complete properly indented lines[], callouts[3])
+  - dynamic_craft_verify    (badge, left_title, right_title, rows[], result_badge)
+  - dynamic_craft_followups (badge, cards[3] of {q, a}, footer_pill)
 """
 from __future__ import annotations
 
+import json
+import os
+import re
+import urllib.request
 from typing import Any
 
 
-def _match_curated_pack(blob: str) -> dict[str, dict[str, Any]] | None:
-    b = (blob or "").lower()
+_SYSTEM_PROMPT = """You generate compact structured JSON for a 4-scene vertical 3D coding interview reel.
+Return ONLY valid JSON (no markdown fences, no commentary) with EXACTLY these 4 keys:
+{
+  "prompt": {
+    "badge": "INTERVIEWER",
+    "question": "<short <=28 chars>",
+    "subtitle": "<short <=32 chars>",
+    "input_title": "INPUT: <tbl>",
+    "input_items": ["<compact row>", ...],  // 3-6 short items, each <=16 chars
+    "output_title": "EXPECTED (<N>)",
+    "output_rows": ["<compact row>", ...],  // 2-6 short items, each <=18 chars
+    "rule_pill": "<short key rule <=30 chars>"
+  },
+  "code": {
+    "badge": "CANDIDATE • LIVE SQL",  // or LIVE PYTHON / PYSPARK matching topic
+    "filename": "<short_name.sql|.py>",
+    "lines": ["<indented line 1>", ...],  // 10-16 COMPLETE, runnable, properly indented lines (<=32 chars each)
+    "callouts": ["1. <key>", "2. <key>", "3. <key>"]  // exactly 3 short labels <=14 chars each
+  },
+  "verify": {
+    "badge": "RUN • VERIFY",
+    "left_title": "EXPECTED",
+    "right_title": "YOUR OUTPUT",
+    "rows": ["<compact match row>", ...],  // 2-6 short items matching prompt.output_rows
+    "result_badge": "<N> / <N> EXACT MATCH • PASS"
+  },
+  "followups": {
+    "badge": "ROUND 2 • FOLLOW-UPS",
+    "cards": [
+      {"q": "Q1: <short <=24 chars>", "a": "<concise answer <=32 chars>"},
+      {"q": "Q2: <short <=24 chars>", "a": "<concise answer <=32 chars>"},
+      {"q": "Q3: <short <=24 chars>", "a": "<concise answer <=32 chars>"}
+    ],
+    "footer_pill": "SAVE FOR NEXT INTERVIEW"
+  }
+}
+CRITICAL: Write the COMPLETE real solution code in `code.lines` (never truncate, never placeholder)."""
 
-    # 1. Consecutive Login Streak (Gaps & Islands — Swiggy / Netflix / Amazon)
-    if any(k in b for k in ("consecutive", "streak", "login streak", "gaps and islands", "user_logins")):
-        return {
-            "prompt": {
-                "badge": "INTERVIEWER",
-                "question": "3-Day Login Streak",
-                "subtitle": "Consecutive logins (No duplicates)",
-                "input_title": "INPUT: logins",
-                "input_items": ["101 | 10-Jan", "101 | 11-Jan", "101 | 12-Jan", "204 | 14-Jan", "204 | 15-Jan", "204 | 16-Jan"],
-                "output_title": "EXPECTED (2)",
-                "output_rows": ["101 | 10-12 Jan", "204 | 14-16 Jan"],
-                "rule_pill": "DISTINCT Dates  |  >= 3 Days",
-            },
-            "code": {
-                "badge": "CANDIDATE • LIVE SQL",
-                "filename": "login_streak.sql",
-                "lines": [
-                    "WITH d AS (",
-                    "  SELECT DISTINCT user_id, login_date",
-                    "  FROM user_logins",
-                    "),",
-                    "grp AS (",
-                    "  SELECT user_id, login_date,",
-                    "    DATE_SUB(login_date, INTERVAL",
-                    "      DENSE_RANK() OVER (",
-                    "        PARTITION BY user_id",
-                    "        ORDER BY login_date",
-                    "      ) DAY) AS island",
-                    "  FROM d",
-                    ")",
-                    "SELECT user_id, MIN(login_date) AS s,",
-                    "  MAX(login_date) AS e, COUNT(*) AS cnt",
-                    "FROM grp GROUP BY user_id, island",
-                    "HAVING COUNT(*) >= 3;",
-                ],
-                "callouts": ["1. DISTINCT", "2. DENSE_RANK", "3. COUNT >= 3"],
-            },
-            "verify": {
-                "badge": "RUN SQL • VERIFY",
-                "left_title": "EXPECTED",
-                "right_title": "YOUR SQL",
-                "rows": ["101 | 10-12 Jan (3d)", "204 | 14-16 Jan (3d)"],
-                "result_badge": "2 / 2 EXACT MATCH • PASS",
-            },
-            "followups": {
-                "badge": "ROUND 2 • FOLLOW-UPS",
-                "cards": [
-                    {"q": "Q1: Same-day duplicate?", "a": "Use DISTINCT before ranking!"},
-                    {"q": "Q2: 7-day streak?", "a": "Change HAVING COUNT(*) >= 7"},
-                    {"q": "Q3: Longest streak?", "a": "Wrap with MAX(cnt) per user"},
-                ],
-                "footer_pill": "SAVE FOR NEXT INTERVIEW",
-            },
-        }
 
-    # 2. IPL Match Fixture Schedule (Self-Join Pairs)
-    if any(k in b for k in ("ipl", "fixture", "rcb", "csk", "match schedule", "self-join pair")):
-        return {
-            "prompt": {
-                "badge": "INTERVIEWER",
-                "question": "Q: Unique IPL Schedule",
-                "subtitle": "+2 day gap from 20-Nov-25",
-                "input_title": "INPUT: teams",
-                "input_items": ["rcb", "mi", "csk", "dc"],
-                "output_title": "EXPECTED (6)",
-                "output_rows": [
-                    "csk-dc  20-Nov",
-                    "csk-mi  22-Nov",
-                    "csk-rcb 24-Nov",
-                    "dc-mi   26-Nov",
-                    "dc-rcb  28-Nov",
-                    "mi-rcb  30-Nov",
-                ],
-                "rule_pill": "No self-match  |  No mirror pair",
-            },
-            "code": {
-                "badge": "CANDIDATE • LIVE SQL",
-                "filename": "ipl_schedule.sql",
-                "lines": [
-                    "WITH pairs AS (",
-                    "  SELECT",
-                    "    a.team AS team_a,",
-                    "    b.team AS team_b,",
-                    "    ROW_NUMBER() OVER (",
-                    "      ORDER BY a.team, b.team",
-                    "    ) AS rn",
-                    "  FROM teams a",
-                    "  JOIN teams b",
-                    "    ON a.team < b.team",
-                    ")",
-                    "SELECT",
-                    "  team_a,",
-                    "  team_b,",
-                    "  DATEADD(day, (rn - 1) * 2,",
-                    "          '2025-11-20') AS match_dt",
-                    "FROM pairs ORDER BY rn;",
-                ],
-                "callouts": ["1. Self-Join", "2. a < b (6)", "3. (rn-1) x 2"],
-            },
-            "verify": {
-                "badge": "RUN SQL • VERIFY",
-                "left_title": "EXPECTED",
-                "right_title": "YOUR SQL",
-                "rows": [
-                    "csk-dc  20-Nov",
-                    "csk-mi  22-Nov",
-                    "csk-rcb 24-Nov",
-                    "dc-mi   26-Nov",
-                    "dc-rcb  28-Nov",
-                    "mi-rcb  30-Nov",
-                ],
-                "result_badge": "6 / 6 EXACT MATCH • PASS",
-            },
-            "followups": {
-                "badge": "ROUND 2 • FOLLOW-UPS",
-                "cards": [
-                    {"q": "Q1: Home & Away?", "a": "Change < to <> (12 matches)"},
-                    {"q": "Q2: Duplicate / NULL?", "a": "SELECT DISTINCT + IS NOT NULL"},
-                    {"q": "Q3: 10 Teams = ?", "a": "n(n-1)/2 = 10 x 9 / 2 = 45"},
-                ],
-                "footer_pill": "SAVE FOR NEXT INTERVIEW",
-            },
-        }
+def _extract_json(raw: str) -> dict[str, Any] | None:
+    txt = (raw or "").strip()
+    if txt.startswith("```"):
+        txt = re.sub(r"^```[a-zA-Z]*\s*", "", txt)
+        txt = re.sub(r"\s*```$", "", txt)
+    start = txt.find("{")
+    end = txt.rfind("}")
+    if start == -1 or end == -1 or end <= start:
+        return None
+    try:
+        parsed = json.loads(txt[start : end + 1])
+        return parsed if isinstance(parsed, dict) else None
+    except Exception:
+        return None
 
-    # 3. 2nd Highest / Nth Highest Salary per Department
-    if any(k in b for k in ("2nd highest", "second highest", "nth highest", "salary per dept", "salary per department")):
-        return {
-            "prompt": {
-                "badge": "INTERVIEWER",
-                "question": "Q: 2nd Highest Salary",
-                "subtitle": "Per Department (No LIMIT 1)",
-                "input_title": "INPUT: emp",
-                "input_items": ["IT  |  90k", "IT  |  75k", "HR  |  80k", "HR  |  65k"],
-                "output_title": "EXPECTED (2)",
-                "output_rows": ["IT  |  75,000", "HR  |  65,000"],
-                "rule_pill": "Handle Ties  |  Handle NULL",
-            },
-            "code": {
-                "badge": "CANDIDATE • LIVE SQL",
-                "filename": "second_salary.sql",
-                "lines": [
-                    "WITH ranked AS (",
-                    "  SELECT dept, salary,",
-                    "  DENSE_RANK() OVER (",
-                    "    PARTITION BY dept",
-                    "    ORDER BY salary DESC",
-                    "  ) AS rnk",
-                    "  FROM employees",
-                    ")",
-                    "SELECT dept, salary",
-                    "FROM ranked",
-                    "WHERE rnk = 2;",
-                ],
-                "callouts": ["1. DENSE_RANK", "2. PARTITION", "3. rnk = 2"],
-            },
-            "verify": {
-                "badge": "RUN SQL • VERIFY",
-                "left_title": "EXPECTED",
-                "right_title": "YOUR SQL",
-                "rows": ["IT  |  75,000", "HR  |  65,000", "FIN |  95,000"],
-                "result_badge": "3 / 3 EXACT MATCH • PASS",
-            },
-            "followups": {
-                "badge": "ROUND 2 • FOLLOW-UPS",
-                "cards": [
-                    {"q": "Q1: Why DENSE_RANK?", "a": "RANK skips #2 on salary ties!"},
-                    {"q": "Q2: Only 1 employee?", "a": "Returns empty — handle w/ NULL"},
-                    {"q": "Q3: Nth highest?", "a": "Replace WHERE rnk = N directly"},
-                ],
-                "footer_pill": "SAVE FOR NEXT INTERVIEW",
-            },
-        }
 
+def _call_groq_json(prompt_text: str) -> dict[str, Any] | None:
+    api_key = (os.getenv("GROQ_API_KEY") or "").strip()
+    if not api_key:
+        return None
+    for model in ("openai/gpt-oss-20b", "llama-3.1-8b-instant"):
+        try:
+            payload: dict[str, Any] = {
+                "model": model,
+                "temperature": 0.2,
+                "max_tokens": 3500,
+                "messages": [
+                    {"role": "system", "content": _SYSTEM_PROMPT},
+                    {"role": "user", "content": prompt_text},
+                ],
+            }
+            if "gpt-oss" in model:
+                payload["reasoning_effort"] = "low"
+            body = json.dumps(payload).encode("utf-8")
+            req = urllib.request.Request(
+                "https://api.groq.com/openai/v1/chat/completions",
+                data=body,
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json",
+                    "User-Agent": "MangeshDataAI/1.0",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            content = data["choices"][0]["message"]["content"]
+            parsed = _extract_json(content)
+            if parsed and isinstance(parsed.get("code"), dict) and parsed["code"].get("lines"):
+                return parsed
+        except Exception:
+            continue
     return None
 
 
+def _call_gemini_json(prompt_text: str) -> dict[str, Any] | None:
+    api_key = (os.getenv("GEMINI_API_KEY") or "").strip()
+    if not api_key:
+        return None
+    try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+        body = json.dumps({
+            "contents": [{"parts": [{"text": f"{_SYSTEM_PROMPT}\n\n{prompt_text}"}]}],
+            "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"},
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            url,
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        content = data["candidates"][0]["content"]["parts"][0]["text"]
+        parsed = _extract_json(content)
+        if parsed and isinstance(parsed.get("code"), dict) and parsed["code"].get("lines"):
+            return parsed
+    except Exception:
+        return None
+    return None
+
+
+def _llm_generate_craft_pack(topic: str, prewritten: str) -> dict[str, Any] | None:
+    user_msg = f"TOPIC / SCENARIO:\n{topic.strip()}\n\nSCRIPT CONTEXT:\n{(prewritten or '').strip()[:1200]}"
+    return _call_groq_json(user_msg) or _call_gemini_json(user_msg)
+
+
 def hydrate_dynamic_craft_beats(topic: str, prewritten: str, beats: list[dict[str, Any]]) -> None:
-    """Populate clean, complete `beat['data']` for all `dynamic_craft_*` beats in-place."""
-    blob = f"{topic}\n{prewritten}"
-    pack = _match_curated_pack(blob)
+    """Populate `beat['data']` dynamically via LLM for all `dynamic_craft_*` beats (zero hardcoded topics)."""
+    needed = [
+        b for b in beats
+        if str(b.get("engine") or "").startswith("dynamic_craft_")
+    ]
+    if not needed:
+        return
+
+    # Skip LLM call only if EVERY dynamic beat already has its required custom data
+    def _has_real_data(b: dict[str, Any]) -> bool:
+        k = str(b.get("engine") or "").replace("dynamic_craft_", "", 1)
+        d = b.get("data") or {}
+        if k == "prompt":
+            return bool(d.get("question"))
+        if k == "code":
+            return bool(d.get("lines"))
+        if k == "verify":
+            return bool(d.get("rows"))
+        if k == "followups":
+            return bool(d.get("cards"))
+        return False
+
+    if all(_has_real_data(b) for b in needed):
+        return
+
+    pack = _llm_generate_craft_pack(topic, prewritten)
     topic_short = (topic.splitlines()[0] if topic else "Interview Q").replace("SQL Interview Question:", "").strip()[:28]
 
-    for b in beats:
-        eng = str(b.get("engine") or "")
-        if not eng.startswith("dynamic_craft_"):
+    label_map = {
+        "prompt": "01. Problem & Tables",
+        "code": "02. Complete Code",
+        "verify": "03. Output Verify",
+        "followups": "04. Round 2 Follow-Ups",
+    }
+    role_map = {"prompt": "hook", "code": "code", "verify": "proof", "followups": "outro"}
+
+    for b in needed:
+        if _has_real_data(b):
             continue
+        kind = str(b.get("engine") or "").replace("dynamic_craft_", "", 1)
         cur = dict(b.get("data") or {})
-        kind = eng.replace("dynamic_craft_", "", 1)
 
-        # Already explicitly supplied with real keys? Keep user's custom data untouched!
-        if kind == "code" and cur.get("lines"):
-            continue
-        if kind == "prompt" and cur.get("question"):
-            continue
-        if kind == "verify" and cur.get("rows"):
-            continue
-        if kind == "followups" and cur.get("cards"):
-            continue
-
-        if pack and kind in pack:
+        if pack and isinstance(pack.get(kind), dict):
             merged = dict(pack[kind])
+            if kind == "code" and isinstance(merged.get("lines"), list):
+                merged["lines"] = [str(ln) for ln in merged["lines"] if str(ln).strip()][:17]
             if cur.get("material"):
                 merged["material"] = cur["material"]
             b["data"] = merged
-            # Fix mismatched local_director labels like "01. Olympic Medal Tie Demo"
-            label_map = {
-                "prompt": "01. Problem & Tables",
-                "code": "02. Complete SQL Code",
-                "verify": "03. Output Verify",
-                "followups": "04. Round 2 Follow-Ups",
-            }
-            b["label"] = label_map.get(kind, b.get("label", kind.title()))
-            b["role"] = {"prompt": "hook", "code": "code", "verify": "proof", "followups": "outro"}.get(kind, b.get("role", "concept"))
         else:
-            # Clean topic-matched fallback (no unrelated Olympic placeholder!)
+            # Minimal offline fallback (only when BOTH Groq & Gemini keys are unavailable)
             if kind == "prompt":
                 b["data"] = {
                     "badge": "INTERVIEWER",
                     "question": topic_short or "Interview Question",
-                    "subtitle": "Input -> Logic -> Verified Output",
+                    "subtitle": "Add API key for full auto-code",
                     "input_title": "INPUT",
-                    "input_items": ["sample_1", "sample_2", "sample_3", "sample_4"],
+                    "input_items": ["sample_1", "sample_2"],
                     "output_title": "EXPECTED",
-                    "output_rows": ["expected_1", "expected_2"],
-                    "rule_pill": "Handle Edge Cases  |  NULLs",
+                    "output_rows": ["output_1", "output_2"],
+                    "rule_pill": "Handle Edge Cases",
                 }
             elif kind == "code":
                 b["data"] = {
                     "badge": "CANDIDATE • LIVE CODE",
                     "filename": "solution.sql",
-                    "lines": [
-                        "WITH clean_data AS (",
-                        "  SELECT DISTINCT *",
-                        "  FROM source_table",
-                        "  WHERE id IS NOT NULL",
-                        ")",
-                        "SELECT *",
-                        "FROM clean_data",
-                        "ORDER BY id;",
-                    ],
-                    "callouts": ["1. Clean", "2. Transform", "3. Verify"],
+                    "lines": ["-- Configure GROQ/GEMINI key", "-- for auto-generated solution", "SELECT * FROM input_table;"],
+                    "callouts": ["1. Parse", "2. Logic", "3. Verify"],
                 }
             elif kind == "verify":
                 b["data"] = {
                     "badge": "RUN • VERIFY",
                     "left_title": "EXPECTED",
-                    "right_title": "YOUR OUTPUT",
-                    "rows": ["Case 1: OK", "Case 2: OK", "Case 3: OK"],
-                    "result_badge": "3 / 3 EXACT MATCH • PASS",
+                    "right_title": "OUTPUT",
+                    "rows": ["Case 1: OK", "Case 2: OK"],
+                    "result_badge": "2 / 2 MATCH • PASS",
                 }
             elif kind == "followups":
                 b["data"] = {
                     "badge": "ROUND 2 • FOLLOW-UPS",
                     "cards": [
-                        {"q": "Q1: Scale 100x?", "a": "Add index / partition wisely"},
-                        {"q": "Q2: NULL / Duplicates?", "a": "Filter & dedup before join"},
-                        {"q": "Q3: Alternative?", "a": "Compare readability vs speed"},
+                        {"q": "Q1: Edge Cases?", "a": "Handle NULL & duplicates"},
+                        {"q": "Q2: Scale?", "a": "Optimize index & partition"},
+                        {"q": "Q3: Alternative?", "a": "Compare time vs space"},
                     ],
                     "footer_pill": "SAVE FOR NEXT INTERVIEW",
                 }
+
+        b["label"] = label_map.get(kind, b.get("label", kind.title()))
+        b["role"] = role_map.get(kind, b.get("role", "concept"))
