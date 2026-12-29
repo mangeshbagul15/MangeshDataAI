@@ -298,7 +298,9 @@ def render_project_mp4(
                 if fg_png != _last_fg_path:
                     _last_fg_img = _PILImage.open(fg_png).convert("RGBA")
                     _last_fg_path = fg_png
-                cta = str((b_obj.get("data") or {}).get("cta_comment") or 'Comment "SQL" for full query')
+                _dom = str(render_payload.get("domain") or "CODE").upper()
+                _cta_kw = "SQL" if "SQL" in _dom else ("PYTHON" if "PY" in _dom else ("SPARK" if "SPARK" in _dom else "CODE"))
+                cta = str((b_obj.get("data") or {}).get("cta_comment") or f'Comment "{_cta_kw}" for full code')
                 comp = composite_craft_frame(
                     fg_rgba_path=fg_png,
                     palette_key=palette_key,
