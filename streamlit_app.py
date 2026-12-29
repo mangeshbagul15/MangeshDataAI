@@ -653,6 +653,17 @@ with col_right:
             _g, _s, _el = _qsnap["gemini"], _qsnap["sarvam"], _qsnap["elevenlabs"]
             _g_pct = int(round((_g["remaining"] / max(1, _g["capacity"])) * 100)) if _g["capacity"] else 0
             _el_pct = int(round((_el["remaining"] / max(1, _el["capacity"])) * 100)) if _el["capacity"] else 0
+            _ar_txt = _qsnap.get("active_route") or "auto:hindi"
+            _ar_st = f" • `{_qsnap['active_status']}`" if _qsnap.get("active_status") else ""
+            st.markdown(
+                f"<div style='margin:4px 0 6px 0;padding:6px 10px;border-radius:10px;"
+                f"background:rgba(46,204,113,0.12);border:1px solid rgba(46,204,113,0.38);"
+                f"font-size:12px;color:#dfffe9;'>"
+                f"🎯 <b>Active Voice Now:</b> <code>{_ar_txt}</code>"
+                f"{(' • <span style=\"color:#7ef7b2;\">' + _qsnap['active_status'] + '</span>') if _qsnap.get('active_status') else ''}"
+                f"</div>",
+                unsafe_allow_html=True,
+            )
             with st.expander(
                 f"📊 Live Voice Quota • Gemini `{_g['remaining']}/{_g['capacity']}` • Sarvam `{_s['healthy']}/{_s['total_keys']}` • Edge `∞`",
                 expanded=False,
