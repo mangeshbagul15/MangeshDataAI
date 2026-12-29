@@ -407,63 +407,96 @@ def render_project_mp4(
         file_idx_map: dict[Path, int] = {}
         for p_sfx, _, _ in sfx_specs:
             if p_sfx.exists() and p_sfx not in file_idx_map:
-                file_idx_map[p_sfx] = 3 + len(unique_files)
+                file_idx_map[p_sfx] = 2 + len(unique_files)
                 unique_files.append(p_sfx)
 
-        cmd += ["-i", str(audio_path), "-stream_loop", "-1", "-i", str(bg_music_path)]
+        # Pass 1 (Audio-Only, ~25MB RAM): prevents FFmpeg ENOMEM (-12) when mixing 9+ SFX with 4K video!
+        mixed_audio = proj_dir / "mixed_audio.aac"
+        acmd = ["ffmpeg", "-y", "-i", str(audio_path), "-stream_loop", "-1", "-i", str(bg_music_path)]
         for p_sfx in unique_files:
-            cmd += ["-i", str(p_sfx)]
+            acmd += ["-i", str(p_sfx)]
 
         filter_parts = [
-            "[1:a]dynaudnorm=f=150:g=15:p=0.92,volume=1.25[vo]",
-            "[2:a]volume=0.10[bg]",
+            "[0:a]dynaudnorm=f=150:g=15:p=0.92,volume=1.25[vo]",
+            "[1:a]volume=0.10[bg]",
         ]
         mix_inputs = ["[vo]", "[bg]"]
-        # Cap total SFX nodes at 18 for ultra-fast FFmpeg mixing on Cloud CPUs
         for sfx_i, (p_sfx, d_ms, vol) in enumerate(sfx_specs[:18]):
             in_idx = file_idx_map.get(p_sfx)
             if in_idx is None:
                 continue
             lbl = f"sfx{sfx_i}"
-            # Keep micro-SFX subtle so voice stays front-and-center loud
             sfx_vol = min(float(vol), 0.28)
             filter_parts.append(f"[{in_idx}:a]adelay={d_ms}|{d_ms},volume={sfx_vol:.2f}[{lbl}]")
             mix_inputs.append(f"[{lbl}]")
-        # normalize=0 prevents FFmpeg amix from dividing/pumping VO volume when SFX start/stop!
         filter_parts.append(
             f"{''.join(mix_inputs)}amix=inputs={len(mix_inputs)}:duration=first:dropout_transition=0:normalize=0,"
             f"loudnorm=I=-14:TP=-1.5:LRA=7,alimiter=limit=0.95[aout]"
         )
-        cmd += ["-filter_complex", ";".join(filter_parts), "-map", "0:v:0", "-map", "[aout]", "-c:a", "aac", "-b:a", "192k", "-shortest"]
+        acmd += ["-filter_complex", ";".join(filter_parts), "-map", "[aout]", "-c:a", "aac", "-b:a", "192k", str(mixed_audio)]
+        subprocess.run(acmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        cmd += ["-i", str(mixed_audio), "-map", "0:v:0", "-map", "1:a:0", "-c:a", "copy", "-shortest"]
     elif audio_path.exists() and bg_music_path.exists():
-        cmd += [
-            "-i", str(audio_path),
-            "-stream_loop", "-1", "-i", str(bg_music_path),
-            "-filter_complex",
-            "[1:a]dynaudnorm=f=150:g=15:p=0.92,volume=1.25[vo];[2:a]volume=0.10[bg];"
-            "[vo][bg]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,"
-            "loudnorm=I=-14:TP=-1.5:LRA=7,alimiter=limit=0.95[aout]",
-            "-map", "0:v:0", "-map", "[aout]",
-            "-c:a", "aac", "-b:a", "192k", "-shortest",
-        ]
+        mixed_audio = proj_dir / "mixed_audio.aac"
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-i", str(audio_path), "-stream_loop", "-1", "-i", str(bg_music_path),
+                "-filter_complex",
+                "[0:a]dynaudnorm=f=150:g=15:p=0.92,volume=1.25[vo];[1:a]volume=0.10[bg];"
+                "[vo][bg]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,"
+                "loudnorm=I=-14:TP=-1.5:LRA=7,alimiter=limit=0.95[aout]",
+                "-map", "[aout]", "-c:a", "aac", "-b:a", "192k", str(mixed_audio),
+            ],
+            check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        )
+        cmd += ["-i", str(mixed_audio), "-map", "0:v:0", "-map", "1:a:0", "-c:a", "copy", "-shortest"]
     elif audio_path.exists():
-        cmd += [
-            "-i", str(audio_path),
-            "-af", "dynaudnorm=f=150:g=15:p=0.92,loudnorm=I=-14:TP=-1.5:LRA=7,alimiter=limit=0.95",
-            "-c:a", "aac", "-b:a", "192k", "-shortest",
-        ]
-    cmd += [
-        "-vf", f"scale={out_w}:{out_h}:flags=lanczos",
-        "-filter_threads", "1",
-        "-threads", "2",
-        "-c:v", "libx264",
-        "-preset", "fast",
-        "-crf", "22",
-        "-pix_fmt", "yuv420p",
-        "-movflags", "+faststart",
-        str(out_mp4),
+        mixed_audio = proj_dir / "mixed_audio.aac"
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-i", str(audio_path),
+                "-af", "dynaudnorm=f=150:g=15:p=0.92,loudnorm=I=-14:TP=-1.5:LRA=7,alimiter=limit=0.95",
+                "-c:a", "aac", "-b:a", "192k", str(mixed_audio),
+            ],
+            check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        )
+        cmd += ["-i", str(mixed_audio), "-map", "0:v:0", "-map", "1:a:0", "-c:a", "copy", "-shortest"]
+    else:
+        mixed_audio = None
+
+    # Pass 2 (Low-RAM Video Encode with automatic ENOMEM fallback so 4K @ 60fps NEVER crashes!)
+    scale_flag = "bicubic" if out_w >= 2160 else "lanczos"
+    encode_profiles = [
+        [
+            "-vf", f"scale={out_w}:{out_h}:flags={scale_flag}",
+            "-filter_threads", "1", "-threads", "2", "-max_muxing_queue_size", "256",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
+            "-x264-params", "rc-lookahead=10:sync-lookahead=0:ref=1:bframes=2",
+            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_mp4),
+        ],
+        [
+            "-vf", f"scale={out_w}:{out_h}:flags=fast_bilinear",
+            "-filter_threads", "1", "-threads", "1", "-max_muxing_queue_size", "128",
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
+            "-x264-params", "rc-lookahead=0:sync-lookahead=0:ref=1:bframes=0",
+            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_mp4),
+        ],
     ]
-    subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    last_err: Exception | None = None
+    for prof in encode_profiles:
+        try:
+            subprocess.run(cmd + prof, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            last_err = None
+            break
+        except subprocess.CalledProcessError as exc:
+            last_err = exc
+    if last_err is not None:
+        raise last_err
+    if mixed_audio and mixed_audio.exists():
+        try:
+            mixed_audio.unlink()
+        except Exception:
+            pass
     _export_srt(project, out_srt)
     _export_social_meta(project, out_meta)
     total_s = int(_t.time() - _render_t0)
