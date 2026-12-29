@@ -87,10 +87,12 @@ Return ONLY valid JSON (no markdown fences, no commentary) with EXACTLY these 4 
   }
 }
 STRICT RULES:
-- `prompt.input_items` and `prompt.output_rows` MUST be ultra-short concrete SAMPLE VALUES (e.g. "A | Jan 1 | 100", max 15 chars, NO full YYYY-MM-DD dates!), NEVER column names only.
+- `prompt.input_items` and `prompt.output_rows` MUST be ultra-short concrete SAMPLE VALUES (max 18 chars, NO full YYYY-MM-DD dates), NEVER column names only.
+- DATA CONSISTENCY: `prompt.input_items` MUST contain realistic rows that logically produce `prompt.output_rows` (e.g. include consecutive/matching rows!).
+- OUTPUT CLARITY: Every `output_rows` and `verify.rows` item MUST include BOTH the entity/key AND the result (e.g. "101 | Jan 10-12", "IT | 75k"), NEVER vague labels like "3 days" or "OK".
 - `prompt.output_title` count MUST match len(prompt.output_rows).
-- `code.lines` MUST be complete, clean, indented solution code (NO dummy UNION ALL sample data!), 8-16 lines, EVERY line <=32 characters.
 - `prompt.rule_pill` MUST be <=24 chars (short punchy rule, e.g. "PARTITION + ORDER BY").
+- VALID RUNNABLE CODE: `code.lines` MUST be syntactically valid code (never put `;` before `WHERE`, never filter a window alias in the same SELECT — use a CTE/subquery!). NO dummy UNION ALL sample data, 8-16 lines, EVERY line <=32 characters.
 - `followups.cards[i].a` MUST be <=28 chars (short crisp phrase, NEVER full SQL query).
 - Replace table placeholders with real names (never write "<tbl>")."""
 
@@ -147,7 +149,7 @@ def _sanitize_pack(pack: dict[str, Any]) -> dict[str, Any]:
     if isinstance(c, dict):
         c["badge"] = _clamp_str(c.get("badge", "CANDIDATE • LIVE SQL"), 26)
         c["filename"] = _clamp_str(c.get("filename", "solution.sql"), 24)
-        c["lines"] = _wrap_code_lines([str(x) for x in (c.get("lines") or [])], max_chars=34, max_lines=17)
+        c["lines"] = _wrap_code_lines([str(x) for x in (c.get("lines") or [])], max_chars=34, max_lines=19)
         c["callouts"] = [_clamp_str(x, 18) for x in (c.get("callouts") or [])][:3]
 
     v = pack.get("verify")
