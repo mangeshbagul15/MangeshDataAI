@@ -64,7 +64,8 @@ STRICT RULES:
 - `prompt.input_items` and `prompt.output_rows` MUST be ultra-short concrete SAMPLE VALUES (e.g. "A | Jan 1 | 100", max 15 chars, NO full YYYY-MM-DD dates!), NEVER column names only.
 - `prompt.output_title` count MUST match len(prompt.output_rows).
 - `code.lines` MUST be complete, clean, indented solution code (NO dummy UNION ALL sample data!), 8-16 lines, EVERY line <=32 characters.
-- `followups.cards[i].a` MUST be <=34 characters (no full long SQL query inside answer).
+- `prompt.rule_pill` MUST be <=24 chars (short punchy rule, e.g. "PARTITION + ORDER BY").
+- `followups.cards[i].a` MUST be <=28 chars (short crisp phrase, NEVER full SQL query).
 - Replace table placeholders with real names (never write "<tbl>")."""
 
 
@@ -114,7 +115,7 @@ def _sanitize_pack(pack: dict[str, Any]) -> dict[str, Any]:
         out_rows = [_clamp_str(x, 30) for x in (p.get("output_rows") or []) if str(x).strip()][:6]
         p["output_rows"] = out_rows
         p["output_title"] = f"EXPECTED ({len(out_rows)})" if out_rows else "EXPECTED"
-        p["rule_pill"] = _clamp_str(p.get("rule_pill", "Handle Edge Cases"), 42)
+        p["rule_pill"] = _clamp_str(p.get("rule_pill", "Handle Edge Cases"), 26)
 
     c = pack.get("code")
     if isinstance(c, dict):
@@ -140,8 +141,8 @@ def _sanitize_pack(pack: dict[str, Any]) -> dict[str, Any]:
         for item in (f.get("cards") or [])[:3]:
             if isinstance(item, dict):
                 cards.append({
-                    "q": _clamp_str(item.get("q", "Follow-Up"), 30),
-                    "a": _clamp_str(item.get("a", ""), 48),
+                    "q": _clamp_str(item.get("q", "Follow-Up"), 26),
+                    "a": _clamp_str(item.get("a", ""), 30),
                 })
         f["cards"] = cards
         f["footer_pill"] = _clamp_str(f.get("footer_pill", "SAVE FOR NEXT INTERVIEW"), 28)

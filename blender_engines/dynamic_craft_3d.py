@@ -239,7 +239,7 @@ if scene_type == "prompt":
     m_amber = make_mat("A", (0.96, 0.48, 0.06), 0.48, 0.24, 0.26, scale=28.0)
     m_blue  = make_mat("B", (0.08, 0.40, 0.86), 0.48, 0.24, 0.26, scale=28.0)
     m_mint  = make_mat("M", (0.04, 0.68, 0.44), 0.48, 0.24, 0.26, scale=28.0)
-    m_cream = make_mat("C", (0.98, 0.93, 0.80), 0.42, 0.14, 0.28, scale=30.0)
+    m_cream = make_mat("C", (0.04, 0.06, 0.11), 0.34, 0.04, 0.35, scale=30.0)
     m_yel   = make_mat("Y", (0.98, 0.72, 0.02), 0.44, 0.18, 0.28, scale=28.0)
     m_coral = make_mat("R", (0.92, 0.20, 0.14), 0.46, 0.22, 0.26, scale=28.0)
 
@@ -274,7 +274,7 @@ if scene_type == "prompt":
     for i, rw in enumerate(in_rows):
         rz = in_top - i * in_step
         r_obj = slab(f"InR{i}", 1.68, 0.24, in_h, (-1.08, -0.17, rz), m_cream, 0.06)
-        r_txt = txt(rw, (-1.08, -0.31, rz), 0.175, m_ink, max_w=1.52)
+        r_txt = txt(rw, (-1.08, -0.31, rz), 0.185, m_white, max_w=1.52)
         sf = cf(0.20 + i * 0.05)
         pop_in(r_obj, sf, min(frames, sf + max(6, cf(0.10))), dy=-1.1)
         pop_in(r_txt, sf, min(frames, sf + max(6, cf(0.10))), dy=-1.1)
@@ -290,13 +290,13 @@ if scene_type == "prompt":
     for i, rw in enumerate(out_rows):
         rz = ou_top - i * ou_step
         r_obj = slab(f"OuR{i}", 1.92, 0.26, ou_h, (1.06, -0.17, rz), m_cream, 0.06)
-        r_txt = txt(rw, (1.06, -0.32, rz), 0.175, m_ink, max_w=1.76)
+        r_txt = txt(rw, (1.06, -0.32, rz), 0.185, m_white, max_w=1.76)
         sf = cf(0.40 + i * 0.055)
         pop_in(r_obj, sf, min(frames, sf + max(6, cf(0.10))), dy=-1.1)
         pop_in(r_txt, sf, min(frames, sf + max(6, cf(0.10))), dy=-1.1)
 
-    rc = slab("Rule", 3.74, 0.32, 0.50, (0, 0, -2.28), m_yel, 0.13)
-    rt = txt(rule_t, (0, -0.19, -2.28), 0.175, m_ink, max_w=3.40)
+    rc = slab("Rule", 3.84, 0.32, 0.56, (0, 0, -2.28), m_yel, 0.13)
+    rt = txt(rule_t, (0, -0.19, -2.28), 0.22, m_ink, max_w=3.55)
     pop_in(rc, cf(0.76), cf(0.88), dz=-0.7)
     pop_in(rt, cf(0.76), cf(0.88), dz=-0.7)
     add_lights((1.0, 0.78, 0.28))
@@ -389,8 +389,8 @@ elif scene_type == "code":
     ]
     for pi, pl in enumerate(callouts):
         px = -1.42 + pi * 1.42
-        pb = slab(f"P{pi}", 1.32, 0.30, 0.48, (px, -0.05, -2.56), p_mats[pi], 0.10)
-        pt = txt(pl, (px, -0.23, -2.56), 0.135, m_white if pi < 2 else m_ink, max_w=1.18)
+        pb = slab(f"P{pi}", 1.38, 0.30, 0.56, (px, -0.05, -2.56), p_mats[pi], 0.10)
+        pt = txt(pl, (px, -0.23, -2.56), 0.185, m_white if pi < 2 else m_ink, max_w=1.24)
         sf = cf(0.68 + pi * 0.07)
         pop_in(pb, sf, min(frames, sf + max(6, cf(0.09))), dy=-1.0)
         pop_in(pt, sf, min(frames, sf + max(6, cf(0.09))), dy=-1.0)
