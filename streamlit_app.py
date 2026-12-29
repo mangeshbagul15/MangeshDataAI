@@ -825,13 +825,17 @@ with col_right:
                 use_container_width=True,
                 type="primary",
             )
-            tts_clicked = st.button("🔊 Generate Edge-TTS Audio", use_container_width=True)
+            tts_clicked = st.button("🔊 Generate Voiceover Audio", use_container_width=True)
 
             if tts_clicked:
-                with st.spinner("Generating expressive human voiceover..."):
+                with st.spinner(f"Generating consistent voiceover ({voice})..."):
                     try:
                         pdir = PROJECTS_DIR / proj["id"]
                         pdir.mkdir(parents=True, exist_ok=True)
+                        # Always sync full_script from current beat narration lines before TTS!
+                        proj["full_script"] = " ".join(
+                            (b.get("spoken_text") or "").strip() for b in proj.get("beats", []) if (b.get("spoken_text") or "").strip()
+                        )
                         out_mp3 = pdir / "audio.mp3"
                         out_mp3.unlink(missing_ok=True)
                         res = generate_expressive_beats_tts(proj, out_mp3, voice=voice, speed=speed)
@@ -839,7 +843,13 @@ with col_right:
                         sig_file.write_text(f"{voice}|{speed}|{proj.get('full_script', '').strip()}", encoding="utf-8")
                         st.session_state["project"] = proj
                         st.audio(out_mp3.read_bytes(), format="audio/mp3")
-                        st.success(f"TTS Ready ({res.get('mode', 'sync')}): {res['voice']} ({res['duration']:.1f}s)")
+                        if res.get("gemini_fallback_reason"):
+                            st.warning(
+                                f"⚠️ Gemini TTS unavailable ({res['gemini_fallback_reason']}) — "
+                                f"सर्व beats साठी एकच consistent voice **`{res['voice']}`** वापरला (`{res['duration']:.1f}s`)."
+                            )
+                        else:
+                            st.success(f"✅ Voiceover Ready ({res.get('mode', 'sync')}): `{res['voice']}` ({res['duration']:.1f}s)")
                     except Exception as e:
                         st.error(f"TTS error: {e}")
 

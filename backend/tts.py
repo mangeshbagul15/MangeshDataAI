@@ -710,11 +710,16 @@ def _beat_mentor_style(idx: int, total: int, beat: dict[str, Any]) -> str:
     return "confident, crisp, conversational Indian tech mentor explaining step by step with sharp emphasis on key terms"
 
 
+_LAST_GEMINI_TTS_ERROR = ""
+
+
 def _try_gemini_tts(text: str, style: str, voice_name: str = "Puck") -> bytes:
     """Synthesize expressive WAV audio via Gemini 3.8 Flash TTS REST API (free tier).
     Returns empty bytes on missing key, quota limit (429), or any transient error so caller
     cleanly falls back to unlimited free Edge-TTS with zero crash.
     """
+    global _LAST_GEMINI_TTS_ERROR
+    _LAST_GEMINI_TTS_ERROR = ""
     import base64
     import os
 
@@ -728,6 +733,7 @@ def _try_gemini_tts(text: str, style: str, voice_name: str = "Puck") -> bytes:
             pass
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key or not text.strip():
+        _LAST_GEMINI_TTS_ERROR = "GEMINI_API_KEY missing"
         return b""
     try:
         resp = httpx.post(
@@ -757,6 +763,10 @@ def _try_gemini_tts(text: str, style: str, voice_name: str = "Puck") -> bytes:
             timeout=30.0,
         )
         if resp.status_code != 200:
+            if resp.status_code == 429:
+                _LAST_GEMINI_TTS_ERROR = "HTTP 429 (free tier 10 req/day quota exhausted)"
+            else:
+                _LAST_GEMINI_TTS_ERROR = f"HTTP {resp.status_code}"
             return b""
         data = resp.json()
         # Official v1beta/interactions REST response returns WAV base64 inside steps[].content[].data
@@ -889,7 +899,7 @@ def generate_expressive_beats_tts(
                 "mode": "gemini_single_pass",
             }
 
-    # 2) ALL-OR-NOTHING Edge-TTS fallback (locks ONE voice across ALL beats — never mixes male/female!)
+    # 2) ALL-OR-NOTHING Edge-TTS fallback (locks ONE single consistent voice across ALL beats — NEVER mixes male/female!)
     locked_edge_voice = edge_fallback_voice
 
     async def _synth_all():
@@ -904,15 +914,27 @@ def generate_expressive_beats_tts(
             rate, pitch = _beat_prosody(idx, len(beats), b, effective_speed)
             audio_b = b""
             timings: list[dict[str, Any]] = []
-            for v in (locked_edge_voice, "hi-IN-SwaraNeural", "en-IN-PrabhatNeural"):
+            # Retry the SAME locked voice 3 times first — NEVER switch Madhur -> Swara mid-reel!
+            for attempt in range(3):
                 try:
-                    audio_b, timings = await _try_stream_prosody(norm_text, v, rate, pitch)
+                    audio_b, timings = await _try_stream_prosody(norm_text, locked_edge_voice, rate, pitch)
                     if audio_b:
-                        used_voice = v
-                        locked_edge_voice = v
+                        used_voice = locked_edge_voice
                         break
                 except Exception:
-                    await asyncio.sleep(0.3)
+                    await asyncio.sleep(0.45 * (attempt + 1))
+            if not audio_b:
+                # Last-resort same-gender fallback (only if locked voice is completely unavailable)
+                alt_voices = ("en-IN-PrabhatNeural",) if "Swara" not in locked_edge_voice and "Neerja" not in locked_edge_voice else ("en-IN-NeerjaNeural",)
+                for v in alt_voices:
+                    try:
+                        audio_b, timings = await _try_stream_prosody(norm_text, v, rate, pitch)
+                        if audio_b:
+                            used_voice = v
+                            locked_edge_voice = v
+                            break
+                    except Exception:
+                        await asyncio.sleep(0.4)
             results.append((audio_b, timings, raw_text, "mp3"))
         return results
 
@@ -999,7 +1021,8 @@ def generate_expressive_beats_tts(
         "voice": used_voice,
         "duration": final_total,
         "words": all_words,
-        "mode": "expressive_per_beat",
+        "mode": "edge_single_voice_locked",
+        "gemini_fallback_reason": _LAST_GEMINI_TTS_ERROR if use_gemini else "",
     }
 
 
