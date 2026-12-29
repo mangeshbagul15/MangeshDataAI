@@ -814,6 +814,8 @@ with col_right:
             _uniq_badge = f" • `{_qa.get('unique_engines', '')}` unique" if _qa.get("unique_engines") else ""
             if _src.startswith("llm:"):
                 st.caption(f"🟢 AI Blueprint (`{_src}`){_qa_badge}{_uniq_badge} • **`{proj.get('title', '')}`** • ID: `{proj.get('id', '')[-6:]}`")
+            elif _src == "prewritten_lock":
+                st.caption(f"🟢 **Pre-written Script Lock (`0 LLM calls`)**{_qa_badge}{_uniq_badge} • **`{proj.get('title', '')}`** • Exact `[engine:]` tags locked!")
             else:
                 _errs = proj.get("llm_errors") or []
                 _err_hint = f" (AI note: `{', '.join(_errs[:2])}`)" if _errs else ""

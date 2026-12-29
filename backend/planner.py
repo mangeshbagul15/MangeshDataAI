@@ -2992,21 +2992,27 @@ def create_project_plan(
 
     # Clean format slugs (e.g. "— vs_comparison") out of topic before planning spoken text
     clean_for_speech = re.sub(r"\s*[—–-]\s*[a-z]+_[a-z0-9_]+\b", "", topic or "").strip() or topic
-    plan_core = _try_llm_plan(
-        clean_for_speech,
-        target_dur,
-        prewritten_script,
-        avoid_engines=avoid_engines,
-        fresh_variant=fresh_variant,
-    ) if use_ai else None
-    source = f"llm:{plan_core.pop('_provider', 'ai')}" if plan_core else "local_director"
+    _pre_blocks = _parse_prewritten_blocks(prewritten_script)
+    _all_pre_locked = bool(_pre_blocks) and all(bool(eng) for eng, _ in _pre_blocks)
+    # 0 LLM calls when the user explicitly locked every paragraph with `[engine: <id>]`!
+    if _all_pre_locked:
+        plan_core = None
+        source = "prewritten_lock"
+    else:
+        plan_core = _try_llm_plan(
+            clean_for_speech,
+            target_dur,
+            prewritten_script,
+            avoid_engines=avoid_engines,
+            fresh_variant=fresh_variant,
+        ) if use_ai else None
+        source = f"llm:{plan_core.pop('_provider', 'ai')}" if plan_core else "local_director"
     if not plan_core:
         plan_core = _build_local_plan(clean_for_speech, target_dur, chosen_flow, prewritten_script)
 
     # Verbatim Pre-written Script Lock + `[engine: <id>]` exact lock support!
     from backend.engine_catalog import rank_engines_semantic, validate_and_explain_plan
     raw_beats = plan_core["beats"] if source.startswith("llm:") else _upgrade_generic_beats(plan_core["beats"], topic, domain, chosen_style)
-    _pre_blocks = _parse_prewritten_blocks(prewritten_script)
     if _pre_blocks:
         _pre_wc = sum(len(txt.split()) for _, txt in _pre_blocks)
         _got_wc = sum(len(str(b.get("spoken_text") or "").split()) for b in raw_beats)
