@@ -741,6 +741,22 @@ def _apply_studio_voice_eq(src_audio: Path, dst_mp3: Path, trim_silence: bool = 
     return dst_mp3.exists() and dst_mp3.stat().st_size >= 1000
 
 
+_KEY_COOLDOWN: dict[str, float] = {}
+
+
+def _is_key_cooling(tag: str) -> bool:
+    import time
+    return _KEY_COOLDOWN.get(tag, 0.0) > time.time()
+
+
+def _cool_key(tag: str, code: int) -> None:
+    import time
+    if code in (401, 403):
+        _KEY_COOLDOWN[tag] = time.time() + 3600.0  # 1h for bad/unauthorized key
+    elif code in (402, 429, 503):
+        _KEY_COOLDOWN[tag] = time.time() + 600.0   # 10m for quota/rate-limit
+
+
 def _collect_env_keys(prefix: str) -> list[str]:
     """Collect base + all numbered env keys (e.g. PREFIX, PREFIX_1..12, PREFIX1..12), deduped."""
     import os
@@ -755,7 +771,6 @@ def _collect_env_keys(prefix: str) -> list[str]:
     for i in range(1, 13):
         names.append(f"{prefix}_{i}")
         names.append(f"{prefix}{i}")
-    # Also pick up any other matching env var like PREFIX_TEAM etc.
     for k in sorted(os.environ.keys()):
         if k.startswith(prefix) and k not in names and "VOICE_ID" not in k:
             names.append(k)
@@ -767,33 +782,46 @@ def _collect_env_keys(prefix: str) -> list[str]:
     return found
 
 
-def _try_sarvam_tts(text: str, speaker: str = "abhilash", pace: float = 1.05) -> bytes:
-    """Synthesize natural Indian Hinglish WAV via Sarvam AI Bulbul v2 with full multi-key rotation."""
+_SARVAM_V3_LEGACY_MAP = {
+    "abhilash": "shubh",
+    "anushka": "priya",
+    "manisha": "kavya",
+    "vidya": "neha",
+    "arya": "shreya",
+    "karun": "aditya",
+}
+
+
+def _try_sarvam_tts(text: str, speaker: str = "shubh", pace: float = 1.05) -> bytes:
+    """Synthesize natural Indian Hindi/Hinglish WAV via Sarvam AI Bulbul v3 with multi-key rotation & cooldown."""
     import base64
+    import hashlib
     import httpx
 
     keys = _collect_env_keys("SARVAM_API_KEY")
     if not keys or not text.strip():
         return b""
+    sp = _SARVAM_V3_LEGACY_MAP.get((speaker or "").lower().strip(), (speaker or "shubh").lower().strip())
     for api_key in keys:
+        ktag = "sarvam:" + hashlib.md5(api_key.encode()).hexdigest()[:8]
+        if _is_key_cooling(ktag):
+            continue
         try:
             resp = httpx.post(
                 "https://api.sarvam.ai/text-to-speech",
                 headers={"api-subscription-key": api_key, "Content-Type": "application/json"},
                 json={
-                    "inputs": [text[:1400]],
+                    "text": text[:2400],
                     "target_language_code": "hi-IN",
-                    "speaker": speaker or "abhilash",
+                    "speaker": sp,
                     "pace": max(0.7, min(1.5, float(pace))),
-                    "pitch": 0,
-                    "loudness": 1.4,
                     "speech_sample_rate": 24000,
-                    "enable_preprocessing": True,
-                    "model": "bulbul:v2",
+                    "model": "bulbul:v3",
                 },
                 timeout=30.0,
             )
             if resp.status_code != 200:
+                _cool_key(ktag, resp.status_code)
                 continue
             audios = (resp.json() or {}).get("audios") or []
             if audios and isinstance(audios[0], str):
@@ -804,7 +832,8 @@ def _try_sarvam_tts(text: str, speaker: str = "abhilash", pace: float = 1.05) ->
 
 
 def _try_elevenlabs_tts(text: str, voice_id: str = "") -> bytes:
-    """Synthesize expressive MP3 via ElevenLabs Free Tier with full multi-key rotation."""
+    """Synthesize expressive Hindi/Hinglish MP3 via ElevenLabs Multilingual v2 with multi-key rotation & cooldown."""
+    import hashlib
     import os
     import httpx
 
@@ -813,6 +842,9 @@ def _try_elevenlabs_tts(text: str, voice_id: str = "") -> bytes:
         return b""
     vid = (voice_id or os.getenv("ELEVENLABS_VOICE_ID", "")).strip() or "pNInz6obpgDQGcFmaJgB"  # Adam
     for api_key in keys:
+        ktag = "eleven:" + hashlib.md5(api_key.encode()).hexdigest()[:8]
+        if _is_key_cooling(ktag):
+            continue
         try:
             resp = httpx.post(
                 f"https://api.elevenlabs.io/v1/text-to-speech/{vid}",
@@ -826,6 +858,7 @@ def _try_elevenlabs_tts(text: str, voice_id: str = "") -> bytes:
             )
             if resp.status_code == 200 and len(resp.content) > 500:
                 return resp.content
+            _cool_key(ktag, resp.status_code)
         except Exception:
             continue
     return b""
@@ -885,10 +918,11 @@ def _finish_single_pass_audio(
 
 
 def _try_gemini_tts(text: str, style: str, voice_name: str = "Puck") -> bytes:
-    """Synthesize expressive WAV audio via Gemini 3.8 Flash TTS REST API (full multi-key rotation!)."""
+    """Synthesize expressive Hindi/Hinglish WAV via Gemini 3.8 Flash TTS with multi-key rotation & cooldown."""
     global _LAST_GEMINI_TTS_ERROR
     _LAST_GEMINI_TTS_ERROR = ""
     import base64
+    import hashlib
     import httpx
 
     keys = _collect_env_keys("GEMINI_API_KEY")
@@ -896,6 +930,9 @@ def _try_gemini_tts(text: str, style: str, voice_name: str = "Puck") -> bytes:
         _LAST_GEMINI_TTS_ERROR = "GEMINI_API_KEY missing"
         return b""
     for api_key in keys:
+        ktag = "gemini:" + hashlib.md5(api_key.encode()).hexdigest()[:8]
+        if _is_key_cooling(ktag):
+            continue
         try:
             resp = httpx.post(
                 "https://generativelanguage.googleapis.com/v1beta/interactions",
@@ -916,6 +953,7 @@ def _try_gemini_tts(text: str, style: str, voice_name: str = "Puck") -> bytes:
                 timeout=30.0,
             )
             if resp.status_code != 200:
+                _cool_key(ktag, resp.status_code)
                 if resp.status_code == 429:
                     _LAST_GEMINI_TTS_ERROR = "HTTP 429 (free tier 10 req/day quota exhausted)"
                 else:
@@ -948,17 +986,19 @@ def generate_expressive_beats_tts(
     import subprocess
 
     beats = project.get("beats") or []
+    use_auto = voice.startswith("auto:")
     use_gemini = voice.startswith("gemini:")
     use_sarvam = voice.startswith("sarvam:")
     use_eleven = voice.startswith("elevenlabs:")
     gemini_voice = voice.split(":", 1)[1].strip() if use_gemini else "Puck"
-    sarvam_speaker = voice.split(":", 1)[1].strip() if use_sarvam else "abhilash"
+    sarvam_speaker = voice.split(":", 1)[1].strip() if use_sarvam else "shubh"
     eleven_vid = voice.split(":", 1)[1].strip() if use_eleven else ""
     if eleven_vid == "default":
         eleven_vid = ""
+    is_fem = sarvam_speaker in ("priya", "kavya", "neha", "ritu", "pooja", "simran", "ishita", "shreya", "anushka", "manisha", "vidya", "arya")
     edge_fallback_voice = (
-        "hi-IN-SwaraNeural" if (use_sarvam and sarvam_speaker in ("anushka", "manisha", "vidya", "arya"))
-        else ("hi-IN-MadhurNeural" if (use_gemini or use_sarvam or use_eleven) else voice)
+        "hi-IN-SwaraNeural" if (use_sarvam and is_fem)
+        else (voice if (not use_auto and not use_gemini and not use_sarvam and not use_eleven) else "hi-IN-MadhurNeural")
     )
 
     if not beats or shutil.which("ffmpeg") is None:
@@ -992,35 +1032,42 @@ def generate_expressive_beats_tts(
     cursor = 0.0
     used_voice = edge_fallback_voice
 
-    # 1) SMART MULTI-TIER EXPRESSIVE CLOUD TTS CHAIN (Gemini -> Sarvam AI Bulbul -> ElevenLabs -> Studio EQ Edge-TTS!)
+    # 1) SMART HINDI AUTO-ROUTING CHAIN (honors explicit choice first, then gracefully rotates across ALL providers!)
     clean_parts = [_normalize_for_speech((b.get("spoken_text") or "").strip(), voice=edge_fallback_voice) for b in beats if (b.get("spoken_text") or "").strip()]
     full_norm = " <short pause> ".join(clean_parts)
     full_plain = " ... ".join(clean_parts)
+    unified_style = (
+        "confident, energetic, friendly young Indian tech mentor speaking natural Hindi and Hinglish "
+        "in one consistent warm voice throughout, crisp Reels pacing, clear emphasis on key technical terms"
+    )
 
-    if use_gemini:
-        unified_style = (
-            "confident, energetic, friendly young Indian tech mentor speaking Hinglish "
-            "in one consistent natural voice throughout, crisp Reels pacing, clear emphasis on key terms"
-        )
-        wav_bytes = _try_gemini_tts(full_norm, unified_style, gemini_voice)
-        if wav_bytes:
-            return _finish_single_pass_audio(wav_bytes, "wav", tmp_dir, out_mp3, beats, project, voice, "gemini_single_pass")
+    # Order providers based on selected voice (auto:hindi tries ALL cloud providers in best quality order!)
+    if use_sarvam:
+        route = ["sarvam", "gemini", "eleven"]
+    elif use_eleven:
+        route = ["eleven", "sarvam", "gemini"]
+    elif use_gemini or use_auto:
+        route = ["gemini", "sarvam", "eleven"]
+    else:
+        route = []
 
-    # Tier 2: Sarvam AI Bulbul v2 (India's best Hinglish voice — automatic if SARVAM_API_KEY is set!)
-    if use_sarvam or (use_gemini and full_plain):
-        s_wav = _try_sarvam_tts(full_plain, speaker=sarvam_speaker, pace=max(0.95, min(1.25, effective_speed * 1.04)))
-        if s_wav:
-            res_s = _finish_single_pass_audio(s_wav, "wav", tmp_dir, out_mp3, beats, project, f"sarvam:{sarvam_speaker}", "sarvam_bulbul_v2")
-            res_s["gemini_fallback_reason"] = _LAST_GEMINI_TTS_ERROR if use_gemini else ""
-            return res_s
-
-    # Tier 3: ElevenLabs Free Tier (expressive studio voice — automatic if ELEVENLABS_API_KEY is set!)
-    if use_eleven or (use_gemini and full_plain):
-        el_mp3 = _try_elevenlabs_tts(full_plain, voice_id=eleven_vid)
-        if el_mp3:
-            res_e = _finish_single_pass_audio(el_mp3, "mp3", tmp_dir, out_mp3, beats, project, "elevenlabs:multilingual_v2", "elevenlabs_free")
-            res_e["gemini_fallback_reason"] = _LAST_GEMINI_TTS_ERROR if use_gemini else ""
-            return res_e
+    for prov in route:
+        if prov == "gemini":
+            wav_bytes = _try_gemini_tts(full_norm, unified_style, gemini_voice)
+            if wav_bytes:
+                return _finish_single_pass_audio(wav_bytes, "wav", tmp_dir, out_mp3, beats, project, f"gemini:{gemini_voice}", "gemini_hindi_auto")
+        elif prov == "sarvam":
+            s_wav = _try_sarvam_tts(full_plain, speaker=sarvam_speaker, pace=max(0.95, min(1.25, effective_speed * 1.04)))
+            if s_wav:
+                res_s = _finish_single_pass_audio(s_wav, "wav", tmp_dir, out_mp3, beats, project, f"sarvam:{sarvam_speaker}", "sarvam_bulbul_v3_hindi")
+                res_s["gemini_fallback_reason"] = _LAST_GEMINI_TTS_ERROR if (use_gemini or use_auto) else ""
+                return res_s
+        elif prov == "eleven":
+            el_mp3 = _try_elevenlabs_tts(full_plain, voice_id=eleven_vid)
+            if el_mp3:
+                res_e = _finish_single_pass_audio(el_mp3, "mp3", tmp_dir, out_mp3, beats, project, f"elevenlabs:{eleven_vid or 'adam'}", "elevenlabs_hindi_multilingual")
+                res_e["gemini_fallback_reason"] = _LAST_GEMINI_TTS_ERROR if (use_gemini or use_auto) else ""
+                return res_e
 
     # 2) ALL-OR-NOTHING Edge-TTS fallback (locks ONE single consistent voice across ALL beats — NEVER mixes male/female!)
     locked_edge_voice = edge_fallback_voice

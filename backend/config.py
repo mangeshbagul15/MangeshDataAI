@@ -153,19 +153,23 @@ MOOD_PALETTES = {
     "slate_zero": {"name": "Slate Zero", "mode": "dark", "bg": "linear-gradient(165deg, #020305 0%, #0A0D12 58%, #121720 100%)", "accent": "#7CF5D0", "accent_text": "#092B20", "sub_text": "#CBD5E1", "highlight": "#FF9E8A", "highlight_text": "#2B100A"},
 }
 
-DEFAULT_VOICE = "gemini:Puck"
+DEFAULT_VOICE = "auto:hindi"
 AVAILABLE_VOICES = [
-    {"id": "gemini:Puck", "label": "✨ Gemini Mentor (Puck • Auto Fallback Chain)"},
-    {"id": "gemini:Charon", "label": "✨ Gemini Senior Dev (Charon • Auto Fallback Chain)"},
-    {"id": "sarvam:abhilash", "label": "🇮🇳 Sarvam Hinglish Mentor (Abhilash • Bulbul)"},
-    {"id": "sarvam:anushka", "label": "🇮🇳 Sarvam Hinglish (Anushka • Bulbul)"},
-    {"id": "elevenlabs:default", "label": "🎙 ElevenLabs Expressive (Free Tier)"},
-    {"id": "hi-IN-MadhurNeural", "label": "hi-IN-MadhurNeural (Hindi M • Studio EQ Free)"},
-    {"id": "hi-IN-SwaraNeural", "label": "hi-IN-SwaraNeural (Hindi F • Studio EQ Free)"},
-    {"id": "en-IN-PrabhatNeural", "label": "en-IN-PrabhatNeural (Indian EN M • Studio EQ)"},
-    {"id": "en-IN-NeerjaNeural", "label": "en-IN-NeerjaNeural (Indian EN F • Studio EQ)"},
-    {"id": "en-IN-NeerjaExpressiveNeural", "label": "en-IN-NeerjaExpressiveNeural (Expressive)"},
-    {"id": "en-US-AndrewMultilingualNeural", "label": "en-US-AndrewMultilingualNeural (Global)"},
+    {"id": "auto:hindi", "label": "🤖 Auto Hindi Router (Gemini → Sarvam v3 → ElevenLabs → Edge)"},
+    {"id": "gemini:Puck", "label": "✨ Gemini Hindi Mentor (Puck • M)"},
+    {"id": "gemini:Charon", "label": "✨ Gemini Hindi Senior Dev (Charon • M)"},
+    {"id": "gemini:Fenrir", "label": "✨ Gemini Hindi Deep (Fenrir • M)"},
+    {"id": "gemini:Aoede", "label": "✨ Gemini Hindi Clear (Aoede • F)"},
+    {"id": "sarvam:shubh", "label": "🇮🇳 Sarvam Hindi Mentor (Shubh • Bulbul v3 M)"},
+    {"id": "sarvam:aditya", "label": "🇮🇳 Sarvam Hindi Clear (Aditya • Bulbul v3 M)"},
+    {"id": "sarvam:amit", "label": "🇮🇳 Sarvam Hindi Tech (Amit • Bulbul v3 M)"},
+    {"id": "sarvam:priya", "label": "🇮🇳 Sarvam Hindi Clear (Priya • Bulbul v3 F)"},
+    {"id": "sarvam:kavya", "label": "🇮🇳 Sarvam Hindi Warm (Kavya • Bulbul v3 F)"},
+    {"id": "elevenlabs:pNInz6obpgDQGcFmaJgB", "label": "🎙 ElevenLabs Hindi (Adam • M)"},
+    {"id": "elevenlabs:ErXwobaYiN019PkySvjV", "label": "🎙 ElevenLabs Hindi (Antoni • M)"},
+    {"id": "elevenlabs:EXAVITQu4vr4xnSDxMaL", "label": "🎙 ElevenLabs Hindi (Sarah • F)"},
+    {"id": "hi-IN-MadhurNeural", "label": "🔊 Edge Hindi (Madhur • Studio EQ Unlimited M)"},
+    {"id": "hi-IN-SwaraNeural", "label": "🔊 Edge Hindi (Swara • Studio EQ Unlimited F)"},
 ]
 
 FLOW_LAYOUTS = ["fork_join", "s_curve", "vertical_stack"]
