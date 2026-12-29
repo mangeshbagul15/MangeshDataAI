@@ -124,49 +124,15 @@ def composite_craft_frame(
     ov = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
 
-    f_pill = _get_font(True, max(12, int(round(12 * s))))
-    f_hook = _get_font(True, max(12, int(round(12.5 * s))))
-    f_wm   = _get_font(True, max(10, int(round(10.5 * s))))
+    f_wm   = _get_font(True, max(11, int(round(11.5 * s))))
     f_kar  = _get_font(True, max(16, int(round(18 * s))))
     f_cta  = _get_font(True, max(11, int(round(12 * s))))
 
-    # 1. Top thin yellow progress bar
-    px = int(16 * s)
-    py = int(12 * s)
-    bar_h = max(3, int(5 * s))
-    bar_w = width - 2 * px
-    d.rounded_rectangle((px, py, px + bar_w, py + bar_h), radius=bar_h, fill=(255, 255, 255, 58))
-    fill_w = max(bar_h * 2, int(bar_w * max(0.02, min(1.0, global_progress))))
-    d.rounded_rectangle((px, py, px + fill_w, py + bar_h), radius=bar_h, fill=(250, 204, 21, 255))
-
-    # 2. Top-left Step Pill (e.g. `1/4 • PROMPT`)
-    role_short = str(beat.get("role") or "STEP").upper()
-    role_map = {"HOOK": "PROMPT", "DATA": "DATA", "CODE": "CODE", "CONCEPT": "LOGIC", "PROOF": "VERIFY", "TRAP_FIX": "TWIST", "OUTRO": "SAVE"}
-    step_lbl = f"{beat_idx + 1}/{max(1, total_beats)} • {role_map.get(role_short, role_short[:6])}"
-    bb = d.textbbox((0, 0), step_lbl, font=f_pill)
-    sw = bb[2] - bb[0] + int(22 * s)
-    sh = int(26 * s)
-    sy = int(26 * s)
-    d.rounded_rectangle((px, sy, px + sw, sy + sh), radius=sh // 2, fill=(14, 18, 30, 212), outline=(250, 204, 21, 195), width=max(1, int(s * 0.8)))
-    d.text((px + int(11 * s), sy + int(5 * s)), step_lbl, fill=(250, 204, 21, 255), font=f_pill)
-
-    # 3. Top-right Hook / Series / Save Badge
-    if beat_idx == 0:
-        b_lbl, b_col = "70% FAIL", (239, 68, 68, 238)
-    elif beat_idx == total_beats - 1:
-        b_lbl, b_col = "SAVE THIS", (16, 185, 129, 238)
-    else:
-        b_lbl, b_col = "LIVE 3D", (255, 255, 255, 48)
-    bbb = d.textbbox((0, 0), b_lbl, font=f_hook)
-    bw = bbb[2] - bbb[0] + int(24 * s)
-    bx = width - px - bw
-    d.rounded_rectangle((bx, sy, width - px, sy + sh), radius=sh // 2, fill=b_col)
-    d.text((bx + int(12 * s), sy + int(5 * s)), b_lbl, fill=(255, 255, 255, 255), font=f_hook)
-
-    # Subtle handle watermark under right badge
+    # Subtle `@MangeshDataAI` watermark only (progress bar & step/status pills removed per user request)
+    px = int(18 * s)
     wm = "@MangeshDataAI"
     wbb = d.textbbox((0, 0), wm, font=f_wm)
-    d.text((width - px - (wbb[2] - wbb[0]), sy + sh + int(6 * s)), wm, fill=(255, 255, 255, 165), font=f_wm)
+    d.text((width - px - (wbb[2] - wbb[0]), int(20 * s)), wm, fill=(255, 255, 255, 175), font=f_wm)
 
     # 4. Optional Comment / Save CTA on final beat
     if cta_text and beat_idx == total_beats - 1:
