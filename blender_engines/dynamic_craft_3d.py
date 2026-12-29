@@ -122,16 +122,40 @@ def slab(name, sx, sy, sz, loc, m, bev=0.10, seg=5):
     return o
 
 
-def txt(body, loc, size, m, align="CENTER", ext=0.020, max_w=None):
+def _load_font(mono: bool = False):
+    """Load crisp BOLD system font so 3D text stays razor-sharp on mobile 9:16 screens."""
+    paths = (
+        ["C:/Windows/Fonts/consolab.ttf", "C:/Windows/Fonts/courbd.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"]
+        if mono
+        else ["C:/Windows/Fonts/segoeuib.ttf", "C:/Windows/Fonts/arialbd.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
+    )
+    for p in paths:
+        if Path(p).exists():
+            try:
+                return bpy.data.fonts.load(p, check_existing=True)
+            except Exception:
+                pass
+    return None
+
+
+_UI_FONT = _load_font(mono=False)
+_CODE_FONT = _load_font(mono=True)
+
+
+def txt(body, loc, size, m, align="CENTER", ext=0.006, max_w=None, mono=False):
     if max_w is not None:
-        size = fit_size(body, max_w, size)
+        size = fit_size(body, max_w, size, char_factor=0.55 if not mono else 0.56)
     bpy.ops.object.text_add(location=loc, rotation=(math.pi / 2, 0, 0))
     t = bpy.context.active_object
     t.data.body = str(body)
     t.data.size = size
     t.data.extrude = ext
+    t.data.bevel_depth = 0.0
     t.data.align_x = align
     t.data.align_y = "CENTER"
+    fnt = _CODE_FONT if mono else _UI_FONT
+    if fnt is not None:
+        t.data.font = fnt
     t.data.materials.append(m)
     return t
 
@@ -187,9 +211,9 @@ def add_lights(rim_col=(1.0, 0.78, 0.28)):
         lo.rotation_euler = (Vector((0, 0, 0)) - lo.location).to_track_quat("-Z", "Y").to_euler()
 
 
-# Shared crisp text inks
-m_ink   = make_mat("Ink", (0.02, 0.03, 0.05), 0.38, 0.0, 0.15)
-m_white = make_mat("Wh",  (0.98, 0.98, 0.96), 0.36, 0.0, 0.25, em=0.18)
+# Shared ultra-crisp text inks (glare-free pure black & high-contrast emissive white!)
+m_ink   = make_mat("Ink", (0.01, 0.012, 0.018), 0.96, 0.0, 0.0)
+m_white = make_mat("Wh",  (1.00, 1.00, 1.00),   0.60, 0.0, 0.0, em=0.92)
 
 # Camera (gentle drift across 4.5s, holds smoothly at end!)
 cam_d = bpy.data.cameras.new("Cam")
@@ -282,12 +306,12 @@ elif scene_type == "code":
     m_wood  = make_mat("W", (0.58, 0.32, 0.12), 0.50, 0.22, 0.22, scale=22.0)
     m_slate = make_mat("S", (0.025, 0.035, 0.065), 0.78, 0.04, 0.05)
     m_bar   = make_mat("B", (0.065, 0.095, 0.165), 0.72, 0.02, 0.05)
-    m_sky   = make_mat("K", (0.20, 0.72, 1.00), 0.42, 0.0, 0.0, em=0.58)
+    m_sky   = make_mat("K", (0.32, 0.82, 1.00), 0.45, 0.0, 0.0, em=0.95)
     m_vio   = make_mat("V", (0.42, 0.20, 0.88), 0.46, 0.16, 0.26)
-    m_mint  = make_mat("M", (0.12, 0.96, 0.62), 0.40, 0.0, 0.0, em=0.62)
-    m_gold  = make_mat("G", (1.00, 0.78, 0.10), 0.40, 0.0, 0.0, em=0.62)
-    m_coral = make_mat("Co", (1.00, 0.54, 0.40), 0.40, 0.0, 0.0, em=0.52)
-    m_cream = make_mat("C", (0.98, 0.98, 0.96), 0.40, 0.0, 0.0, em=0.45)
+    m_mint  = make_mat("M", (0.20, 1.00, 0.68), 0.45, 0.0, 0.0, em=0.95)
+    m_gold  = make_mat("G", (1.00, 0.84, 0.18), 0.45, 0.0, 0.0, em=0.95)
+    m_coral = make_mat("Co", (1.00, 0.62, 0.48), 0.45, 0.0, 0.0, em=0.90)
+    m_cream = make_mat("C", (1.00, 1.00, 1.00), 0.45, 0.0, 0.0, em=0.90)
 
     def pick_line_mat(line_str: str):
         u = line_str.strip().upper()
@@ -339,7 +363,7 @@ elif scene_type == "code":
             hb_row = slab(f"HL{i}", 3.68, 0.04, max(0.18, step_z * 0.86), (0.04, -0.135, lz), m_bar, 0.015)
             sf_b = cf(0.12 + i * (0.58 / max(1, ln_n)))
             pop_in(hb_row, sf_b, min(frames, sf_b + max(5, cf(0.07))), dy=-0.5)
-        lt = txt(ln, (-1.80, -0.22, lz), base_fs, lm, "LEFT", max_w=3.55)
+        lt = txt(ln, (-1.80, -0.22, lz), base_fs, lm, "LEFT", max_w=3.55, mono=True)
         sf = cf(0.11 + i * (0.58 / max(1, ln_n)))
         pop_in(lt, sf, min(frames, sf + max(5, cf(0.07))), dy=-0.7)
 
