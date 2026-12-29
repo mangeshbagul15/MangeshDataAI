@@ -43,58 +43,50 @@ def _get_secret(name: str) -> str:
     return ""
 
 
-_SYSTEM_PROMPT = """You generate compact structured JSON for a 4-scene vertical 9:16 3D coding interview reel.
+_SYSTEM_PROMPT = """You generate compact structured JSON for a 4-scene vertical 9:16 3D tech interview reel.
 Return ONLY valid JSON (no markdown fences, no commentary) with EXACTLY these 4 keys:
 {
   "prompt": {
     "badge": "INTERVIEWER",
     "question": "Short question (<=24 chars)",
     "subtitle": "Short rule (<=28 chars)",
-    "input_title": "INPUT: table_name",
-    "input_items": ["row 1 (<=15 chars)", "row 2", "row 3"],
+    "input_title": "INPUT: context",
+    "input_items": ["item 1 (<=16 chars)", "item 2", "item 3"],
     "output_title": "EXPECTED (3)",
-    "output_rows": ["val 1 (<=18 chars)", "val 2", "val 3"],
-    "rule_pill": "Key rule (<=26 chars)"
+    "output_rows": ["result 1 (<=18 chars)", "result 2", "result 3"],
+    "rule_pill": "Key rule (<=24 chars)"
   },
   "code": {
-    "badge": "CANDIDATE • LIVE SQL",
-    "filename": "solution.sql",
-    "lines": [
-      "SELECT col_a,",
-      "  FUNC() OVER (",
-      "    PARTITION BY key",
-      "    ORDER BY dt",
-      "  ) AS result",
-      "FROM table_name;"
-    ],
-    "callouts": ["1. Key", "2. Logic", "3. Output"]
+    "badge": "CANDIDATE • LIVE CODE",
+    "filename": "solution.ext",
+    "lines": ["<8-16 complete indented lines matching the topic language, each <=32 chars>"],
+    "callouts": ["1. Concept", "2. Core", "3. Outcome"]
   },
   "verify": {
     "badge": "RUN • VERIFY",
     "left_title": "EXPECTED",
-    "right_title": "YOUR OUTPUT",
-    "rows": ["val 1 (<=18 chars)", "val 2", "val 3"],
+    "right_title": "ACTUAL",
+    "rows": ["result 1 (<=18 chars)", "result 2", "result 3"],
     "result_badge": "3 / 3 EXACT MATCH • PASS"
   },
   "followups": {
     "badge": "ROUND 2 • FOLLOW-UPS",
     "cards": [
-      {"q": "Q1: Short (<=22 chars)", "a": "Concise answer (<=32 chars)"},
-      {"q": "Q2: Short (<=22 chars)", "a": "Concise answer (<=32 chars)"},
-      {"q": "Q3: Short (<=22 chars)", "a": "Concise answer (<=32 chars)"}
+      {"q": "Q1: Short (<=22 chars)", "a": "Concise answer (<=28 chars)"},
+      {"q": "Q2: Short (<=22 chars)", "a": "Concise answer (<=28 chars)"},
+      {"q": "Q3: Short (<=22 chars)", "a": "Concise answer (<=28 chars)"}
     ],
     "footer_pill": "SAVE FOR NEXT INTERVIEW"
   }
 }
 STRICT RULES:
-- `prompt.input_items` and `prompt.output_rows` MUST be ultra-short concrete SAMPLE VALUES (max 18 chars, NO full YYYY-MM-DD dates), NEVER column names only.
-- DATA CONSISTENCY: `prompt.input_items` MUST contain realistic rows that logically produce `prompt.output_rows` (e.g. include consecutive/matching rows!).
-- OUTPUT CLARITY: Every `output_rows` and `verify.rows` item MUST include BOTH the entity/key AND the result (e.g. "101 | Jan 10-12", "IT | 75k"), NEVER vague labels like "3 days" or "OK".
+- MATCH THE TOPIC LANGUAGE: Never output SQL for a Python, PySpark, Kafka, RabbitMQ, Airflow, or System Design topic! Use `CANDIDATE • LIVE PYTHON` + `.py` for Python/streaming/DE topics, and `CANDIDATE • LIVE SQL` + `.sql` ONLY for SQL topics.
+- `prompt.input_items` and `prompt.output_rows` MUST be DIFFERENT, ultra-short concrete values (max 18 chars). For comparison/system-design topics, `input_items` = requirements/constraints and `output_rows` = winner/benchmarks.
+- `prompt.rule_pill` MUST match the topic (e.g. "STREAM vs QUEUE" for Kafka/RabbitMQ, "GAPS + ISLANDS" for streaks — NEVER copy SQL rules onto non-SQL topics!).
 - `prompt.output_title` count MUST match len(prompt.output_rows).
-- `prompt.rule_pill` MUST be <=24 chars (short punchy rule, e.g. "PARTITION + ORDER BY").
-- VALID RUNNABLE CODE: `code.lines` MUST be syntactically valid code (never put `;` before `WHERE`, never filter a window alias in the same SELECT — use a CTE/subquery!). NO dummy UNION ALL sample data, 8-16 lines, EVERY line <=32 characters.
-- `followups.cards[i].a` MUST be <=28 chars (short crisp phrase, NEVER full SQL query).
-- Replace table placeholders with real names (never write "<tbl>")."""
+- VALID RUNNABLE CODE: `code.lines` MUST be syntactically valid code in the topic's real language (8-16 lines, <=32 chars/line, no dummy sample data).
+- `followups.cards[i].a` MUST be <=28 chars (short crisp phrase, NEVER full query/code).
+- Replace placeholders with real names (never write "<tbl>" or "solution.ext")."""
 
 
 def _wrap_code_lines(lines: list[str], max_chars: int = 34, max_lines: int = 17) -> list[str]:
