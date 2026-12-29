@@ -757,29 +757,16 @@ def _cool_key(tag: str, code: int) -> None:
         _KEY_COOLDOWN[tag] = time.time() + 600.0   # 10m for quota/rate-limit
 
 
+def _collect_env_key_pairs(prefix: str) -> list[tuple[str, str]]:
+    """Collect (env_var_name, secret_value) pairs for base + numbered env keys, deduped."""
+    import os
+    from .tts_quota import list_configured_key_names
+    return [(n, (os.getenv(n) or "").strip()) for n in list_configured_key_names(prefix) if (os.getenv(n) or "").strip()]
+
+
 def _collect_env_keys(prefix: str) -> list[str]:
     """Collect base + all numbered env keys (e.g. PREFIX, PREFIX_1..12, PREFIX1..12), deduped."""
-    import os
-    if not os.getenv(prefix):
-        try:
-            from . import config as _cfg  # noqa: F401
-        except Exception:
-            pass
-    found: list[str] = []
-    seen: set[str] = set()
-    names = [prefix]
-    for i in range(1, 13):
-        names.append(f"{prefix}_{i}")
-        names.append(f"{prefix}{i}")
-    for k in sorted(os.environ.keys()):
-        if k.startswith(prefix) and k not in names and "VOICE_ID" not in k:
-            names.append(k)
-    for n in names:
-        val = (os.getenv(n) or "").strip()
-        if val and val not in seen:
-            seen.add(val)
-            found.append(val)
-    return found
+    return [v for _, v in _collect_env_key_pairs(prefix)]
 
 
 _SARVAM_V3_LEGACY_MAP = {
@@ -793,16 +780,17 @@ _SARVAM_V3_LEGACY_MAP = {
 
 
 def _try_sarvam_tts(text: str, speaker: str = "shubh", pace: float = 1.05) -> bytes:
-    """Synthesize natural Indian Hindi/Hinglish WAV via Sarvam AI Bulbul v3 with multi-key rotation & cooldown."""
+    """Synthesize natural Indian Hindi/Hinglish WAV via Sarvam AI Bulbul v3 with multi-key rotation & live quota tracking."""
     import base64
     import hashlib
     import httpx
+    from .tts_quota import record_tts_call
 
-    keys = _collect_env_keys("SARVAM_API_KEY")
-    if not keys or not text.strip():
+    pairs = _collect_env_key_pairs("SARVAM_API_KEY")
+    if not pairs or not text.strip():
         return b""
     sp = _SARVAM_V3_LEGACY_MAP.get((speaker or "").lower().strip(), (speaker or "shubh").lower().strip())
-    for api_key in keys:
+    for key_name, api_key in pairs:
         ktag = "sarvam:" + hashlib.md5(api_key.encode()).hexdigest()[:8]
         if _is_key_cooling(ktag):
             continue
@@ -822,26 +810,30 @@ def _try_sarvam_tts(text: str, speaker: str = "shubh", pace: float = 1.05) -> by
             )
             if resp.status_code != 200:
                 _cool_key(ktag, resp.status_code)
+                record_tts_call("sarvam", key_name, resp.status_code, error_msg=f"HTTP {resp.status_code}")
                 continue
             audios = (resp.json() or {}).get("audios") or []
             if audios and isinstance(audios[0], str):
+                record_tts_call("sarvam", key_name, 200, chars=len(text[:2400]), voice_label=f"sarvam:{sp} ({key_name})")
                 return base64.b64decode(audios[0])
-        except Exception:
+        except Exception as e:
+            record_tts_call("sarvam", key_name, 0, error_msg=type(e).__name__)
             continue
     return b""
 
 
 def _try_elevenlabs_tts(text: str, voice_id: str = "") -> bytes:
-    """Synthesize expressive Hindi/Hinglish MP3 via ElevenLabs Multilingual v2 with multi-key rotation & cooldown."""
+    """Synthesize expressive Hindi/Hinglish MP3 via ElevenLabs Multilingual v2 with multi-key rotation & live quota tracking."""
     import hashlib
     import os
     import httpx
+    from .tts_quota import record_tts_call
 
-    keys = _collect_env_keys("ELEVENLABS_API_KEY")
-    if not keys or not text.strip():
+    pairs = _collect_env_key_pairs("ELEVENLABS_API_KEY")
+    if not pairs or not text.strip():
         return b""
     vid = (voice_id or os.getenv("ELEVENLABS_VOICE_ID", "")).strip() or "pNInz6obpgDQGcFmaJgB"  # Adam
-    for api_key in keys:
+    for key_name, api_key in pairs:
         ktag = "eleven:" + hashlib.md5(api_key.encode()).hexdigest()[:8]
         if _is_key_cooling(ktag):
             continue
@@ -857,9 +849,12 @@ def _try_elevenlabs_tts(text: str, voice_id: str = "") -> bytes:
                 timeout=30.0,
             )
             if resp.status_code == 200 and len(resp.content) > 500:
+                record_tts_call("elevenlabs", key_name, 200, chars=len(text[:2400]), voice_label=f"elevenlabs ({key_name})")
                 return resp.content
             _cool_key(ktag, resp.status_code)
-        except Exception:
+            record_tts_call("elevenlabs", key_name, resp.status_code, error_msg=f"HTTP {resp.status_code}")
+        except Exception as e:
+            record_tts_call("elevenlabs", key_name, 0, error_msg=type(e).__name__)
             continue
     return b""
 
@@ -918,18 +913,19 @@ def _finish_single_pass_audio(
 
 
 def _try_gemini_tts(text: str, style: str, voice_name: str = "Puck") -> bytes:
-    """Synthesize expressive Hindi/Hinglish WAV via Gemini 3.8 Flash TTS with multi-key rotation & cooldown."""
+    """Synthesize expressive Hindi/Hinglish WAV via Gemini 3.8 Flash TTS with multi-key rotation & live quota tracking."""
     global _LAST_GEMINI_TTS_ERROR
     _LAST_GEMINI_TTS_ERROR = ""
     import base64
     import hashlib
     import httpx
+    from .tts_quota import parse_gemini_retry_seconds, record_tts_call
 
-    keys = _collect_env_keys("GEMINI_API_KEY")
-    if not keys or not text.strip():
+    pairs = _collect_env_key_pairs("GEMINI_API_KEY")
+    if not pairs or not text.strip():
         _LAST_GEMINI_TTS_ERROR = "GEMINI_API_KEY missing"
         return b""
-    for api_key in keys:
+    for key_name, api_key in pairs:
         ktag = "gemini:" + hashlib.md5(api_key.encode()).hexdigest()[:8]
         if _is_key_cooling(ktag):
             continue
@@ -954,6 +950,8 @@ def _try_gemini_tts(text: str, style: str, voice_name: str = "Puck") -> bytes:
             )
             if resp.status_code != 200:
                 _cool_key(ktag, resp.status_code)
+                retry_s = parse_gemini_retry_seconds(resp.text) if resp.status_code == 429 else 0.0
+                record_tts_call("gemini", key_name, resp.status_code, retry_after_sec=retry_s, error_msg=f"HTTP {resp.status_code}")
                 if resp.status_code == 429:
                     _LAST_GEMINI_TTS_ERROR = "HTTP 429 (free tier 10 req/day quota exhausted)"
                 else:
@@ -963,11 +961,14 @@ def _try_gemini_tts(text: str, style: str, voice_name: str = "Puck") -> bytes:
             for step in (data.get("steps") or []):
                 for item in (step.get("content") or []):
                     if isinstance(item, dict) and item.get("data"):
+                        record_tts_call("gemini", key_name, 200, chars=len(text), voice_label=f"gemini:{voice_name} ({key_name})")
                         return base64.b64decode(item["data"])
             out_audio = data.get("output_audio") or {}
             if out_audio.get("data"):
+                record_tts_call("gemini", key_name, 200, chars=len(text), voice_label=f"gemini:{voice_name} ({key_name})")
                 return base64.b64decode(out_audio["data"])
-        except Exception:
+        except Exception as e:
+            record_tts_call("gemini", key_name, 0, error_msg=type(e).__name__)
             continue
     return b""
 

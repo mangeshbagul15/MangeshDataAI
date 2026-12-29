@@ -644,7 +644,46 @@ with col_right:
                 )
             with r2:
                 voice_ids = [v["id"] for v in AVAILABLE_VOICES]
-                voice = st.selectbox("Edge-TTS Voice", voice_ids, index=voice_ids.index(DEFAULT_VOICE))
+                voice = st.selectbox("Voice Engine (Hindi)", voice_ids, index=voice_ids.index(DEFAULT_VOICE))
+
+            # ── LIVE DYNAMIC TTS QUOTA PANEL (Design A: Compact Bars + Design B: Per-Key Matrix) ──
+            from backend.tts_quota import get_quota_snapshot
+            _force_q = bool(st.session_state.pop("force_quota_refresh", False))
+            _qsnap = get_quota_snapshot(force_live=_force_q)
+            _g, _s, _el = _qsnap["gemini"], _qsnap["sarvam"], _qsnap["elevenlabs"]
+            _g_pct = int(round((_g["remaining"] / max(1, _g["capacity"])) * 100)) if _g["capacity"] else 0
+            _el_pct = int(round((_el["remaining"] / max(1, _el["capacity"])) * 100)) if _el["capacity"] else 0
+            with st.expander(
+                f"📊 Live Voice Quota • Gemini `{_g['remaining']}/{_g['capacity']}` • Sarvam `{_s['healthy']}/{_s['total_keys']}` • Edge `∞`",
+                expanded=False,
+            ):
+                st.caption(f"🎯 **Active Route:** `{_qsnap['active_route']}`" + (f" • `{_qsnap['active_status']}`" if _qsnap.get("active_status") else ""))
+                st.progress(_g_pct / 100.0, text=f"✨ Gemini Daily: {_g['remaining']}/{_g['capacity']} req left ({_g['total_keys']} keys) • Resets {_g['reset_str']}")
+                st.progress(1.0 if _s["healthy"] else 0.0, text=f"🇮🇳 Sarvam v3 ({_s['period']}): {_s['healthy']}/{_s['total_keys']} OK • {_s['chars_month']:,} chars used")
+                if _el["capacity"] > 0:
+                    st.progress(_el_pct / 100.0, text=f"🎙 ElevenLabs Monthly (Live): {_el['remaining']:,}/{_el['capacity']:,} chars left • Resets {_el['reset_str']}")
+                else:
+                    st.caption(f"🎙 ElevenLabs: `{_el['healthy']}/{_el['total_keys']}` keys configured (click Refresh for live chars)")
+                st.caption("🔊 Edge-TTS Hindi Studio EQ: **`∞ UNLIMITED FREE`**")
+                if st.button("🔄 Refresh Live Quotas", key="btn_refresh_tts_quota", use_container_width=True):
+                    st.session_state["force_quota_refresh"] = True
+                    st.rerun()
+                _qc1, _qc2, _qc3 = st.columns(3)
+                with _qc1:
+                    st.markdown("**✨ Gemini (Daily)**")
+                    for _ch in _g["chips"] or [{"label": "No keys", "status": "-", "tone": "warn"}]:
+                        _ico = "🟢" if _ch["tone"] == "ok" else ("🟡" if _ch["tone"] == "warn" else "🔴")
+                        st.caption(f"{_ico} `{_ch['label']}`: {_ch['status']}")
+                with _qc2:
+                    st.markdown("**🇮🇳 Sarvam v3**")
+                    for _ch in _s["chips"] or [{"label": "No keys", "status": "-", "tone": "warn"}]:
+                        _ico = "🟢" if _ch["tone"] == "ok" else ("🟡" if _ch["tone"] == "warn" else "🔴")
+                        st.caption(f"{_ico} `{_ch['label']}`: {_ch['status']}")
+                with _qc3:
+                    st.markdown("**🎙 ElevenLabs (Mo)**")
+                    for _ch in _el["chips"] or [{"label": "No keys", "status": "-", "tone": "warn"}]:
+                        _ico = "🟢" if _ch["tone"] == "ok" else ("🟡" if _ch["tone"] == "warn" else "🔴")
+                        st.caption(f"{_ico} `{_ch['label']}`: {_ch['status']}")
 
             manual_dur = st.slider("Target Seconds (Manual)", 15, 120, 45, step=5) if dur_mode == "manual" else 45
 
