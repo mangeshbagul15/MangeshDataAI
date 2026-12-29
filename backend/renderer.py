@@ -354,7 +354,11 @@ def render_project_mp4(
         ]
     cmd += [
         "-vf", f"scale={out_w}:{out_h}:flags=lanczos",
+        "-filter_threads", "1",
+        "-threads", "2",
         "-c:v", "libx264",
+        "-preset", "fast",
+        "-crf", "22",
         "-pix_fmt", "yuv420p",
         "-movflags", "+faststart",
         str(out_mp4),
