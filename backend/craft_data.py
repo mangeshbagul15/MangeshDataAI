@@ -14,7 +14,33 @@ import json
 import os
 import re
 import urllib.request
+from pathlib import Path
 from typing import Any
+
+
+def _get_secret(name: str) -> str:
+    """Read API key reliably from os.environ, local .env, or Streamlit st.secrets."""
+    val = (os.getenv(name) or "").strip()
+    if val:
+        return val
+    try:
+        from dotenv import load_dotenv
+        env_path = Path(__file__).resolve().parent.parent / ".env"
+        if env_path.exists():
+            load_dotenv(env_path)
+            val = (os.getenv(name) or "").strip()
+            if val:
+                return val
+    except Exception:
+        pass
+    try:
+        import streamlit as st
+        val = str(st.secrets.get(name, "")).strip()
+        if val:
+            return val
+    except Exception:
+        pass
+    return ""
 
 
 _SYSTEM_PROMPT = """You generate compact structured JSON for a 4-scene vertical 9:16 3D coding interview reel.
@@ -166,7 +192,7 @@ def _extract_json(raw: str) -> dict[str, Any] | None:
 
 
 def _call_groq_json(prompt_text: str) -> dict[str, Any] | None:
-    api_key = (os.getenv("GROQ_API_KEY") or "").strip()
+    api_key = _get_secret("GROQ_API_KEY")
     if not api_key:
         return None
     for model in ("openai/gpt-oss-20b", "llama-3.1-8b-instant"):
@@ -205,7 +231,7 @@ def _call_groq_json(prompt_text: str) -> dict[str, Any] | None:
 
 
 def _call_gemini_json(prompt_text: str) -> dict[str, Any] | None:
-    api_key = (os.getenv("GEMINI_API_KEY") or "").strip()
+    api_key = _get_secret("GEMINI_API_KEY")
     if not api_key:
         return None
     try:

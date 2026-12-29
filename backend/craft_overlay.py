@@ -135,15 +135,15 @@ def composite_craft_frame(
     wbb = d.textbbox((0, 0), wm, font=f_wm)
     d.text((width - px - (wbb[2] - wbb[0]), int(20 * s)), wm, fill=(255, 255, 255, 175), font=f_wm)
 
-    # 4. Optional Comment / Save CTA on final beat
+    # 4. Optional Comment / Save CTA on final beat (positioned cleanly between footer pill & karaoke!)
     if cta_text and beat_idx == total_beats - 1:
         cbb = d.textbbox((0, 0), cta_text, font=f_cta)
-        cw = cbb[2] - cbb[0] + int(32 * s)
-        ch = int(28 * s)
+        cw = cbb[2] - cbb[0] + int(28 * s)
+        ch = int(24 * s)
         cx = (width - cw) // 2
-        cy = height - int(124 * s)
-        d.rounded_rectangle((cx, cy, cx + cw, cy + ch), radius=ch // 2, fill=(14, 18, 28, 224), outline=(250, 204, 21, 225), width=max(1, int(s * 1.4)))
-        d.text((cx + int(16 * s), cy + int(6 * s)), cta_text, fill=(250, 204, 21, 255), font=f_cta)
+        cy = height - int(112 * s)
+        d.rounded_rectangle((cx, cy, cx + cw, cy + ch), radius=ch // 2, fill=(14, 18, 28, 232), outline=(250, 204, 21, 225), width=max(1, int(s * 1.3)))
+        d.text((cx + int(14 * s), cy + int(4 * s)), cta_text, fill=(250, 204, 21, 255), font=f_cta)
 
     # 5. Bold Bottom Safe-Zone Karaoke Captions
     beat_dur = max(0.5, float(beat.get("end", 4.5)) - float(beat.get("start", 0.0)))
