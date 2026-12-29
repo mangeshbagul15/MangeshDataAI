@@ -1714,10 +1714,10 @@ def validate_and_explain_plan(
         if eng == "code_python" and re.search(r"\b(select|from|where|group by|order by|merge into|create table)\b", data_blob) and not re.search(r"\b(def |import |spark\.|pd\.|pl\.|asyncio)\b", data_blob):
             disq = "code_python used for SQL snippet"
             eng = "code_sql" if "code_sql" not in used else ""
-        if eng in used:
+        if eng in used and not b.get("_locked_engine"):
             disq = f"duplicate engine '{eng}' in same reel"
 
-        if not eng or disq or role_bad:
+        if (not eng or disq or role_bad) and not b.get("_locked_engine"):
             old_eng = eng
             ranked = rank_engines_semantic(beat_text, domain, role=beat_role, banned=list(used), limit=8)
             if ranked:
