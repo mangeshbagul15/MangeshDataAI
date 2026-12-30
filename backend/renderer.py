@@ -634,15 +634,17 @@ def render_project_mp4(
         [
             "-vf", f"scale={out_w}:{out_h}:flags={scale_flag}",
             "-filter_threads", "1", "-threads", "2", "-max_muxing_queue_size", "256",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
             "-x264-params", "rc-lookahead=10:sync-lookahead=0:ref=1:bframes=2",
+            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
             "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_mp4),
         ],
         [
             "-vf", f"scale={out_w}:{out_h}:flags=fast_bilinear",
             "-filter_threads", "1", "-threads", "1", "-max_muxing_queue_size", "128",
-            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20",
             "-x264-params", "rc-lookahead=0:sync-lookahead=0:ref=1:bframes=0",
+            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
             "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_mp4),
         ],
     ]

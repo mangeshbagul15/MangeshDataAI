@@ -79,10 +79,10 @@
         const size = 4 + (i % 3) * 2.5;
         return `<div class="vfx-dot" data-i="${i}" style="position:absolute;left:${left}%;bottom:0;width:${size}px;height:${size}px;border-radius:50%;background:rgba(165,243,252,0.55);box-shadow:0 0 10px rgba(56,189,248,0.65);"></div>`;
       }).join("");
-      layer.innerHTML = `<div id="vfxGrid" style="position:absolute;inset:-40px;opacity:0.09;background-image:linear-gradient(rgba(255,255,255,0.35) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.35) 1px,transparent 1px);background-size:64px 64px;transform:perspective(900px) rotateX(28deg);"></div>
+      layer.innerHTML = `<div id="vfxGrid" style="position:absolute;inset:-40px;opacity:0.035;background-image:linear-gradient(rgba(255,255,255,0.28) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.28) 1px,transparent 1px);background-size:64px 64px;transform:perspective(900px) rotateX(28deg);"></div>
         <div id="vfxParticles" style="position:absolute;inset:0;">${particles}</div>
-        <div id="vfxSheen" style="position:absolute;top:-20%;bottom:-20%;width:32%;background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,0.11) 50%,transparent 75%);transform:skewX(-18deg);"></div>
-        <div id="vfxScanner" style="position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#5CE6BC,transparent);opacity:0.45;filter:blur(0.6px);"></div>`;
+        <div id="vfxSheen" style="display:none;opacity:0;"></div>
+        <div id="vfxScanner" style="position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#5CE6BC,transparent);opacity:0.28;"></div>`;
       document.body.prepend(layer);
     }
     return layer;
@@ -1418,10 +1418,10 @@
           <span style="background:#27272A;border:1.5px solid #FACC15;color:#FACC15;padding:9px 20px;border-radius:999px;font-size:19px;font-weight:900;">🔊 HIT CUT • SNAP</span>
         </div>
 
-        <div style="transform:scale(${slamScale});transform-origin:left center;">
-          <div style="font-size:102px;font-weight:900;line-height:0.95;letter-spacing:-3.5px;color:#FFFFFF;">${line1}</div>
-          <div style="font-size:102px;font-weight:900;line-height:0.95;letter-spacing:-3.5px;color:#52525B;text-decoration:line-through;">${strike}</div>
-          <div style="display:inline-block;margin-top:10px;background:#FACC15;color:#09090B;font-size:96px;font-weight:900;line-height:0.98;letter-spacing:-3px;padding:4px 20px;transform:rotate(-2deg);">${highlight}</div>
+        <div style="transform:scale(${slamScale});transform-origin:left center;max-width:100%;overflow:hidden;">
+          <div style="font-size:${line1.length > 16 ? 64 : (line1.length > 11 ? 78 : 92)}px;font-weight:900;line-height:0.98;letter-spacing:-2px;color:#FFFFFF;overflow-wrap:break-word;">${line1}</div>
+          <div style="font-size:${strike.length > 18 ? 52 : (strike.length > 12 ? 66 : 82)}px;font-weight:900;line-height:1.02;letter-spacing:-1.5px;color:#71717A;text-decoration:line-through;overflow-wrap:break-word;">${strike}</div>
+          <div style="display:inline-block;margin-top:10px;background:#FACC15;color:#09090B;font-size:${highlight.length > 18 ? 48 : (highlight.length > 12 ? 64 : 80)}px;font-weight:900;line-height:1.02;letter-spacing:-1.5px;padding:6px 20px;border-radius:14px;transform:rotate(-1.5deg);max-width:100%;overflow-wrap:break-word;">${highlight}</div>
         </div>
 
         <div style="display:flex;flex-direction:column;opacity:${showTerm ? 1 : 0.18};transform:translateY(${showTerm ? 0 : 28}px);">

@@ -782,7 +782,7 @@ with tab_ctrl:
         if "sfx_mode" not in st.session_state:
             st.session_state["sfx_mode"] = "auto"
         if "backdrop_style" not in st.session_state:
-            st.session_state["backdrop_style"] = "dot_beam"
+            st.session_state["backdrop_style"] = "pure"
 
         with s3:
             sfx_mode = st.selectbox(
@@ -801,7 +801,7 @@ with tab_ctrl:
         with s5:
             pal_mode = st.selectbox(
                 "Palette",
-                ["dark", "color", "auto"],
+                ["color", "dark", "auto"],
                 format_func=lambda x: {"dark": "🖤 Dark", "color": "🎨 Color", "auto": "✨ Mix"}[x],
             )
         with s6:

@@ -3009,6 +3009,11 @@ def create_project_plan(
         source = f"llm:{plan_core.pop('_provider', 'ai')}" if plan_core else "local_director"
     if not plan_core:
         plan_core = _build_local_plan(clean_for_speech, target_dur, chosen_flow, prewritten_script)
+        # Never let a generic local scenario title hijack an explicit pre-written script's topic!
+        if source == "prewritten_lock" and clean_for_speech:
+            _short_t = re.split(r"[:—–\n]", clean_for_speech)[0].strip()
+            if len(_short_t) >= 4:
+                plan_core["title"] = _short_t[:46]
 
     # Verbatim Pre-written Script Lock + `[engine: <id>]` exact lock support!
     from backend.engine_catalog import rank_engines_semantic, validate_and_explain_plan
