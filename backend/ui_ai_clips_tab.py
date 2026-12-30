@@ -34,27 +34,33 @@ def _inject_clay_tab_css() -> None:
         """
         <style>
           .ai-clay-banner {
-            background: linear-gradient(155deg, #2E2A3C, #24212F);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 18px;
-            padding: 12px 16px;
+            background: linear-gradient(155deg, #272049 0%, #181430 100%);
+            border: 1px solid rgba(158,134,255,0.28);
+            border-radius: 20px;
+            padding: 12px 18px;
             margin-bottom: 10px;
-            box-shadow: 0 10px 24px rgba(8,6,14,0.35), inset 0 1px 0 rgba(255,255,255,0.06);
+            box-shadow: 0 12px 28px rgba(8,6,18,0.42), inset 0 1px 0 rgba(214,200,255,0.20);
           }
           .ai-clay-card {
-            background: linear-gradient(155deg, #2E2A3C, #24212F);
-            border: 1px solid rgba(255,255,255,0.09);
-            border-radius: 16px;
-            padding: 8px 10px;
+            background: linear-gradient(155deg, #1E243D 0%, #14192C 100%);
+            border: 1px solid rgba(129,140,248,0.24);
+            border-radius: 14px;
+            padding: 7px 10px;
             margin-bottom: 6px;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+            box-shadow: inset 0 1px 0 rgba(199,210,254,0.14);
           }
           .ai-clay-card-skip {
-            background: linear-gradient(155deg, #2C1D24, #1F161C);
-            border: 1.5px solid #A04A58;
-            border-radius: 16px;
-            padding: 8px 10px;
+            background: linear-gradient(155deg, #321E26 0%, #211419 100%);
+            border: 1.5px solid #B65466;
+            border-radius: 14px;
+            padding: 7px 10px;
             margin-bottom: 6px;
+          }
+          /* Uniform rounded clay image frames inside AI Clips grid */
+          div[data-testid="stImage"] img {
+            border-radius: 12px;
+            aspect-ratio: 4 / 5;
+            object-fit: cover;
           }
           .ai-pill-mint {
             display: inline-block;
@@ -302,14 +308,14 @@ def render_ai_clips_tab() -> None:
                 st.session_state["ai_i2v_preview_idx"] = None
                 st.rerun()
 
-        # ── 4. FINAL ORDER PREVIEW STRIP (#1 -> #N) ──────────────────────────
+        # ── 4. FINAL ORDER PREVIEW STRIP (#1 -> #N, zero nested scroll) ──────
         _active_beats = [b for b in beats if b.get("include", True)]
         if _active_beats:
             with st.expander(f"👀 Final Order Preview Strip ({len(_active_beats)} Beats • Exact Render Order)", expanded=False):
-                _strip_n = min(len(_active_beats), 9)
+                _strip_n = min(len(_active_beats), 10)
                 for _row_start in range(0, len(_active_beats), _strip_n):
                     _chunk = _active_beats[_row_start:_row_start + _strip_n]
-                    _scols = st.columns(len(_chunk))
+                    _scols = st.columns(len(_chunk), gap="small")
                     for _ci, _cb in enumerate(_chunk):
                         _ord_num = _row_start + _ci + 1
                         with _scols[_ci]:
@@ -319,12 +325,10 @@ def render_ai_clips_tab() -> None:
                             _tag = "✓" if (_cb.get("mp4_path") and Path(_cb["mp4_path"]).exists()) else "⏳"
                             st.caption(f"**#{_ord_num}** `{_cb['name']}` {_tag}")
 
-        # ── 5. FULL-WIDTH 5-COLUMN HORIZONTAL BEAT CARDS GRID ────────────────
+        # ── 5. FULL-WIDTH 5-COLUMN HORIZONTAL BEAT CARDS GRID (NO NESTED SCROLL!) ──
         _txt_ver = int(st.session_state.get("ai_i2v_txt_ver", 0))
         COLS_PER_ROW = 5
-        _grid_ctx = st.container(height=560, border=False) if len(beats) > COLS_PER_ROW else st.container()
-        with _grid_ctx:
-            for row_start in range(0, len(beats), COLS_PER_ROW):
+        for row_start in range(0, len(beats), COLS_PER_ROW):
                 row_items = beats[row_start:row_start + COLS_PER_ROW]
                 cols = st.columns(COLS_PER_ROW, gap="small")
                 for c_off, b in enumerate(row_items):
@@ -345,9 +349,9 @@ def render_ai_clips_tab() -> None:
                     with cols[c_off]:
                         with st.container(border=True):
                             st.markdown(
-                                f'<div class="{card_cls}" style="padding:5px 8px;margin-bottom:4px;">'
-                                f'<div style="display:flex;justify-content:space-between;align-items:center;">'
-                                f'<span style="font-weight:700;font-size:12px;color:#FFD84D;">#{i + 1} {b["name"]}</span>'
+                                f'<div class="{card_cls}" style="padding:6px 10px;margin-bottom:6px;">'
+                                f'<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">'
+                                f'<span style="font-weight:800;font-size:12px;color:#FFD84D;white-space:nowrap;">#{i + 1} {b["name"]}</span>'
                                 f'{badge_html}</div></div>',
                                 unsafe_allow_html=True,
                             )
