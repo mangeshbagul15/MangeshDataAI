@@ -8,6 +8,7 @@ Matches the exact MangeshDataAI Studio Clay palette:
 """
 from __future__ import annotations
 
+import hashlib
 import shutil
 from pathlib import Path
 
@@ -229,15 +230,31 @@ def render_ai_clips_tab() -> None:
             src_dir = AI_CLIPS_DIR / pack_slug
             src_dir.mkdir(parents=True, exist_ok=True)
             beats_cur = list(st.session_state["ai_i2v_beats"])
+            existing_hashes = {b.get("img_hash") for b in beats_cur if b.get("img_hash")}
+            existing_names = {b.get("name") for b in beats_cur if b.get("name")}
+            added_n = 0
+            dup_n = 0
             for f in uploaded:
-                safe_stem = slugify(Path(f.name).stem)
+                raw = f.getvalue()
+                h8 = hashlib.sha256(raw).hexdigest()[:8]
+                if h8 in existing_hashes:
+                    dup_n += 1
+                    continue
+                # Assign guaranteed-unique clean short name: b1, b2, b3... (NEVER truncated Gemini prefix!)
+                n_idx = len(beats_cur) + 1
+                while f"b{n_idx}" in existing_names:
+                    n_idx += 1
+                clean_name = f"b{n_idx}"
                 suffix = Path(f.name).suffix.lower() or ".jpg"
-                dest = src_dir / f"_src_{safe_stem}{suffix}"
-                dest.write_bytes(f.getvalue())
-                eid, mp4_p = _find_existing_clip_for(pack_slug, safe_stem)
+                dest = src_dir / f"_src_{clean_name}_{h8}{suffix}"
+                dest.write_bytes(raw)
+                eid, mp4_p = _find_existing_clip_for(pack_slug, clean_name)
                 beats_cur.append({
-                    "num": len(beats_cur) + 1,
-                    "name": safe_stem,
+                    "uid": f"{clean_name}_{h8}",
+                    "img_hash": h8,
+                    "orig_name": Path(f.name).name,
+                    "num": n_idx,
+                    "name": clean_name,
                     "image_path": str(dest),
                     "include": True,
                     "motion_mode": "auto",
@@ -245,8 +262,14 @@ def render_ai_clips_tab() -> None:
                     "engine_id": eid,
                     "mp4_path": mp4_p,
                 })
+                existing_hashes.add(h8)
+                existing_names.add(clean_name)
+                added_n += 1
             st.session_state["ai_i2v_beats"] = beats_cur
-            st.success(f"Loaded {len(uploaded)} images!")
+            msg = f"✓ Loaded {added_n} unique image(s) as clean beats (b1, b2, ...)!"
+            if dup_n:
+                msg += f" Skipped {dup_n} exact duplicate(s)."
+            st.success(msg)
             st.rerun()
 
     beats = st.session_state["ai_i2v_beats"]
@@ -303,6 +326,7 @@ def render_ai_clips_tab() -> None:
                     badge_html = '<span class="ai-pill-lav">PENDING</span>'
                     card_cls = "ai-clay-card"
 
+                uid = b.get("uid") or f"{i}_{b.get('name', 'b')}"
                 st.markdown(
                     f'<div class="{card_cls}">'
                     f'<div style="display:flex;justify-content:space-between;align-items:center;">'
@@ -320,7 +344,7 @@ def render_ai_clips_tab() -> None:
                 with col_meta:
                     top_c1, top_c2 = st.columns([0.95, 1.35])
                     with top_c1:
-                        new_inc = st.checkbox("Use", value=is_inc, key=f"ai_inc_{i}_{b['name']}")
+                        new_inc = st.checkbox("Use", value=is_inc, key=f"ai_inc_{uid}")
                         if new_inc != is_inc:
                             beats[i]["include"] = new_inc
                             st.rerun()
@@ -334,7 +358,7 @@ def render_ai_clips_tab() -> None:
                             options=mode_keys,
                             index=mode_keys.index(cur_mode),
                             format_func=lambda k: MOTION_MODE_LABELS[k],
-                            key=f"ai_mode_{i}_{b['name']}",
+                            key=f"ai_mode_{uid}",
                             label_visibility="collapsed",
                         )
                         beats[i]["motion_mode"] = new_mode
@@ -342,8 +366,8 @@ def render_ai_clips_tab() -> None:
                     new_txt = st.text_input(
                         "Line",
                         value=b.get("text", ""),
-                        placeholder="Short Hinglish voice line...",
-                        key=f"ai_txt_{i}_{b['name']}",
+                        placeholder="Optional voice line (blank OK if using Script)",
+                        key=f"ai_txt_{uid}",
                         label_visibility="collapsed",
                     )
                     beats[i]["text"] = new_txt
@@ -351,7 +375,7 @@ def render_ai_clips_tab() -> None:
                     bc1, bc2 = st.columns(2)
                     with bc1:
                         gen_lbl = "🔄 Regen" if has_mp4 else "✨ Gen"
-                        if st.button(gen_lbl, key=f"ai_gen_{i}_{b['name']}", use_container_width=True):
+                        if st.button(gen_lbl, key=f"ai_gen_{uid}", use_container_width=True):
                             status_box = st.empty()
                             try:
                                 res = generate_ai_clip(
@@ -370,29 +394,29 @@ def render_ai_clips_tab() -> None:
                             except Exception as exc:
                                 status_box.error(f"Failed: {exc}")
                     with bc2:
-                        if has_mp4 and st.button("▶ View", key=f"ai_prev_{i}_{b['name']}", use_container_width=True):
+                        if has_mp4 and st.button("▶ View", key=f"ai_prev_{uid}", use_container_width=True):
                             cur_prev = st.session_state.get("ai_i2v_preview_idx")
                             st.session_state["ai_i2v_preview_idx"] = None if cur_prev == i else i
                             st.rerun()
                         elif not has_mp4:
                             mv1, mv2 = st.columns(2)
                             with mv1:
-                                if i > 0 and st.button("↑", key=f"ai_up_{i}_{b['name']}", use_container_width=True):
+                                if i > 0 and st.button("↑", key=f"ai_up_{uid}", use_container_width=True):
                                     beats[i - 1], beats[i] = beats[i], beats[i - 1]
                                     st.rerun()
                             with mv2:
-                                if i < len(beats) - 1 and st.button("↓", key=f"ai_dn_{i}_{b['name']}", use_container_width=True):
+                                if i < len(beats) - 1 and st.button("↓", key=f"ai_dn_{uid}", use_container_width=True):
                                     beats[i + 1], beats[i] = beats[i], beats[i + 1]
                                     st.rerun()
 
                     if has_mp4:
                         mv1, mv2 = st.columns(2)
                         with mv1:
-                            if i > 0 and st.button("↑ Move Up", key=f"ai_up_{i}_{b['name']}", use_container_width=True):
+                            if i > 0 and st.button("↑ Move Up", key=f"ai_up_{uid}", use_container_width=True):
                                 beats[i - 1], beats[i] = beats[i], beats[i - 1]
                                 st.rerun()
                         with mv2:
-                            if i < len(beats) - 1 and st.button("↓ Move Dn", key=f"ai_dn_{i}_{b['name']}", use_container_width=True):
+                            if i < len(beats) - 1 and st.button("↓ Move Dn", key=f"ai_dn_{uid}", use_container_width=True):
                                 beats[i + 1], beats[i] = beats[i], beats[i + 1]
                                 st.rerun()
 
