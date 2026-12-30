@@ -1,4 +1,4 @@
-"""Full-width Jewel-Toned Dark Clay '📦 Clip Vault' tab for MangeshDataAI Studio."""
+"""Full-width Jewel-Toned Dark Clay '📦 Clip Vault' tab with Cloudflare R2 auto-sync."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -9,17 +9,44 @@ from .clip_vault import (
     CATEGORIES,
     PLAY_MODES,
     delete_user_clip,
+    get_vault_storage_status,
     list_user_clips,
     make_engine_id,
     save_user_clip,
     sync_user_clips_into_engine_registry,
+    sync_vault_with_r2,
 )
 
 
 def render_clip_vault_tab() -> None:
-    """Render the permanent custom video clip vault tab."""
+    """Render the permanent custom video clip vault tab with R2 auto-sync."""
     sync_user_clips_into_engine_registry()
+    vstat = get_vault_storage_status()
     clips = list_user_clips()
+
+    # ── STORAGE AUTO-ROUTING STATUS BAR ─────────────────────────────────────
+    if vstat["r2_enabled"]:
+        _r2_badge = f"<span class='pill-mint'>🟢 R2 Permanent Sync • {vstat['bucket']}</span>"
+        _r2_note = "Desktop + Laptop + Cloud सगळीकडे clips auto-sync व zero-duplicate राहतात!"
+    else:
+        _r2_badge = "<span class='pill-dark'>🟡 Local Disk Only</span>"
+        _r2_note = "Permanent Cloud sync साठी `.env` / Streamlit Secrets मध्ये Cloudflare R2 keys टाका."
+
+    sb1, sb2 = st.columns([4.0, 1.0], gap="small")
+    with sb1:
+        st.markdown(
+            f"<div style='padding:10px 16px;border-radius:14px;background:linear-gradient(145deg,#10302C,#0C2220);"
+            f"border:1px solid rgba(52,211,153,0.38);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;'>"
+            f"<span style='font-size:12.5px;color:#DFFFE9;'><b>☁ Smart Auto-Routing:</b> {_r2_note}</span>"
+            f"{_r2_badge}</div>",
+            unsafe_allow_html=True,
+        )
+    with sb2:
+        if st.button("🔄 Sync R2 Now", use_container_width=True, key="vault_sync_r2_btn", disabled=not vstat["r2_enabled"]):
+            with st.spinner("Syncing Local ↔ Cloudflare R2..."):
+                res = sync_vault_with_r2(download_missing=True, upload_missing=True)
+            st.success(f"✓ Synced • ↓{res['downloaded']} ↑{res['uploaded']} • Total {res['total']}")
+            st.rerun()
 
     # ── TOP UPLOAD & SAVE PANEL ─────────────────────────────────────────────
     with st.container(border=True):
@@ -74,15 +101,20 @@ def render_clip_vault_tab() -> None:
                 elif not eng_name.strip():
                     st.warning("कृपया clip साठी एक छोटा Engine Name टाका!")
                 else:
-                    meta = save_user_clip(
-                        raw_bytes=up_file.getvalue(),
-                        orig_filename=up_file.name,
-                        engine_name=eng_name.strip(),
-                        category=cat,
-                        default_line=def_line,
-                        play_mode=pmode,
-                    )
-                    st.success(f"✅ Saved! आता तुम्ही **`[engine: {meta['engine_id']}]`** कोणत्याही व्हिडिओमध्ये वापरू शकता!")
+                    with st.spinner("Saving to Local + Cloudflare R2..."):
+                        meta = save_user_clip(
+                            raw_bytes=up_file.getvalue(),
+                            orig_filename=up_file.name,
+                            engine_name=eng_name.strip(),
+                            category=cat,
+                            default_line=def_line,
+                            play_mode=pmode,
+                        )
+                    if meta.get("deduped"):
+                        st.info(f"ℹ️ ही exact clip आधीपासून save आहे (0 duplicate!): **`[engine: {meta['engine_id']}]`**")
+                    else:
+                        sync_txt = "☁ R2 Synced!" if meta.get("r2_synced") else "Local saved"
+                        st.success(f"✅ Saved ({sync_txt})! आता **`[engine: {meta['engine_id']}]`** कोणत्याही व्हिडिओमध्ये वापरा!")
                     st.rerun()
 
     # ── SEARCHABLE SAVED CLIPS GALLERY ──────────────────────────────────────
@@ -126,9 +158,10 @@ def render_clip_vault_tab() -> None:
                 eid = item["engine_id"]
                 with cols[ci]:
                     with st.container(border=True):
+                        sync_dot = "☁" if item.get("r2_synced") else "💾"
                         st.markdown(
                             f"<div style='display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;'>"
-                            f"<span style='font-weight:800;color:#FFD84D;font-size:13px;'>{item.get('display_name', eid)}</span>"
+                            f"<span style='font-weight:800;color:#FFD84D;font-size:13px;'>{sync_dot} {item.get('display_name', eid)}</span>"
                             f"<span class='pill-lav' style='font-size:10px;padding:2px 8px;'>{item.get('category', 'General')}</span>"
                             f"</div>",
                             unsafe_allow_html=True,
@@ -137,7 +170,7 @@ def render_clip_vault_tab() -> None:
                         if vp.exists():
                             st.video(str(vp))
                         else:
-                            st.warning("File missing on disk")
+                            st.warning("Sync R2 click करून पुन्हा download करा!")
                         tag_snippet = f"[engine: {eid}]\n{item.get('default_line') or 'Your voice line here...'}"
                         st.code(tag_snippet, language="text")
                         st.caption(f"Mode: `{item.get('play_mode', 'pingpong')}` • `{item.get('size_kb', 0)} KB`")
