@@ -60,9 +60,28 @@ st.markdown(
       section[data-testid="stSidebar"] { display: none; }
       [data-testid="collapsedControl"] { display: none; }
       .block-container {
-        padding: 2.4rem 1.4rem 2.4rem 1.4rem !important;
-        max-width: 1460px !important;
+        padding: 1.8rem 1.8rem 2.2rem 1.8rem !important;
+        max-width: 100% !important;
+        width: 100% !important;
       }
+
+      /* Full-width responsive tab bar */
+      div[data-testid="stTabs"] [role="tablist"] {
+        gap: 6px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+      }
+      div[data-testid="stTabs"] [role="tablist"]::-webkit-scrollbar { display: none; }
+      div[data-testid="stTabs"] button[role="tab"] {
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 8px 14px;
+      }
+
+      /* Seamless fluid iframe scaling inside Stage preview */
+      iframe { max-width: 100% !important; }
 
       /* Top Studio Header Bar */
       .clay-topbar {
@@ -312,6 +331,100 @@ st.markdown(
         font-size: 0.65rem;
         opacity: 0.9;
         font-family: ui-monospace, monospace;
+      }
+
+      /* ---------- Responsive: Ultrawide / Large Desktop (>= 1600px) ---------- */
+      @media (min-width: 1600px) {
+        .block-container {
+          padding: 1.6rem 2.2rem 2.4rem 2.2rem !important;
+          max-width: 100% !important;
+        }
+        .clay-topbar { padding: 14px 24px; }
+        .clay-title { font-size: 1.24rem; }
+      }
+
+      /* ---------- Responsive: Laptop / Tablet (768px – 1199px) ---------- */
+      @media (max-width: 1199px) {
+        .block-container {
+          padding: 1.4rem 1.1rem 2rem 1.1rem !important;
+        }
+        .clay-topbar {
+          padding: 12px 16px;
+          gap: 10px;
+        }
+        div[data-testid="stHorizontalBlock"] {
+          flex-wrap: wrap !important;
+        }
+        div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+          min-width: 150px !important;
+        }
+      }
+
+      /* ---------- Responsive: Mobile (<= 767px) ---------- */
+      @media (max-width: 767px) {
+        .block-container {
+          padding: 0.9rem 0.65rem 1.8rem 0.65rem !important;
+        }
+        .clay-topbar {
+          flex-direction: column;
+          align-items: flex-start;
+          padding: 12px 14px;
+          border-radius: 18px;
+          gap: 10px;
+        }
+        .clay-brand { gap: 10px; }
+        .clay-play-icon {
+          width: 38px;
+          height: 38px;
+          border-radius: 12px;
+          font-size: 16px;
+          flex-shrink: 0;
+        }
+        .clay-title { font-size: 1.0rem; }
+        .clay-sub { font-size: 0.68rem; }
+        .clay-pills {
+          width: 100%;
+          gap: 6px;
+          overflow-x: auto;
+          flex-wrap: nowrap;
+          padding-bottom: 2px;
+          scrollbar-width: none;
+        }
+        .clay-pills::-webkit-scrollbar { display: none; }
+        .pill-mint, .pill-lav, .pill-dark {
+          font-size: 0.66rem;
+          padding: 4px 9px;
+          white-space: nowrap;
+          flex-shrink: 0;
+        }
+        div[data-testid="stVerticalBlockBorderWrapper"] {
+          border-radius: 16px !important;
+          padding: 10px 10px !important;
+        }
+        /* Stack multi-column rows cleanly on phone screens */
+        div[data-testid="stHorizontalBlock"] {
+          flex-direction: column !important;
+          gap: 0.55rem !important;
+        }
+        div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+          width: 100% !important;
+          min-width: 100% !important;
+          flex: 1 1 100% !important;
+        }
+        /* Touch-friendly buttons */
+        .stButton > button,
+        [data-testid="stDownloadButton"] > button {
+          min-height: 44px !important;
+          width: 100% !important;
+        }
+        .tl-chip {
+          min-width: 142px;
+          padding: 7px 10px;
+        }
+        .panel-head {
+          flex-wrap: wrap;
+          gap: 6px;
+        }
       }
     </style>
     """,
