@@ -235,21 +235,25 @@ def get_live_hf_status(force_live: bool = False) -> dict:
     tokens = _get_hf_tokens()
     has_token = len(tokens) > 0
     key_exhausted = state.get("key_exhausted") or {}
+    key_used_sec = state.get("key_seconds_used") or {}
+    key_clips = state.get("key_clips_ok") or {}
     chips = []
     healthy_keys = 0
     for kname, _ in tokens:
         k_until = float(key_exhausted.get(kname, 0.0) or 0.0)
+        k_sec = float(key_used_sec.get(kname, 0.0) or 0.0)
+        k_n = int(key_clips.get(kname, 0) or 0)
         if k_until > now:
-            chips.append({"label": kname, "status": f"Wait {_format_countdown(k_until - now)}", "tone": "err"})
+            chips.append({"label": kname, "status": f"Wait {_format_countdown(k_until - now)}", "tone": "err", "used_s": round(k_sec, 1), "clips": k_n})
         else:
-            chips.append({"label": kname, "status": "READY", "tone": "ok"})
+            chips.append({"label": kname, "status": f"{int(k_sec)}s/{int(_EST_DAILY_SEC_TOKEN)}s", "tone": "ok", "used_s": round(k_sec, 1), "clips": k_n})
             healthy_keys += 1
 
-    est_budget = _EST_DAILY_SEC_TOKEN if has_token else _EST_DAILY_SEC_ANON
+    est_budget = (len(tokens) * _EST_DAILY_SEC_TOKEN) if has_token else _EST_DAILY_SEC_ANON
     used_sec = float(state.get("gpu_seconds_used", 0.0) or 0.0)
     est_left = max(0.0, est_budget - used_sec)
     exhausted_until = float(state.get("exhausted_until", 0.0) or 0.0)
-    is_exhausted = (exhausted_until > now) and (not has_token or healthy_keys == 0)
+    is_exhausted = (exhausted_until > now and not has_token) or (has_token and healthy_keys == 0)
 
     if is_exhausted:
         overall = "exhausted"
@@ -282,11 +286,21 @@ def get_live_hf_status(force_live: bool = False) -> dict:
     }
 
 
-def _record_hf_success(provider: str, elapsed_s: float) -> None:
+def _record_hf_success(provider: str, elapsed_s: float, key_name: str = "") -> None:
     st_data = _load_quota_state()
     st_data["clips_ok"] = int(st_data.get("clips_ok", 0) or 0) + 1
     st_data["gpu_seconds_used"] = round(float(st_data.get("gpu_seconds_used", 0.0) or 0.0) + float(elapsed_s), 1)
-    st_data["last_provider"] = provider
+    if key_name:
+        k_sec = st_data.get("key_seconds_used") or {}
+        k_sec[key_name] = round(float(k_sec.get(key_name, 0.0) or 0.0) + float(elapsed_s), 1)
+        st_data["key_seconds_used"] = k_sec
+        k_n = st_data.get("key_clips_ok") or {}
+        k_n[key_name] = int(k_n.get(key_name, 0) or 0) + 1
+        st_data["key_clips_ok"] = k_n
+        ke = st_data.get("key_exhausted") or {}
+        ke.pop(key_name, None)
+        st_data["key_exhausted"] = ke
+    st_data["last_provider"] = f"{key_name}:{provider}" if key_name else provider
     st_data["last_ok_at"] = int(time.time())
     st_data["exhausted_until"] = 0.0
     st_data["last_error"] = ""
@@ -529,12 +543,23 @@ def generate_ai_clip(
     provider = ""
     errors: list[str] = []
 
-    tokens = _get_hf_tokens() or [("Anonymous", None)]
+    # Smart Auto-Routing: skip exhausted tokens & pick the least-used healthy account first!
+    st_now = _load_quota_state()
+    now_ts = time.time()
+    k_exh = st_now.get("key_exhausted") or {}
+    k_used = st_now.get("key_seconds_used") or {}
+    all_toks = _get_hf_tokens() or [("Anonymous", None)]
+    healthy_toks = [(kn, tv) for kn, tv in all_toks if float(k_exh.get(kn, 0.0) or 0.0) <= now_ts]
+    # Sort least-used first so load spreads evenly across all unique HF accounts!
+    healthy_toks.sort(key=lambda pair: float(k_used.get(pair[0], 0.0) or 0.0))
+    tokens = healthy_toks if healthy_toks else all_toks
+    used_key_name = ""
     for kname, tok in tokens:
         if on_status:
-            on_status(f"Connecting to HF ZeroGPU via {kname} (LTX-Video Distilled)...")
+            on_status(f"Auto-routing HF ZeroGPU via {kname} (LTX-Video Distilled)...")
         try:
             raw_video, provider = _run_ltx_distilled(src_copy, prompt, neg_prompt, duration=duration, token=tok)
+            used_key_name = kname
             break
         except Exception as exc:
             errors.append(f"{kname}/LTX: {exc}")
@@ -549,6 +574,7 @@ def generate_ai_clip(
                 on_status(f"{kname} LTX busy — trying Wan 2.1 Fast fallback...")
             try:
                 raw_video, provider = _run_wan21_fallback(src_copy, prompt, neg_prompt, duration=duration, token=tok)
+                used_key_name = kname
                 break
             except Exception as exc2:
                 errors.append(f"{kname}/Wan: {exc2}")
@@ -592,9 +618,9 @@ def generate_ai_clip(
         sharp_pop=sharp_pop,
     )
     elapsed = round(time.time() - t0, 1)
-    _record_hf_success(provider, elapsed)
+    _record_hf_success(provider, elapsed, key_name=used_key_name)
     if on_status:
-        on_status(f"Done in {elapsed}s via {provider} -> [engine: {engine_id}]")
+        on_status(f"Done in {elapsed}s via {used_key_name}:{provider} -> [engine: {engine_id}]")
     return {
         "engine_id": engine_id,
         "abs_path": str(final_mp4),
