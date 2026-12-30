@@ -120,18 +120,6 @@ def build_palette_background(palette_key: str, width: int, height: int, anim_t: 
     rgb += orb1 * acc1 * 0.34
     rgb += orb2 * acc2 * 0.30
 
-    # 2) Two sweeping translucent wave ribbons drifting across background!
-    w1_y = 0.62 + 0.06 * np.sin(x * 7.2 + anim_t * 1.15)
-    w1 = np.exp(-((y - w1_y) ** 2) / 0.0022)[..., None]
-    w2_y = 0.38 + 0.05 * np.cos(x * 6.0 - anim_t * 0.92)
-    w2 = np.exp(-((y - w2_y) ** 2) / 0.0018)[..., None]
-    w3_y = 0.78 + 0.045 * np.sin(x * 8.8 - anim_t * 1.35 + 1.2)
-    w3 = np.exp(-((y - w3_y) ** 2) / 0.0016)[..., None]
-
-    rgb += w1 * acc1 * 0.26
-    rgb += w2 * acc2 * 0.20
-    rgb += w3 * wave_col * 0.18
-
     return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
 
 
