@@ -174,7 +174,7 @@ def render_project_mp4(
     # Pre-extract any Blender 5.3 clip engines, AI Image-to-Video clips, OR dynamic 3D craft engines!
     from hashlib import sha256
     from .engine_registry import BLENDER_CLIP_ENGINES, BLENDER_CLIP_TAIL_STARTS, DYNAMIC_CRAFT_ENGINES
-    from .craft_overlay import composite_craft_frame
+    from .craft_overlay import composite_craft_frame, overlay_opaque_frame
     try:
         from .hf_i2v import sync_ai_clips_into_engine_registry
         sync_ai_clips_into_engine_registry()
@@ -279,6 +279,13 @@ def render_project_mp4(
                     return None
                 is_rgba = str(BLENDER_CLIP_ENGINES.get(b_eng, "")).lower().endswith(".webm")
                 local_t = max(0.0, t_sec - b_start)
+                # AI Image-to-Video clips: 0.75x smooth slow-mo + SEAMLESS PING-PONG (0 -> end -> 0, zero break!)
+                if b_eng.startswith("clip_ai_") and n_frames >= 2:
+                    slow_idx = max(0, int(round(local_t * fps * 0.75)))
+                    cycle = 2 * (n_frames - 1)
+                    pos = slow_idx % cycle
+                    frame_idx = pos if pos < n_frames else (cycle - pos)
+                    return (b_idx, b, c_list[frame_idx], local_t, is_rgba)
                 local_idx = max(0, int(round(local_t * fps)))
                 # Play intro + full clip ONCE (0 -> n_frames - 1)
                 if local_idx < n_frames:
@@ -334,6 +341,7 @@ def render_project_mp4(
         _last_fg_img: Any = None
         from PIL import Image as _PILImage
 
+        _prev_opaque_last: dict[str, Any] = {"b_idx": -1, "img": None}
         for i in range(total_frames):
             t = i / fps
             out_png = frames_dir / f"frame_{i:05d}.png"
@@ -389,7 +397,32 @@ def render_project_mp4(
                         )
                         comp.save(out_png, "PNG", compress_level=1)
                     else:
-                        shutil.copyfile(clip_png, out_png)
+                        b_eng_cur = str(b_obj.get("engine") or "")
+                        if b_eng_cur.startswith("clip_ai_"):
+                            raw_im = _PILImage.open(clip_png).convert("RGB")
+                            comp = overlay_opaque_frame(
+                                frame_rgb=raw_im,
+                                width=out_w,
+                                height=out_h,
+                                beat=b_obj,
+                                beat_idx=b_idx,
+                                total_beats=total_beats_n,
+                                local_t=loc_t,
+                                all_words=render_payload.get("words"),
+                                global_t=t,
+                                strip_gemini_star=True,
+                                camera_push_in=True,
+                            )
+                            # 0.22s smooth beat-to-beat cross-dissolve between consecutive AI clips!
+                            if loc_t < 0.22 and _prev_opaque_last["img"] is not None and _prev_opaque_last["b_idx"] != b_idx:
+                                d_alpha = max(0.0, min(1.0, loc_t / 0.22))
+                                comp = _PILImage.blend(_prev_opaque_last["img"], comp, d_alpha)
+                            elif loc_t >= 0.22:
+                                _prev_opaque_last["b_idx"] = b_idx
+                                _prev_opaque_last["img"] = comp.copy()
+                            comp.save(out_png, "PNG", compress_level=1)
+                        else:
+                            shutil.copyfile(clip_png, out_png)
                 else:
                     page.evaluate(f"window.seekToFrame({t:.4f})")
                     page.screenshot(path=str(out_png))

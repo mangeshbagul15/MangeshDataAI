@@ -310,6 +310,23 @@ def render_ai_clips_tab() -> None:
                 st.session_state["ai_i2v_preview_idx"] = None
                 st.rerun()
 
+        # Extra #9: 1-Second Visual Order Preview Strip (#1 -> #N exact final render order!)
+        _active_beats = [b for b in beats if b.get("include", True)]
+        if _active_beats:
+            with st.expander(f"👀 Final Order Preview Strip ({len(_active_beats)} Beats)", expanded=True):
+                _strip_n = min(len(_active_beats), 5)
+                for _row_start in range(0, len(_active_beats), _strip_n):
+                    _chunk = _active_beats[_row_start:_row_start + _strip_n]
+                    _scols = st.columns(len(_chunk))
+                    for _ci, _cb in enumerate(_chunk):
+                        _ord_num = _row_start + _ci + 1
+                        with _scols[_ci]:
+                            _ip = Path(_cb["image_path"])
+                            if _ip.exists():
+                                st.image(str(_ip), use_container_width=True)
+                            _tag = "✓" if (_cb.get("mp4_path") and Path(_cb["mp4_path"]).exists()) else "⏳"
+                            st.caption(f"**#{_ord_num}** `{_cb['name']}` {_tag}")
+
         # Per-beat Clay Control Cards inside compact scrollable container
         cards_box = st.container(height=410, border=False)
         with cards_box:
@@ -460,6 +477,7 @@ def render_ai_clips_tab() -> None:
                 st.rerun()
 
         with a2:
+            # Strictly preserve the user's ↑ / ↓ visual order!
             ready_selected = [b for b in beats if b.get("include", True) and b.get("engine_id")]
             if st.button(
                 f"🎬 Send to Script ({len(ready_selected)})",
@@ -470,7 +488,8 @@ def render_ai_clips_tab() -> None:
             ):
                 script_txt = make_script_from_beats(ready_selected)
                 st.session_state["ai_i2v_generated_script"] = script_txt
-                st.success("✓ Ready! Copy block below into `⚙ Controls → Pre-written Script` (0 LLM calls) and render with Voice + Auto-SFX + Karaoke!")
+                _order_str = " → ".join(f"#{idx+1}:{b['name']}" for idx, b in enumerate(ready_selected))
+                st.success(f"✓ Exact Order Locked ({_order_str})! Copy block below into `⚙ Controls → Pre-written Script` (0 LLM calls).")
 
         if st.session_state.get("ai_i2v_generated_script"):
             st.code(st.session_state["ai_i2v_generated_script"], language="markdown")

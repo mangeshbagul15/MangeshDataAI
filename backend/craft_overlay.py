@@ -305,3 +305,109 @@ def composite_craft_frame(
             wx += ww + gap_w
 
     return Image.alpha_composite(panel, ov).convert("RGB")
+
+
+def overlay_opaque_frame(
+    frame_rgb: Image.Image,
+    width: int,
+    height: int,
+    beat: dict[str, Any],
+    beat_idx: int,
+    total_beats: int,
+    local_t: float,
+    all_words: list[dict[str, Any]] | None = None,
+    global_t: float | None = None,
+    strip_gemini_star: bool = True,
+    camera_push_in: bool = True,
+) -> Image.Image:
+    """Apply live Top-Right @MangeshDataAI watermark, synced yellow Karaoke,
+    subtle cinematic camera push-in, and bottom-right Gemini star crop to opaque .mp4 clips.
+    """
+    s = width / 360.0
+    img = frame_rgb.convert("RGB")
+    if img.size != (width, height):
+        img = img.resize((width, height), Image.Resampling.LANCZOS)
+
+    beat_dur = max(0.5, float(beat.get("end", 4.5)) - float(beat.get("start", 0.0)))
+    prog = max(0.0, min(1.0, local_t / beat_dur))
+
+    # Smooth eased camera push-in + slight top-left bias to crop out the bottom-right Gemini star!
+    if camera_push_in or strip_gemini_star:
+        base_zoom = 1.055 if strip_gemini_star else 1.00
+        dyn_zoom = (0.045 * (0.5 - 0.5 * np.cos(prog * np.pi))) if camera_push_in else 0.0
+        zoom = base_zoom + dyn_zoom
+        nw, nh = int(round(width * zoom)), int(round(height * zoom))
+        img_z = img.resize((nw, nh), Image.Resampling.BICUBIC)
+        if strip_gemini_star:
+            # Keep crisp top headroom above headline while cropping out the bottom-right Gemini star!
+            ox = int(round((nw - width) * 0.14))
+            oy = int(round((nh - height) * 0.02))
+        else:
+            ox = (nw - width) // 2
+            oy = (nh - height) // 2
+        img = img_z.crop((ox, oy, ox + width, oy + height))
+
+    panel = img.convert("RGBA")
+    ov = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+
+    f_wm = _get_font(True, max(10, int(round(9.8 * s))))
+    f_kar = _get_font(True, max(14, int(round(15.5 * s))))
+
+    # Top-Right `@MangeshDataAI` watermark pill (sleek corner clearance above headlines!)
+    px = int(12 * s)
+    wm = "@MangeshDataAI"
+    wbb = d.textbbox((0, 0), wm, font=f_wm)
+    ww_m = wbb[2] - wbb[0]
+    wh_m = wbb[3] - wbb[1]
+    pad_wx, pad_wy = int(8 * s), int(3.5 * s)
+    rx2 = width - px
+    rx1 = rx2 - ww_m - pad_wx * 2
+    ry1 = int(8 * s)
+    ry2 = ry1 + wh_m + pad_wy * 2
+    d.rounded_rectangle(
+        (rx1, ry1, rx2, ry2),
+        radius=max(6, (ry2 - ry1) // 2),
+        fill=(14, 16, 24, 185),
+        outline=(255, 255, 255, 72),
+        width=max(1, int(round(0.7 * s))),
+    )
+    d.text((rx1 + pad_wx, ry1 + pad_wy - int(1 * s)), wm, fill=(255, 255, 255, 245), font=f_wm)
+
+    # Bottom Synced Yellow Karaoke Pill (compact bottom edge so faces & headlines stay clear!)
+    words, hi = _active_karaoke_chunk(beat, local_t, beat_dur, all_words=all_words, global_t=global_t)
+    if words:
+        ky = height - int(43 * s)
+        d.rounded_rectangle(
+            (int(20 * s), height - int(51 * s), width - int(20 * s), height - int(14 * s)),
+            radius=int(12 * s),
+            fill=(8, 10, 18, 195),
+            outline=(255, 255, 255, 42),
+            width=max(1, int(round(0.7 * s))),
+        )
+        pad_x = int(6 * s)
+        gap_w = int(7 * s)
+        items = []
+        total_w = 0
+        for wi, wd in enumerate(words):
+            wb = d.textbbox((0, 0), wd, font=f_kar)
+            tw = wb[2] - wb[0]
+            ww = tw + (pad_x * 2 if wi == hi else int(3 * s))
+            items.append((wd, ww))
+            total_w += ww + gap_w
+        total_w -= gap_w
+        wx = (width - total_w) // 2
+        for wi, (wd, ww) in enumerate(items):
+            if wi == hi:
+                d.rounded_rectangle(
+                    (wx, ky - int(3 * s), wx + ww, ky + int(22 * s)),
+                    radius=int(7 * s),
+                    fill=(250, 204, 21, 255),
+                )
+                d.text((wx + pad_x, ky), wd, fill=(14, 16, 24, 255), font=f_kar)
+            else:
+                d.text((wx + int(2 * s), ky + int(1 * s)), wd, fill=(10, 12, 18, 230), font=f_kar)
+                d.text((wx + int(2 * s), ky), wd, fill=(255, 255, 255, 255), font=f_kar)
+            wx += ww + gap_w
+
+    return Image.alpha_composite(panel, ov).convert("RGB")

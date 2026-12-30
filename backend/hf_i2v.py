@@ -36,22 +36,22 @@ _EST_DAILY_SEC_TOKEN = 1500.0
 
 MOTION_PROMPTS: dict[str, tuple[str, str]] = {
     "auto": (
-        "Smooth subtle 3D clay stop-motion animation, tiny clay characters gently blinking and moving, "
-        "soft warm glowing lights pulsing, floating particles and subtle depth parallax, "
-        "steady locked camera, ultra-sharp matte clay textures, keep all text crisp and readable, cinematic lighting",
-        "worst quality, blurry text, warped letters, distorted faces, jittery camera, flicker, morphing",
+        "Dynamic expressive 3D clay diorama animation, lively moving clay characters gesturing and blinking, "
+        "active glowing particles rising embers floating icons and light sweeps, gentle cinematic camera push-in, "
+        "noticeable 3D depth parallax, vivid saturated matte clay colors, keep main headline text sharp and readable",
+        "static frozen image, no motion, blurry text, warped letters, distorted faces, flicker, jitter, watermark",
     ),
     "gentle_text": (
-        "Very gentle ambient 3D clay animation, camera completely locked still, "
-        "all text labels and code stay 100 percent frozen sharp and readable, "
-        "subtle soft pulsing glow on icons, tiny floating dust motes and gentle breathing light",
-        "camera shake, moving text, warped letters, blurry, distorted, fast motion, flicker, morphing",
+        "Lively ambient 3D clay animation around crisp readable text and code, "
+        "animated glowing circuit pulses, floating golden coins sparks and icons moving around the frame, "
+        "characters waving and blinking expressively, smooth subtle depth motion, keep code letters sharp",
+        "completely static image, camera shake, warped letters, blurry code, distorted text, flicker",
     ),
     "dramatic": (
-        "Lively expressive 3D clay diorama animation, dynamic rising embers sparks and glowing coins, "
-        "animated clay robots and characters reacting with energy, smooth subtle push-in, "
-        "vivid saturated colors, crisp sharp clay textures, cinematic studio rim lighting",
-        "worst quality, flat static frame, blurry, jittery, distorted text, watermark, flicker",
+        "High-energy cinematic 3D clay animation, roaring flames billowing smoke flying sparks tumbling coins, "
+        "expressive clay characters reacting strongly with arms and eyes, moving gears scissors clouds and light beams, "
+        "smooth dynamic camera push-in with strong 3D parallax, rich vivid studio rim lighting, sharp clay detail",
+        "static frozen frame, minimal motion, flat image, blurry, jittery, distorted text, watermark, flicker",
     ),
 }
 
