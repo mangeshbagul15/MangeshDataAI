@@ -861,14 +861,18 @@ with tab_ctrl:
         with sp_ck:
             k_lead_mode = st.selectbox(
                 "Karaoke Lead",
-                options=["auto", "manual"],
+                options=["whisper", "auto", "manual"],
                 format_func=lambda m: (
-                    f"✨ Auto ({'+' + f'{(0.08 if float(speed) <= 0.90 else (0.12 if float(speed) <= 1.05 else (0.16 if float(speed) <= 1.15 else 0.20))):.2f}'}s)"
-                    if m == "auto"
-                    else "🎚 Manual"
+                    "🤖 AI Whisper (Exact)"
+                    if m == "whisper"
+                    else (
+                        f"✨ Auto ({'+' + f'{(0.08 if float(speed) <= 0.90 else (0.12 if float(speed) <= 1.05 else (0.16 if float(speed) <= 1.15 else 0.20))):.2f}'}s)"
+                        if m == "auto"
+                        else "🎚 Manual"
+                    )
                 ),
                 key="karaoke_lead_mode",
-                help="Auto picks +0.08s for real Edge-TTS word timestamps, or speed-scaled +0.08s..+0.20s for Gemini/Sarvam/ElevenLabs.",
+                help="AI Whisper listens to the generated voice (~2s FREE via Groq) for 0.00s exact word timestamps on ANY provider!",
             )
             if k_lead_mode == "manual":
                 st.slider(
@@ -1021,7 +1025,7 @@ with tab_ctrl:
 
     prev_spd = float(proj.get("speed", 1.0))
     proj["karaoke_style"] = k_style
-    proj["karaoke_lead_mode"] = str(st.session_state.get("karaoke_lead_mode", "auto"))
+    proj["karaoke_lead_mode"] = str(st.session_state.get("karaoke_lead_mode", "whisper"))
     proj["karaoke_offset"] = float(st.session_state.get("karaoke_offset", 0.12))
     for _bb in proj.get("beats", []):
         _bb["karaoke_lead_mode"] = proj["karaoke_lead_mode"]

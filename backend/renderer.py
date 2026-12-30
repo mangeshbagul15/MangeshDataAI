@@ -145,6 +145,19 @@ def render_project_mp4(
     render_payload = json.loads(json.dumps(project))
     if not render_payload.get("_exact_beat_tts"):
         align_beats_to_words(render_payload)
+    # Phase 1: AI Exact Word-Level Alignment via Groq Whisper (~2–3s FREE, works for Gemini/Sarvam/ElevenLabs/Edge!)
+    _kl_mode = str(project.get("karaoke_lead_mode") or "whisper").lower()
+    if _kl_mode in ("whisper", "auto") and audio_path.exists():
+        try:
+            from .whisper_align import align_audio_with_groq_whisper
+            _emit(0.14, "🎯 Aligning exact word timestamps with Groq Whisper...")
+            _w_words = align_audio_with_groq_whisper(audio_path, beats=render_payload.get("beats", []))
+            if _w_words:
+                render_payload["words"] = _w_words
+                render_payload["word_timings"] = _w_words
+                _emit(0.16, f"✓ Groq Whisper locked {len(_w_words)} exact word timestamps!")
+        except Exception:
+            pass
     # CRITICAL FIX: Probe REAL audio.mp3 duration so FFmpeg -shortest NEVER cuts off voice mid-word!
     real_audio_dur = 0.0
     if audio_path.exists():
@@ -525,26 +538,31 @@ def render_project_mp4(
     _sfx_mult = {"off": 0.0, "subtle": 0.50, "auto": 0.88, "punchy": 1.25}.get(_sfx_mode, 0.88)
     _emit(0.92, f"🎵 Mixing VO + {bg_music_path.name} + Auto Semantic SFX ({_sfx_mode}) via FFmpeg...")
 
-    # Per-file measured peak compensation (brings quiet -38dB whoosh & -30dB shutter up to crisp audible punch!)
+    # Per-file measured peak compensation (crisp audible punch without clipping voice!)
     _SFX_GAIN = {
-        "soft_whoosh.wav": 3.80,
-        "soft_shutter.wav": 2.30,
-        "rise_swish.wav": 1.65,
-        "success_chime.wav": 1.05,
-        "alert_buzz.wav": 0.95,
-        "glitch_zap.wav": 0.90,
-        "tick_click.wav": 0.90,
-        "clay_pop.wav": 0.85,
+        "soft_whoosh.wav": 3.85,
+        "soft_shutter.wav": 2.40,
+        "rise_swish.wav": 1.85,
+        "success_chime.wav": 1.25,
+        "alert_buzz.wav": 1.15,
+        "glitch_zap.wav": 1.12,
+        "tick_click.wav": 1.15,
+        "clay_pop.wav": 1.35,
     }
 
     frame_pattern = str(frames_dir / "frame_%05d.png")
     cmd = ["ffmpeg", "-y", "-framerate", str(fps), "-i", frame_pattern]
     if _sfx_mult > 0.0 and audio_path.exists() and bg_music_path.exists() and whoosh_path.exists():
-        # Smart Auto Semantic Micro-SFX Engine: picks whoosh/rise/pop/tick/shutter/buzz/chime per beat & effect!
+        # Smart Auto Semantic Micro-SFX Engine: pre-beat transitions + ALL engines reveal pops + Whisper keyword-exact SFX!
         audio_dir = whoosh_path.parent
         sfx_specs: list[tuple[Path, int, float]] = []
         beats_list = render_payload.get("beats", [])
+        whisper_words = render_payload.get("words") or []
         n_beats = len(beats_list)
+        _err_kws = ("oom", "429", "500", "502", "503", "blocked", "fraud", "crash", "deadlock", "error", "spike", "timeout", "kachra", "fail", "galat", "alert", "drift", "null", "slow")
+        _ok_kws = ("ok", "committed", "verified", "success", "growth", "pruned", "zero", "safe", "clean", "pass", "fast", "faster", "save", "fix", "winner", "wins")
+        _pop_kws = ("420", "80", "50", "10x", "sql", "kafka", "snowflake", "lakehouse", "acid", "parquet")
+
         for idx, b in enumerate(beats_list):
             b_start_ms = max(0, int(float(b.get("start", 0)) * 1000))
             b_end_ms = max(b_start_ms + 500, int(float(b.get("end", b.get("start", 0) + 2.0)) * 1000))
@@ -555,36 +573,55 @@ def render_project_mp4(
 
             # 1) Hook pop at video start (scroll-stopper!)
             if idx == 0 and (audio_dir / "clay_pop.wav").exists():
-                sfx_specs.append((audio_dir / "clay_pop.wav", b_start_ms + 110, 0.55))
+                sfx_specs.append((audio_dir / "clay_pop.wav", b_start_ms + 90, 0.72))
 
-            # 2) Beat transition SFX (auto-decided by beat role & engine!)
+            # 2) Pre-beat transition SFX (-120ms before first spoken word so voice never masks it!)
+            pre_ms = max(0, b_start_ms - 120)
             if idx == 1 and (audio_dir / "rise_swish.wav").exists():
-                sfx_specs.append((audio_dir / "rise_swish.wav", b_start_ms, 0.62))
+                sfx_specs.append((audio_dir / "rise_swish.wav", pre_ms, 0.74))
             elif idx > 0:
                 if any(k in eng for k in ("_vs_", "oltp_olap", "diff_compare", "metric_duel", "comparison_matrix")) and (audio_dir / "soft_shutter.wav").exists():
-                    sfx_specs.append((audio_dir / "soft_shutter.wav", b_start_ms, 0.60))
+                    sfx_specs.append((audio_dir / "soft_shutter.wav", pre_ms, 0.72))
                 elif any(k in eng for k in ("etl", "step_stepper", "checklist_rules", "kanban_board", "b2_sources", "b4_cutaway")) and (audio_dir / "tick_click.wav").exists():
-                    sfx_specs.append((audio_dir / "tick_click.wav", b_start_ms, 0.52))
+                    sfx_specs.append((audio_dir / "tick_click.wav", pre_ms, 0.68))
                 else:
-                    sfx_specs.append((whoosh_path, b_start_ms, 0.62))
+                    sfx_specs.append((whoosh_path, pre_ms, 0.76))
 
-            # 3) Mid-beat reveal popup SFX (keeps animation feeling tactile & alive!)
-            if idx > 0 and idx < n_beats - 1 and b_dur_ms >= 3200:
-                if any(k in eng for k in ("clip_dw_", "dynamic_craft_", "viral_hook", "code_")) and (audio_dir / "clay_pop.wav").exists():
-                    sfx_specs.append((audio_dir / "clay_pop.wav", b_start_ms + int(b_dur_ms * 0.42), 0.44))
+            # 3) Mid-beat reveal popup SFX on ALL engines (including clip_ai_* & clip_user_*!)
+            if b_dur_ms >= 2800 and (audio_dir / "clay_pop.wav").exists():
+                sfx_specs.append((audio_dir / "clay_pop.wav", b_start_ms + int(b_dur_ms * 0.40), 0.62))
 
-            # 4) Error / Fraud / OOM / Chaos / Trap SFX
-            if any(k in blob for k in ("oom", "429", "500", "502", "503", "blocked", "fraud", "crash", "deadlock", "error", "packet drop", "timeout", "kachra", "fail", "galat")):
+            # 4) Whisper keyword-exact SFX (fires on the EXACT spoken millisecond!)
+            b_ws = [
+                w for w in whisper_words
+                if float(w.get("start", -1)) * 1000 >= b_start_ms - 50
+                and float(w.get("start", -1)) * 1000 <= b_end_ms + 50
+            ]
+            hit_err = hit_ok = hit_pop = False
+            for ww in b_ws:
+                wt = str(ww.get("word") or "").lower().strip(".,!?—:;")
+                wms = max(0, int(float(ww.get("start", 0.0)) * 1000))
+                if not hit_err and wt in _err_kws and (audio_dir / "alert_buzz.wav").exists():
+                    sfx_specs.append((audio_dir / "alert_buzz.wav", wms, 0.60))
+                    hit_err = True
+                elif not hit_ok and wt in _ok_kws and (audio_dir / "success_chime.wav").exists():
+                    sfx_specs.append((audio_dir / "success_chime.wav", wms, 0.62))
+                    hit_ok = True
+                elif not hit_pop and any(pk in wt for pk in _pop_kws) and (audio_dir / "tick_click.wav").exists():
+                    sfx_specs.append((audio_dir / "tick_click.wav", wms, 0.56))
+                    hit_pop = True
+
+            # 5) Fallback Error / Success SFX if Whisper didn't trigger one inside this beat
+            if not hit_err and any(k in blob for k in _err_kws):
                 err_ms = b_start_ms + int(b_dur_ms * 0.52)
                 if any(k in blob for k in ("packet drop", "network split", "timeout", "glitch", "deadlock")) and (audio_dir / "glitch_zap.wav").exists():
-                    sfx_specs.append((audio_dir / "glitch_zap.wav", err_ms, 0.46))
+                    sfx_specs.append((audio_dir / "glitch_zap.wav", err_ms, 0.58))
                 elif (audio_dir / "alert_buzz.wav").exists():
-                    sfx_specs.append((audio_dir / "alert_buzz.wav", err_ms, 0.44))
+                    sfx_specs.append((audio_dir / "alert_buzz.wav", err_ms, 0.55))
 
-            # 5) Success / Growth / Finale / Pass chime
-            if (idx == n_beats - 1 or role in ("proof", "outro") or any(k in blob for k in ("200 ok", "committed", "verified", "success", "growth", "pruned", "zero copy", "0 loss", "safe", "clean", "pass"))) and (audio_dir / "success_chime.wav").exists():
+            if not hit_ok and (idx == n_beats - 1 or role in ("proof", "outro")) and (audio_dir / "success_chime.wav").exists():
                 ok_ms = b_start_ms + int(b_dur_ms * 0.68)
-                sfx_specs.append((audio_dir / "success_chime.wav", ok_ms, 0.54))
+                sfx_specs.append((audio_dir / "success_chime.wav", ok_ms, 0.64))
 
         # Deduplicate unique SFX files to keep FFmpeg command compact & fast
         unique_files: list[Path] = []

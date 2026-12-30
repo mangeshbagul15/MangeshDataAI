@@ -231,10 +231,16 @@
     const CHUNK_SIZE = 4;
     const chunkStart = Math.floor(activeIdx / CHUNK_SIZE) * CHUNK_SIZE;
     const visibleWords = words.slice(chunkStart, chunkStart + CHUNK_SIZE);
+    const _powerRe = /^(\d+%?|10x|zero|fast|faster|error|spike|alert|crash|fail|free|fix|save|sql|acid|kafka|snowflake|lakehouse|parquet|elt|etl)$/i;
     container.innerHTML = visibleWords
       .map((w, j) => {
         const realIdx = chunkStart + j;
-        return `<span class="k-word ${realIdx === activeIdx ? cls : ""}">${esc(w)}</span>`;
+        if (realIdx === activeIdx) {
+          const cleanW = String(w || "").replace(/[^A-Za-z0-9%]/g, "");
+          const boost = _powerRe.test(cleanW) ? ' style="transform:scale(1.16);box-shadow:0 0 28px rgba(250,204,21,0.68);"' : "";
+          return `<span class="k-word ${cls}"${boost}>${esc(w)}</span>`;
+        }
+        return `<span class="k-word">${esc(w)}</span>`;
       })
       .join("");
   }
