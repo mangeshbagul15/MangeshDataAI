@@ -172,7 +172,7 @@ def _render_prompt_to_clip_studio() -> None:
                             engine_name=save_name.strip() or "ai_clay_clip",
                             category=draft.get("category", t2v_cat),
                             default_line=save_line,
-                            play_mode="pingpong",
+                            play_mode="smart",
                         )
                         try:
                             dp.unlink(missing_ok=True)
@@ -343,7 +343,7 @@ def render_clip_vault_tab() -> None:
                                 st.warning("Sync R2 click करून पुन्हा download करा!")
                             tag_snippet = f"[engine: {eid}]\n{item.get('default_line') or 'Your voice line here...'}"
                             st.code(tag_snippet, language="text")
-                            st.caption(f"Mode: `{item.get('play_mode', 'pingpong')}` • `{item.get('size_kb', 0)} KB`")
+                            st.caption(f"Mode: `{item.get('play_mode', 'smart')}` • `{item.get('size_kb', 0)} KB`")
                             if st.button("🗑 Delete", key=f"vault_del_{eid}", use_container_width=True):
                                 delete_user_clip(eid)
                                 st.rerun()
@@ -377,15 +377,23 @@ def render_clip_vault_tab() -> None:
                 clean_lines = [ln for ln in clean_lines if ln]
                 clip_map = {c["engine_id"]: c for c in clips}
                 blocks: list[str] = []
+                timing_badges: list[str] = []
                 for idx, eid in enumerate(picked):
                     if idx < len(clean_lines):
                         ln = clean_lines[idx]
                     else:
                         ln = (clip_map.get(eid) or {}).get("default_line") or f"Step {idx + 1}."
                     blocks.append(f"[engine: {eid}]\n{ln}")
+                    _wc = len([w for w in ln.split() if w.strip()])
+                    _est_s = round(max(1.8, _wc / (2.55 * 1.05) + 0.35), 1)
+                    _ico = "✓" if _est_s <= 4.6 else "⚠"
+                    timing_badges.append(f"`#{idx + 1}` ~{_est_s}s {_ico}")
                 st.session_state["vault_built_script"] = "\n\n".join(blocks)
+                st.session_state["vault_built_timings"] = " • ".join(timing_badges)
 
             built = st.session_state.get("vault_built_script", "")
             if built:
+                if st.session_state.get("vault_built_timings"):
+                    st.caption(f"⏱ **Est. Line Timings @ 1.05×:** {st.session_state['vault_built_timings']} *(✓ ≤ 4.6s crisp • ⚠ > 4.6s uses Smart Auto hold)*")
                 st.caption("Copy करून **`⚙ Controls & Export` → `Pre-written Script (Optional — 0 LLM calls)`** मध्ये paste करा:")
                 st.code(built, language="text")

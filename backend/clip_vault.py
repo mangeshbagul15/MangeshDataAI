@@ -39,6 +39,7 @@ CATEGORIES = [
 ]
 
 PLAY_MODES = {
+    "smart": "✨ Smart Auto (Slow-Mo + Alive Hold)",
     "pingpong": "0.75× Ping-Pong (Smooth)",
     "loop": "Seamless Loop",
     "hold": "Play Once + Hold Last Frame",
@@ -141,7 +142,7 @@ def save_user_clip(
     engine_name: str,
     category: str = "General",
     default_line: str = "",
-    play_mode: str = "pingpong",
+    play_mode: str = "smart",
 ) -> dict[str, Any]:
     """Save clip permanently to Local + Cloudflare R2 with sha256 zero-duplicate dedupe."""
     ensure_vault_dir()
@@ -176,7 +177,7 @@ def save_user_clip(
         "display_name": (engine_name or eid).strip(),
         "category": category if category in CATEGORIES else "General",
         "default_line": (default_line or "").strip(),
-        "play_mode": play_mode if play_mode in PLAY_MODES else "pingpong",
+        "play_mode": play_mode if play_mode in PLAY_MODES else "smart",
         "rel_path": rel_path,
         "r2_key": r2_key if r2_ok else "",
         "r2_synced": r2_ok,

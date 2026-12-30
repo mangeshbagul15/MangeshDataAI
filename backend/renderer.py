@@ -309,26 +309,31 @@ def render_project_mp4(
                     return None
                 is_rgba = str(BLENDER_CLIP_ENGINES.get(b_eng, "")).lower().endswith(".webm")
                 local_t = max(0.0, t_sec - b_start)
-                # AI Image-to-Video & Clip Vault custom clips (respects play_mode!)
+                # Clip Vault custom clips (respects play_mode; default 'smart' = forward slow-mo + alive hold, zero reverse!)
                 if b_eng.startswith("clip_user_") and n_frames >= 2:
-                    _pm = str((_user_clip_reg.get(b_eng) or {}).get("play_mode", "pingpong")).lower()
+                    _pm = str((_user_clip_reg.get(b_eng) or {}).get("play_mode", "smart")).lower()
                     if _pm == "loop":
                         frame_idx = max(0, int(round(local_t * fps))) % n_frames
                         return (b_idx, b, c_list[frame_idx], local_t, is_rgba)
                     if _pm == "hold":
                         frame_idx = min(n_frames - 1, max(0, int(round(local_t * fps))))
                         return (b_idx, b, c_list[frame_idx], local_t, is_rgba)
-                    slow_idx = max(0, int(round(local_t * fps * 0.75)))
-                    cycle = 2 * (n_frames - 1)
-                    pos = slow_idx % cycle
-                    frame_idx = pos if pos < n_frames else (cycle - pos)
+                    if _pm == "pingpong":
+                        slow_idx = max(0, int(round(local_t * fps * 0.75)))
+                        cycle = 2 * (n_frames - 1)
+                        pos = slow_idx % cycle
+                        frame_idx = pos if pos < n_frames else (cycle - pos)
+                        return (b_idx, b, c_list[frame_idx], local_t, is_rgba)
+                    # 'smart': smooth forward-only slow-mo (0.58x–1.0x), holds cleanly on last frame for Ken Burns zoom!
+                    _b_dur = max(0.25, b_end - b_start)
+                    _spd_f = max(0.58, min(1.0, (n_frames / max(1.0, float(fps))) / _b_dur))
+                    frame_idx = min(n_frames - 1, max(0, int(round(local_t * fps * _spd_f))))
                     return (b_idx, b, c_list[frame_idx], local_t, is_rgba)
-                # AI Image-to-Video clips: 0.75x smooth slow-mo + SEAMLESS PING-PONG (0 -> end -> 0, zero break!)
+                # AI Image-to-Video clips: Smart Auto forward-only slow-mo (0.58x–1.0x, zero reverse!)
                 if b_eng.startswith("clip_ai_") and n_frames >= 2:
-                    slow_idx = max(0, int(round(local_t * fps * 0.75)))
-                    cycle = 2 * (n_frames - 1)
-                    pos = slow_idx % cycle
-                    frame_idx = pos if pos < n_frames else (cycle - pos)
+                    _b_dur = max(0.25, b_end - b_start)
+                    _spd_f = max(0.58, min(1.0, (n_frames / max(1.0, float(fps))) / _b_dur))
+                    frame_idx = min(n_frames - 1, max(0, int(round(local_t * fps * _spd_f))))
                     return (b_idx, b, c_list[frame_idx], local_t, is_rgba)
                 local_idx = max(0, int(round(local_t * fps)))
                 # Play intro + full clip ONCE (0 -> n_frames - 1)
