@@ -465,6 +465,37 @@ def render_ai_clips_tab() -> None:
                 if has_mp4 and st.session_state.get("ai_i2v_preview_idx") == i:
                     st.video(b["mp4_path"])
 
+        # One-paste bulk voiceover filler (saves pasting into 9 separate boxes!)
+        with st.expander("📋 Paste All Voice Lines at Once (1 Line = 1 Beat)", expanded=False):
+            _bulk_txt = st.text_area(
+                "Bulk Lines",
+                height=115,
+                label_visibility="collapsed",
+                placeholder="Paste all lines here (one per beat, blank lines skipped)...\nLine 1 for Beat #1\nLine 2 for Beat #2\nLine 3 for Beat #3",
+                key="ai_i2v_bulk_lines",
+            )
+            if st.button("✨ Fill Selected Beats in Order", use_container_width=True, key="ai_i2v_apply_bulk"):
+                import re as _re
+                raw_lines = [ln.strip() for ln in (_bulk_txt or "").splitlines() if ln.strip()]
+                # Clean optional numbering like "1.", "B1:", "[engine: ...]"
+                clean_lines = []
+                for ln in raw_lines:
+                    if ln.lower().startswith("[engine:"):
+                        continue
+                    ln = _re.sub(r"^(?:b\d+\s*[:\-\.]|\d+\s*[\.\):\-])\s*", "", ln, flags=_re.I).strip()
+                    if ln:
+                        clean_lines.append(ln)
+                sel_indices = [idx for idx, b in enumerate(beats) if b.get("include", True)]
+                filled = 0
+                for idx, line_txt in zip(sel_indices, clean_lines):
+                    beats[idx]["text"] = line_txt
+                    _uid = beats[idx].get("uid") or f"{idx}_{beats[idx].get('name', 'b')}"
+                    st.session_state[f"ai_txt_{_uid}"] = line_txt
+                    filled += 1
+                st.session_state["ai_i2v_beats"] = beats
+                st.success(f"✓ Filled {filled} beat(s) in exact #1 → #{filled} order!")
+                st.rerun()
+
         # Action Buttons
         st.markdown("---")
         a1, a2 = st.columns(2)
