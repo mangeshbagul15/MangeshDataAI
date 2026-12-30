@@ -171,10 +171,15 @@ def render_project_mp4(
     duration = max(float(render_payload.get("target_duration", 10.0)), 2.0)
     total_frames = max(1, int(round(duration * fps)))
 
-    # Pre-extract any Blender 5.3 clip engines OR on-demand dynamic transparent 3D craft engines!
+    # Pre-extract any Blender 5.3 clip engines, AI Image-to-Video clips, OR dynamic 3D craft engines!
     from hashlib import sha256
     from .engine_registry import BLENDER_CLIP_ENGINES, BLENDER_CLIP_TAIL_STARTS, DYNAMIC_CRAFT_ENGINES
     from .craft_overlay import composite_craft_frame
+    try:
+        from .hf_i2v import sync_ai_clips_into_engine_registry
+        sync_ai_clips_into_engine_registry()
+    except Exception:
+        pass
 
     blender_exe = Path(r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe")
     dynamic_script = Path(__file__).resolve().parent.parent / "blender_engines" / "dynamic_craft_3d.py"

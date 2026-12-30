@@ -1,0 +1,621 @@
+"""Free Hugging Face ZeroGPU Image-to-Video backend + Reusable AI Clip Library.
+
+Generates individual sharp 3D-enhanced vertical .mp4 clips from static Gemini
+clay images (₹0, zero signup, 0% laptop GPU load), saves them to
+``assets/ai_clips/<pack>/<clip>.mp4``, and auto-registers them so they can be
+reused in the existing ``Pre-written Script`` UI via ``[engine: clip_ai_...]``.
+"""
+from __future__ import annotations
+
+import datetime
+import json
+import os
+import re
+import shutil
+import subprocess
+import time
+import urllib.request
+from pathlib import Path
+from typing import Callable, Optional
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+ASSETS_DIR = ROOT_DIR / "assets"
+DATA_DIR = ROOT_DIR / "data"
+AI_CLIPS_DIR = ASSETS_DIR / "ai_clips"
+AI_REGISTRY_PATH = AI_CLIPS_DIR / "registry.json"
+HF_QUOTA_PATH = DATA_DIR / "hf_i2v_quota.json"
+
+HF_SPACES = [
+    "Lightricks/ltx-video-distilled",
+    "multimodalart/wan2-1-fast",
+]
+# Rough typical free ZeroGPU daily budget reference (used ONLY as a clearly labelled "est." meter
+# because Hugging Face does not expose exact remaining anonymous seconds over REST).
+_EST_DAILY_SEC_ANON = 300.0
+_EST_DAILY_SEC_TOKEN = 1500.0
+
+MOTION_PROMPTS: dict[str, tuple[str, str]] = {
+    "auto": (
+        "Smooth subtle 3D clay stop-motion animation, tiny clay characters gently blinking and moving, "
+        "soft warm glowing lights pulsing, floating particles and subtle depth parallax, "
+        "steady locked camera, ultra-sharp matte clay textures, keep all text crisp and readable, cinematic lighting",
+        "worst quality, blurry text, warped letters, distorted faces, jittery camera, flicker, morphing",
+    ),
+    "gentle_text": (
+        "Very gentle ambient 3D clay animation, camera completely locked still, "
+        "all text labels and code stay 100 percent frozen sharp and readable, "
+        "subtle soft pulsing glow on icons, tiny floating dust motes and gentle breathing light",
+        "camera shake, moving text, warped letters, blurry, distorted, fast motion, flicker, morphing",
+    ),
+    "dramatic": (
+        "Lively expressive 3D clay diorama animation, dynamic rising embers sparks and glowing coins, "
+        "animated clay robots and characters reacting with energy, smooth subtle push-in, "
+        "vivid saturated colors, crisp sharp clay textures, cinematic studio rim lighting",
+        "worst quality, flat static frame, blurry, jittery, distorted text, watermark, flicker",
+    ),
+}
+
+MOTION_MODE_LABELS = {
+    "auto": "Auto",
+    "gentle_text": "Gentle Text",
+    "dramatic": "Dramatic",
+}
+
+
+def slugify(name: str) -> str:
+    s = re.sub(r"[^a-zA-Z0-9]+", "_", (name or "").strip().lower()).strip("_")
+    return s[:36] or "clip"
+
+
+def _today_utc() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+
+
+def _get_hf_tokens() -> list[tuple[str, str]]:
+    """Return ordered list of ``(key_name, token_value)`` from env / secrets.toml."""
+    found: dict[str, str] = {}
+    key_names = ["HF_TOKEN", "HUGGINGFACE_TOKEN"] + [f"HF_TOKEN_{i}" for i in range(1, 20)]
+    for k in key_names:
+        v = os.environ.get(k)
+        if v and str(v).strip():
+            found[k] = str(v).strip()
+    try:
+        import streamlit as st
+        if hasattr(st, "secrets"):
+            for k in key_names:
+                v = st.secrets.get(k)
+                if v and str(v).strip() and k not in found:
+                    found[k] = str(v).strip()
+    except Exception:
+        pass
+    # Fallback: read directly from .streamlit/secrets.toml if outside Streamlit runtime
+    if not found:
+        sec_p = ROOT_DIR / ".streamlit" / "secrets.toml"
+        if sec_p.exists():
+            try:
+                for line in sec_p.read_text(encoding="utf-8", errors="ignore").splitlines():
+                    m = re.match(r'^\s*(HF_TOKEN(?:_\d+)?|HUGGINGFACE_TOKEN)\s*=\s*"([^"]+)"', line)
+                    if m and m.group(2).strip():
+                        found[m.group(1)] = m.group(2).strip()
+            except Exception:
+                pass
+    return list(found.items())
+
+
+def _get_hf_token() -> Optional[str]:
+    toks = _get_hf_tokens()
+    return toks[0][1] if toks else None
+
+
+def _get_hf_token_present() -> bool:
+    """Return True if at least one HF_TOKEN is configured (never returns value)."""
+    return bool(_get_hf_tokens())
+
+
+def _load_quota_state() -> dict:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    today = _today_utc()
+    default_state = {
+        "date_utc": today,
+        "clips_ok": 0,
+        "gpu_seconds_used": 0.0,
+        "last_provider": "",
+        "last_ok_at": 0,
+        "exhausted_until": 0.0,
+        "last_error": "",
+        "last_error_at": 0,
+        "space_health": {},
+        "health_checked_at": 0,
+    }
+    if not HF_QUOTA_PATH.exists():
+        return default_state
+    try:
+        st_data = json.loads(HF_QUOTA_PATH.read_text(encoding="utf-8"))
+        if not isinstance(st_data, dict):
+            return default_state
+        if st_data.get("date_utc") != today:
+            st_data["date_utc"] = today
+            st_data["clips_ok"] = 0
+            st_data["gpu_seconds_used"] = 0.0
+            if float(st_data.get("exhausted_until", 0) or 0) <= time.time():
+                st_data["exhausted_until"] = 0.0
+                st_data["last_error"] = ""
+        for k, v in default_state.items():
+            st_data.setdefault(k, v)
+        return st_data
+    except Exception:
+        return default_state
+
+
+def _save_quota_state(state: dict) -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    HF_QUOTA_PATH.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def _parse_reset_seconds(err_msg: str) -> float:
+    """Parse HF ZeroGPU 'Try again in HH:MM:SS' or 'X hours Y minutes' into seconds."""
+    txt = str(err_msg or "")
+    m = re.search(r"(\d{1,2}):(\d{2}):(\d{2})", txt)
+    if m:
+        return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + int(m.group(3))
+    sec = 0.0
+    mh = re.search(r"(\d+)\s*(?:hour|hr|h)\b", txt, re.I)
+    mm = re.search(r"(\d+)\s*(?:minute|min|m)\b", txt, re.I)
+    ms = re.search(r"(\d+)\s*(?:second|sec|s)\b", txt, re.I)
+    if mh:
+        sec += int(mh.group(1)) * 3600
+    if mm:
+        sec += int(mm.group(1)) * 60
+    if ms:
+        sec += int(ms.group(1))
+    return sec if sec > 0 else 3600.0  # default 1h cooldown if quota hit without explicit timer
+
+
+def _is_quota_error(err_msg: str) -> bool:
+    low = str(err_msg or "").lower()
+    return any(
+        k in low
+        for k in (
+            "zerogpu quota",
+            "exceeded your",
+            "quota",
+            "rate limit",
+            "try again in",
+            "429",
+            "daily limit",
+        )
+    )
+
+
+def _format_countdown(seconds: float) -> str:
+    s = max(0, int(round(seconds)))
+    if s <= 0:
+        return "now"
+    h, rem = divmod(s, 3600)
+    m, sec = divmod(rem, 60)
+    if h > 0:
+        return f"{h}h {m}m"
+    if m > 0:
+        return f"{m}m {sec}s"
+    return f"{sec}s"
+
+
+def probe_hf_space_health(timeout: float = 6.0) -> dict[str, dict]:
+    """Hit the real Hugging Face Spaces REST API for live runtime state."""
+    out: dict[str, dict] = {}
+    for sp in HF_SPACES:
+        try:
+            req = urllib.request.Request(
+                f"https://huggingface.co/api/spaces/{sp}",
+                headers={"User-Agent": "MangeshDataAI/1.0"},
+            )
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            rt = data.get("runtime") or {}
+            hw = (rt.get("hardware") or {}).get("current") or "unknown"
+            stage = str(rt.get("stage") or "UNKNOWN").upper()
+            out[sp] = {"stage": stage, "hardware": hw, "ok": stage == "RUNNING"}
+        except Exception as exc:
+            out[sp] = {"stage": "UNREACHABLE", "hardware": "-", "ok": False, "error": str(exc)[:100]}
+    return out
+
+
+def get_live_hf_status(force_live: bool = False) -> dict:
+    """Return real dynamic status for the AI Clips UI (zero static fake values)."""
+    state = _load_quota_state()
+    now = time.time()
+    checked_at = float(state.get("health_checked_at", 0) or 0)
+    if force_live or not state.get("space_health") or (now - checked_at) > 45:
+        state["space_health"] = probe_hf_space_health()
+        state["health_checked_at"] = int(now)
+        _save_quota_state(state)
+
+    spaces = state.get("space_health") or {}
+    any_running = any(v.get("ok") for v in spaces.values())
+    tokens = _get_hf_tokens()
+    has_token = len(tokens) > 0
+    key_exhausted = state.get("key_exhausted") or {}
+    chips = []
+    healthy_keys = 0
+    for kname, _ in tokens:
+        k_until = float(key_exhausted.get(kname, 0.0) or 0.0)
+        if k_until > now:
+            chips.append({"label": kname, "status": f"Wait {_format_countdown(k_until - now)}", "tone": "err"})
+        else:
+            chips.append({"label": kname, "status": "READY", "tone": "ok"})
+            healthy_keys += 1
+
+    est_budget = _EST_DAILY_SEC_TOKEN if has_token else _EST_DAILY_SEC_ANON
+    used_sec = float(state.get("gpu_seconds_used", 0.0) or 0.0)
+    est_left = max(0.0, est_budget - used_sec)
+    exhausted_until = float(state.get("exhausted_until", 0.0) or 0.0)
+    is_exhausted = (exhausted_until > now) and (not has_token or healthy_keys == 0)
+
+    if is_exhausted:
+        overall = "exhausted"
+        reset_in = _format_countdown(exhausted_until - now)
+        est_left = 0.0
+    elif any_running:
+        overall = "ok"
+        reset_in = ""
+    else:
+        overall = "down"
+        reset_in = ""
+
+    return {
+        "overall": overall,  # "ok" | "exhausted" | "down"
+        "is_exhausted": is_exhausted,
+        "reset_in": reset_in,
+        "clips_ok_today": int(state.get("clips_ok", 0) or 0),
+        "gpu_seconds_used": round(used_sec, 1),
+        "est_daily_sec": est_budget,
+        "est_left_sec": round(est_left, 1),
+        "auth_mode": f"HF_TOKEN ({healthy_keys}/{len(tokens)} keys)" if has_token else "Anonymous",
+        "total_keys": len(tokens),
+        "healthy_keys": healthy_keys,
+        "chips": chips,
+        "last_provider": str(state.get("last_provider") or ""),
+        "last_error": str(state.get("last_error") or ""),
+        "spaces": spaces,
+        "checked_at": int(state.get("health_checked_at", 0) or 0),
+        "date_utc": state.get("date_utc", _today_utc()),
+    }
+
+
+def _record_hf_success(provider: str, elapsed_s: float) -> None:
+    st_data = _load_quota_state()
+    st_data["clips_ok"] = int(st_data.get("clips_ok", 0) or 0) + 1
+    st_data["gpu_seconds_used"] = round(float(st_data.get("gpu_seconds_used", 0.0) or 0.0) + float(elapsed_s), 1)
+    st_data["last_provider"] = provider
+    st_data["last_ok_at"] = int(time.time())
+    st_data["exhausted_until"] = 0.0
+    st_data["last_error"] = ""
+    _save_quota_state(st_data)
+
+
+def _record_hf_error(err_msg: str) -> None:
+    st_data = _load_quota_state()
+    st_data["last_error"] = str(err_msg)[:280]
+    st_data["last_error_at"] = int(time.time())
+    if _is_quota_error(err_msg):
+        wait_s = _parse_reset_seconds(err_msg)
+        st_data["exhausted_until"] = time.time() + wait_s
+    _save_quota_state(st_data)
+
+
+def ensure_library_dirs() -> None:
+    AI_CLIPS_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def load_ai_clip_registry() -> dict[str, dict]:
+    """Return dict mapping ``clip_ai_<slug>`` -> metadata dict."""
+    ensure_library_dirs()
+    if not AI_REGISTRY_PATH.exists():
+        return {}
+    try:
+        data = json.loads(AI_REGISTRY_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def save_ai_clip_registry(reg: dict[str, dict]) -> None:
+    ensure_library_dirs()
+    AI_REGISTRY_PATH.write_text(json.dumps(reg, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def register_ai_clip(
+    engine_id: str,
+    rel_path: str,
+    *,
+    pack: str = "default",
+    label: str = "",
+    motion_mode: str = "auto",
+    source_image: str = "",
+    tail_start_sec: float = 0.6,
+    sharp_pop: bool = True,
+) -> str:
+    """Persist an individual clip into ``assets/ai_clips/registry.json`` and live registry."""
+    if not engine_id.startswith("clip_ai_"):
+        engine_id = f"clip_ai_{slugify(engine_id)}"
+    reg = load_ai_clip_registry()
+    reg[engine_id] = {
+        "engine_id": engine_id,
+        "rel_path": rel_path.replace("\\", "/"),
+        "pack": pack,
+        "label": label or engine_id,
+        "motion_mode": motion_mode,
+        "source_image": source_image.replace("\\", "/"),
+        "tail_start_sec": float(tail_start_sec),
+        "sharp_pop": bool(sharp_pop),
+        "created_at": int(time.time()),
+    }
+    save_ai_clip_registry(reg)
+    sync_ai_clips_into_engine_registry()
+    return engine_id
+
+
+def unregister_ai_clip(engine_id: str) -> None:
+    reg = load_ai_clip_registry()
+    if engine_id in reg:
+        reg.pop(engine_id, None)
+        save_ai_clip_registry(reg)
+
+
+def list_ai_clips(pack: Optional[str] = None) -> list[dict]:
+    reg = load_ai_clip_registry()
+    items = []
+    for eid, meta in reg.items():
+        if pack and meta.get("pack") != pack:
+            continue
+        abs_p = ASSETS_DIR / meta.get("rel_path", "")
+        if abs_p.exists():
+            items.append({**meta, "engine_id": eid, "abs_path": str(abs_p)})
+    items.sort(key=lambda x: x.get("created_at", 0), reverse=True)
+    return items
+
+
+def sync_ai_clips_into_engine_registry() -> int:
+    """Inject all saved AI clips into ``engine_registry`` dicts so existing UI can use them."""
+    reg = load_ai_clip_registry()
+    if not reg:
+        return 0
+    try:
+        from backend import engine_registry as _er
+    except Exception:
+        return 0
+    added = 0
+    for eid, meta in reg.items():
+        rel_p = str(meta.get("rel_path", "")).replace("\\", "/")
+        if not rel_p:
+            continue
+        if (ASSETS_DIR / rel_p).exists():
+            _er.BLENDER_CLIP_ENGINES[eid] = rel_p
+            _er.BLENDER_CLIP_TAIL_STARTS[eid] = float(meta.get("tail_start_sec", 0.6))
+            if eid not in _er.CORE_ENGINES:
+                _er.CORE_ENGINES.append(eid)
+            if eid not in _er.ALL_ENGINES:
+                _er.ALL_ENGINES.append(eid)
+            added += 1
+    return added
+
+
+def enhance_sharp_3d_pop(
+    src_mp4: Path,
+    dst_mp4: Path,
+    *,
+    width: int = 720,
+    height: int = 1280,
+    fps: int = 30,
+) -> Path:
+    """Apply Lanczos upscale + AMD CAS + Unsharp + Vivid 3D Clay color pop."""
+    dst_mp4.parent.mkdir(parents=True, exist_ok=True)
+    vf = (
+        f"scale={width}:{height}:flags=lanczos:force_original_aspect_ratio=increase,"
+        f"crop={width}:{height},"
+        f"cas=strength=0.60,"
+        f"unsharp=5:5:0.75:5:5:0.0,"
+        f"eq=saturation=1.38:contrast=1.16:gamma=0.93,"
+        f"fps={fps}"
+    )
+    cmd = [
+        "ffmpeg", "-y",
+        "-i", str(src_mp4),
+        "-vf", vf,
+        "-c:v", "libx264", "-preset", "fast", "-crf", "18",
+        "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+        "-an",
+        str(dst_mp4),
+    ]
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return dst_mp4
+
+
+def _run_ltx_distilled(
+    image_path: Path,
+    prompt: str,
+    negative_prompt: str,
+    duration: float = 3.0,
+    width: int = 448,
+    height: int = 768,
+    token: Optional[str] = None,
+) -> tuple[str, str]:
+    from gradio_client import Client, handle_file
+
+    client = Client("Lightricks/ltx-video-distilled", token=token if token is not None else _get_hf_token(), verbose=False)
+    result = client.predict(
+        prompt=prompt,
+        negative_prompt=negative_prompt,
+        input_image_filepath=handle_file(str(image_path)),
+        input_video_filepath=None,
+        height_ui=height,
+        width_ui=width,
+        mode="image-to-video",
+        duration_ui=float(duration),
+        ui_frames_to_use=9,
+        seed_ui=42,
+        randomize_seed=True,
+        ui_guidance_scale=1.0,
+        improve_texture_flag=True,
+        api_name="/image_to_video",
+    )
+    out = result[0] if isinstance(result, (list, tuple)) else result
+    video_path = out.get("video") if isinstance(out, dict) else str(out)
+    if not video_path or not os.path.exists(video_path):
+        raise RuntimeError(f"LTX-Video returned no valid file: {result}")
+    return video_path, "Lightricks/ltx-video-distilled"
+
+
+def _run_wan21_fallback(
+    image_path: Path,
+    prompt: str,
+    negative_prompt: str,
+    duration: float = 3.0,
+    token: Optional[str] = None,
+) -> tuple[str, str]:
+    from gradio_client import Client, handle_file
+
+    client = Client("multimodalart/wan2-1-fast", token=token if token is not None else _get_hf_token(), verbose=False)
+    result = client.predict(
+        input_image=handle_file(str(image_path)),
+        prompt=prompt,
+        height=768,
+        width=448,
+        negative_prompt=negative_prompt,
+        duration_seconds=float(min(4.0, max(2.0, duration))),
+        guidance_scale=1.0,
+        steps=4,
+        seed=42,
+        randomize_seed=True,
+        api_name="/generate_video",
+    )
+    out = result[0] if isinstance(result, (list, tuple)) else result
+    video_path = out.get("video") if isinstance(out, dict) else str(out)
+    if not video_path or not os.path.exists(video_path):
+        raise RuntimeError(f"Wan 2.1 fallback returned no valid file: {result}")
+    return video_path, "multimodalart/wan2-1-fast"
+
+
+def generate_ai_clip(
+    image_path: str | Path,
+    *,
+    pack: str = "custom",
+    clip_name: str = "beat1",
+    motion_mode: str = "auto",
+    sharp_pop: bool = True,
+    duration: float = 3.0,
+    on_status: Optional[Callable[[str], None]] = None,
+) -> dict:
+    """Generate a single reusable AI .mp4 clip from an image via free HF ZeroGPU.
+
+    Returns dict with ``engine_id``, ``abs_path``, ``rel_path``, ``provider``, ``elapsed_s``.
+    """
+    ensure_library_dirs()
+    img_p = Path(image_path)
+    if not img_p.exists():
+        raise FileNotFoundError(f"Source image not found: {img_p}")
+
+    pack_slug = slugify(pack)
+    clip_slug = slugify(clip_name)
+    pack_dir = AI_CLIPS_DIR / pack_slug
+    pack_dir.mkdir(parents=True, exist_ok=True)
+    src_copy = pack_dir / f"_src_{clip_slug}{img_p.suffix.lower() or '.jpg'}"
+    if img_p.resolve() != src_copy.resolve():
+        shutil.copy2(img_p, src_copy)
+
+    prompt, neg_prompt = MOTION_PROMPTS.get(motion_mode, MOTION_PROMPTS["auto"])
+    t0 = time.time()
+    raw_video: Optional[str] = None
+    provider = ""
+    errors: list[str] = []
+
+    tokens = _get_hf_tokens() or [("Anonymous", None)]
+    for kname, tok in tokens:
+        if on_status:
+            on_status(f"Connecting to HF ZeroGPU via {kname} (LTX-Video Distilled)...")
+        try:
+            raw_video, provider = _run_ltx_distilled(src_copy, prompt, neg_prompt, duration=duration, token=tok)
+            break
+        except Exception as exc:
+            errors.append(f"{kname}/LTX: {exc}")
+            if _is_quota_error(str(exc)):
+                st_d = _load_quota_state()
+                ke = st_d.get("key_exhausted") or {}
+                ke[kname] = time.time() + _parse_reset_seconds(str(exc))
+                st_d["key_exhausted"] = ke
+                _save_quota_state(st_d)
+                continue
+            if on_status:
+                on_status(f"{kname} LTX busy — trying Wan 2.1 Fast fallback...")
+            try:
+                raw_video, provider = _run_wan21_fallback(src_copy, prompt, neg_prompt, duration=duration, token=tok)
+                break
+            except Exception as exc2:
+                errors.append(f"{kname}/Wan: {exc2}")
+                if _is_quota_error(str(exc2)):
+                    st_d = _load_quota_state()
+                    ke = st_d.get("key_exhausted") or {}
+                    ke[kname] = time.time() + _parse_reset_seconds(str(exc2))
+                    st_d["key_exhausted"] = ke
+                    _save_quota_state(st_d)
+    if not raw_video:
+        full_err = "All HF ZeroGPU tokens/engines failed: " + " | ".join(errors)
+        _record_hf_error(full_err)
+        raise RuntimeError(full_err)
+
+    raw_dst = pack_dir / f"_{clip_slug}_raw.mp4"
+    shutil.copy2(raw_video, raw_dst)
+    final_mp4 = pack_dir / f"{clip_slug}.mp4"
+
+    if sharp_pop:
+        if on_status:
+            on_status("Applying Sharp 3D Pop (Lanczos HD + CAS + Unsharp + Vivid)...")
+        enhance_sharp_3d_pop(raw_dst, final_mp4)
+        try:
+            raw_dst.unlink(missing_ok=True)
+        except Exception:
+            pass
+    else:
+        shutil.move(str(raw_dst), str(final_mp4))
+
+    rel_path = str(final_mp4.relative_to(ASSETS_DIR)).replace("\\", "/")
+    src_rel = str(src_copy.relative_to(ASSETS_DIR)).replace("\\", "/")
+    engine_id = f"clip_ai_{pack_slug}_{clip_slug}"
+    register_ai_clip(
+        engine_id,
+        rel_path,
+        pack=pack_slug,
+        label=f"{pack_slug} / {clip_slug}",
+        motion_mode=motion_mode,
+        source_image=src_rel,
+        tail_start_sec=0.6,
+        sharp_pop=sharp_pop,
+    )
+    elapsed = round(time.time() - t0, 1)
+    _record_hf_success(provider, elapsed)
+    if on_status:
+        on_status(f"Done in {elapsed}s via {provider} -> [engine: {engine_id}]")
+    return {
+        "engine_id": engine_id,
+        "abs_path": str(final_mp4),
+        "rel_path": rel_path,
+        "provider": provider,
+        "elapsed_s": elapsed,
+        "sharp_pop": sharp_pop,
+    }
+
+
+def make_script_from_beats(beats: list[dict]) -> str:
+    """Build a ready-to-render Pre-written Script block from selected beats."""
+    lines: list[str] = []
+    for b in beats:
+        if not b.get("include", True):
+            continue
+        eid = (b.get("engine_id") or "").strip()
+        text = (b.get("text") or "").strip()
+        if not eid:
+            continue
+        if not text:
+            text = f"Step {b.get('num', len(lines) + 1)}."
+        lines.append(f"[engine: {eid}]\n{text}")
+    return "\n\n".join(lines)

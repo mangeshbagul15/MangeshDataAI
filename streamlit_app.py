@@ -612,7 +612,7 @@ with col_left:
 # RIGHT COLUMN: Inspector & Voice / AI Director Chat Tabs (Option B)
 with col_right:
     with st.container(border=True):
-        tab_ctrl, tab_chat = st.tabs(["⚙ Controls", "💬 AI Chat"])
+        tab_ctrl, tab_chat, tab_ai_clips = st.tabs(["⚙ Controls", "💬 AI Chat", "🎞 AI Clips"])
 
         with tab_ctrl:
             st.markdown(
@@ -1079,6 +1079,10 @@ with col_right:
                 if res.get("suggestions"):
                     st.session_state["chat_suggestions"] = res["suggestions"][:4]
                 st.rerun()
+
+        with tab_ai_clips:
+            from backend.ui_ai_clips_tab import render_ai_clips_tab
+            render_ai_clips_tab()
 
 # CENTER COLUMN: Live 9:16 Stage Phone Frame + Scrubber / Rendered MP4 Player
 with col_mid:

@@ -404,3 +404,24 @@ BLENDER_CLIP_TAIL_STARTS: dict[str, float] = {
     "clip_dw_b6_cloud": 1.0,      # Clouds ready -> packets climb pipes, rocket & robot wave
     "clip_dw_b7_growth": 1.0,     # Board & 3 bots ready -> bars rise, pie spins, bots celebrate
 }
+
+# Auto-load reusable individual AI Image-to-Video clips saved in assets/ai_clips/registry.json
+try:
+    import json as _ai_json
+    from pathlib import Path as _AIPath
+    _ai_assets_dir = _AIPath(__file__).resolve().parent.parent / "assets"
+    _ai_reg_file = _ai_assets_dir / "ai_clips" / "registry.json"
+    if _ai_reg_file.exists():
+        _ai_reg = _ai_json.loads(_ai_reg_file.read_text(encoding="utf-8"))
+        if isinstance(_ai_reg, dict):
+            for _eid, _meta in _ai_reg.items():
+                _rel = str(_meta.get("rel_path", "")).replace("\\", "/")
+                if _rel and (_ai_assets_dir / _rel).exists():
+                    BLENDER_CLIP_ENGINES[_eid] = _rel
+                    BLENDER_CLIP_TAIL_STARTS[_eid] = float(_meta.get("tail_start_sec", 0.6))
+                    if _eid not in CORE_ENGINES:
+                        CORE_ENGINES.append(_eid)
+                    if _eid not in ALL_ENGINES:
+                        ALL_ENGINES.append(_eid)
+except Exception:
+    pass
