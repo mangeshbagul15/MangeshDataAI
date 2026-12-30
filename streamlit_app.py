@@ -390,7 +390,7 @@ def build_asset_grid_html(logos: dict[str, dict[str, str]], query: str) -> str:
       ::-webkit-scrollbar-track {{ background:#191622; border-radius:999px; }}
       ::-webkit-scrollbar-thumb {{ background:#4E456B; border-radius:999px; }}
       ::-webkit-scrollbar-thumb:hover {{ background:#7662EC; }}
-      .grid {{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding-bottom:6px; }}
+      .grid {{ display:grid; grid-template-columns:repeat(auto-fill,minmax(122px,1fr)); gap:10px; padding-bottom:6px; }}
       .tile {{
         background:#1E1B29;
         border-radius:15px;
@@ -533,224 +533,97 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- Main 3-Column Studio ---
-col_left, col_mid, col_right = st.columns([1.02, 1.25, 1.28], gap="medium")
+# --- Full-Width Horizontal Studio (Zero Cramped Columns!) ---
+tab_ctrl, tab_ai_clips, tab_chat, tab_assets = st.tabs([
+    "⚙ Controls & Export",
+    "🎞 AI Clips",
+    "💬 AI Chat",
+    "🧩 Assets & Templates",
+])
 
-# LEFT COLUMN: Clay Asset Library + Progressive Templates
-with col_left:
+with tab_ctrl:
+    # ── SECTION 1: FULL-WIDTH TOPIC & PRE-WRITTEN SCRIPT ─────────────────────
     with st.container(border=True):
         st.markdown(
-            f'<div class="panel-head"><span class="panel-title">Clay Asset Library</span>'
-            f'<span class="panel-badge">{len(logos):,} live</span></div>',
+            '<div class="panel-head"><span class="panel-title">1. Topic, Script & Global Settings</span>'
+            '<span class="panel-badge">Auto Anti-Repeat</span></div>',
             unsafe_allow_html=True,
         )
-        asset_q = st.text_input(
-            "Search icons",
-            placeholder="🔍 Search DE icons (kafka, db...)",
-            label_visibility="collapsed",
-        )
-        components.html(build_asset_grid_html(logos, asset_q), height=276, scrolling=True)
-
-        st.markdown('<div class="sub-label">Progressive Templates</div>', unsafe_allow_html=True)
-        for tpl_label, tpl_topic in TEMPLATES:
-            is_active = st.session_state["active_tpl"] == tpl_label
-            if st.button(
-                f"▸ {tpl_label}" if is_active else tpl_label,
-                key=f"tpl_{tpl_label}",
-                use_container_width=True,
-                type="primary" if is_active else "secondary",
-            ):
-                st.session_state["active_tpl"] = tpl_label
-                st.session_state["topic_input"] = tpl_topic
-                st.session_state["force_replan"] = True
-                st.rerun()
-
-        with st.expander("🌐 Animated Portal Walkthrough", expanded=False):
-            pw_url = st.text_input("Public URL", value="https://gemini.google/about/", key="pw_url")
-            pw_callout = st.text_input("Highlight Callout", value="↑ Yahan click karo!", key="pw_callout")
-            pw_upload = st.file_uploader("Or upload screenshot", type=["png", "jpg", "jpeg"], label_visibility="collapsed")
-            if st.button("✨ Add Walkthrough Beat", use_container_width=True, key="pw_add"):
-                from backend.config import CAPTURES_DIR
-                img_file = None
-                img_label = pw_url.replace("https://", "").replace("http://", "")[:34]
-                if pw_upload is not None:
-                    CAPTURES_DIR.mkdir(parents=True, exist_ok=True)
-                    dest = CAPTURES_DIR / pw_upload.name
-                    dest.write_bytes(pw_upload.read())
-                    img_file = dest.name
-                elif pw_url.startswith("http"):
-                    try:
-                        with st.spinner("Capturing full-page screenshot..."):
-                            from backend.renderer import capture_public_portal
-                            cap = capture_public_portal(pw_url, full_page=True)
-                            img_file = cap["file"]
-                            img_label = cap.get("final_url", pw_url).replace("https://", "")[:34]
-                    except Exception as e:
-                        st.error(f"Capture error: {e}")
-                if img_file and "project" in st.session_state:
-                    b64 = base64.b64encode((CAPTURES_DIR / img_file).read_bytes()).decode("ascii")
-                    ext = "jpeg" if img_file.lower().endswith(("jpg", "jpeg")) else "png"
-                    proj_ref = st.session_state["project"]
-                    if proj_ref.get("beats"):
-                        idx = min(1, len(proj_ref["beats"]) - 1)
-                        proj_ref["beats"][idx]["engine"] = "portal_walkthrough"
-                        proj_ref["beats"][idx]["label"] = "02. Live Portal Walkthrough"
-                        proj_ref["beats"][idx]["data"] = {
-                            "url_label": img_label,
-                            "image_file": img_file,
-                            "image_data_url": f"data:image/{ext};base64,{b64}",
-                            "scroll_pan": True,
-                            "zoom": True,
-                            "steps": [
-                                {"x": 18, "y": 24, "w": 64, "h": 11, "callout": "1. Official portal kholo!", "scroll": 0},
-                                {"x": 20, "y": 54, "w": 60, "h": 12, "callout": pw_callout, "scroll": 26},
-                            ],
-                        }
-                        st.success("✓ Walkthrough beat added!")
-                        st.rerun()
-
-# RIGHT COLUMN: Inspector & Voice / AI Director Chat Tabs (Option B)
-with col_right:
-    with st.container(border=True):
-        tab_ctrl, tab_chat, tab_ai_clips = st.tabs(["⚙ Controls", "💬 AI Chat", "🎞 AI Clips"])
-
-        with tab_ctrl:
-            st.markdown(
-                '<div class="panel-head"><span class="panel-title">Inspector & Voice</span>'
-                '<span class="panel-badge">Auto Anti-Repeat</span></div>',
-                unsafe_allow_html=True,
-            )
+        ts_c1, ts_c2 = st.columns([1.0, 1.45], gap="medium")
+        with ts_c1:
             topic = st.text_area(
                 "Topic / Scenario",
                 key="topic_input",
-                height=74,
+                height=104,
                 placeholder="e.g. Apache Kafka vs RabbitMQ in Data Engineering",
             )
-            with st.expander("Pre-written Script (Optional — 0 LLM calls)", expanded=False):
-                prewritten = st.text_area(
-                    "Script",
-                    value="",
-                    height=68,
-                    label_visibility="collapsed",
-                    placeholder="Paste your exact Hindi/English reel script here...",
-                )
-
-            r1, r2 = st.columns(2)
-            with r1:
-                dur_mode = st.selectbox(
-                    "Duration Mode",
-                    ["ai_decide", "manual"],
-                    format_func=lambda x: "✨ AI Decide" if x == "ai_decide" else "⏱ Manual",
-                )
-            with r2:
-                voice_ids = [v["id"] for v in AVAILABLE_VOICES]
-                voice = st.selectbox("Voice Engine (Hindi)", voice_ids, index=voice_ids.index(DEFAULT_VOICE))
-
-            # ── LIVE DYNAMIC TTS QUOTA PANEL (Design A: Compact Bars + Design B: Per-Key Matrix) ──
-            from backend.tts_quota import get_quota_snapshot
-            _force_q = bool(st.session_state.pop("force_quota_refresh", False))
-            _qsnap = get_quota_snapshot(force_live=_force_q)
-            _g, _s, _el = _qsnap["gemini"], _qsnap["sarvam"], _qsnap["elevenlabs"]
-            _g_pct = int(round((_g["remaining"] / max(1, _g["capacity"])) * 100)) if _g["capacity"] else 0
-            _el_pct = int(round((_el["remaining"] / max(1, _el["capacity"])) * 100)) if _el["capacity"] else 0
-            sfx_labels = {
-                "auto": "Auto (Smart Per Effect)",
-                "subtle": "Subtle",
-                "punchy": "Punchy (Loud)",
-                "off": "Off (Voice Only)",
-            }
-            bgfx_labels = {
-                "dot_beam": "Dot Matrix + Light Beam",
-                "haze": "Studio Haze / Fog",
-                "grid": "Blueprint Tech Grid",
-                "spotlight": "Overhead Spotlight",
-                "pure": "Pure Clean Dark",
-            }
-            if "sfx_mode" not in st.session_state:
-                st.session_state["sfx_mode"] = "auto"
-            if "backdrop_style" not in st.session_state:
-                st.session_state["backdrop_style"] = "dot_beam"
-            _sf1, _sf2 = st.columns(2)
-            with _sf1:
-                sfx_mode = st.selectbox(
-                    "Sound Effects (SFX)",
-                    list(sfx_labels.keys()),
-                    index=list(sfx_labels.keys()).index(st.session_state["sfx_mode"]),
-                    format_func=lambda x: sfx_labels[x],
-                    help="Automatically picks whoosh, rise, pop, tick, shutter, buzz & chime per beat/effect!",
-                )
-            with _sf2:
-                backdrop_style = st.selectbox(
-                    "Backdrop FX",
-                    list(bgfx_labels.keys()),
-                    index=list(bgfx_labels.keys()).index(st.session_state["backdrop_style"]),
-                    format_func=lambda x: bgfx_labels[x],
-                    help="Clean monochrome animated dark backdrop behind your 3D clay robots (no waves!).",
-                )
-            st.session_state["sfx_mode"] = sfx_mode
-            st.session_state["backdrop_style"] = backdrop_style
-
-            _ar_txt = _qsnap.get("active_route") or "auto:hindi"
-            _ar_st_raw = _qsnap.get("active_status") or ""
-            _ar_st_html = f" • <span style='color:#7ef7b2;'>{_ar_st_raw}</span>" if _ar_st_raw else ""
-            st.markdown(
-                f"<div style='margin:4px 0 6px 0;padding:6px 10px;border-radius:10px;"
-                f"background:rgba(46,204,113,0.12);border:1px solid rgba(46,204,113,0.38);"
-                f"font-size:12px;color:#dfffe9;'>"
-                f"🎯 <b>Active Voice Now:</b> <code>{_ar_txt}</code>{_ar_st_html}"
-                f"</div>",
-                unsafe_allow_html=True,
+        with ts_c2:
+            prewritten = st.text_area(
+                "Pre-written Script (Optional — 0 LLM calls)",
+                value="",
+                height=104,
+                placeholder="Paste your exact [engine: ...] Hindi/English reel script here...",
             )
-            with st.expander(
-                f"📊 Live Voice Quota • Gemini `{_g['remaining']}/{_g['capacity']}` • Sarvam `{_s['healthy']}/{_s['total_keys']}` • Edge `∞`",
-                expanded=False,
-            ):
-                st.caption(f"🎯 **Active Route:** `{_qsnap['active_route']}`" + (f" • `{_qsnap['active_status']}`" if _qsnap.get("active_status") else ""))
-                st.progress(_g_pct / 100.0, text=f"✨ Gemini Daily: {_g['remaining']}/{_g['capacity']} req left ({_g['total_keys']} keys) • Resets {_g['reset_str']}")
-                st.progress(1.0 if _s["healthy"] else 0.0, text=f"🇮🇳 Sarvam v3 ({_s['period']}): {_s['healthy']}/{_s['total_keys']} OK • {_s['chars_month']:,} chars used")
-                if _el["capacity"] > 0:
-                    st.progress(_el_pct / 100.0, text=f"🎙 ElevenLabs Monthly (Live): {_el['remaining']:,}/{_el['capacity']:,} chars left • Resets {_el['reset_str']}")
-                else:
-                    st.caption(f"🎙 ElevenLabs: `{_el['healthy']}/{_el['total_keys']}` keys configured (click Refresh for live chars)")
-                st.caption("🔊 Edge-TTS Hindi Studio EQ: **`∞ UNLIMITED FREE`**")
-                if st.button("🔄 Refresh Live Quotas", key="btn_refresh_tts_quota", use_container_width=True):
-                    st.session_state["force_quota_refresh"] = True
-                    st.rerun()
-                _qc1, _qc2, _qc3 = st.columns(3)
-                with _qc1:
-                    st.markdown("**✨ Gemini (Daily)**")
-                    for _ch in _g["chips"] or [{"label": "No keys", "status": "-", "tone": "warn"}]:
-                        _ico = "🟢" if _ch["tone"] == "ok" else ("🟡" if _ch["tone"] == "warn" else "🔴")
-                        st.caption(f"{_ico} `{_ch['label']}`: {_ch['status']}")
-                with _qc2:
-                    st.markdown("**🇮🇳 Sarvam v3**")
-                    for _ch in _s["chips"] or [{"label": "No keys", "status": "-", "tone": "warn"}]:
-                        _ico = "🟢" if _ch["tone"] == "ok" else ("🟡" if _ch["tone"] == "warn" else "🔴")
-                        st.caption(f"{_ico} `{_ch['label']}`: {_ch['status']}")
-                with _qc3:
-                    st.markdown("**🎙 ElevenLabs (Mo)**")
-                    for _ch in _el["chips"] or [{"label": "No keys", "status": "-", "tone": "warn"}]:
-                        _ico = "🟢" if _ch["tone"] == "ok" else ("🟡" if _ch["tone"] == "warn" else "🔴")
-                        st.caption(f"{_ico} `{_ch['label']}`: {_ch['status']}")
 
-            manual_dur = st.slider("Target Seconds (Manual)", 15, 120, 45, step=5) if dur_mode == "manual" else 45
+        # Horizontal Global Settings Row (all readable, zero truncation!)
+        s1, s2, s3, s4, s5, s6, s7 = st.columns([1.0, 1.1, 1.15, 1.25, 1.0, 1.2, 0.95], gap="small")
+        with s1:
+            dur_mode = st.selectbox(
+                "Duration",
+                ["ai_decide", "manual"],
+                format_func=lambda x: "✨ AI Decide" if x == "ai_decide" else "⏱ Manual",
+            )
+        with s2:
+            voice_ids = [v["id"] for v in AVAILABLE_VOICES]
+            voice = st.selectbox("Voice (Hindi)", voice_ids, index=voice_ids.index(DEFAULT_VOICE))
 
-            p1, p2 = st.columns(2)
-            with p1:
-                pal_mode = st.selectbox(
-                    "Palette Mode",
-                    ["dark", "color", "auto"],
-                    format_func=lambda x: {"dark": "🖤 Dark (OLED)", "color": "🎨 Color", "auto": "✨ Mix"}[x],
-                )
-            with p2:
-                pal_choices = [
-                    k for k, v in MOOD_PALETTES.items()
-                    if pal_mode == "auto"
-                    or (pal_mode == "dark" and v.get("mode") == "dark")
-                    or (pal_mode == "color" and v.get("mode", "color") != "dark")
-                ]
-                chosen_pal = st.selectbox("Palette Override", ["Auto (No Repeat)"] + pal_choices)
+        sfx_labels = {
+            "auto": "Auto (Smart)",
+            "subtle": "Subtle",
+            "punchy": "Punchy",
+            "off": "Off",
+        }
+        bgfx_labels = {
+            "dot_beam": "Dot + Beam",
+            "haze": "Studio Haze",
+            "grid": "Tech Grid",
+            "spotlight": "Spotlight",
+            "pure": "Pure Dark",
+        }
+        if "sfx_mode" not in st.session_state:
+            st.session_state["sfx_mode"] = "auto"
+        if "backdrop_style" not in st.session_state:
+            st.session_state["backdrop_style"] = "dot_beam"
 
+        with s3:
+            sfx_mode = st.selectbox(
+                "SFX",
+                list(sfx_labels.keys()),
+                index=list(sfx_labels.keys()).index(st.session_state["sfx_mode"]),
+                format_func=lambda x: sfx_labels[x],
+            )
+        with s4:
+            backdrop_style = st.selectbox(
+                "Backdrop FX",
+                list(bgfx_labels.keys()),
+                index=list(bgfx_labels.keys()).index(st.session_state["backdrop_style"]),
+                format_func=lambda x: bgfx_labels[x],
+            )
+        with s5:
+            pal_mode = st.selectbox(
+                "Palette",
+                ["dark", "color", "auto"],
+                format_func=lambda x: {"dark": "🖤 Dark", "color": "🎨 Color", "auto": "✨ Mix"}[x],
+            )
+        with s6:
+            pal_choices = [
+                k for k, v in MOOD_PALETTES.items()
+                if pal_mode == "auto"
+                or (pal_mode == "dark" and v.get("mode") == "dark")
+                or (pal_mode == "color" and v.get("mode", "color") != "dark")
+            ]
+            chosen_pal = st.selectbox("Override", ["Auto (No Repeat)"] + pal_choices)
+        with s7:
             k_map = {
                 "pill": "Clay Pill",
                 "bounce": "Bounce",
@@ -762,45 +635,44 @@ with col_right:
                 "sticker": "Sticker",
             }
             k_style = st.selectbox(
-                "Karaoke Style",
+                "Karaoke",
                 list(k_map.keys()),
                 index=list(k_map.keys()).index(st.session_state["karaoke_style"]),
                 format_func=lambda x: k_map[x],
             )
-            st.session_state["karaoke_style"] = k_style
+        st.session_state["sfx_mode"] = sfx_mode
+        st.session_state["backdrop_style"] = backdrop_style
+        st.session_state["karaoke_style"] = k_style
 
-            _speed_labels = {
-                0.8: "0.8× (Calm)",
-                0.9: "0.9× (Clear)",
-                0.95: "0.95× (Smooth)",
-                1.0: "1.0× (Natural)",
-                1.05: "1.05× (Crisp)",
-                1.1: "1.1× (Reels)",
-                1.15: "1.15× (Energetic)",
-                1.2: "1.2× (Fast)",
-                1.3: "1.3× (Turbo)",
-            }
+        _speed_labels = {
+            0.8: "0.8× (Calm)",
+            0.9: "0.9× (Clear)",
+            0.95: "0.95× (Smooth)",
+            1.0: "1.0× (Natural)",
+            1.05: "1.05× (Crisp)",
+            1.1: "1.1× (Reels)",
+            1.15: "1.15× (Energetic)",
+            1.2: "1.2× (Fast)",
+            1.3: "1.3× (Turbo)",
+        }
+        sp_c1, sp_c2, sp_c3, sp_c4 = st.columns([2.2, 1.0, 0.85, 0.7], gap="small")
+        with sp_c1:
             speed = st.select_slider(
                 "Voice Speed",
                 options=list(_speed_labels.keys()),
                 value=1.0,
                 format_func=lambda s: _speed_labels[s],
             )
-            if "project" in st.session_state:
-                _p_ref = st.session_state["project"]
-                _wc_tot = len((_p_ref.get("full_script") or "").split())
-                _n_beats = len(_p_ref.get("beats", []))
-                _est_sec = round(max(4.0, _wc_tot / (2.55 * float(speed)) + _n_beats * 0.55), 1)
-                if dur_mode == "manual":
-                    _rec_words = int(round(manual_dur * 2.55 * float(speed)))
-                    st.caption(f"⏱ Manual target: **`{manual_dur}s`** (ideal `~{_rec_words}` words) • Current script: **`{_wc_tot}`** words (`~{_est_sec}s` @ `{speed}×`)")
-                else:
-                    st.caption(f"✨ AI Natural: **`~{_est_sec}s`** • **`{_n_beats}` scenes** • **`{_wc_tot}` words** @ `{speed}×` (zero cutoffs!)")
-
-            a1, a2, a3 = st.columns([1.45, 1.05, 0.8])
-            gen_ai = a1.button("✨ AI Blueprint", use_container_width=True, type="primary")
-            gen_local = a2.button("Offline Draft", use_container_width=True)
-            if a3.button("🔄 Reset", use_container_width=True):
+        manual_dur = st.slider("Target Seconds (Manual)", 15, 120, 45, step=5) if dur_mode == "manual" else 45
+        with sp_c2:
+            st.markdown("<div style='height:26px;'></div>", unsafe_allow_html=True)
+            gen_ai = st.button("✨ AI Blueprint", use_container_width=True, type="primary")
+        with sp_c3:
+            st.markdown("<div style='height:26px;'></div>", unsafe_allow_html=True)
+            gen_local = st.button("Offline Draft", use_container_width=True)
+        with sp_c4:
+            st.markdown("<div style='height:26px;'></div>", unsafe_allow_html=True)
+            if st.button("🔄 Reset", use_container_width=True):
                 for _k in ("project", "last_export", "force_replan", "undo_stack"):
                     st.session_state.pop(_k, None)
                 st.session_state["topic_input"] = ""
@@ -808,97 +680,217 @@ with col_right:
                 st.session_state["stage_view_mode"] = "📱 Live Stage Scrub"
                 st.rerun()
 
-            # Build / Refresh Project Plan automatically whenever Topic changes (normalize CRLF so multi-line Q&A never glitches!)
-            clean_topic = topic.replace("\r\n", "\n").strip() or "Modern Data Pipeline"
-            cur_proj = st.session_state.get("project")
-            cur_topic_norm = str(cur_proj.get("topic", "")).replace("\r\n", "\n").strip() if cur_proj else ""
-            topic_changed = bool(cur_proj) and (cur_topic_norm != clean_topic)
-            if topic_changed and not any(t_prompt == clean_topic for _, t_prompt in TEMPLATES):
-                st.session_state["active_tpl"] = ""
-            force_replan = st.session_state.pop("force_replan", False)
-            # NO auto-blueprint on typing/pasting Topic! Only run when user explicitly clicks
-            # "✨ AI Blueprint", "Plan (Local)", a template button, or on initial blank load.
-            if gen_local or gen_ai or force_replan or "project" not in st.session_state:
-                is_first_open = ("project" not in st.session_state) and not (gen_local or gen_ai or force_replan)
-                st.session_state.pop("last_export", None)
-                st.session_state["stage_view_mode"] = "📱 Live Stage Scrub"
-                # Track regenerate clicks on the SAME topic so every click on "✨ AI Blueprint"
-                # forces a COMPLETELY FRESH angle, higher creativity temperature & bans previous engines!
-                prev_engines = []
-                if gen_ai and cur_proj:
-                    prev_engines = [b.get("engine", "") for b in cur_proj.get("beats", []) if b.get("engine")]
-                    if cur_topic_norm == clean_topic:
-                        st.session_state["bp_variant"] = int(st.session_state.get("bp_variant", 0)) + 1
-                    else:
-                        st.session_state["bp_variant"] = 0
-                else:
-                    st.session_state["bp_variant"] = 0
-                _variant = int(st.session_state.get("bp_variant", 0))
-                # INSTANT DEFAULT PAGE: never block first app load with an LLM call or heavy render!
-                # Full AI Blueprint runs immediately when the user clicks "✨ AI Blueprint".
-                want_ai = False if (gen_local or is_first_open) else True
-                _spin_lbl = f"✨ AI Director building fresh Take #{_variant + 1}..." if (want_ai and _variant > 0) else ("✨ AI Director building custom blueprint..." if want_ai else "Loading studio...")
-                with st.spinner(_spin_lbl):
-                    st.session_state["project"] = create_project_plan(
-                        topic=clean_topic,
-                        prewritten_script=prewritten.strip(),
-                        duration_mode=dur_mode,
-                        manual_duration=manual_dur,
-                        voice=voice,
-                        speed=speed,
-                        karaoke_style=k_style,
-                        palette=None if chosen_pal.startswith("Auto") else chosen_pal,
-                        palette_mode=pal_mode,
-                        use_ai=want_ai,
-                        avoid_engines=prev_engines,
-                        fresh_variant=_variant,
-                    )
+    # ── LIVE DYNAMIC 4-PROVIDER QUOTA STRIP (Horizontal!) ────────────────────
+    from backend.tts_quota import get_quota_snapshot
+    _force_q = bool(st.session_state.pop("force_quota_refresh", False))
+    _qsnap = get_quota_snapshot(force_live=_force_q)
+    _g, _s, _el = _qsnap["gemini"], _qsnap["sarvam"], _qsnap["elevenlabs"]
+    _g_pct = int(round((_g["remaining"] / max(1, _g["capacity"])) * 100)) if _g["capacity"] else 0
+    _el_pct = int(round((_el["remaining"] / max(1, _el["capacity"])) * 100)) if _el["capacity"] else 0
+    _ar_txt = _qsnap.get("active_route") or "auto:hindi"
+    _ar_st_raw = _qsnap.get("active_status") or ""
+    _ar_st_html = f" • <span style='color:#7ef7b2;'>{_ar_st_raw}</span>" if _ar_st_raw else ""
 
-            proj = st.session_state["project"]
-            _src = str(proj.get("source", "local_director"))
-            _qa = proj.get("blueprint_qa") or {}
-            _qa_score = _qa.get("score")
-            _qa_badge = f" • QA `{_qa_score}/100`" if _qa_score is not None else ""
-            _uniq_badge = f" • `{_qa.get('unique_engines', '')}` unique" if _qa.get("unique_engines") else ""
-            if _src.startswith("llm:"):
-                st.caption(f"🟢 AI Blueprint (`{_src}`){_qa_badge}{_uniq_badge} • **`{proj.get('title', '')}`** • ID: `{proj.get('id', '')[-6:]}`")
-            elif _src == "prewritten_lock":
-                st.caption(f"🟢 **Pre-written Script Lock (`0 LLM calls`)**{_qa_badge}{_uniq_badge} • **`{proj.get('title', '')}`** • Exact `[engine:]` tags locked!")
+    st.markdown(
+        f"<div style='margin:2px 0 8px 0;padding:8px 14px;border-radius:12px;"
+        f"background:rgba(46,204,113,0.12);border:1px solid rgba(46,204,113,0.38);"
+        f"font-size:12.5px;color:#dfffe9;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;'>"
+        f"<span>🎯 <b>Active Voice Now:</b> <code>{_ar_txt}</code>{_ar_st_html}</span>"
+        f"<span>Gemini <b>{_g['remaining']}/{_g['capacity']}</b> • Sarvam <b>{_s['healthy']}/{_s['total_keys']}</b> • ElevenLabs <b>{_el['healthy']}/{_el['total_keys']}</b> • Edge <b>∞</b></span>"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
+    with st.expander(
+        f"📊 Live Voice & HF Quota Dashboard • Gemini `{_g['remaining']}/{_g['capacity']}` • Sarvam `{_s['healthy']}/{_s['total_keys']}` • Edge `∞`",
+        expanded=False,
+    ):
+        _qc1, _qc2, _qc3, _qc4 = st.columns(4)
+        with _qc1:
+            st.markdown("**✨ Gemini (Daily)**")
+            st.progress(_g_pct / 100.0, text=f"{_g['remaining']}/{_g['capacity']} req • {_g['reset_str']}")
+            for _ch in _g["chips"] or [{"label": "No keys", "status": "-", "tone": "warn"}]:
+                _ico = "🟢" if _ch["tone"] == "ok" else ("🟡" if _ch["tone"] == "warn" else "🔴")
+                st.caption(f"{_ico} `{_ch['label']}`: {_ch['status']}")
+        with _qc2:
+            st.markdown("**🇮🇳 Sarvam v3**")
+            st.progress(1.0 if _s["healthy"] else 0.0, text=f"{_s['healthy']}/{_s['total_keys']} OK • {_s['chars_month']:,} chars")
+            for _ch in _s["chips"] or [{"label": "No keys", "status": "-", "tone": "warn"}]:
+                _ico = "🟢" if _ch["tone"] == "ok" else ("🟡" if _ch["tone"] == "warn" else "🔴")
+                st.caption(f"{_ico} `{_ch['label']}`: {_ch['status']}")
+        with _qc3:
+            st.markdown("**🎙 ElevenLabs (Mo)**")
+            if _el["capacity"] > 0:
+                st.progress(_el_pct / 100.0, text=f"{_el['remaining']:,}/{_el['capacity']:,} • {_el['reset_str']}")
             else:
-                _errs = proj.get("llm_errors") or []
-                _err_hint = f" (AI note: `{', '.join(_errs[:2])}`)" if _errs else ""
-                st.warning(f"🟡 Offline Semantic Director (`{_src}`){_qa_badge}{_uniq_badge}{_err_hint} — live AI blueprint साठी **`✨ AI Blueprint`** वर क्लिक करा!")
-            if _qa.get("role_arc"):
-                st.caption(f"🧭 **Arc:** `{_qa['role_arc']}` • Schema: `{_qa.get('schema_ready', '')}` • Highlight sync: `{_qa.get('highlight_sync', '')}`")
-            if proj.get("critic_notes"):
-                with st.expander(f"🧠 AI Critic auto-fixed {len(proj['critic_notes'])} beat(s)", expanded=False):
-                    for _cn in proj["critic_notes"]:
-                        st.caption(f"• {_cn}")
-            prev_spd = float(proj.get("speed", 1.0))
-            proj["karaoke_style"] = k_style
-            proj["sfx_mode"] = sfx_mode
-            proj["backdrop_style"] = backdrop_style
-            # Live-sync Palette Override & Palette Mode straight onto the active project (even without re-clicking Blueprint!)
-            if chosen_pal and not chosen_pal.startswith("Auto"):
-                proj["palette"] = chosen_pal
-            elif pal_choices and proj.get("palette") not in pal_choices:
-                proj["palette"] = pal_choices[0]
-            proj["palette_mode"] = pal_mode
-            proj["voice"] = voice
-            proj["speed"] = float(speed)
-            proj["duration_mode"] = dur_mode
-            proj["manual_target_sec"] = int(manual_dur) if dur_mode == "manual" else 0
-            # Live-rescale beat timings whenever Voice Speed changes (keeps Stage & Timeline synced!)
-            if abs(prev_spd - float(speed)) > 1e-4 and proj.get("beats"):
-                _cur = 0.0
-                for _b in proj["beats"]:
-                    _wcb = len([w for w in (_b.get("spoken_text") or "").split() if w.strip()])
-                    _bd = round(max(3.0, _wcb / (2.55 * float(speed)) + 0.55), 2) if _wcb >= 4 else float(_b.get("duration", 4.0))
-                    _b["duration"] = _bd
-                    _b["start"] = round(_cur, 2)
-                    _b["end"] = round(_cur + _bd, 2)
-                    _cur += _bd
-                proj["target_duration"] = round(_cur, 2)
+                st.caption(f"`{_el['healthy']}/{_el['total_keys']}` keys configured")
+            for _ch in _el["chips"] or [{"label": "No keys", "status": "-", "tone": "warn"}]:
+                _ico = "🟢" if _ch["tone"] == "ok" else ("🟡" if _ch["tone"] == "warn" else "🔴")
+                st.caption(f"{_ico} `{_ch['label']}`: {_ch['status']}")
+        with _qc4:
+            st.markdown("**🤗 HF ZeroGPU (I2V)**")
+            try:
+                from backend.hf_i2v import get_live_hf_status as _get_hf_s
+                _hfs = _get_hf_s(force_live=False)
+                _hp = min(1.0, max(0.0, 1.0 - (_hfs["gpu_seconds_used"] / max(1.0, _hfs["est_daily_sec"]))))
+                st.progress(0.0 if _hfs["is_exhausted"] else _hp, text=f"{_hfs['est_left_sec']:.0f}s/{_hfs['est_daily_sec']:.0f}s left")
+                st.caption(f"Auth: `{_hfs['auth_mode']}` • Today: `{_hfs['clips_ok_today']}` clips")
+            except Exception:
+                st.caption("Open `🎞 AI Clips` tab for live HF status")
+        if st.button("🔄 Refresh Live Quotas", key="btn_refresh_tts_quota", use_container_width=True):
+            st.session_state["force_quota_refresh"] = True
+            st.rerun()
+
+    # ── BUILD / REFRESH PROJECT PLAN ─────────────────────────────────────────
+    clean_topic = topic.replace("\r\n", "\n").strip() or "Modern Data Pipeline"
+    cur_proj = st.session_state.get("project")
+    cur_topic_norm = str(cur_proj.get("topic", "")).replace("\r\n", "\n").strip() if cur_proj else ""
+    topic_changed = bool(cur_proj) and (cur_topic_norm != clean_topic)
+    if topic_changed and not any(t_prompt == clean_topic for _, t_prompt in TEMPLATES):
+        st.session_state["active_tpl"] = ""
+    force_replan = st.session_state.pop("force_replan", False)
+
+    if gen_local or gen_ai or force_replan or "project" not in st.session_state:
+        is_first_open = ("project" not in st.session_state) and not (gen_local or gen_ai or force_replan)
+        st.session_state.pop("last_export", None)
+        st.session_state["stage_view_mode"] = "📱 Live Stage Scrub"
+        prev_engines = []
+        if gen_ai and cur_proj:
+            prev_engines = [b.get("engine", "") for b in cur_proj.get("beats", []) if b.get("engine")]
+            if cur_topic_norm == clean_topic:
+                st.session_state["bp_variant"] = int(st.session_state.get("bp_variant", 0)) + 1
+            else:
+                st.session_state["bp_variant"] = 0
+        else:
+            st.session_state["bp_variant"] = 0
+        _variant = int(st.session_state.get("bp_variant", 0))
+        want_ai = False if (gen_local or is_first_open) else True
+        _spin_lbl = f"✨ AI Director building fresh Take #{_variant + 1}..." if (want_ai and _variant > 0) else ("✨ AI Director building custom blueprint..." if want_ai else "Loading studio...")
+        with st.spinner(_spin_lbl):
+            st.session_state["project"] = create_project_plan(
+                topic=clean_topic,
+                prewritten_script=prewritten.strip(),
+                duration_mode=dur_mode,
+                manual_duration=manual_dur,
+                voice=voice,
+                speed=speed,
+                karaoke_style=k_style,
+                palette=None if chosen_pal.startswith("Auto") else chosen_pal,
+                palette_mode=pal_mode,
+                use_ai=want_ai,
+                avoid_engines=prev_engines,
+                fresh_variant=_variant,
+            )
+
+    proj = st.session_state["project"]
+    _src = str(proj.get("source", "local_director"))
+    _qa = proj.get("blueprint_qa") or {}
+    _qa_score = _qa.get("score")
+    _qa_badge = f" • QA `{_qa_score}/100`" if _qa_score is not None else ""
+    _uniq_badge = f" • `{_qa.get('unique_engines', '')}` unique" if _qa.get("unique_engines") else ""
+    if _src.startswith("llm:"):
+        st.caption(f"🟢 AI Blueprint (`{_src}`){_qa_badge}{_uniq_badge} • **`{proj.get('title', '')}`** • ID: `{proj.get('id', '')[-6:]}`")
+    elif _src == "prewritten_lock":
+        st.caption(f"🟢 **Pre-written Script Lock (`0 LLM calls`)**{_qa_badge}{_uniq_badge} • **`{proj.get('title', '')}`** • Exact `[engine:]` tags locked!")
+    else:
+        _errs = proj.get("llm_errors") or []
+        _err_hint = f" (AI note: `{', '.join(_errs[:2])}`)" if _errs else ""
+        st.warning(f"🟡 Offline Semantic Director (`{_src}`){_qa_badge}{_uniq_badge}{_err_hint} — live AI blueprint साठी **`✨ AI Blueprint`** वर क्लिक करा!")
+    if _qa.get("role_arc"):
+        st.caption(f"🧭 **Arc:** `{_qa['role_arc']}` • Schema: `{_qa.get('schema_ready', '')}` • Highlight sync: `{_qa.get('highlight_sync', '')}`")
+    if proj.get("critic_notes"):
+        with st.expander(f"🧠 AI Critic auto-fixed {len(proj['critic_notes'])} beat(s)", expanded=False):
+            for _cn in proj["critic_notes"]:
+                st.caption(f"• {_cn}")
+
+    prev_spd = float(proj.get("speed", 1.0))
+    proj["karaoke_style"] = k_style
+    proj["sfx_mode"] = sfx_mode
+    proj["backdrop_style"] = backdrop_style
+    if chosen_pal and not chosen_pal.startswith("Auto"):
+        proj["palette"] = chosen_pal
+    elif pal_choices and proj.get("palette") not in pal_choices:
+        proj["palette"] = pal_choices[0]
+    proj["palette_mode"] = pal_mode
+    proj["voice"] = voice
+    proj["speed"] = float(speed)
+    proj["duration_mode"] = dur_mode
+    proj["manual_target_sec"] = int(manual_dur) if dur_mode == "manual" else 0
+    if abs(prev_spd - float(speed)) > 1e-4 and proj.get("beats"):
+        _cur = 0.0
+        for _b in proj["beats"]:
+            _wcb = len([w for w in (_b.get("spoken_text") or "").split() if w.strip()])
+            _bd = round(max(3.0, _wcb / (2.55 * float(speed)) + 0.55), 2) if _wcb >= 4 else float(_b.get("duration", 4.0))
+            _b["duration"] = _bd
+            _b["start"] = round(_cur, 2)
+            _b["end"] = round(_cur + _bd, 2)
+            _cur += _bd
+        proj["target_duration"] = round(_cur, 2)
+
+    # ── SECTION 2: SIDE-BY-SIDE LIVE 9:16 PREVIEW + FAST EXPORT MONITOR ──────
+    pv_col, ex_col = st.columns([1.05, 1.45], gap="medium")
+    with pv_col:
+        with st.container(border=True):
+            st.markdown(
+                f'<div class="panel-head"><span class="panel-title">Live 9:16 Stage</span>'
+                f'<span class="panel-badge-lav">{proj.get("palette")}</span></div>',
+                unsafe_allow_html=True,
+            )
+            last_exp = st.session_state.get("last_export") or {}
+            if last_exp.get("project_id") != proj["id"]:
+                last_exp = {}
+            mp4_preview = Path(last_exp["mp4"]) if last_exp.get("mp4") else None
+            has_mp4 = bool(mp4_preview and mp4_preview.exists())
+            view_mode = "Live Stage Scrub"
+            if has_mp4:
+                view_mode = st.radio(
+                    "Stage Mode",
+                    ["🎬 Rendered MP4", "📱 Live Stage Scrub"],
+                    horizontal=True,
+                    label_visibility="collapsed",
+                    key="stage_view_mode",
+                )
+            if has_mp4 and view_mode == "🎬 Rendered MP4":
+                st.video(str(mp4_preview))
+                st.caption(f"✓ Playing rendered video: `{mp4_preview.name}` ({last_exp.get('res', 'MP4')})")
+            else:
+                total_dur = float(proj.get("target_duration", 24.0))
+                _init_t = float(st.session_state.pop("stage_jump_t", min(1.0, total_dur)))
+                _init_t = max(0.0, min(max(total_dur, 1.0), _init_t))
+                t_val = st.slider(
+                    "Scrub Frame",
+                    0.0,
+                    max(total_dur, 1.0),
+                    _init_t,
+                    0.2,
+                    label_visibility="collapsed",
+                    key=f"scrub_{proj['id']}_{int(round(_init_t * 10))}",
+                )
+                components.html(build_stage_html(proj, t_val), height=470)
+                frame_no = int(round(t_val * 30))
+                st.markdown(
+                    f'<div class="scrubber-bar">'
+                    f'<span class="play-dot">▶</span>'
+                    f'<span>{fmt_mmss(t_val)} / {fmt_mmss(total_dur)}</span>'
+                    f'<span class="seek-code">seekToFrame({frame_no})</span>'
+                    f'</div>',
+                    unsafe_allow_html=True,
+                )
+
+    with ex_col:
+        with st.container(border=True):
+            st.markdown(
+                '<div class="panel-head"><span class="panel-title">2. Export & Render Monitor</span>'
+                '<span class="panel-badge">2-Pass Low-RAM • 17× Fast</span></div>',
+                unsafe_allow_html=True,
+            )
+            _wc_tot = len((proj.get("full_script") or "").split())
+            _n_beats = len(proj.get("beats", []))
+            _est_sec = round(max(4.0, _wc_tot / (2.55 * float(speed)) + _n_beats * 0.55), 1)
+            if dur_mode == "manual":
+                _rec_words = int(round(manual_dur * 2.55 * float(speed)))
+                st.caption(f"⏱ Manual target: **`{manual_dur}s`** (ideal `~{_rec_words}` words) • Script: **`{_wc_tot}`** words (`~{_est_sec}s` @ `{speed}×`)")
+            else:
+                st.caption(f"✨ AI Natural: **`~{_est_sec}s`** • **`{_n_beats}` scenes** • **`{_wc_tot}` words** @ `{speed}×` (zero cutoffs!)")
 
             x1, x2 = st.columns(2)
             with x1:
@@ -911,25 +903,29 @@ with col_right:
                     format_func=lambda k: EXPORT_RESOLUTIONS[k]["label"],
                 )
             with x2:
-                default_fps_idx = EXPORT_FPS_OPTIONS.index(DEFAULT_FPS) if is_local else 0
+                # Default to 30 FPS (17x faster on AI Clips & matches native 30 FPS source!)
+                _def_fps = 30 if (is_local and 30 in EXPORT_FPS_OPTIONS) else (DEFAULT_FPS if is_local else EXPORT_FPS_OPTIONS[0])
+                default_fps_idx = EXPORT_FPS_OPTIONS.index(_def_fps) if _def_fps in EXPORT_FPS_OPTIONS else 0
                 fps = st.selectbox("Export FPS", EXPORT_FPS_OPTIONS, index=default_fps_idx, format_func=lambda f: f"{f} FPS")
 
             if not is_local and (res_key in ("4k", "1440p") or fps == 60):
                 st.caption("⚠️ Cloud free tier (1 GB RAM) मध्ये `4K / 1440p / 60 FPS` हळू किंवा crash होऊ शकतो — `480p / 10–15 FPS` वापरा.")
 
-            render_clicked = st.button(
-                f"🎬 Render & Export MP4 ({res_key.upper()})",
+            st.caption("Auto-applied on AI Clips: **`Top-Right @MangeshDataAI`** • **Synced Yellow Karaoke** • **`0.75×` Ping-Pong** • **Gemini Star Crop** • **`0.22s` Dissolve**")
+
+            rb1, rb2 = st.columns([1.4, 1.0])
+            render_clicked = rb1.button(
+                f"🎬 Render & Export MP4 ({res_key.upper()} • {fps} FPS)",
                 use_container_width=True,
                 type="primary",
             )
-            tts_clicked = st.button("🔊 Generate Voiceover Audio", use_container_width=True)
+            tts_clicked = rb2.button("🔊 Generate Voiceover", use_container_width=True)
 
             if tts_clicked:
                 with st.spinner(f"Generating consistent voiceover ({voice})..."):
                     try:
                         pdir = PROJECTS_DIR / proj["id"]
                         pdir.mkdir(parents=True, exist_ok=True)
-                        # Always sync full_script from current beat narration lines before TTS!
                         proj["full_script"] = " ".join(
                             (b.get("spoken_text") or "").strip() for b in proj.get("beats", []) if (b.get("spoken_text") or "").strip()
                         )
@@ -1019,119 +1015,150 @@ with col_right:
                     if meta_p.exists():
                         d3.download_button("📋 Meta", data=meta_p.read_bytes(), file_name=meta_p.name, mime="application/json", use_container_width=True)
 
-        with tab_chat:
-            ch1, ch2 = st.columns([2.2, 1.0])
-            ch1.markdown('<span class="panel-title">💬 AI Director (Live Edit)</span>', unsafe_allow_html=True)
-            if ch2.button("↩ Undo", use_container_width=True, disabled=not bool(st.session_state["undo_stack"])):
-                prev_proj = st.session_state["undo_stack"].pop()
-                st.session_state["project"] = prev_proj
-                if prev_proj.get("karaoke_style"):
-                    st.session_state["karaoke_style"] = prev_proj["karaoke_style"]
-                st.session_state.pop("last_export", None)
-                st.session_state["chat_history"].append({"role": "assistant", "content": "↩ आधीच्या storyboard version वर परत आलो."})
-                st.rerun()
+# ── TAB 2: FULL-WIDTH HORIZONTAL AI CLIPS WORKSPACE ──────────────────────────
+with tab_ai_clips:
+    from backend.ui_ai_clips_tab import render_ai_clips_tab
+    render_ai_clips_tab()
 
-            chat_box = st.container(height=345)
-            with chat_box:
-                for m in st.session_state["chat_history"]:
-                    with st.chat_message(m["role"]):
-                        st.markdown(m["content"])
+# ── TAB 3: FULL-WIDTH AI DIRECTOR CHAT ───────────────────────────────────────
+with tab_chat:
+    with st.container(border=True):
+        ch1, ch2 = st.columns([4.0, 1.0])
+        ch1.markdown('<span class="panel-title">💬 AI Director (Full-Width Live Edit)</span>', unsafe_allow_html=True)
+        if ch2.button("↩ Undo Edit", use_container_width=True, disabled=not bool(st.session_state["undo_stack"])):
+            prev_proj = st.session_state["undo_stack"].pop()
+            st.session_state["project"] = prev_proj
+            if prev_proj.get("karaoke_style"):
+                st.session_state["karaoke_style"] = prev_proj["karaoke_style"]
+            st.session_state.pop("last_export", None)
+            st.session_state["chat_history"].append({"role": "assistant", "content": "↩ आधीच्या storyboard version वर परत आलो."})
+            st.rerun()
 
-            st.caption("✨ AI Suggestions (click karun apply kara / mahiti ghya):")
-            sugs = st.session_state.get("chat_suggestions", [])[:4]
-            pending_msg = None
-            sc1, sc2 = st.columns(2)
+        chat_box = st.container(height=360)
+        with chat_box:
+            for m in st.session_state["chat_history"]:
+                with st.chat_message(m["role"]):
+                    st.markdown(m["content"])
+
+        st.caption("✨ AI Suggestions (1-click apply):")
+        sugs = st.session_state.get("chat_suggestions", [])[:4]
+        pending_msg = None
+        if sugs:
+            scols = st.columns(len(sugs))
             for idx, s_txt in enumerate(sugs):
-                col = sc1 if idx % 2 == 0 else sc2
-                if col.button(f"✨ {s_txt}", key=f"aisug_{idx}_{hash(s_txt) % 99999}", use_container_width=True):
+                if scols[idx].button(f"✨ {s_txt}", key=f"aisug_{idx}_{hash(s_txt) % 99999}", use_container_width=True):
                     pending_msg = s_txt
 
-            with st.form("director_chat_form", clear_on_submit=True):
-                fc1, fc2 = st.columns([3.2, 1.0])
-                typed_msg = fc1.text_input("Message", placeholder="विचारा किंवा बदल सांगा...", label_visibility="collapsed")
-                sent = fc2.form_submit_button("Send", use_container_width=True)
-                if sent and typed_msg.strip():
-                    pending_msg = typed_msg.strip()
+        with st.form("director_chat_form", clear_on_submit=True):
+            fc1, fc2 = st.columns([4.5, 1.0])
+            typed_msg = fc1.text_input("Message", placeholder="विचारा किंवा बदल सांगा (उदा. 'Beat 1 hook crisp kara')...", label_visibility="collapsed")
+            sent = fc2.form_submit_button("Send", use_container_width=True)
+            if sent and typed_msg.strip():
+                pending_msg = typed_msg.strip()
 
-            if pending_msg:
-                st.session_state["chat_history"].append({"role": "user", "content": pending_msg})
-                with st.spinner("AI Director thinking..."):
-                    res = run_director_chat(
-                        st.session_state["project"],
-                        pending_msg,
-                        st.session_state["chat_history"][:-1],
-                    )
-                reply_txt = res["reply"]
-                if res.get("action") == "update" and res.get("project"):
-                    st.session_state["undo_stack"].append(json.loads(json.dumps(st.session_state["project"])))
-                    updated_p = res["project"]
-                    st.session_state["project"] = updated_p
-                    # Keep Inspector controls synced so rerun does NOT overwrite AI Chat edits!
-                    if updated_p.get("karaoke_style"):
-                        st.session_state["karaoke_style"] = updated_p["karaoke_style"]
-                    st.session_state.pop("last_export", None)
-                    if res.get("audio_invalidated"):
-                        (PROJECTS_DIR / updated_p["id"] / "audio.mp3").unlink(missing_ok=True)
-                        reply_txt += f"\n\n*(Updated via `{res['provider']}` • Audio will refresh on next Render)*"
-                    else:
-                        reply_txt += f"\n\n*(Updated via `{res['provider']}`)*"
-                st.session_state["chat_history"].append({"role": "assistant", "content": reply_txt})
-                if res.get("suggestions"):
-                    st.session_state["chat_suggestions"] = res["suggestions"][:4]
-                st.rerun()
+        if pending_msg:
+            st.session_state["chat_history"].append({"role": "user", "content": pending_msg})
+            with st.spinner("AI Director thinking..."):
+                res = run_director_chat(
+                    st.session_state["project"],
+                    pending_msg,
+                    st.session_state["chat_history"][:-1],
+                )
+            reply_txt = res["reply"]
+            if res.get("action") == "update" and res.get("project"):
+                st.session_state["undo_stack"].append(json.loads(json.dumps(st.session_state["project"])))
+                updated_p = res["project"]
+                st.session_state["project"] = updated_p
+                if updated_p.get("karaoke_style"):
+                    st.session_state["karaoke_style"] = updated_p["karaoke_style"]
+                st.session_state.pop("last_export", None)
+                if res.get("audio_invalidated"):
+                    (PROJECTS_DIR / updated_p["id"] / "audio.mp3").unlink(missing_ok=True)
+                    reply_txt += f"\n\n*(Updated via `{res['provider']}` • Audio will refresh on next Render)*"
+                else:
+                    reply_txt += f"\n\n*(Updated via `{res['provider']}`)*"
+            st.session_state["chat_history"].append({"role": "assistant", "content": reply_txt})
+            if res.get("suggestions"):
+                st.session_state["chat_suggestions"] = res["suggestions"][:4]
+            st.rerun()
 
-        with tab_ai_clips:
-            from backend.ui_ai_clips_tab import render_ai_clips_tab
-            render_ai_clips_tab()
-
-# CENTER COLUMN: Live 9:16 Stage Phone Frame + Scrubber / Rendered MP4 Player
-with col_mid:
+# ── TAB 4: FULL-WIDTH HORIZONTAL CLAY ASSET LIBRARY & TEMPLATES ──────────────
+with tab_assets:
     with st.container(border=True):
-        st.markdown(
-            f'<div class="panel-head"><span class="panel-title">Live 9:16 Stage</span>'
-            f'<span class="panel-badge-lav">{proj.get("palette")}</span></div>',
-            unsafe_allow_html=True,
-        )
-        last_exp = st.session_state.get("last_export") or {}
-        if last_exp.get("project_id") != proj["id"]:
-            last_exp = {}
-        mp4_preview = Path(last_exp["mp4"]) if last_exp.get("mp4") else None
-        has_mp4 = bool(mp4_preview and mp4_preview.exists())
-        view_mode = "Live Stage Scrub"
-        if has_mp4:
-            view_mode = st.radio(
-                "Stage Mode",
-                ["🎬 Rendered MP4", "📱 Live Stage Scrub"],
-                horizontal=True,
-                label_visibility="collapsed",
-                key="stage_view_mode",
-            )
-        if has_mp4 and view_mode == "🎬 Rendered MP4":
-            st.video(str(mp4_preview))
-            st.caption(f"✓ Playing rendered video: `{mp4_preview.name}` ({last_exp.get('res', 'MP4')})")
-        else:
-            total_dur = float(proj.get("target_duration", 24.0))
-            _init_t = float(st.session_state.pop("stage_jump_t", min(1.0, total_dur)))
-            _init_t = max(0.0, min(max(total_dur, 1.0), _init_t))
-            t_val = st.slider(
-                "Scrub Frame",
-                0.0,
-                max(total_dur, 1.0),
-                _init_t,
-                0.2,
-                label_visibility="collapsed",
-                key=f"scrub_{proj['id']}_{int(round(_init_t * 10))}",
-            )
-            components.html(build_stage_html(proj, t_val), height=514)
-            frame_no = int(round(t_val * 30))
+        ac_h1, ac_h2 = st.columns([2.2, 1.5])
+        with ac_h1:
             st.markdown(
-                f'<div class="scrubber-bar">'
-                f'<span class="play-dot">▶</span>'
-                f'<span>{fmt_mmss(t_val)} / {fmt_mmss(total_dur)}</span>'
-                f'<span class="seek-code">seekToFrame({frame_no})</span>'
-                f'</div>',
+                f'<div class="panel-head"><span class="panel-title">Clay Asset Library</span>'
+                f'<span class="panel-badge">{len(logos):,} live SVGs</span></div>',
                 unsafe_allow_html=True,
             )
+        with ac_h2:
+            asset_q = st.text_input(
+                "Search icons",
+                placeholder="🔍 Search DE icons (snowflake, kafka, python, aws...)",
+                label_visibility="collapsed",
+            )
+        components.html(build_asset_grid_html(logos, asset_q), height=250, scrolling=True)
+
+        st.markdown('<div class="sub-label">Progressive Templates (1-Click Full-Width Row)</div>', unsafe_allow_html=True)
+        tpl_cols = st.columns(max(1, len(TEMPLATES)))
+        for idx, (tpl_label, tpl_topic) in enumerate(TEMPLATES):
+            is_active = st.session_state["active_tpl"] == tpl_label
+            if tpl_cols[idx].button(
+                f"▸ {tpl_label}" if is_active else tpl_label,
+                key=f"tpl_{tpl_label}",
+                use_container_width=True,
+                type="primary" if is_active else "secondary",
+            ):
+                st.session_state["active_tpl"] = tpl_label
+                st.session_state["topic_input"] = tpl_topic
+                st.session_state["force_replan"] = True
+                st.rerun()
+
+        with st.expander("🌐 Animated Portal Walkthrough", expanded=False):
+            pwc1, pwc2, pwc3 = st.columns([1.4, 1.2, 1.2])
+            pw_url = pwc1.text_input("Public URL", value="https://gemini.google/about/", key="pw_url")
+            pw_callout = pwc2.text_input("Highlight Callout", value="↑ Yahan click karo!", key="pw_callout")
+            pw_upload = pwc3.file_uploader("Or upload screenshot", type=["png", "jpg", "jpeg"], label_visibility="collapsed")
+            if st.button("✨ Add Walkthrough Beat", use_container_width=True, key="pw_add"):
+                from backend.config import CAPTURES_DIR
+                img_file = None
+                img_label = pw_url.replace("https://", "").replace("http://", "")[:34]
+                if pw_upload is not None:
+                    CAPTURES_DIR.mkdir(parents=True, exist_ok=True)
+                    dest = CAPTURES_DIR / pw_upload.name
+                    dest.write_bytes(pw_upload.read())
+                    img_file = dest.name
+                elif pw_url.startswith("http"):
+                    try:
+                        with st.spinner("Capturing full-page screenshot..."):
+                            from backend.renderer import capture_public_portal
+                            cap = capture_public_portal(pw_url, full_page=True)
+                            img_file = cap["file"]
+                            img_label = cap.get("final_url", pw_url).replace("https://", "")[:34]
+                    except Exception as e:
+                        st.error(f"Capture error: {e}")
+                if img_file and "project" in st.session_state:
+                    b64 = base64.b64encode((CAPTURES_DIR / img_file).read_bytes()).decode("ascii")
+                    ext = "jpeg" if img_file.lower().endswith(("jpg", "jpeg")) else "png"
+                    proj_ref = st.session_state["project"]
+                    if proj_ref.get("beats"):
+                        idx = min(1, len(proj_ref["beats"]) - 1)
+                        proj_ref["beats"][idx]["engine"] = "portal_walkthrough"
+                        proj_ref["beats"][idx]["label"] = "02. Live Portal Walkthrough"
+                        proj_ref["beats"][idx]["data"] = {
+                            "url_label": img_label,
+                            "image_file": img_file,
+                            "image_data_url": f"data:image/{ext};base64,{b64}",
+                            "scroll_pan": True,
+                            "zoom": True,
+                            "steps": [
+                                {"x": 18, "y": 24, "w": 64, "h": 11, "callout": "1. Official portal kholo!", "scroll": 0},
+                                {"x": 20, "y": 54, "w": 60, "h": 12, "callout": pw_callout, "scroll": 26},
+                            ],
+                        }
+                        st.success("✓ Walkthrough beat added!")
+                        st.rerun()
 
 # --- Bottom Multi-Track Beat Timeline & Per-Beat Antigravity 3D Builder ---
 from backend.antigravity_queue import enqueue_beat, get_beat_status, load_queue, pending_count
