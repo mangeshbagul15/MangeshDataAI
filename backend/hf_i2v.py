@@ -631,6 +631,117 @@ def generate_ai_clip(
     }
 
 
+def generate_hf_text_to_video(
+    prompt: str,
+    *,
+    negative_prompt: str = "worst quality, blurry, jittery, distorted, watermark, logo, text errors, ugly",
+    duration: float = 2.5,
+    width: int = 448,
+    height: int = 832,
+    seed: int | None = None,
+    sharp_pop: bool = True,
+    on_status=None,
+) -> dict:
+    """Generate a draft 9:16 silent clip directly from a text prompt via HF ZeroGPU (LTX-Video Distilled).
+
+    Returns a temporary draft MP4 path (`abs_path`) WITHOUT saving to Clip Vault or R2 until the
+    user previews and explicitly clicks Save!
+    """
+    import random
+    from gradio_client import Client
+
+    t0 = time.time()
+    draft_dir = ASSETS_DIR / "user_clips" / "_drafts"
+    draft_dir.mkdir(parents=True, exist_ok=True)
+    use_seed = int(seed) if seed is not None else random.randint(1, 2_147_483_000)
+
+    # Smart Auto-Routing across all healthy HF_TOKEN accounts (least-used first!)
+    st_now = _load_quota_state()
+    now_ts = time.time()
+    k_exh = st_now.get("key_exhausted") or {}
+    k_used = st_now.get("key_seconds_used") or {}
+    all_toks = _get_hf_tokens() or [("Anonymous", None)]
+    healthy_toks = [(kn, tv) for kn, tv in all_toks if float(k_exh.get(kn, 0.0) or 0.0) <= now_ts]
+    healthy_toks.sort(key=lambda pair: float(k_used.get(pair[0], 0.0) or 0.0))
+    tokens = healthy_toks if healthy_toks else all_toks
+
+    errors: list[str] = []
+    raw_video: str | None = None
+    used_key = ""
+    out_seed = use_seed
+
+    for kname, tok in tokens:
+        if on_status:
+            on_status(f"✨ Generating 9:16 preview via {kname} (LTX-Video ZeroGPU)...")
+        try:
+            client = Client("Lightricks/ltx-video-distilled", token=tok, verbose=False)
+            res = client.predict(
+                prompt=prompt.strip(),
+                negative_prompt=negative_prompt.strip(),
+                input_image_filepath=None,
+                input_video_filepath=None,
+                height_ui=float(height),
+                width_ui=float(width),
+                mode="text-to-video",
+                duration_ui=float(max(1.5, min(5.0, duration))),
+                ui_frames_to_use=9.0,
+                seed_ui=use_seed,
+                randomize_seed=False,
+                ui_guidance_scale=1.0,
+                improve_texture_flag=True,
+                api_name="/text_to_video",
+            )
+            vid_info = res[0] if isinstance(res, (list, tuple)) else res
+            if isinstance(res, (list, tuple)) and len(res) > 1 and isinstance(res[1], (int, float)):
+                out_seed = int(res[1])
+            vid_path = vid_info.get("video") if isinstance(vid_info, dict) else str(vid_info)
+            if vid_path and Path(vid_path).exists():
+                raw_video = str(vid_path)
+                used_key = kname
+                break
+            errors.append(f"{kname}: empty output")
+        except Exception as exc:
+            errors.append(f"{kname}/LTX-T2V: {exc}")
+            if _is_quota_error(str(exc)):
+                st_d = _load_quota_state()
+                ke = st_d.get("key_exhausted") or {}
+                ke[kname] = time.time() + _parse_reset_seconds(str(exc))
+                st_d["key_exhausted"] = ke
+                _save_quota_state(st_d)
+
+    if not raw_video:
+        full_err = "All HF ZeroGPU tokens failed for Text-to-Video: " + " | ".join(errors)
+        _record_hf_error(full_err)
+        raise RuntimeError(full_err)
+
+    stamp = f"draft_{int(time.time())}_{out_seed % 10000}"
+    raw_dst = draft_dir / f"_{stamp}_raw.mp4"
+    final_dst = draft_dir / f"{stamp}.mp4"
+    shutil.copy2(raw_video, raw_dst)
+
+    if sharp_pop:
+        if on_status:
+            on_status("Applying Sharp 3D Pop polish...")
+        enhance_sharp_3d_pop(raw_dst, final_dst)
+        try:
+            raw_dst.unlink(missing_ok=True)
+        except Exception:
+            pass
+    else:
+        shutil.move(str(raw_dst), str(final_dst))
+
+    elapsed = round(time.time() - t0, 1)
+    _record_hf_success("ltx-video-t2v", elapsed, key_name=used_key)
+    return {
+        "abs_path": str(final_dst),
+        "seed": out_seed,
+        "key_name": used_key,
+        "elapsed_s": elapsed,
+        "prompt": prompt.strip(),
+        "duration": float(duration),
+    }
+
+
 def make_script_from_beats(beats: list[dict]) -> str:
     """Build a ready-to-render Pre-written Script block from selected beats."""
     lines: list[str] = []

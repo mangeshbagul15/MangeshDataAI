@@ -1,6 +1,11 @@
-"""Full-width Jewel-Toned Dark Clay '📦 Clip Vault' tab with Cloudflare R2 auto-sync."""
+"""Full-width Jewel-Toned Dark Clay '📦 Clip Vault' tab with:
+1. ✨ Direct Prompt -> Free HF ZeroGPU 9:16 Clip Generator (Preview -> Refine/Change -> New Seed -> Save!)
+2. Manual MP4/WebM/MOV Upload -> Reusable `[engine: clip_user_<name>]`
+3. Cloudflare R2 (`nanopro-reels`) Permanent Sync (Desktop + Laptop + Cloud, Zero Duplicate, Zero Conflict)
+"""
 from __future__ import annotations
 
+import random
 from pathlib import Path
 
 import streamlit as st
@@ -16,6 +21,174 @@ from .clip_vault import (
     sync_user_clips_into_engine_registry,
     sync_vault_with_r2,
 )
+
+_CLAY_STYLE_SUFFIX = (
+    "glossy hand-sculpted 3D claymorphism diorama, soft studio global illumination, "
+    "pure clean white studio background, smooth tactile motion, vertical 9:16, no text, no watermark"
+)
+
+
+def _render_prompt_to_clip_studio() -> None:
+    """Interactive Prompt -> Preview -> Refine/New -> Save to Vault & R2 studio."""
+    with st.container(border=True):
+        st.markdown(
+            '<div class="clay-sec-mark clay-sec-emerald"></div>'
+            '<div class="panel-head">'
+            '<span class="panel-title">✨ Prompt → Free AI Clip Studio (HF ZeroGPU • ₹0)</span>'
+            '<span class="panel-badge">Preview → Refine → Save</span>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+        st.caption(
+            "आधी Preview बघा — आवडलं तरच **`💾 Save to Vault & R2`** दाबा! "
+            "आणि बदलायचं असल्यास खाली Refine prompt टाकून **`🔁 Regenerate with Changes`** किंवा **`🆕 New Seed`** दाबा."
+        )
+
+        pc1, pc2 = st.columns([1.8, 1.0], gap="medium")
+        with pc1:
+            base_prompt = st.text_area(
+                "Describe your 2–3s 3D Clay Scene",
+                height=96,
+                placeholder="e.g. Translucent cyan clay bowl filled with swirling water and floating miniature film reel, camera, audio waveform icons...",
+                key="vault_t2v_prompt",
+            )
+            add_clay = st.checkbox(
+                "Auto-append Premium 3D Clay Studio Style (White clean background, no text)",
+                value=True,
+                key="vault_t2v_clay_preset",
+            )
+        with pc2:
+            t2v_name = st.text_input(
+                "Engine Name (save झाल्यावर)",
+                placeholder="e.g. datalake_bowl",
+                key="vault_t2v_name",
+            )
+            d1, d2 = st.columns(2, gap="small")
+            with d1:
+                t2v_dur = st.selectbox("Duration", [2.0, 2.5, 3.0], index=1, format_func=lambda s: f"{s:.1f}s", key="vault_t2v_dur")
+            with d2:
+                t2v_cat = st.selectbox("Category", options=CATEGORIES, index=2, key="vault_t2v_cat")
+            if st.button("✨ Generate Free Preview", type="primary", use_container_width=True, key="vault_t2v_gen_btn"):
+                if not base_prompt.strip():
+                    st.warning("आधी एक छोटा scene prompt लिहा!")
+                else:
+                    full_p = f"{base_prompt.strip()}, {_CLAY_STYLE_SUFFIX}" if add_clay else base_prompt.strip()
+                    st_box = st.empty()
+                    try:
+                        from .hf_i2v import generate_hf_text_to_video
+                        res = generate_hf_text_to_video(
+                            full_p,
+                            duration=float(t2v_dur),
+                            seed=random.randint(1, 2_000_000_000),
+                            sharp_pop=True,
+                            on_status=lambda m: st_box.info(m),
+                        )
+                        res["display_name"] = t2v_name.strip() or "ai_clay_clip"
+                        res["category"] = t2v_cat
+                        res["base_prompt"] = base_prompt.strip()
+                        st.session_state["vault_t2v_draft"] = res
+                        st_box.success(f"✓ Preview ready in {res['elapsed_s']}s via `{res['key_name']}`! खाली पहा आणि आवडलं तर Save करा.")
+                        st.rerun()
+                    except Exception as exc:
+                        st_box.error(f"Generation failed: {exc}")
+
+        # ── LIVE DRAFT PREVIEW → REFINE / NEW / SAVE / DISCARD ──────────────
+        draft = st.session_state.get("vault_t2v_draft")
+        if draft and Path(draft.get("abs_path", "")).exists():
+            st.markdown("---")
+            pv_l, pv_r = st.columns([0.95, 1.55], gap="medium")
+            with pv_l:
+                st.markdown("**👀 Draft Preview (अजून save केलेलं नाही)**")
+                st.video(draft["abs_path"])
+                st.caption(f"Seed: `{draft.get('seed')}` • `{draft.get('elapsed_s')}s` • via `{draft.get('key_name')}`")
+            with pv_r:
+                refine_txt = st.text_input(
+                    "🛠 काय बदल हवा आहे? (Refine / Change Instruction)",
+                    placeholder="e.g. make lighting warmer, add glowing ACID shield, slower smooth zoom...",
+                    key="vault_t2v_refine",
+                )
+                save_name = st.text_input(
+                    "Save as Engine Name",
+                    value=draft.get("display_name") or (t2v_name.strip() or "ai_clay_clip"),
+                    key="vault_t2v_save_name",
+                )
+                save_line = st.text_input(
+                    "Optional Default Voice Line",
+                    placeholder="e.g. Data Lake mein har format ka raw data sasta store hota hai!",
+                    key="vault_t2v_save_line",
+                )
+                st.caption(f"Save केल्यावर Tag: **`[engine: {make_engine_id(save_name)}]`**")
+
+                a1, a2, a3, a4 = st.columns(4, gap="small")
+                with a1:
+                    if st.button("🔁 Apply Changes", use_container_width=True, key="vault_t2v_apply_chg"):
+                        new_p = draft.get("base_prompt", base_prompt.strip())
+                        if refine_txt.strip():
+                            new_p = f"{new_p}, {refine_txt.strip()}"
+                        full_p = f"{new_p}, {_CLAY_STYLE_SUFFIX}" if add_clay else new_p
+                        sb = st.empty()
+                        try:
+                            from .hf_i2v import generate_hf_text_to_video
+                            res = generate_hf_text_to_video(
+                                full_p,
+                                duration=float(draft.get("duration", 2.5)),
+                                seed=random.randint(1, 2_000_000_000),
+                                sharp_pop=True,
+                                on_status=lambda m: sb.info(m),
+                            )
+                            res["display_name"] = save_name.strip() or "ai_clay_clip"
+                            res["category"] = draft.get("category", t2v_cat)
+                            res["base_prompt"] = new_p
+                            st.session_state["vault_t2v_draft"] = res
+                            st.rerun()
+                        except Exception as exc:
+                            sb.error(f"Regen failed: {exc}")
+                with a2:
+                    if st.button("🆕 New Seed", use_container_width=True, key="vault_t2v_new_seed"):
+                        full_p = draft.get("prompt") or base_prompt.strip()
+                        sb = st.empty()
+                        try:
+                            from .hf_i2v import generate_hf_text_to_video
+                            res = generate_hf_text_to_video(
+                                full_p,
+                                duration=float(draft.get("duration", 2.5)),
+                                seed=random.randint(1, 2_000_000_000),
+                                sharp_pop=True,
+                                on_status=lambda m: sb.info(m),
+                            )
+                            res["display_name"] = save_name.strip() or "ai_clay_clip"
+                            res["category"] = draft.get("category", t2v_cat)
+                            res["base_prompt"] = draft.get("base_prompt", base_prompt.strip())
+                            st.session_state["vault_t2v_draft"] = res
+                            st.rerun()
+                        except Exception as exc:
+                            sb.error(f"New seed failed: {exc}")
+                with a3:
+                    if st.button("💾 Save to Vault", type="primary", use_container_width=True, key="vault_t2v_commit_save"):
+                        dp = Path(draft["abs_path"])
+                        meta = save_user_clip(
+                            raw_bytes=dp.read_bytes(),
+                            orig_filename=f"{make_engine_id(save_name)}.mp4",
+                            engine_name=save_name.strip() or "ai_clay_clip",
+                            category=draft.get("category", t2v_cat),
+                            default_line=save_line,
+                            play_mode="pingpong",
+                        )
+                        try:
+                            dp.unlink(missing_ok=True)
+                        except Exception:
+                            pass
+                        st.session_state.pop("vault_t2v_draft", None)
+                        st.success(f"✅ Saved to Vault & R2! Tag: **`[engine: {meta['engine_id']}]`**")
+                        st.rerun()
+                with a4:
+                    if st.button("🗑 Discard", use_container_width=True, key="vault_t2v_discard"):
+                        try:
+                            Path(draft["abs_path"]).unlink(missing_ok=True)
+                        except Exception:
+                            pass
+                        st.session_state.pop("vault_t2v_draft", None)
+                        st.rerun()
 
 
 def render_clip_vault_tab() -> None:
@@ -48,21 +221,19 @@ def render_clip_vault_tab() -> None:
             st.success(f"✓ Synced • ↓{res['downloaded']} ↑{res['uploaded']} • Total {res['total']}")
             st.rerun()
 
-    # ── TOP UPLOAD & SAVE PANEL ─────────────────────────────────────────────
+    # ── 1. PROMPT -> FREE AI CLIP STUDIO (PREVIEW -> REFINE -> SAVE!) ───────
+    _render_prompt_to_clip_studio()
+
+    # ── 2. MANUAL UPLOAD & SAVE PANEL ───────────────────────────────────────
     with st.container(border=True):
         st.markdown(
             '<div class="clay-sec-mark clay-sec-indigo"></div>'
             '<div class="panel-head">'
-            '<span class="panel-title">📦 Clip Vault — Save Any Video Clip as a Reusable Engine</span>'
+            '<span class="panel-title">📤 Upload Any Ready Clip (Gemini / Veo / Kling / Blender)</span>'
             f'<span class="panel-badge">{len(clips)} Saved Clip(s)</span>'
             '</div>',
             unsafe_allow_html=True,
         )
-        st.caption(
-            "Gemini, Veo, Blender, Kling, Runway किंवा screen recording मधली कोणतीही clip इथे save करा. "
-            "नंतर `⚙ Controls & Export` → `Pre-written Script` मध्ये `[engine: clip_user_<name>]` टाकून कोणत्याही व्हिडिओमध्ये वापरा!"
-        )
-
         u1, u2 = st.columns([1.2, 1.4], gap="medium")
         with u1:
             up_file = st.file_uploader(
@@ -95,7 +266,7 @@ def render_clip_vault_tab() -> None:
                 placeholder="e.g. Yeh dekho kaise Auto-Suspend raat ka bill zero karta hai!",
                 key="vault_def_line",
             )
-            if st.button("💾 Save Clip to Vault", type="primary", use_container_width=True, key="vault_save_btn"):
+            if st.button("💾 Upload & Save to Vault", use_container_width=True, key="vault_save_btn"):
                 if not up_file:
                     st.warning("आधी एक `.mp4` / `.webm` / `.mov` clip upload करा!")
                 elif not eng_name.strip():
@@ -117,7 +288,7 @@ def render_clip_vault_tab() -> None:
                         st.success(f"✅ Saved ({sync_txt})! आता **`[engine: {meta['engine_id']}]`** कोणत्याही व्हिडिओमध्ये वापरा!")
                     st.rerun()
 
-    # ── SEARCHABLE SAVED CLIPS GALLERY ──────────────────────────────────────
+    # ── 3. SEARCHABLE SAVED CLIPS GALLERY ───────────────────────────────────
     with st.container(border=True):
         st.markdown(
             '<div class="clay-sec-mark clay-sec-slate"></div>'
@@ -147,7 +318,7 @@ def render_clip_vault_tab() -> None:
         ]
 
         if not filtered:
-            st.info("अजून या filter मध्ये कोणतीही clip save केलेली नाही. वरून तुमची पहिली reusable clip upload करा!")
+            st.info("अजून या filter मध्ये कोणतीही clip save केलेली नाही. वरून Prompt ने किंवा Upload करून तुमची पहिली reusable clip तयार करा!")
             return
 
         COLS = 3
