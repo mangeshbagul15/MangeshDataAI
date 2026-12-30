@@ -161,6 +161,20 @@ def _is_spoken_token(tok: str) -> bool:
     return bool(tok) and not _PUNCT_ONLY_RE.match(tok)
 
 
+def compute_auto_karaoke_lead(speed: float = 1.0, has_word_timings: bool = False) -> float:
+    """Compute optimal karaoke lead (seconds) from TTS provider timing availability and voice speed."""
+    if has_word_timings:
+        return 0.08
+    spd = float(speed or 1.0)
+    if spd <= 0.90:
+        return 0.08
+    if spd <= 1.05:
+        return 0.12
+    if spd <= 1.15:
+        return 0.16
+    return 0.20
+
+
 def _active_karaoke_chunk(
     beat: dict[str, Any],
     local_t: float,
@@ -170,12 +184,9 @@ def _active_karaoke_chunk(
 ) -> tuple[list[str], int]:
     """Return a tight 4-word karaoke window synced to EXACT spoken timestamps (zero lag / drift!)."""
     chunk_size = 4
-    # Configurable anticipation lead (default +0.18s so highlight hits crisply ON the spoken syllable!)
-    try:
-        lead_s = float(beat.get("karaoke_offset", 0.18))
-    except Exception:
-        lead_s = 0.18
-    # Priority 1: Use exact TTS word timestamps with tuned lead anticipation
+    _mode = str(beat.get("karaoke_lead_mode") or "auto").lower()
+    _spd = float(beat.get("voice_speed", 1.0) or 1.0)
+    # Priority 1: Use exact TTS word timestamps with Auto (+0.08s) or Manual lead
     if all_words and global_t is not None:
         b_start = float(beat.get("start", 0.0))
         b_end = float(beat.get("end", b_start + beat_dur))
@@ -186,6 +197,13 @@ def _active_karaoke_chunk(
             and float(w.get("start", 0.0)) < b_end + 0.02
         ]
         if b_words:
+            if _mode == "manual":
+                try:
+                    lead_s = float(beat.get("karaoke_offset", 0.08))
+                except Exception:
+                    lead_s = 0.08
+            else:
+                lead_s = compute_auto_karaoke_lead(_spd, has_word_timings=True)
             probe_t = global_t + lead_s
             active_global = 0
             for wi, w in enumerate(b_words):
@@ -221,8 +239,15 @@ def _active_karaoke_chunk(
             base += 1.6
         weights.append(base)
     total_w = sum(weights)
+    if _mode == "manual":
+        try:
+            lead_fb = float(beat.get("karaoke_offset", 0.12))
+        except Exception:
+            lead_fb = 0.12
+    else:
+        lead_fb = compute_auto_karaoke_lead(_spd, has_word_timings=False)
     speech_dur = max(0.3, beat_dur * 0.88)
-    target = max(0.0, min(speech_dur - 0.001, local_t + lead_s)) * (total_w / speech_dur)
+    target = max(0.0, min(speech_dur - 0.001, local_t + lead_fb)) * (total_w / speech_dur)
     acc = 0.0
     active_global = len(words) - 1
     for wi, wt in enumerate(weights):

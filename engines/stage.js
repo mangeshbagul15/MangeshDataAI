@@ -188,7 +188,17 @@
       ? project.words
       : (Array.isArray(project.word_timings) && project.word_timings.length ? project.word_timings : []);
     let activeIdx = -1;
-    const kLead = Number(project.karaoke_offset ?? 0.16);
+    const _kMode = String(project.karaoke_lead_mode || "auto").toLowerCase();
+    const _spd = Number(project.speed || 1.0);
+    const _autoLead = (hasTimings) => {
+      if (hasTimings) return 0.08;
+      if (_spd <= 0.90) return 0.08;
+      if (_spd <= 1.05) return 0.12;
+      if (_spd <= 1.15) return 0.16;
+      return 0.20;
+    };
+    const hasWordTs = allTimings.length > 0;
+    const kLead = _kMode === "manual" ? Number(project.karaoke_offset ?? 0.12) : _autoLead(hasWordTs);
     const probeT = t + kLead;
     if (allTimings.length) {
       const bStart = Number(beat.start || 0) - 0.08;
