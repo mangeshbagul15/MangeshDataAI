@@ -496,19 +496,30 @@ def render_ai_clips_tab() -> None:
                 st.success(f"✓ Filled {filled} beat(s) in exact #1 → #{filled} order!")
                 st.rerun()
 
-        # Action Buttons
+        # Action Buttons (always clickable when at least 1 beat is selected!)
         st.markdown("---")
         a1, a2 = st.columns(2)
         with a1:
+            _sel_indices = [idx for idx, b in enumerate(beats) if b.get("include", True)]
+            _btn_lbl = (
+                f"✨ Generate Pending ({pend_n} • ₹0)"
+                if pend_n > 0
+                else f"🔄 Regen All Selected ({len(_sel_indices)} • ₹0)"
+            )
             if st.button(
-                f"✨ Generate Pending ({pend_n} • ₹0)",
+                _btn_lbl,
                 use_container_width=True,
-                disabled=(pend_n == 0),
+                disabled=(len(_sel_indices) == 0),
                 key="ai_i2v_gen_batch",
+                help="Generates missing clips, or overwrites all selected clips with new stronger motion prompts!",
             ):
                 pbar = st.progress(0.0)
                 st_msg = st.empty()
-                targets = [idx for idx, b in enumerate(beats) if b.get("include", True) and not (b.get("mp4_path") and Path(b["mp4_path"]).exists())]
+                targets = (
+                    [idx for idx in _sel_indices if not (beats[idx].get("mp4_path") and Path(beats[idx]["mp4_path"]).exists())]
+                    if pend_n > 0
+                    else _sel_indices
+                )
                 for step_i, idx in enumerate(targets):
                     b = beats[idx]
                     st_msg.info(f"[{step_i + 1}/{len(targets)}] Generating Beat {idx + 1} ({b['name']})...")
@@ -526,7 +537,7 @@ def render_ai_clips_tab() -> None:
                     except Exception as exc:
                         st.error(f"Beat {idx + 1} failed: {exc}")
                     pbar.progress((step_i + 1) / float(max(1, len(targets))))
-                st_msg.success("✓ Batch generation complete!")
+                st_msg.success("✓ Batch generation / overwrite complete!")
                 st.rerun()
 
         with a2:
