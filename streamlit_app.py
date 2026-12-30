@@ -653,6 +653,23 @@ with col_right:
             _g, _s, _el = _qsnap["gemini"], _qsnap["sarvam"], _qsnap["elevenlabs"]
             _g_pct = int(round((_g["remaining"] / max(1, _g["capacity"])) * 100)) if _g["capacity"] else 0
             _el_pct = int(round((_el["remaining"] / max(1, _el["capacity"])) * 100)) if _el["capacity"] else 0
+            sfx_labels = {
+                "auto": "Auto (Smart Per Effect)",
+                "subtle": "Subtle",
+                "punchy": "Punchy (Loud)",
+                "off": "Off (Voice Only)",
+            }
+            if "sfx_mode" not in st.session_state:
+                st.session_state["sfx_mode"] = "auto"
+            sfx_mode = st.selectbox(
+                "Sound Effects (SFX)",
+                list(sfx_labels.keys()),
+                index=list(sfx_labels.keys()).index(st.session_state["sfx_mode"]),
+                format_func=lambda x: sfx_labels[x],
+                help="Automatically picks whoosh, rise, pop, tick, shutter, buzz & chime per beat/effect!",
+            )
+            st.session_state["sfx_mode"] = sfx_mode
+
             _ar_txt = _qsnap.get("active_route") or "auto:hindi"
             _ar_st_raw = _qsnap.get("active_status") or ""
             _ar_st_html = f" • <span style='color:#7ef7b2;'>{_ar_st_raw}</span>" if _ar_st_raw else ""
@@ -839,6 +856,7 @@ with col_right:
                         st.caption(f"• {_cn}")
             prev_spd = float(proj.get("speed", 1.0))
             proj["karaoke_style"] = k_style
+            proj["sfx_mode"] = sfx_mode
             proj["voice"] = voice
             proj["speed"] = float(speed)
             proj["duration_mode"] = dur_mode
