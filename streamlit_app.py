@@ -719,7 +719,7 @@ with col_right:
             with p1:
                 pal_mode = st.selectbox(
                     "Palette Mode",
-                    ["dark", "color", "auto"],
+                    ["color", "auto", "dark"],
                     format_func=lambda x: {"dark": "🖤 Dark (OLED)", "color": "🎨 Color", "auto": "✨ Mix"}[x],
                 )
             with p2:
@@ -857,6 +857,12 @@ with col_right:
             prev_spd = float(proj.get("speed", 1.0))
             proj["karaoke_style"] = k_style
             proj["sfx_mode"] = sfx_mode
+            # Live-sync Palette Override & Palette Mode straight onto the active project (even without re-clicking Blueprint!)
+            if chosen_pal and not chosen_pal.startswith("Auto"):
+                proj["palette"] = chosen_pal
+            elif pal_choices and proj.get("palette") not in pal_choices:
+                proj["palette"] = pal_choices[0]
+            proj["palette_mode"] = pal_mode
             proj["voice"] = voice
             proj["speed"] = float(speed)
             proj["duration_mode"] = dur_mode
