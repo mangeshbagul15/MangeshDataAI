@@ -437,6 +437,28 @@ def render_ai_clips_tab() -> None:
                                 beats[i + 1], beats[i] = beats[i], beats[i + 1]
                                 st.rerun()
 
+                    # Direct "Move to Beat #" jump control (works for both PENDING and AI READY!)
+                    if len(beats) > 1:
+                        jm1, jm2 = st.columns([1.15, 1.0])
+                        with jm1:
+                            target_pos = st.number_input(
+                                "Beat #",
+                                min_value=1,
+                                max_value=len(beats),
+                                value=i + 1,
+                                step=1,
+                                key=f"ai_pos_{uid}_{i}",
+                                label_visibility="collapsed",
+                            )
+                        with jm2:
+                            if st.button(f"Set #{int(target_pos)}", key=f"ai_go_{uid}_{i}", use_container_width=True):
+                                dest_idx = max(0, min(len(beats) - 1, int(target_pos) - 1))
+                                if dest_idx != i:
+                                    moved_item = beats.pop(i)
+                                    beats.insert(dest_idx, moved_item)
+                                    st.session_state["ai_i2v_beats"] = beats
+                                    st.rerun()
+
                     if has_mp4 and b.get("engine_id"):
                         st.caption(f"Tag: `[engine: {b['engine_id']}]`")
 
