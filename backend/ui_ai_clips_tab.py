@@ -535,7 +535,11 @@ def render_ai_clips_tab() -> None:
                         beats[idx]["engine_id"] = res["engine_id"]
                         beats[idx]["mp4_path"] = res["abs_path"]
                     except Exception as exc:
-                        st.error(f"Beat {idx + 1} failed: {exc}")
+                        err_s = str(exc)
+                        st.error(f"Beat {idx + 1} failed: {err_s}")
+                        if "zerogpu quota" in err_s.lower() or "exceeded your" in err_s.lower():
+                            st.warning("⏹ Stopping batch early — HF ZeroGPU free daily quota exhausted on this account. Wait for reset or add a token from a **different** HF account!")
+                            break
                     pbar.progress((step_i + 1) / float(max(1, len(targets))))
                 st_msg.success("✓ Batch generation / overwrite complete!")
                 st.rerun()

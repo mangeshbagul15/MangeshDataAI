@@ -29,10 +29,10 @@ HF_SPACES = [
     "Lightricks/ltx-video-distilled",
     "multimodalart/wan2-1-fast",
 ]
-# Rough typical free ZeroGPU daily budget reference (used ONLY as a clearly labelled "est." meter
-# because Hugging Face does not expose exact remaining anonymous seconds over REST).
-_EST_DAILY_SEC_ANON = 300.0
-_EST_DAILY_SEC_TOKEN = 1500.0
+# Hugging Face's real free ZeroGPU daily quota is ~300s (5 min) per logged-in account
+# and ~120s anonymous (used only as an estimate until HF's live error reports exact reset).
+_EST_DAILY_SEC_ANON = 120.0
+_EST_DAILY_SEC_TOKEN = 300.0
 
 MOTION_PROMPTS: dict[str, tuple[str, str]] = {
     "auto": (
