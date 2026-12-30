@@ -319,32 +319,73 @@ def render_clip_vault_tab() -> None:
 
         if not filtered:
             st.info("अजून या filter मध्ये कोणतीही clip save केलेली नाही. वरून Prompt ने किंवा Upload करून तुमची पहिली reusable clip तयार करा!")
-            return
+        else:
+            COLS = 3
+            for r_start in range(0, len(filtered), COLS):
+                row = filtered[r_start : r_start + COLS]
+                cols = st.columns(COLS, gap="medium")
+                for ci, item in enumerate(row):
+                    eid = item["engine_id"]
+                    with cols[ci]:
+                        with st.container(border=True):
+                            sync_dot = "☁" if item.get("r2_synced") else "💾"
+                            st.markdown(
+                                f"<div style='display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;'>"
+                                f"<span style='font-weight:800;color:#FFD84D;font-size:13px;'>{sync_dot} {item.get('display_name', eid)}</span>"
+                                f"<span class='pill-lav' style='font-size:10px;padding:2px 8px;'>{item.get('category', 'General')}</span>"
+                                f"</div>",
+                                unsafe_allow_html=True,
+                            )
+                            vp = Path(item.get("abs_path", ""))
+                            if vp.exists():
+                                st.video(str(vp))
+                            else:
+                                st.warning("Sync R2 click करून पुन्हा download करा!")
+                            tag_snippet = f"[engine: {eid}]\n{item.get('default_line') or 'Your voice line here...'}"
+                            st.code(tag_snippet, language="text")
+                            st.caption(f"Mode: `{item.get('play_mode', 'pingpong')}` • `{item.get('size_kb', 0)} KB`")
+                            if st.button("🗑 Delete", key=f"vault_del_{eid}", use_container_width=True):
+                                delete_user_clip(eid)
+                                st.rerun()
 
-        COLS = 3
-        for r_start in range(0, len(filtered), COLS):
-            row = filtered[r_start : r_start + COLS]
-            cols = st.columns(COLS, gap="medium")
-            for ci, item in enumerate(row):
-                eid = item["engine_id"]
-                with cols[ci]:
-                    with st.container(border=True):
-                        sync_dot = "☁" if item.get("r2_synced") else "💾"
-                        st.markdown(
-                            f"<div style='display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;'>"
-                            f"<span style='font-weight:800;color:#FFD84D;font-size:13px;'>{sync_dot} {item.get('display_name', eid)}</span>"
-                            f"<span class='pill-lav' style='font-size:10px;padding:2px 8px;'>{item.get('category', 'General')}</span>"
-                            f"</div>",
-                            unsafe_allow_html=True,
-                        )
-                        vp = Path(item.get("abs_path", ""))
-                        if vp.exists():
-                            st.video(str(vp))
-                        else:
-                            st.warning("Sync R2 click करून पुन्हा download करा!")
-                        tag_snippet = f"[engine: {eid}]\n{item.get('default_line') or 'Your voice line here...'}"
-                        st.code(tag_snippet, language="text")
-                        st.caption(f"Mode: `{item.get('play_mode', 'pingpong')}` • `{item.get('size_kb', 0)} KB`")
-                        if st.button("🗑 Delete", key=f"vault_del_{eid}", use_container_width=True):
-                            delete_user_clip(eid)
-                            st.rerun()
+    # ── 4. 📋 PASTE ALL VOICE LINES AT ONCE -> READY PRE-WRITTEN SCRIPT ─────
+    if clips:
+        with st.expander("📋 Paste All Voice Lines at Once (Build Ready Pre-written Script)", expanded=False):
+            import re as _re
+            id_list = [c["engine_id"] for c in clips]
+            label_map = {c["engine_id"]: f"{c.get('display_name', c['engine_id'])} ({c['engine_id']})" for c in clips}
+            picked = st.multiselect(
+                "Select Clips in Render Order (#1 → #N)",
+                options=id_list,
+                default=id_list[: min(6, len(id_list))],
+                format_func=lambda x: label_map.get(x, x),
+                key="vault_bulk_picked",
+            )
+            bulk_txt = st.text_area(
+                "Paste All Voice Lines (1 Line = 1 Selected Clip)",
+                height=130,
+                placeholder="Paste your voice lines here (one per line, blank lines ignored)...",
+                key="vault_bulk_voice_lines",
+            )
+            if st.button("✨ Build Pre-written Script", type="primary", use_container_width=True, key="vault_bulk_build_btn"):
+                raw_lines = [ln.strip() for ln in (bulk_txt or "").splitlines() if ln.strip()]
+                clean_lines = [
+                    _re.sub(r"^(?:b\d+\s*[:\-\.]|\d+\s*[\.\):\-])\s*", "", ln, flags=_re.I).strip()
+                    for ln in raw_lines
+                    if not ln.lower().startswith("[engine:")
+                ]
+                clean_lines = [ln for ln in clean_lines if ln]
+                clip_map = {c["engine_id"]: c for c in clips}
+                blocks: list[str] = []
+                for idx, eid in enumerate(picked):
+                    if idx < len(clean_lines):
+                        ln = clean_lines[idx]
+                    else:
+                        ln = (clip_map.get(eid) or {}).get("default_line") or f"Step {idx + 1}."
+                    blocks.append(f"[engine: {eid}]\n{ln}")
+                st.session_state["vault_built_script"] = "\n\n".join(blocks)
+
+            built = st.session_state.get("vault_built_script", "")
+            if built:
+                st.caption("Copy करून **`⚙ Controls & Export` → `Pre-written Script (Optional — 0 LLM calls)`** मध्ये paste करा:")
+                st.code(built, language="text")
