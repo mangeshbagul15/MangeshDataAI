@@ -380,11 +380,12 @@ def render_ai_clips_tab() -> None:
                         )
                         beats[i]["motion_mode"] = new_mode
 
+                    _txt_ver = int(st.session_state.get("ai_i2v_txt_ver", 0))
                     new_txt = st.text_input(
                         "Line",
                         value=b.get("text", ""),
                         placeholder="Optional voice line (blank OK if using Script)",
-                        key=f"ai_txt_{uid}",
+                        key=f"ai_txt_{uid}_v{_txt_ver}",
                         label_visibility="collapsed",
                     )
                     beats[i]["text"] = new_txt
@@ -489,10 +490,9 @@ def render_ai_clips_tab() -> None:
                 filled = 0
                 for idx, line_txt in zip(sel_indices, clean_lines):
                     beats[idx]["text"] = line_txt
-                    _uid = beats[idx].get("uid") or f"{idx}_{beats[idx].get('name', 'b')}"
-                    st.session_state[f"ai_txt_{_uid}"] = line_txt
                     filled += 1
                 st.session_state["ai_i2v_beats"] = beats
+                st.session_state["ai_i2v_txt_ver"] = int(st.session_state.get("ai_i2v_txt_ver", 0)) + 1
                 st.success(f"✓ Filled {filled} beat(s) in exact #1 → #{filled} order!")
                 st.rerun()
 
