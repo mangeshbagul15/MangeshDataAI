@@ -52,7 +52,11 @@ st.markdown(
     <style>
       /* Base shell */
       .stApp {
-        background: radial-gradient(circle at 18% 12%, #28233A 0%, #1B1924 48%, #15131C 100%);
+        background:
+          radial-gradient(circle at 12% 8%, rgba(88, 70, 178, 0.22) 0%, transparent 42%),
+          radial-gradient(circle at 88% 14%, rgba(30, 152, 138, 0.16) 0%, transparent 38%),
+          radial-gradient(circle at 50% 92%, rgba(56, 98, 178, 0.14) 0%, transparent 46%),
+          #0E0D15;
         color: #F2EFF9;
         font-family: "Inter", "Segoe UI", Roboto, sans-serif;
       }
@@ -65,19 +69,38 @@ st.markdown(
         width: 100% !important;
       }
 
-      /* Full-width responsive tab bar */
+      /* Full-width responsive tab bar (recessed clay groove + glowing active pill) */
       div[data-testid="stTabs"] [role="tablist"] {
-        gap: 6px;
+        background: #14131F;
+        border: 1px solid rgba(255,255,255,0.07);
+        border-radius: 18px;
+        padding: 6px;
+        gap: 8px;
         flex-wrap: nowrap;
         overflow-x: auto;
         scrollbar-width: none;
-        padding-bottom: 4px;
+        box-shadow: inset 3px 3px 8px rgba(0,0,0,0.5);
+        margin-bottom: 12px;
       }
       div[data-testid="stTabs"] [role="tablist"]::-webkit-scrollbar { display: none; }
       div[data-testid="stTabs"] button[role="tab"] {
         white-space: nowrap;
         flex-shrink: 0;
-        padding: 8px 14px;
+        padding: 8px 16px;
+        border-radius: 13px !important;
+        color: #B4AEC9 !important;
+        font-weight: 800 !important;
+        border: 1px solid transparent !important;
+        transition: all 0.15s ease;
+      }
+      div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
+        background: linear-gradient(145deg, rgba(86,224,181,0.22), rgba(40,180,136,0.16)) !important;
+        color: #6AF0C5 !important;
+        border: 1px solid rgba(86,224,181,0.42) !important;
+        box-shadow: 0 4px 16px rgba(40,180,136,0.22), inset 0 1px 0 rgba(215,255,242,0.25) !important;
+      }
+      div[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+        display: none !important;
       }
 
       /* Seamless fluid iframe scaling inside Stage preview */
@@ -162,13 +185,64 @@ st.markdown(
         box-shadow: inset 3px 3px 7px rgba(0,0,0,0.45);
       }
 
-      /* 3-Column Dark Clay Panels */
+      /* Base Dark Clay Panels + Color-Coded Jewel Section Variants */
+      .clay-sec-mark { display: none; }
       div[data-testid="stVerticalBlockBorderWrapper"] {
-        background: linear-gradient(155deg, #2E2A3C, #24212F) !important;
+        background: linear-gradient(155deg, #252236, #191726) !important;
         border-radius: 24px !important;
-        border: 1px solid rgba(255,255,255,0.07) !important;
-        box-shadow: 12px 14px 30px rgba(0,0,0,0.42), -5px -5px 14px rgba(68,62,92,0.16), inset 1px 2px 3px rgba(255,255,255,0.07) !important;
-        padding: 14px 16px !important;
+        border: 1px solid rgba(255,255,255,0.08) !important;
+        box-shadow: 12px 16px 34px rgba(0,0,0,0.46), -4px -4px 12px rgba(72,64,108,0.14), inset 0 1px 0 rgba(255,255,255,0.10), inset 0 -8px 20px rgba(0,0,0,0.22) !important;
+        padding: 16px 18px !important;
+      }
+      /* Section 1: Royal Indigo-Violet Clay (Topic, Script & Settings) */
+      div[data-testid="stVerticalBlockBorderWrapper"]:has(.clay-sec-indigo) {
+        background: linear-gradient(155deg, #272049 0%, #181430 100%) !important;
+        border: 1px solid rgba(158, 134, 255, 0.30) !important;
+        box-shadow: 0 16px 36px rgba(0,0,0,0.48), 0 0 28px rgba(118,98,236,0.10), inset 0 1px 0 rgba(214,200,255,0.22), inset 0 -10px 24px rgba(12,9,28,0.45) !important;
+      }
+      /* Section 2 Left: Cobalt-Blue Clay (Live 9:16 Stage) */
+      div[data-testid="stVerticalBlockBorderWrapper"]:has(.clay-sec-cobalt) {
+        background: linear-gradient(155deg, #162442 0%, #0F1930 100%) !important;
+        border: 1px solid rgba(96, 165, 250, 0.28) !important;
+        box-shadow: 0 16px 36px rgba(0,0,0,0.48), 0 0 28px rgba(59,130,246,0.10), inset 0 1px 0 rgba(191,219,254,0.20), inset 0 -10px 24px rgba(8,14,28,0.45) !important;
+      }
+      /* Section 2 Right: Teal-Emerald Clay (Export & Render Monitor) */
+      div[data-testid="stVerticalBlockBorderWrapper"]:has(.clay-sec-emerald) {
+        background: linear-gradient(155deg, #12302B 0%, #0C211E 100%) !important;
+        border: 1px solid rgba(52, 211, 153, 0.28) !important;
+        box-shadow: 0 16px 36px rgba(0,0,0,0.48), 0 0 28px rgba(16,185,129,0.10), inset 0 1px 0 rgba(167,243,208,0.20), inset 0 -10px 24px rgba(6,22,19,0.45) !important;
+      }
+      /* Multi-Track Timeline: Midnight Plum Clay */
+      div[data-testid="stVerticalBlockBorderWrapper"]:has(.clay-sec-plum) {
+        background: linear-gradient(155deg, #2B1E40 0%, #1B1329 100%) !important;
+        border: 1px solid rgba(216, 132, 255, 0.26) !important;
+        box-shadow: 0 16px 36px rgba(0,0,0,0.48), 0 0 26px rgba(192,132,252,0.09), inset 0 1px 0 rgba(240,210,255,0.18), inset 0 -10px 24px rgba(18,10,28,0.45) !important;
+      }
+      /* AI Director Chat: Deep Ocean-Cyan Clay */
+      div[data-testid="stVerticalBlockBorderWrapper"]:has(.clay-sec-cyan) {
+        background: linear-gradient(155deg, #122B3C 0%, #0C1D29 100%) !important;
+        border: 1px solid rgba(56, 189, 248, 0.28) !important;
+        box-shadow: 0 16px 36px rgba(0,0,0,0.48), 0 0 26px rgba(14,165,233,0.10), inset 0 1px 0 rgba(186,230,253,0.20), inset 0 -10px 24px rgba(6,18,26,0.45) !important;
+      }
+      /* Asset Library: Slate-Sapphire Clay */
+      div[data-testid="stVerticalBlockBorderWrapper"]:has(.clay-sec-slate) {
+        background: linear-gradient(155deg, #1E243D 0%, #131729 100%) !important;
+        border: 1px solid rgba(129, 140, 248, 0.26) !important;
+        box-shadow: 0 16px 36px rgba(0,0,0,0.48), inset 0 1px 0 rgba(199,210,254,0.18), inset 0 -10px 24px rgba(10,12,24,0.45) !important;
+      }
+      /* Styled Quota Expander (Ocean-Cyan Clay Strip) */
+      div[data-testid="stExpander"] details {
+        background: linear-gradient(145deg, #122638, #0D1C2B) !important;
+        border: 1px solid rgba(56, 189, 248, 0.26) !important;
+        border-radius: 16px !important;
+        box-shadow: 0 8px 22px rgba(0,0,0,0.34), inset 0 1px 0 rgba(186,230,253,0.14) !important;
+      }
+      /* Styled Warning/Status Banner (Warm Amber-Gold Clay Strip) */
+      div[data-testid="stAlert"] {
+        background: linear-gradient(145deg, #312512, #241B0D) !important;
+        border: 1px solid rgba(251, 191, 36, 0.34) !important;
+        border-radius: 16px !important;
+        box-shadow: 0 8px 22px rgba(0,0,0,0.32), inset 0 1px 0 rgba(254,240,138,0.16) !important;
       }
       .panel-head {
         display: flex;
@@ -659,6 +733,7 @@ with tab_ctrl:
     # ── SECTION 1: FULL-WIDTH TOPIC & PRE-WRITTEN SCRIPT ─────────────────────
     with st.container(border=True):
         st.markdown(
+            '<div class="clay-sec-mark clay-sec-indigo"></div>'
             '<div class="panel-head"><span class="panel-title">1. Topic, Script & Global Settings</span>'
             '<span class="panel-badge">Auto Anti-Repeat</span></div>',
             unsafe_allow_html=True,
@@ -806,8 +881,9 @@ with tab_ctrl:
     _ar_st_html = f" • <span style='color:#7ef7b2;'>{_ar_st_raw}</span>" if _ar_st_raw else ""
 
     st.markdown(
-        f"<div style='margin:2px 0 8px 0;padding:8px 14px;border-radius:12px;"
-        f"background:rgba(46,204,113,0.12);border:1px solid rgba(46,204,113,0.38);"
+        f"<div style='margin:4px 0 10px 0;padding:10px 16px;border-radius:16px;"
+        f"background:linear-gradient(145deg,#10302C,#0C2220);border:1px solid rgba(52,211,153,0.42);"
+        f"box-shadow:0 8px 22px rgba(0,0,0,0.34), inset 0 1px 0 rgba(167,243,208,0.22);"
         f"font-size:12.5px;color:#dfffe9;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;'>"
         f"<span>🎯 <b>Active Voice Now:</b> <code>{_ar_txt}</code>{_ar_st_html}</span>"
         f"<span>Gemini <b>{_g['remaining']}/{_g['capacity']}</b> • Sarvam <b>{_s['healthy']}/{_s['total_keys']}</b> • ElevenLabs <b>{_el['healthy']}/{_el['total_keys']}</b> • Edge <b>∞</b></span>"
@@ -945,6 +1021,7 @@ with tab_ctrl:
     with pv_col:
         with st.container(border=True):
             st.markdown(
+                f'<div class="clay-sec-mark clay-sec-cobalt"></div>'
                 f'<div class="panel-head"><span class="panel-title">Live 9:16 Stage</span>'
                 f'<span class="panel-badge-lav">{proj.get("palette")}</span></div>',
                 unsafe_allow_html=True,
@@ -993,6 +1070,7 @@ with tab_ctrl:
     with ex_col:
         with st.container(border=True):
             st.markdown(
+                '<div class="clay-sec-mark clay-sec-emerald"></div>'
                 '<div class="panel-head"><span class="panel-title">2. Export & Render Monitor</span>'
                 '<span class="panel-badge">2-Pass Low-RAM • 17× Fast</span></div>',
                 unsafe_allow_html=True,
@@ -1138,7 +1216,7 @@ with tab_ai_clips:
 with tab_chat:
     with st.container(border=True):
         ch1, ch2 = st.columns([4.0, 1.0])
-        ch1.markdown('<span class="panel-title">💬 AI Director (Full-Width Live Edit)</span>', unsafe_allow_html=True)
+        ch1.markdown('<div class="clay-sec-mark clay-sec-cyan"></div><span class="panel-title">💬 AI Director (Full-Width Live Edit)</span>', unsafe_allow_html=True)
         if ch2.button("↩ Undo Edit", use_container_width=True, disabled=not bool(st.session_state["undo_stack"])):
             prev_proj = st.session_state["undo_stack"].pop()
             st.session_state["project"] = prev_proj
@@ -1202,6 +1280,7 @@ with tab_assets:
         ac_h1, ac_h2 = st.columns([2.2, 1.5])
         with ac_h1:
             st.markdown(
+                f'<div class="clay-sec-mark clay-sec-slate"></div>'
                 f'<div class="panel-head"><span class="panel-title">Clay Asset Library</span>'
                 f'<span class="panel-badge">{len(logos):,} live SVGs</span></div>',
                 unsafe_allow_html=True,
@@ -1286,6 +1365,7 @@ _blender_ok = bool(find_blender_exe())
 
 with st.container(border=True):
     st.markdown(
+        f'<div class="clay-sec-mark clay-sec-plum"></div>'
         f'<div class="panel-head">'
         f'<span class="panel-title">🎬 Multi-Track Beat Timeline — {html.escape(proj.get("title", ""))}</span>'
         f'<span class="panel-badge">'
