@@ -201,23 +201,30 @@ def render_project_mp4(
             if not existing and blender_exe.exists() and dynamic_script.exists():
                 c_dir.mkdir(parents=True, exist_ok=True)
                 cfg_p = c_dir / "_cfg.json"
+                _b_w = 480 if out_w <= 540 else 720
+                _b_h = 854 if out_w <= 540 else 1280
+                _b_fps = min(15, fps) if out_w <= 540 else min(24, fps)
                 cfg_p.write_text(
                     json.dumps({
                         "scene_type": s_type,
                         "output_dir": str(c_dir),
-                        "width": 720,
-                        "height": 1280,
-                        "fps": 24,
+                        "width": _b_w,
+                        "height": _b_h,
+                        "fps": _b_fps,
                         "duration": 4.5,
                         "data": b_data,
                     }, ensure_ascii=False),
                     encoding="utf-8",
                 )
                 _emit(0.18, f"🧊 Rendering dynamic 3D {s_type} clip ({b_idx + 1}/{total_beats_n})...")
-                subprocess.run(
-                    [str(blender_exe), "--background", "--python", str(dynamic_script), "--", "--config", str(cfg_p)],
-                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                )
+                try:
+                    subprocess.run(
+                        [str(blender_exe), "--background", "--python", str(dynamic_script), "--", "--config", str(cfg_p)],
+                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                        timeout=180,
+                    )
+                except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as _b_exc:
+                    _emit(0.19, f"⚠️ Dynamic 3D {s_type} timed out/failed ({type(_b_exc).__name__}); using fast Playwright fallback")
                 existing = sorted(c_dir.glob("frame_*.png"))
             if existing:
                 dynamic_frames_map[b_idx] = existing
