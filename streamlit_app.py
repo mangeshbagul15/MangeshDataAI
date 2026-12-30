@@ -1191,21 +1191,35 @@ with tab_ctrl:
                 exp = st.session_state["last_export"]
                 mp4_p = Path(exp["mp4"])
                 if mp4_p.exists():
-                    st.download_button(
-                        f"⬇ Download MP4 ({exp['res']})",
-                        data=mp4_p.read_bytes(),
-                        file_name=mp4_p.name,
-                        mime="video/mp4",
-                        use_container_width=True,
-                    )
+                    import inspect as _insp
+                    _dl_extra = {"on_click": "ignore"} if "on_click" in _insp.signature(st.download_button).parameters else {}
+                    _dl_mb = mp4_p.stat().st_size / (1024 * 1024)
+                    with open(mp4_p, "rb") as _mp4_fh:
+                        st.download_button(
+                            f"⬇ Download MP4 ({exp['res']} • {_dl_mb:.1f} MB)",
+                            data=_mp4_fh,
+                            file_name=mp4_p.name,
+                            mime="video/mp4",
+                            key=f"dl_mp4_{proj['id']}_{mp4_p.name}",
+                            use_container_width=True,
+                            **_dl_extra,
+                        )
+                    st.caption(f"📁 Saved on disk: `{mp4_p}` (if browser blocks large download, open directly from `outputs/`)")
+                    if is_local and os.name == "nt":
+                        if st.button("📂 Show in File Explorer", key=f"open_exp_{proj['id']}", use_container_width=True):
+                            import subprocess as _sp
+                            _sp.Popen(["explorer", "/select,", str(mp4_p)])
                     d1, d2, d3 = st.columns(3)
                     cov_p, srt_p, meta_p = Path(exp["cover"]), Path(exp["srt"]), Path(exp["meta"])
                     if cov_p.exists():
-                        d1.download_button("🖼 Cover", data=cov_p.read_bytes(), file_name=cov_p.name, mime="image/png", use_container_width=True)
+                        with open(cov_p, "rb") as _fh:
+                            d1.download_button("🖼 Cover", data=_fh, file_name=cov_p.name, mime="image/png", key=f"dl_cov_{proj['id']}", use_container_width=True, **_dl_extra)
                     if srt_p.exists():
-                        d2.download_button("💬 SRT", data=srt_p.read_bytes(), file_name=srt_p.name, mime="text/plain", use_container_width=True)
+                        with open(srt_p, "rb") as _fh:
+                            d2.download_button("💬 SRT", data=_fh, file_name=srt_p.name, mime="text/plain", key=f"dl_srt_{proj['id']}", use_container_width=True, **_dl_extra)
                     if meta_p.exists():
-                        d3.download_button("📋 Meta", data=meta_p.read_bytes(), file_name=meta_p.name, mime="application/json", use_container_width=True)
+                        with open(meta_p, "rb") as _fh:
+                            d3.download_button("📋 Meta", data=_fh, file_name=meta_p.name, mime="application/json", key=f"dl_meta_{proj['id']}", use_container_width=True, **_dl_extra)
 
 # ── TAB 2: FULL-WIDTH HORIZONTAL AI CLIPS WORKSPACE ──────────────────────────
 with tab_ai_clips:
@@ -1516,9 +1530,13 @@ with st.container(border=True):
                     st.video(_vp)
 
     proj["full_script"] = " ".join(b.get("spoken_text", "") for b in _beats)
+    import inspect as _insp2
+    _dl_extra2 = {"on_click": "ignore"} if "on_click" in _insp2.signature(st.download_button).parameters else {}
     st.download_button(
         "📋 Download project.json",
         data=json.dumps(proj, indent=2, ensure_ascii=False),
         file_name=f"{proj['id']}.json",
         mime="application/json",
+        key=f"dl_json_{proj['id']}",
+        **_dl_extra2,
     )
