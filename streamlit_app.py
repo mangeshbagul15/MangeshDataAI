@@ -296,7 +296,8 @@ st.markdown(
       .tl-chip {
         border-radius: 14px;
         padding: 8px 12px;
-        min-width: 140px;
+        min-width: 168px;
+        flex-shrink: 0;
         color: #fff;
         box-shadow: 5px 6px 14px rgba(0,0,0,0.32), inset 1px 1px 3px rgba(255,255,255,0.22);
       }

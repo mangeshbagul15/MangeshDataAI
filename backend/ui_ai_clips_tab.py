@@ -322,118 +322,120 @@ def render_ai_clips_tab() -> None:
         # ── 5. FULL-WIDTH 5-COLUMN HORIZONTAL BEAT CARDS GRID ────────────────
         _txt_ver = int(st.session_state.get("ai_i2v_txt_ver", 0))
         COLS_PER_ROW = 5
-        for row_start in range(0, len(beats), COLS_PER_ROW):
-            row_items = beats[row_start:row_start + COLS_PER_ROW]
-            cols = st.columns(COLS_PER_ROW, gap="small")
-            for c_off, b in enumerate(row_items):
-                i = row_start + c_off
-                uid = b.get("uid") or f"{i}_{b.get('name', 'b')}"
-                is_inc = bool(b.get("include", True))
-                has_mp4 = bool(b.get("mp4_path") and Path(b["mp4_path"]).exists())
-                if not is_inc:
-                    badge_html = '<span class="ai-pill-skip">SKIP</span>'
-                    card_cls = "ai-clay-card-skip"
-                elif has_mp4:
-                    badge_html = '<span class="ai-pill-mint">READY</span>'
-                    card_cls = "ai-clay-card"
-                else:
-                    badge_html = '<span class="ai-pill-lav">PENDING</span>'
-                    card_cls = "ai-clay-card"
+        _grid_ctx = st.container(height=560, border=False) if len(beats) > COLS_PER_ROW else st.container()
+        with _grid_ctx:
+            for row_start in range(0, len(beats), COLS_PER_ROW):
+                row_items = beats[row_start:row_start + COLS_PER_ROW]
+                cols = st.columns(COLS_PER_ROW, gap="small")
+                for c_off, b in enumerate(row_items):
+                    i = row_start + c_off
+                    uid = b.get("uid") or f"{i}_{b.get('name', 'b')}"
+                    is_inc = bool(b.get("include", True))
+                    has_mp4 = bool(b.get("mp4_path") and Path(b["mp4_path"]).exists())
+                    if not is_inc:
+                        badge_html = '<span class="ai-pill-skip">SKIP</span>'
+                        card_cls = "ai-clay-card-skip"
+                    elif has_mp4:
+                        badge_html = '<span class="ai-pill-mint">READY</span>'
+                        card_cls = "ai-clay-card"
+                    else:
+                        badge_html = '<span class="ai-pill-lav">PENDING</span>'
+                        card_cls = "ai-clay-card"
 
-                with cols[c_off]:
-                    with st.container(border=True):
-                        st.markdown(
-                            f'<div class="{card_cls}" style="padding:5px 8px;margin-bottom:4px;">'
-                            f'<div style="display:flex;justify-content:space-between;align-items:center;">'
-                            f'<span style="font-weight:700;font-size:12px;color:#FFD84D;">#{i + 1} {b["name"]}</span>'
-                            f'{badge_html}</div></div>',
-                            unsafe_allow_html=True,
-                        )
-                        img_p = Path(b["image_path"])
-                        if img_p.exists():
-                            st.image(str(img_p), use_container_width=True)
+                    with cols[c_off]:
+                        with st.container(border=True):
+                            st.markdown(
+                                f'<div class="{card_cls}" style="padding:5px 8px;margin-bottom:4px;">'
+                                f'<div style="display:flex;justify-content:space-between;align-items:center;">'
+                                f'<span style="font-weight:700;font-size:12px;color:#FFD84D;">#{i + 1} {b["name"]}</span>'
+                                f'{badge_html}</div></div>',
+                                unsafe_allow_html=True,
+                            )
+                            img_p = Path(b["image_path"])
+                            if img_p.exists():
+                                st.image(str(img_p), use_container_width=True)
 
-                        mc1, mc2 = st.columns([0.85, 1.35])
-                        with mc1:
-                            new_inc = st.checkbox("Use", value=is_inc, key=f"ai_inc_{uid}")
-                            if new_inc != is_inc:
-                                beats[i]["include"] = new_inc
-                                st.rerun()
-                        with mc2:
-                            mode_keys = list(MOTION_MODE_LABELS.keys())
-                            cur_mode = b.get("motion_mode", "auto")
-                            if cur_mode not in mode_keys:
-                                cur_mode = "auto"
-                            beats[i]["motion_mode"] = st.selectbox(
-                                "Motion",
-                                options=mode_keys,
-                                index=mode_keys.index(cur_mode),
-                                format_func=lambda k: MOTION_MODE_LABELS[k],
-                                key=f"ai_mode_{uid}",
+                            mc1, mc2 = st.columns([0.85, 1.35])
+                            with mc1:
+                                new_inc = st.checkbox("Use", value=is_inc, key=f"ai_inc_{uid}")
+                                if new_inc != is_inc:
+                                    beats[i]["include"] = new_inc
+                                    st.rerun()
+                            with mc2:
+                                mode_keys = list(MOTION_MODE_LABELS.keys())
+                                cur_mode = b.get("motion_mode", "auto")
+                                if cur_mode not in mode_keys:
+                                    cur_mode = "auto"
+                                beats[i]["motion_mode"] = st.selectbox(
+                                    "Motion",
+                                    options=mode_keys,
+                                    index=mode_keys.index(cur_mode),
+                                    format_func=lambda k: MOTION_MODE_LABELS[k],
+                                    key=f"ai_mode_{uid}",
+                                    label_visibility="collapsed",
+                                )
+
+                            beats[i]["text"] = st.text_input(
+                                "Line",
+                                value=b.get("text", ""),
+                                placeholder="Optional voice line...",
+                                key=f"ai_txt_{uid}_v{_txt_ver}",
                                 label_visibility="collapsed",
                             )
 
-                        beats[i]["text"] = st.text_input(
-                            "Line",
-                            value=b.get("text", ""),
-                            placeholder="Optional voice line...",
-                            key=f"ai_txt_{uid}_v{_txt_ver}",
-                            label_visibility="collapsed",
-                        )
+                            if len(beats) > 1:
+                                jm1, jm2 = st.columns([1.0, 1.1])
+                                with jm1:
+                                    target_pos = st.number_input(
+                                        "#",
+                                        min_value=1,
+                                        max_value=len(beats),
+                                        value=i + 1,
+                                        step=1,
+                                        key=f"ai_pos_{uid}_{i}",
+                                        label_visibility="collapsed",
+                                    )
+                                with jm2:
+                                    if st.button(f"Set #{int(target_pos)}", key=f"ai_go_{uid}_{i}", use_container_width=True):
+                                        dest_idx = max(0, min(len(beats) - 1, int(target_pos) - 1))
+                                        if dest_idx != i:
+                                            moved = beats.pop(i)
+                                            beats.insert(dest_idx, moved)
+                                            st.session_state["ai_i2v_beats"] = beats
+                                            st.rerun()
 
-                        if len(beats) > 1:
-                            jm1, jm2 = st.columns([1.0, 1.1])
-                            with jm1:
-                                target_pos = st.number_input(
-                                    "#",
-                                    min_value=1,
-                                    max_value=len(beats),
-                                    value=i + 1,
-                                    step=1,
-                                    key=f"ai_pos_{uid}_{i}",
-                                    label_visibility="collapsed",
-                                )
-                            with jm2:
-                                if st.button(f"Set #{int(target_pos)}", key=f"ai_go_{uid}_{i}", use_container_width=True):
-                                    dest_idx = max(0, min(len(beats) - 1, int(target_pos) - 1))
-                                    if dest_idx != i:
-                                        moved = beats.pop(i)
-                                        beats.insert(dest_idx, moved)
-                                        st.session_state["ai_i2v_beats"] = beats
+                            bc1, bc2 = st.columns(2)
+                            with bc1:
+                                if st.button("🔄 Regen" if has_mp4 else "✨ Gen", key=f"ai_gen_{uid}", use_container_width=True):
+                                    status_box = st.empty()
+                                    try:
+                                        res = generate_ai_clip(
+                                            b["image_path"],
+                                            pack=st.session_state["ai_i2v_pack"],
+                                            clip_name=b["name"],
+                                            motion_mode=beats[i]["motion_mode"],
+                                            sharp_pop=sharp_pop,
+                                            duration=clip_dur,
+                                            on_status=lambda m: status_box.info(m),
+                                        )
+                                        beats[i]["engine_id"] = res["engine_id"]
+                                        beats[i]["mp4_path"] = res["abs_path"]
+                                        status_box.success(f"✓ {res['elapsed_s']}s")
+                                        st.rerun()
+                                    except Exception as exc:
+                                        status_box.error(f"Failed: {exc}")
+                            with bc2:
+                                if has_mp4 and st.button("▶ View", key=f"ai_prev_{uid}", use_container_width=True):
+                                    cur_prev = st.session_state.get("ai_i2v_preview_idx")
+                                    st.session_state["ai_i2v_preview_idx"] = None if cur_prev == i else i
+                                    st.rerun()
+                                elif i > 0 and not has_mp4:
+                                    if st.button("← Move", key=f"ai_up_{uid}", use_container_width=True):
+                                        beats[i - 1], beats[i] = beats[i], beats[i - 1]
                                         st.rerun()
 
-                        bc1, bc2 = st.columns(2)
-                        with bc1:
-                            if st.button("🔄 Regen" if has_mp4 else "✨ Gen", key=f"ai_gen_{uid}", use_container_width=True):
-                                status_box = st.empty()
-                                try:
-                                    res = generate_ai_clip(
-                                        b["image_path"],
-                                        pack=st.session_state["ai_i2v_pack"],
-                                        clip_name=b["name"],
-                                        motion_mode=beats[i]["motion_mode"],
-                                        sharp_pop=sharp_pop,
-                                        duration=clip_dur,
-                                        on_status=lambda m: status_box.info(m),
-                                    )
-                                    beats[i]["engine_id"] = res["engine_id"]
-                                    beats[i]["mp4_path"] = res["abs_path"]
-                                    status_box.success(f"✓ {res['elapsed_s']}s")
-                                    st.rerun()
-                                except Exception as exc:
-                                    status_box.error(f"Failed: {exc}")
-                        with bc2:
-                            if has_mp4 and st.button("▶ View", key=f"ai_prev_{uid}", use_container_width=True):
-                                cur_prev = st.session_state.get("ai_i2v_preview_idx")
-                                st.session_state["ai_i2v_preview_idx"] = None if cur_prev == i else i
-                                st.rerun()
-                            elif i > 0 and not has_mp4:
-                                if st.button("← Move", key=f"ai_up_{uid}", use_container_width=True):
-                                    beats[i - 1], beats[i] = beats[i], beats[i - 1]
-                                    st.rerun()
-
-                        if has_mp4 and st.session_state.get("ai_i2v_preview_idx") == i:
-                            st.video(b["mp4_path"])
+                            if has_mp4 and st.session_state.get("ai_i2v_preview_idx") == i:
+                                st.video(b["mp4_path"])
 
         # ── 6. ONE-PASTE BULK VOICE LINES FILLER ─────────────────────────────
         with st.expander("📋 Paste All Voice Lines at Once (1 Line = 1 Beat)", expanded=False):
