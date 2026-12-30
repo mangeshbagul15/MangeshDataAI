@@ -844,13 +844,23 @@ with tab_ctrl:
             1.2: "1.2× (Fast)",
             1.3: "1.3× (Turbo)",
         }
-        sp_c1, sp_c2, sp_c3, sp_c4 = st.columns([2.2, 1.0, 0.85, 0.7], gap="small")
+        sp_c1, sp_ck, sp_c2, sp_c3, sp_c4 = st.columns([1.65, 1.05, 0.95, 0.8, 0.65], gap="small")
         with sp_c1:
             speed = st.select_slider(
                 "Voice Speed",
                 options=list(_speed_labels.keys()),
                 value=1.0,
                 format_func=lambda s: _speed_labels[s],
+            )
+        with sp_ck:
+            st.slider(
+                "Karaoke Lead (s)",
+                min_value=-0.30,
+                max_value=0.40,
+                value=float(st.session_state.get("karaoke_offset", 0.18)),
+                step=0.02,
+                key="karaoke_offset",
+                help="Increase if highlight lags behind voice; decrease if it jumps early.",
             )
         manual_dur = st.slider("Target Seconds (Manual)", 15, 120, 45, step=5) if dur_mode == "manual" else 45
         with sp_c2:
@@ -994,6 +1004,9 @@ with tab_ctrl:
 
     prev_spd = float(proj.get("speed", 1.0))
     proj["karaoke_style"] = k_style
+    proj["karaoke_offset"] = float(st.session_state.get("karaoke_offset", 0.18))
+    for _bb in proj.get("beats", []):
+        _bb["karaoke_offset"] = proj["karaoke_offset"]
     proj["sfx_mode"] = sfx_mode
     proj["backdrop_style"] = backdrop_style
     if chosen_pal and not chosen_pal.startswith("Auto"):

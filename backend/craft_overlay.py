@@ -168,9 +168,14 @@ def _active_karaoke_chunk(
     all_words: list[dict[str, Any]] | None = None,
     global_t: float | None = None,
 ) -> tuple[list[str], int]:
-    """Return a tight 4-word karaoke window synced to EXACT spoken timestamps (never lagging!)."""
+    """Return a tight 4-word karaoke window synced to EXACT spoken timestamps (zero lag / drift!)."""
     chunk_size = 4
-    # Priority 1: Use exact TTS word timestamps with a tiny +0.08s anticipation so highlight hits ON the beat!
+    # Configurable anticipation lead (default +0.18s so highlight hits crisply ON the spoken syllable!)
+    try:
+        lead_s = float(beat.get("karaoke_offset", 0.18))
+    except Exception:
+        lead_s = 0.18
+    # Priority 1: Use exact TTS word timestamps with tuned lead anticipation
     if all_words and global_t is not None:
         b_start = float(beat.get("start", 0.0))
         b_end = float(beat.get("end", b_start + beat_dur))
@@ -181,7 +186,7 @@ def _active_karaoke_chunk(
             and float(w.get("start", 0.0)) < b_end + 0.02
         ]
         if b_words:
-            probe_t = global_t + 0.08
+            probe_t = global_t + lead_s
             active_global = 0
             for wi, w in enumerate(b_words):
                 ws = float(w.get("start", 0.0))
@@ -195,15 +200,29 @@ def _active_karaoke_chunk(
             chunk = [str(w.get("word") or "").strip() for w in b_words[c_start : c_start + chunk_size]]
             return (chunk, active_global - c_start)
 
-    # Priority 2: Smart char-weighted fallback (strips em-dashes & excludes trailing breath pause!)
+    # Priority 2: Smart phonetic + punctuation-weighted fallback (no lag on non-Edge TTS!)
     text = str(beat.get("spoken_text") or "").strip()
     words = [w for w in text.split() if _is_spoken_token(w)]
     if not words:
         return ([], -1)
-    weights = [max(2.0, float(len(re.sub(r"[^A-Za-z0-9]", "", w)))) for w in words]
+    weights: list[float] = []
+    for w in words:
+        core = re.sub(r"[^A-Za-z0-9]", "", w)
+        base = max(2.0, float(len(core)))
+        # Acronyms & digits take longer to pronounce in Hindi/Hinglish TTS
+        if core.isdigit():
+            base = max(base, 2.2 * len(core))
+        elif core.isupper() and 2 <= len(core) <= 5:
+            base = max(base, 2.1 * len(core))
+        # Natural punctuation micro-pauses
+        if any(p in w for p in (".", "!", "?", "—")):
+            base += 2.4
+        elif any(p in w for p in (",", ";", ":")):
+            base += 1.6
+        weights.append(base)
     total_w = sum(weights)
-    speech_dur = max(0.3, beat_dur * 0.92)
-    target = max(0.0, min(speech_dur - 0.001, local_t + 0.06)) * (total_w / speech_dur)
+    speech_dur = max(0.3, beat_dur * 0.88)
+    target = max(0.0, min(speech_dur - 0.001, local_t + lead_s)) * (total_w / speech_dur)
     acc = 0.0
     active_global = len(words) - 1
     for wi, wt in enumerate(weights):
