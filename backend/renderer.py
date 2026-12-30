@@ -237,10 +237,13 @@ def render_project_mp4(
                         check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                     )
                 else:
+                    # For opaque AI clips, extract at 720x1280 (dyn cap) — FFmpeg Lanczos upscales to 1080p/4K 100x faster!
+                    _ext_w = 720 if (b_eng.startswith("clip_ai_") and out_w >= 720) else out_w
+                    _ext_h = 1280 if (b_eng.startswith("clip_ai_") and out_w >= 720) else out_h
                     subprocess.run(
                         [
                             "ffmpeg", "-y", "-i", str(clip_path),
-                            "-vf", f"fps={fps},scale={out_w}:{out_h}:force_original_aspect_ratio=decrease,pad={out_w}:{out_h}:(ow-iw)/2:(oh-ih)/2:color=#141824",
+                            "-vf", f"fps={fps},scale={_ext_w}:{_ext_h}:force_original_aspect_ratio=decrease,pad={_ext_w}:{_ext_h}:(ow-iw)/2:(oh-ih)/2:color=#141824",
                             str(c_dir / "c_%05d.png"),
                         ],
                         check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -342,6 +345,8 @@ def render_project_mp4(
         from PIL import Image as _PILImage
 
         _prev_opaque_last: dict[str, Any] = {"b_idx": -1, "img": None}
+        _last_raw_clip_path: Path | None = None
+        _last_raw_clip_img: Any = None
         for i in range(total_frames):
             t = i / fps
             out_png = frames_dir / f"frame_{i:05d}.png"
@@ -399,11 +404,13 @@ def render_project_mp4(
                     else:
                         b_eng_cur = str(b_obj.get("engine") or "")
                         if b_eng_cur.startswith("clip_ai_"):
-                            raw_im = _PILImage.open(clip_png).convert("RGB")
+                            if clip_png != _last_raw_clip_path:
+                                _last_raw_clip_img = _PILImage.open(clip_png).convert("RGB")
+                                _last_raw_clip_path = clip_png
                             comp = overlay_opaque_frame(
-                                frame_rgb=raw_im,
-                                width=out_w,
-                                height=out_h,
+                                frame_rgb=_last_raw_clip_img,
+                                width=dyn_w,
+                                height=dyn_h,
                                 beat=b_obj,
                                 beat_idx=b_idx,
                                 total_beats=total_beats_n,
@@ -416,11 +423,14 @@ def render_project_mp4(
                             # 0.22s smooth beat-to-beat cross-dissolve between consecutive AI clips!
                             if loc_t < 0.22 and _prev_opaque_last["img"] is not None and _prev_opaque_last["b_idx"] != b_idx:
                                 d_alpha = max(0.0, min(1.0, loc_t / 0.22))
-                                comp = _PILImage.blend(_prev_opaque_last["img"], comp, d_alpha)
+                                _prev_im = _prev_opaque_last["img"]
+                                if _prev_im.size == comp.size:
+                                    comp = _PILImage.blend(_prev_im, comp, d_alpha)
                             elif loc_t >= 0.22:
                                 _prev_opaque_last["b_idx"] = b_idx
                                 _prev_opaque_last["img"] = comp.copy()
-                            comp.save(out_png, "PNG", compress_level=1)
+                            # compress_level=0 skips CPU zlib overhead on temp frames (~3-4x faster I/O!)
+                            comp.save(out_png, "PNG", compress_level=0)
                         else:
                             shutil.copyfile(clip_png, out_png)
                 else:

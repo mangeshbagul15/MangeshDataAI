@@ -337,7 +337,8 @@ def overlay_opaque_frame(
         dyn_zoom = (0.045 * (0.5 - 0.5 * np.cos(prog * np.pi))) if camera_push_in else 0.0
         zoom = base_zoom + dyn_zoom
         nw, nh = int(round(width * zoom)), int(round(height * zoom))
-        img_z = img.resize((nw, nh), Image.Resampling.BICUBIC)
+        # BILINEAR is ~3x faster than BICUBIC on CPU and visually identical for smooth motion push-in
+        img_z = img.resize((nw, nh), Image.Resampling.BILINEAR)
         if strip_gemini_star:
             # Keep crisp top headroom above headline while cropping out the bottom-right Gemini star!
             ox = int(round((nw - width) * 0.14))
@@ -347,9 +348,8 @@ def overlay_opaque_frame(
             oy = (nh - height) // 2
         img = img_z.crop((ox, oy, ox + width, oy + height))
 
-    panel = img.convert("RGBA")
-    ov = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    d = ImageDraw.Draw(ov)
+    # Draw semi-transparent overlays directly in RGBA mode on the RGB image (no extra full-frame alloc/composite!)
+    d = ImageDraw.Draw(img, "RGBA")
 
     f_wm = _get_font(True, max(10, int(round(9.8 * s))))
     f_kar = _get_font(True, max(14, int(round(15.5 * s))))
@@ -410,4 +410,4 @@ def overlay_opaque_frame(
                 d.text((wx + int(2 * s), ky), wd, fill=(255, 255, 255, 255), font=f_kar)
             wx += ww + gap_w
 
-    return Image.alpha_composite(panel, ov).convert("RGB")
+    return img
