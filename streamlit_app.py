@@ -855,7 +855,7 @@ with tab_ctrl:
             speed = st.select_slider(
                 "Voice Speed",
                 options=list(_speed_labels.keys()),
-                value=1.0,
+                value=1.05,
                 format_func=lambda s: _speed_labels[s],
             )
         with sp_ck:
