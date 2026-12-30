@@ -355,6 +355,7 @@ def render_project_mp4(
                     fg_image=_last_fg_img,
                     all_words=render_payload.get("words"),
                     global_t=t,
+                    backdrop_style=str(render_payload.get("backdrop_style") or "dot_beam"),
                 )
                 comp.save(out_png, "PNG", compress_level=1)
             else:
@@ -379,6 +380,7 @@ def render_project_mp4(
                             fg_image=_last_fg_img,
                             all_words=render_payload.get("words"),
                             global_t=t,
+                            backdrop_style=str(render_payload.get("backdrop_style") or "dot_beam"),
                         )
                         comp.save(out_png, "PNG", compress_level=1)
                     else:
@@ -413,6 +415,7 @@ def render_project_mp4(
                 cta_text=None,
                 all_words=render_payload.get("words"),
                 global_t=cover_t,
+                backdrop_style=str(render_payload.get("backdrop_style") or "dot_beam"),
             ).save(cover_png, "PNG")
         else:
             cover_hit = _active_clip_frame(cover_t)
@@ -432,6 +435,7 @@ def render_project_mp4(
                         cta_text=None,
                         all_words=render_payload.get("words"),
                         global_t=cover_t,
+                        backdrop_style=str(render_payload.get("backdrop_style") or "dot_beam"),
                     ).save(cover_png, "PNG")
                 else:
                     shutil.copyfile(cover_clip, cover_png)

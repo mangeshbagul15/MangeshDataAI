@@ -101,24 +101,55 @@ def _base_palette_arrays(palette_key: str, width: int, height: int) -> tuple[np.
     )
 
 
-def build_palette_background(palette_key: str, width: int, height: int, anim_t: float = 0.0) -> Image.Image:
-    """Render an animated MangeshDataAI MOOD_PALETTES backdrop:
-    drifting glowing nebula orbs + sweeping luminous waves + center spotlight + dot grid!
+def build_palette_background(
+    palette_key: str,
+    width: int,
+    height: int,
+    anim_t: float = 0.0,
+    backdrop_style: str = "dot_beam",
+) -> Image.Image:
+    """Render a clean monochrome animated MangeshDataAI MOOD_PALETTES backdrop (no waves!):
+    supports: dot_beam (default), haze, grid, spotlight, pure.
     """
-    base, x, y, acc1, acc2, wave_col = _base_palette_arrays(palette_key, width, height)
+    base, x, y, acc1, acc2, _wave_col = _base_palette_arrays(palette_key, width, height)
     rgb = base.copy()
+    st_key = (backdrop_style or "dot_beam").lower().strip()
 
-    # 1) Two smoothly orbiting glowing ambient orbs (highlights main content!)
-    o1x = 0.28 + 0.22 * np.sin(anim_t * 0.55)
-    o1y = 0.26 + 0.14 * np.cos(anim_t * 0.42)
-    orb1 = np.exp(-(((x - o1x) ** 2) / 0.08 + ((y - o1y) ** 2) / 0.06))[..., None]
-
-    o2x = 0.72 + 0.20 * np.cos(anim_t * 0.48 + 1.4)
-    o2y = 0.68 + 0.14 * np.sin(anim_t * 0.38 + 0.9)
-    orb2 = np.exp(-(((x - o2x) ** 2) / 0.10 + ((y - o2y) ** 2) / 0.07))[..., None]
-
-    rgb += orb1 * acc1 * 0.34
-    rgb += orb2 * acc2 * 0.30
+    if st_key == "dot_beam":
+        # Breathing dot matrix (subtle center glow) + sleek diagonal silver light beam sweep!
+        step = max(16, int(round(width / 20.0)))
+        gy = (np.arange(height) % step) == (step // 2)
+        gx = (np.arange(width) % step) == (step // 2)
+        dots = (gy[:, None] & gx[None, :]).astype(np.float32)
+        pulse = 0.72 + 0.28 * np.sin(anim_t * 1.1)
+        fade = np.exp(-(((x - 0.50) ** 2) / 0.22 + ((y - 0.48) ** 2) / 0.26))
+        rgb += (dots * fade * pulse)[..., None] * np.array([78.0, 84.0, 98.0], dtype=np.float32)
+        sweep = 0.44 + 0.24 * np.sin(anim_t * 0.48)
+        diag = (x * 0.78 + y * 0.42) - sweep
+        beam = np.exp(-(diag ** 2) / 0.032)
+        rgb += beam[..., None] * np.array([34.0, 38.0, 48.0], dtype=np.float32)
+    elif st_key == "haze":
+        h1x = 0.26 + 0.14 * np.sin(anim_t * 0.36)
+        h2x = 0.74 + 0.14 * np.cos(anim_t * 0.32 + 1.1)
+        h1 = np.exp(-(((x - h1x) ** 2) / 0.16 + ((y - 0.78) ** 2) / 0.08))
+        h2 = np.exp(-(((x - h2x) ** 2) / 0.18 + ((y - 0.62) ** 2) / 0.10))
+        h3 = np.exp(-(((x - 0.50) ** 2) / 0.24 + ((y - 0.28) ** 2) / 0.12))
+        rgb += h1[..., None] * np.array([34.0, 38.0, 48.0], dtype=np.float32)
+        rgb += h2[..., None] * np.array([28.0, 32.0, 42.0], dtype=np.float32)
+        rgb += h3[..., None] * np.array([18.0, 20.0, 28.0], dtype=np.float32)
+    elif st_key == "grid":
+        step = max(28, int(round(width / 10.0)))
+        shift = int(round(anim_t * 6.0)) % step
+        g_line = ((((np.arange(height)[:, None] + shift) % step) == 0) | ((np.arange(width)[None, :] % step) == 0)).astype(np.float32)
+        fade = np.exp(-(((x - 0.50) ** 2) / 0.24 + ((y - 0.48) ** 2) / 0.28))
+        pulse = 0.78 + 0.22 * np.sin(anim_t * 0.95)
+        rgb += (g_line * fade * pulse)[..., None] * np.array([42.0, 48.0, 62.0], dtype=np.float32)
+        rgb += fade[..., None] * np.array([14.0, 16.0, 22.0], dtype=np.float32)
+    elif st_key == "spotlight":
+        cx = 0.50 + 0.10 * np.sin(anim_t * 0.42)
+        cone_w = 0.14 + 0.34 * y
+        cone = np.exp(-(((x - cx) ** 2) / (cone_w ** 2))) * (1.0 - 0.24 * y)
+        rgb += cone[..., None] * np.array([44.0, 48.0, 58.0], dtype=np.float32)
 
     return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
 
@@ -199,10 +230,17 @@ def composite_craft_frame(
     fg_image: Image.Image | None = None,
     all_words: list[dict[str, Any]] | None = None,
     global_t: float | None = None,
+    backdrop_style: str = "dot_beam",
 ) -> Image.Image:
     """Composite one transparent 3D Blender frame over live Palette Mode + viral UI overlays."""
     s = width / 360.0  # Scale everything cleanly across 540p, 1080p, and 4K!
-    bg = build_palette_background(palette_key, width, height, anim_t=float(global_t if global_t is not None else local_t))
+    bg = build_palette_background(
+        palette_key,
+        width,
+        height,
+        anim_t=float(global_t if global_t is not None else local_t),
+        backdrop_style=backdrop_style,
+    )
     fg = fg_image.copy() if fg_image is not None else Image.open(fg_rgba_path).convert("RGBA")
     if fg.size != (width, height):
         fg = fg.resize((width, height), Image.Resampling.LANCZOS)

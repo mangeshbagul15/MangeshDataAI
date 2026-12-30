@@ -659,16 +659,36 @@ with col_right:
                 "punchy": "Punchy (Loud)",
                 "off": "Off (Voice Only)",
             }
+            bgfx_labels = {
+                "dot_beam": "Dot Matrix + Light Beam",
+                "haze": "Studio Haze / Fog",
+                "grid": "Blueprint Tech Grid",
+                "spotlight": "Overhead Spotlight",
+                "pure": "Pure Clean Dark",
+            }
             if "sfx_mode" not in st.session_state:
                 st.session_state["sfx_mode"] = "auto"
-            sfx_mode = st.selectbox(
-                "Sound Effects (SFX)",
-                list(sfx_labels.keys()),
-                index=list(sfx_labels.keys()).index(st.session_state["sfx_mode"]),
-                format_func=lambda x: sfx_labels[x],
-                help="Automatically picks whoosh, rise, pop, tick, shutter, buzz & chime per beat/effect!",
-            )
+            if "backdrop_style" not in st.session_state:
+                st.session_state["backdrop_style"] = "dot_beam"
+            _sf1, _sf2 = st.columns(2)
+            with _sf1:
+                sfx_mode = st.selectbox(
+                    "Sound Effects (SFX)",
+                    list(sfx_labels.keys()),
+                    index=list(sfx_labels.keys()).index(st.session_state["sfx_mode"]),
+                    format_func=lambda x: sfx_labels[x],
+                    help="Automatically picks whoosh, rise, pop, tick, shutter, buzz & chime per beat/effect!",
+                )
+            with _sf2:
+                backdrop_style = st.selectbox(
+                    "Backdrop FX",
+                    list(bgfx_labels.keys()),
+                    index=list(bgfx_labels.keys()).index(st.session_state["backdrop_style"]),
+                    format_func=lambda x: bgfx_labels[x],
+                    help="Clean monochrome animated dark backdrop behind your 3D clay robots (no waves!).",
+                )
             st.session_state["sfx_mode"] = sfx_mode
+            st.session_state["backdrop_style"] = backdrop_style
 
             _ar_txt = _qsnap.get("active_route") or "auto:hindi"
             _ar_st_raw = _qsnap.get("active_status") or ""
@@ -857,6 +877,7 @@ with col_right:
             prev_spd = float(proj.get("speed", 1.0))
             proj["karaoke_style"] = k_style
             proj["sfx_mode"] = sfx_mode
+            proj["backdrop_style"] = backdrop_style
             # Live-sync Palette Override & Palette Mode straight onto the active project (even without re-clicking Blueprint!)
             if chosen_pal and not chosen_pal.startswith("Auto"):
                 proj["palette"] = chosen_pal
