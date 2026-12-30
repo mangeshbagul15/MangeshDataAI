@@ -180,6 +180,13 @@ def render_project_mp4(
         sync_ai_clips_into_engine_registry()
     except Exception:
         pass
+    _user_clip_reg: dict[str, dict] = {}
+    try:
+        from .clip_vault import load_user_clip_registry, sync_user_clips_into_engine_registry
+        sync_user_clips_into_engine_registry()
+        _user_clip_reg = load_user_clip_registry()
+    except Exception:
+        pass
 
     blender_exe = Path(r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe")
     dynamic_script = Path(__file__).resolve().parent.parent / "blender_engines" / "dynamic_craft_3d.py"
@@ -245,8 +252,8 @@ def render_project_mp4(
                     )
                 else:
                     # For opaque AI clips, extract at 720x1280 (dyn cap) — FFmpeg Lanczos upscales to 1080p/4K 100x faster!
-                    _ext_w = 720 if (b_eng.startswith("clip_ai_") and out_w >= 720) else out_w
-                    _ext_h = 1280 if (b_eng.startswith("clip_ai_") and out_w >= 720) else out_h
+                    _ext_w = 720 if ((b_eng.startswith("clip_ai_") or b_eng.startswith("clip_user_")) and out_w >= 720) else out_w
+                    _ext_h = 1280 if ((b_eng.startswith("clip_ai_") or b_eng.startswith("clip_user_")) and out_w >= 720) else out_h
                     subprocess.run(
                         [
                             "ffmpeg", "-y", "-i", str(clip_path),
@@ -289,6 +296,20 @@ def render_project_mp4(
                     return None
                 is_rgba = str(BLENDER_CLIP_ENGINES.get(b_eng, "")).lower().endswith(".webm")
                 local_t = max(0.0, t_sec - b_start)
+                # AI Image-to-Video & Clip Vault custom clips (respects play_mode!)
+                if b_eng.startswith("clip_user_") and n_frames >= 2:
+                    _pm = str((_user_clip_reg.get(b_eng) or {}).get("play_mode", "pingpong")).lower()
+                    if _pm == "loop":
+                        frame_idx = max(0, int(round(local_t * fps))) % n_frames
+                        return (b_idx, b, c_list[frame_idx], local_t, is_rgba)
+                    if _pm == "hold":
+                        frame_idx = min(n_frames - 1, max(0, int(round(local_t * fps))))
+                        return (b_idx, b, c_list[frame_idx], local_t, is_rgba)
+                    slow_idx = max(0, int(round(local_t * fps * 0.75)))
+                    cycle = 2 * (n_frames - 1)
+                    pos = slow_idx % cycle
+                    frame_idx = pos if pos < n_frames else (cycle - pos)
+                    return (b_idx, b, c_list[frame_idx], local_t, is_rgba)
                 # AI Image-to-Video clips: 0.75x smooth slow-mo + SEAMLESS PING-PONG (0 -> end -> 0, zero break!)
                 if b_eng.startswith("clip_ai_") and n_frames >= 2:
                     slow_idx = max(0, int(round(local_t * fps * 0.75)))
@@ -410,7 +431,7 @@ def render_project_mp4(
                         comp.save(out_png, "PNG", compress_level=1)
                     else:
                         b_eng_cur = str(b_obj.get("engine") or "")
-                        if b_eng_cur.startswith("clip_ai_"):
+                        if b_eng_cur.startswith("clip_ai_") or b_eng_cur.startswith("clip_user_"):
                             if clip_png != _last_raw_clip_path:
                                 _last_raw_clip_img = _PILImage.open(clip_png).convert("RGB")
                                 _last_raw_clip_path = clip_png

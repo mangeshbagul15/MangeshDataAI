@@ -687,6 +687,11 @@ if "chat_suggestions" not in st.session_state:
 
 from backend.engine_registry import CORE_ENGINES
 from backend.tts import _TECH_PHRASE_MAP
+try:
+    from backend.clip_vault import sync_user_clips_into_engine_registry as _sync_vault
+    _sync_vault()
+except Exception:
+    pass
 
 logos = load_inline_logos()
 is_local = local_render_available()
@@ -721,10 +726,11 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- Full-Width Horizontal Studio (Zero Cramped Columns!) ---
-tab_ctrl, tab_ai_clips, tab_chat, tab_assets = st.tabs([
+# --- Full-Width Horizontal Studio (5 Tabs — Zero Cramped Columns!) ---
+tab_ctrl, tab_ai_clips, tab_vault, tab_chat, tab_assets = st.tabs([
     "⚙ Controls & Export",
     "🎞 AI Clips",
+    "📦 Clip Vault",
     "💬 AI Chat",
     "🧩 Assets & Templates",
 ])
@@ -1238,6 +1244,11 @@ with tab_ctrl:
 with tab_ai_clips:
     from backend.ui_ai_clips_tab import render_ai_clips_tab
     render_ai_clips_tab()
+
+# ── TAB 3: PERMANENT REUSABLE CLIP VAULT ─────────────────────────────────────
+with tab_vault:
+    from backend.ui_clip_vault_tab import render_clip_vault_tab
+    render_clip_vault_tab()
 
 # ── TAB 3: FULL-WIDTH AI DIRECTOR CHAT ───────────────────────────────────────
 with tab_chat:
