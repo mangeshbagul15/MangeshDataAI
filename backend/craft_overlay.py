@@ -54,10 +54,10 @@ def _hex_to_rgb(h: str) -> tuple[int, int, int]:
 
 
 @lru_cache(maxsize=24)
-def build_palette_background(palette_key: str, width: int, height: int) -> Image.Image:
-    """Render a smooth 165-deg gradient directly from MangeshDataAI MOOD_PALETTES."""
-    pal = MOOD_PALETTES.get(palette_key) or MOOD_PALETTES.get("ocean_teal") or {}
-    css = str(pal.get("bg") or "linear-gradient(165deg, #0D3344 0%, #146B78 52%, #24A982 100%)")
+def _base_palette_arrays(palette_key: str, width: int, height: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Precompute base gradient + accent colors + coordinate grids for ultra-fast animated frames."""
+    pal = MOOD_PALETTES.get(palette_key) or MOOD_PALETTES.get("oled_obsidian") or {}
+    css = str(pal.get("bg") or "linear-gradient(165deg, #06080A 0%, #0D0F14 52%, #13161F 100%)")
     hexes = _HEX_RE.findall(css)
     if len(hexes) >= 3:
         c1, c2, c3 = (_hex_to_rgb(h) for h in hexes[:3])
@@ -65,7 +65,11 @@ def build_palette_background(palette_key: str, width: int, height: int) -> Image
         c1, c3 = (_hex_to_rgb(h) for h in hexes[:2])
         c2 = tuple((a + b) // 2 for a, b in zip(c1, c3))
     else:
-        c1, c2, c3 = (13, 51, 68), (20, 107, 120), (36, 169, 130)
+        c1, c2, c3 = (6, 8, 10), (13, 15, 20), (19, 22, 31)
+
+    # Extract vibrant accent colors from palette tokens (fallback to cyan/violet glow!)
+    acc1 = _hex_to_rgb(str(pal.get("accent") or pal.get("primary") or "#22D3EE")) if str(pal.get("accent") or pal.get("primary") or "").startswith("#") else (34, 211, 238)
+    acc2 = _hex_to_rgb(str(pal.get("accent2") or pal.get("secondary") or "#8B5CF6")) if str(pal.get("accent2") or pal.get("secondary") or "").startswith("#") else (139, 92, 246)
 
     y = np.linspace(0.0, 1.0, height, dtype=np.float32)[:, None]
     x = np.linspace(0.0, 1.0, width, dtype=np.float32)[None, :]
@@ -75,7 +79,59 @@ def build_palette_background(palette_key: str, width: int, height: int) -> Image
     f1 = np.where(m1, t / mid, 0.0)[..., None]
     f2 = np.where(~m1, (t - mid) / (1.0 - mid), 0.0)[..., None]
     a1, a2, a3 = (np.array(c, dtype=np.float32) for c in (c1, c2, c3))
-    rgb = np.where(m1[..., None], a1 * (1.0 - f1) + a2 * f1, a2 * (1.0 - f2) + a3 * f2)
+    base = np.where(m1[..., None], a1 * (1.0 - f1) + a2 * f1, a2 * (1.0 - f2) + a3 * f2)
+
+    # Subtle architectural dot grid so dark backgrounds feel like a tactile tech studio!
+    step = max(18, int(round(width / 22.0)))
+    gy = (np.arange(height) % step) == (step // 2)
+    gx = (np.arange(width) % step) == (step // 2)
+    grid = (gy[:, None] & gx[None, :]).astype(np.float32)[..., None]
+    base = base + grid * 22.0
+
+    # Soft center spotlight lift behind main clay content so subjects POP on dark!
+    spot = np.exp(-(((x - 0.50) ** 2) / 0.16 + ((y - 0.46) ** 2) / 0.18))[..., None]
+    base = base + spot * np.array(acc1, dtype=np.float32) * 0.16
+    return (
+        np.clip(base, 0, 255).astype(np.float32),
+        x,
+        y,
+        np.array(acc1, dtype=np.float32),
+        np.array(acc2, dtype=np.float32),
+        np.array((56.0, 189.0, 248.0), dtype=np.float32),
+    )
+
+
+def build_palette_background(palette_key: str, width: int, height: int, anim_t: float = 0.0) -> Image.Image:
+    """Render an animated MangeshDataAI MOOD_PALETTES backdrop:
+    drifting glowing nebula orbs + sweeping luminous waves + center spotlight + dot grid!
+    """
+    base, x, y, acc1, acc2, wave_col = _base_palette_arrays(palette_key, width, height)
+    rgb = base.copy()
+
+    # 1) Two smoothly orbiting glowing ambient orbs (highlights main content!)
+    o1x = 0.28 + 0.22 * np.sin(anim_t * 0.55)
+    o1y = 0.26 + 0.14 * np.cos(anim_t * 0.42)
+    orb1 = np.exp(-(((x - o1x) ** 2) / 0.08 + ((y - o1y) ** 2) / 0.06))[..., None]
+
+    o2x = 0.72 + 0.20 * np.cos(anim_t * 0.48 + 1.4)
+    o2y = 0.68 + 0.14 * np.sin(anim_t * 0.38 + 0.9)
+    orb2 = np.exp(-(((x - o2x) ** 2) / 0.10 + ((y - o2y) ** 2) / 0.07))[..., None]
+
+    rgb += orb1 * acc1 * 0.34
+    rgb += orb2 * acc2 * 0.30
+
+    # 2) Two sweeping translucent wave ribbons drifting across background!
+    w1_y = 0.62 + 0.06 * np.sin(x * 7.2 + anim_t * 1.15)
+    w1 = np.exp(-((y - w1_y) ** 2) / 0.0022)[..., None]
+    w2_y = 0.38 + 0.05 * np.cos(x * 6.0 - anim_t * 0.92)
+    w2 = np.exp(-((y - w2_y) ** 2) / 0.0018)[..., None]
+    w3_y = 0.78 + 0.045 * np.sin(x * 8.8 - anim_t * 1.35 + 1.2)
+    w3 = np.exp(-((y - w3_y) ** 2) / 0.0016)[..., None]
+
+    rgb += w1 * acc1 * 0.26
+    rgb += w2 * acc2 * 0.20
+    rgb += w3 * wave_col * 0.18
+
     return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
 
 
@@ -158,7 +214,7 @@ def composite_craft_frame(
 ) -> Image.Image:
     """Composite one transparent 3D Blender frame over live Palette Mode + viral UI overlays."""
     s = width / 360.0  # Scale everything cleanly across 540p, 1080p, and 4K!
-    bg = build_palette_background(palette_key, width, height)
+    bg = build_palette_background(palette_key, width, height, anim_t=float(global_t if global_t is not None else local_t))
     fg = fg_image.copy() if fg_image is not None else Image.open(fg_rgba_path).convert("RGBA")
     if fg.size != (width, height):
         fg = fg.resize((width, height), Image.Resampling.LANCZOS)

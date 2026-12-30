@@ -719,7 +719,7 @@ with col_right:
             with p1:
                 pal_mode = st.selectbox(
                     "Palette Mode",
-                    ["color", "auto", "dark"],
+                    ["dark", "color", "auto"],
                     format_func=lambda x: {"dark": "🖤 Dark (OLED)", "color": "🎨 Color", "auto": "✨ Mix"}[x],
                 )
             with p2:
