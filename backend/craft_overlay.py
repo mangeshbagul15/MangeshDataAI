@@ -414,9 +414,9 @@ def _heal_gemini_star_corner(img: Image.Image) -> Image.Image:
     """
     arr = np.asarray(img, dtype=np.float32).copy()
     h, w = arr.shape[:2]
-    # Exact Gemini/Veo 9:16 sparkle star zone (bottom-right corner)
-    x1, x2 = int(w * 0.855), int(w * 0.965)
-    y1, y2 = int(h * 0.895), int(h * 0.975)
+    # Measured exact Gemini/Veo 9:16 sparkle star zone (bottom-right: x=0.80..0.865, y=0.887..0.924)
+    x1, x2 = int(w * 0.775), int(w * 0.895)
+    y1, y2 = int(h * 0.870), int(h * 0.942)
     if x2 - x1 < 8 or y2 - y1 < 8:
         return img
 
