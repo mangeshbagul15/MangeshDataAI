@@ -2993,6 +2993,23 @@ def create_project_plan(
     # Clean format slugs (e.g. "— vs_comparison") out of topic before planning spoken text
     clean_for_speech = re.sub(r"\s*[—–-]\s*[a-z]+_[a-z0-9_]+\b", "", topic or "").strip() or topic
     _pre_blocks = _parse_prewritten_blocks(prewritten_script)
+    # Auto-pull any missing locked `clip_user_*` / `clip_ai_*` clips from Cloudflare R2 BEFORE planning/UI lock!
+    if _pre_blocks:
+        _pre_engs = [eng for eng, _ in _pre_blocks if eng]
+        if any(e.startswith("clip_user_") for e in _pre_engs):
+            try:
+                from backend.clip_vault import ensure_user_clips_from_r2, sync_user_clips_into_engine_registry
+                ensure_user_clips_from_r2(_pre_engs)
+                sync_user_clips_into_engine_registry()
+            except Exception:
+                pass
+        if any(e.startswith("clip_ai_") for e in _pre_engs):
+            try:
+                from backend.hf_i2v import ensure_ai_clips_from_r2, sync_ai_clips_into_engine_registry
+                ensure_ai_clips_from_r2(_pre_engs)
+                sync_ai_clips_into_engine_registry()
+            except Exception:
+                pass
     _all_pre_locked = bool(_pre_blocks) and all(bool(eng) for eng, _ in _pre_blocks)
     # 0 LLM calls when the user explicitly locked every paragraph with `[engine: <id>]`!
     if _all_pre_locked:

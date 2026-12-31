@@ -7,6 +7,7 @@ without adding `boto3` to requirements.txt!
 from __future__ import annotations
 
 import datetime as _dt
+import email.utils as _email_utils
 import hashlib
 import hmac
 import os
@@ -18,6 +19,8 @@ from typing import Any
 import httpx
 
 _ROOT = Path(__file__).resolve().parent.parent
+_CLOCK_OFFSET_SEC: float = 0.0
+_CLOCK_SYNCED: bool = False
 
 
 def _load_env_fallback() -> dict[str, str]:
@@ -72,6 +75,26 @@ def _hmac_sha256(key: bytes, msg: str) -> bytes:
     return hmac.new(key, msg.encode("utf-8"), hashlib.sha256).digest()
 
 
+def _utc_now(cfg: dict[str, str] | None = None) -> _dt.datetime:
+    """Return UTC time corrected by Cloudflare's HTTP Date header so PC clock skew never causes 403."""
+    global _CLOCK_OFFSET_SEC, _CLOCK_SYNCED
+    if not _CLOCK_SYNCED and cfg and cfg.get("host"):
+        try:
+            with httpx.Client(timeout=5.0) as client:
+                r = client.head(f"https://{cfg['host']}/")
+                d_hdr = r.headers.get("date")
+                if d_hdr:
+                    server_dt = _email_utils.parsedate_to_datetime(d_hdr)
+                    local_dt = _dt.datetime.now(_dt.timezone.utc)
+                    diff = (server_dt - local_dt).total_seconds()
+                    if abs(diff) > 60:
+                        _CLOCK_OFFSET_SEC = diff
+        except Exception:
+            pass
+        _CLOCK_SYNCED = True
+    return _dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(seconds=_CLOCK_OFFSET_SEC)
+
+
 def _sign_headers(
     method: str,
     bucket: str,
@@ -81,7 +104,7 @@ def _sign_headers(
     payload_hash: str | None = None,
     content_type: str = "",
 ) -> tuple[str, dict[str, str]]:
-    now = _dt.datetime.now(_dt.timezone.utc)
+    now = _utc_now(cfg)
     amz_date = now.strftime("%Y%m%dT%H%M%SZ")
     date_stamp = now.strftime("%Y%m%d")
     region = "auto"
