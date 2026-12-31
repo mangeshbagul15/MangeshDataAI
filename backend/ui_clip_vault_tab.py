@@ -51,7 +51,7 @@ def _render_prompt_to_clip_studio() -> None:
         )
         st.caption(
             "आधी Preview बघा — आवडलं तरच **`💾 Save to Vault & R2`** दाबा! "
-            "**`Gemini Exact Scene → HF Animate`** मोड Google Gemini Flow सारखा आधी exact 3D scene बनवून मग 4.0s live motion देतो."
+            "आणि बदलायचं असल्यास खाली Refine prompt टाकून **`🔁 Regenerate with Changes`** किंवा **`🆕 New Seed`** दाबा."
         )
 
         pc1, pc2 = st.columns([1.8, 1.0], gap="medium")
@@ -62,21 +62,12 @@ def _render_prompt_to_clip_studio() -> None:
                 placeholder="e.g. Isometric 3D clay server tower on solid dark navy background (#0B0F17) with glowing cyan cubes flowing...",
                 key="vault_t2v_prompt",
             )
-            st1, st2 = st.columns(2, gap="small")
-            with st1:
-                bg_choice = st.selectbox(
-                    "Background",
-                    options=list(_BG_PRESETS.keys()),
-                    format_func=lambda k: _BG_PRESETS[k][0],
-                    key="vault_t2v_bg_choice",
-                )
-            with st2:
-                flow_mode = st.selectbox(
-                    "AI Video Engine",
-                    options=["gemini_flow", "t2v"],
-                    format_func=lambda k: "🎨 Gemini Exact Scene → HF Animate (Best)" if k == "gemini_flow" else "⚡ Direct LTX Text-to-Video (Fast)",
-                    key="vault_t2v_flow_mode",
-                )
+            bg_choice = st.selectbox(
+                "Background",
+                options=list(_BG_PRESETS.keys()),
+                format_func=lambda k: _BG_PRESETS[k][0],
+                key="vault_t2v_bg_choice",
+            )
             add_clay = st.checkbox(
                 "Append 3D Claymorphism Studio Polish (without overriding your background!)",
                 value=True,
@@ -106,10 +97,14 @@ def _render_prompt_to_clip_studio() -> None:
                     full_p = ", ".join(parts_p)
                     st_box = st.empty()
                     try:
-                        from .hf_i2v import generate_hf_flow_video
-                        res = generate_hf_flow_video(
+                        from .hf_i2v import generate_hf_text_to_video, split_prompt_and_negatives
+                        clean_p, clean_neg = split_prompt_and_negatives(
                             full_p,
-                            mode=flow_mode,
+                            extra_neg="worst quality, blurry, jittery, distorted, watermark, logo, text errors, ugly",
+                        )
+                        res = generate_hf_text_to_video(
+                            clean_p,
+                            negative_prompt=clean_neg,
                             duration=float(t2v_dur),
                             seed=random.randint(1, 2_000_000_000),
                             sharp_pop=True,
@@ -118,7 +113,6 @@ def _render_prompt_to_clip_studio() -> None:
                         res["display_name"] = t2v_name.strip() or "ai_clay_clip"
                         res["category"] = t2v_cat
                         res["base_prompt"] = base_prompt.strip()
-                        res["flow_mode"] = flow_mode
                         st.session_state["vault_t2v_draft"] = res
                         st_box.success(f"✓ Preview ready in {res['elapsed_s']}s via `{res['key_name']}`! खाली पहा आणि आवडलं तर Save करा.")
                         st.rerun()
@@ -133,10 +127,6 @@ def _render_prompt_to_clip_studio() -> None:
             with pv_l:
                 st.markdown("**👀 Draft Preview (अजून save केलेलं नाही)**")
                 st.video(draft["abs_path"])
-                kf_p = draft.get("preview_image_path", "")
-                if kf_p and Path(kf_p).exists():
-                    with st.expander("🎨 Gemini Keyframe (Step 1)", expanded=False):
-                        st.image(kf_p, use_container_width=True)
                 st.caption(f"Duration: `{draft.get('duration', 4.0):.1f}s` • Seed: `{draft.get('seed')}` • `{draft.get('elapsed_s')}s` • via `{draft.get('key_name')}`")
             with pv_r:
                 refine_txt = st.text_input(
@@ -177,10 +167,14 @@ def _render_prompt_to_clip_studio() -> None:
                         full_p = ", ".join(parts_p)
                         sb = st.empty()
                         try:
-                            from .hf_i2v import generate_hf_flow_video
-                            res = generate_hf_flow_video(
+                            from .hf_i2v import generate_hf_text_to_video, split_prompt_and_negatives
+                            clean_p, clean_neg = split_prompt_and_negatives(
                                 full_p,
-                                mode=draft.get("flow_mode", flow_mode),
+                                extra_neg="worst quality, blurry, jittery, distorted, watermark, logo, text errors, ugly",
+                            )
+                            res = generate_hf_text_to_video(
+                                clean_p,
+                                negative_prompt=clean_neg,
                                 duration=float(draft.get("duration", t2v_dur)),
                                 seed=random.randint(1, 2_000_000_000),
                                 sharp_pop=True,
@@ -198,10 +192,14 @@ def _render_prompt_to_clip_studio() -> None:
                         full_p = draft.get("prompt") or base_prompt.strip()
                         sb = st.empty()
                         try:
-                            from .hf_i2v import generate_hf_flow_video
-                            res = generate_hf_flow_video(
+                            from .hf_i2v import generate_hf_text_to_video, split_prompt_and_negatives
+                            clean_p, clean_neg = split_prompt_and_negatives(
                                 full_p,
-                                mode=draft.get("flow_mode", flow_mode),
+                                extra_neg="worst quality, blurry, jittery, distorted, watermark, logo, text errors, ugly",
+                            )
+                            res = generate_hf_text_to_video(
+                                clean_p,
+                                negative_prompt=clean_neg,
                                 duration=float(draft.get("duration", t2v_dur)),
                                 seed=random.randint(1, 2_000_000_000),
                                 sharp_pop=True,
