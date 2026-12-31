@@ -426,6 +426,9 @@ def _normalize_for_speech(text: str, voice: str = "hi-IN-MadhurNeural") -> str:
     is_hi = voice.lower().startswith("hi-")
     s = text
 
+    # Brand name phonetic lock so TTS always says crisp "Mangesh Data A I" (never "mango"!)
+    s = re.sub(r"@?\bMangesh\s*Data\s*AI\b", "मंगेश Data A I", s, flags=re.IGNORECASE)
+
     # 0. STRIP ALL EMOJIS & NON-SPEECH SYMBOLS so TTS NEVER says "rocket", "fire", "warning", etc.!
     s = re.sub(r"(\d+)\s*×", r"\1 times", s)
     s = re.sub(r"(\d+)\s*x\b", r"\1 times", s)
