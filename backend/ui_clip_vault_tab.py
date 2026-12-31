@@ -27,10 +27,15 @@ from .clip_vault import (
     update_user_clip_play_mode,
 )
 
-_CLAY_STYLE_SUFFIX = (
-    "glossy hand-sculpted 3D claymorphism diorama, soft studio global illumination, "
-    "pure clean white studio background, smooth tactile motion, vertical 9:16, no text, no watermark"
+_CLAY_STYLE_CORE = (
+    "glossy hand-sculpted 3D claymorphism diorama, soft studio rim lighting, "
+    "smooth tactile motion, vertical 9:16"
 )
+_BG_PRESETS = {
+    "match": ("Match My Prompt (Auto)", ""),
+    "dark_navy": ("Dark Navy Studio (#0B0F17)", "solid deep dark navy-black studio background"),
+    "clean_white": ("Clean White Studio", "pure clean white studio background"),
+}
 
 
 def _render_prompt_to_clip_studio() -> None:
@@ -46,19 +51,34 @@ def _render_prompt_to_clip_studio() -> None:
         )
         st.caption(
             "आधी Preview बघा — आवडलं तरच **`💾 Save to Vault & R2`** दाबा! "
-            "आणि बदलायचं असल्यास खाली Refine prompt टाकून **`🔁 Regenerate with Changes`** किंवा **`🆕 New Seed`** दाबा."
+            "**`Gemini Exact Scene → HF Animate`** मोड Google Gemini Flow सारखा आधी exact 3D scene बनवून मग 4.0s live motion देतो."
         )
 
         pc1, pc2 = st.columns([1.8, 1.0], gap="medium")
         with pc1:
             base_prompt = st.text_area(
-                "Describe your 2–3s 3D Clay Scene",
-                height=96,
-                placeholder="e.g. Translucent cyan clay bowl filled with swirling water and floating miniature film reel, camera, audio waveform icons...",
+                "Describe your 3D Clay Scene (Background, Objects, Motion)",
+                height=110,
+                placeholder="e.g. Isometric 3D clay server tower on solid dark navy background (#0B0F17) with glowing cyan cubes flowing...",
                 key="vault_t2v_prompt",
             )
+            st1, st2 = st.columns(2, gap="small")
+            with st1:
+                bg_choice = st.selectbox(
+                    "Background",
+                    options=list(_BG_PRESETS.keys()),
+                    format_func=lambda k: _BG_PRESETS[k][0],
+                    key="vault_t2v_bg_choice",
+                )
+            with st2:
+                flow_mode = st.selectbox(
+                    "AI Video Engine",
+                    options=["gemini_flow", "t2v"],
+                    format_func=lambda k: "🎨 Gemini Exact Scene → HF Animate (Best)" if k == "gemini_flow" else "⚡ Direct LTX Text-to-Video (Fast)",
+                    key="vault_t2v_flow_mode",
+                )
             add_clay = st.checkbox(
-                "Auto-append Premium 3D Clay Studio Style (White clean background, no text)",
+                "Append 3D Claymorphism Studio Polish (without overriding your background!)",
                 value=True,
                 key="vault_t2v_clay_preset",
             )
@@ -70,19 +90,26 @@ def _render_prompt_to_clip_studio() -> None:
             )
             d1, d2 = st.columns(2, gap="small")
             with d1:
-                t2v_dur = st.selectbox("Duration", [2.0, 2.5, 3.0], index=1, format_func=lambda s: f"{s:.1f}s", key="vault_t2v_dur")
+                t2v_dur = st.selectbox("Duration", [2.0, 2.5, 3.0, 4.0], index=3, format_func=lambda s: f"{s:.1f}s", key="vault_t2v_dur")
             with d2:
                 t2v_cat = st.selectbox("Category", options=CATEGORIES, index=2, key="vault_t2v_cat")
             if st.button("✨ Generate Free Preview", type="primary", use_container_width=True, key="vault_t2v_gen_btn"):
                 if not base_prompt.strip():
                     st.warning("आधी एक छोटा scene prompt लिहा!")
                 else:
-                    full_p = f"{base_prompt.strip()}, {_CLAY_STYLE_SUFFIX}" if add_clay else base_prompt.strip()
+                    parts_p = [base_prompt.strip()]
+                    bg_s = _BG_PRESETS.get(bg_choice, ("", ""))[1]
+                    if bg_s:
+                        parts_p.append(bg_s)
+                    if add_clay:
+                        parts_p.append(_CLAY_STYLE_CORE)
+                    full_p = ", ".join(parts_p)
                     st_box = st.empty()
                     try:
-                        from .hf_i2v import generate_hf_text_to_video
-                        res = generate_hf_text_to_video(
+                        from .hf_i2v import generate_hf_flow_video
+                        res = generate_hf_flow_video(
                             full_p,
+                            mode=flow_mode,
                             duration=float(t2v_dur),
                             seed=random.randint(1, 2_000_000_000),
                             sharp_pop=True,
@@ -91,6 +118,7 @@ def _render_prompt_to_clip_studio() -> None:
                         res["display_name"] = t2v_name.strip() or "ai_clay_clip"
                         res["category"] = t2v_cat
                         res["base_prompt"] = base_prompt.strip()
+                        res["flow_mode"] = flow_mode
                         st.session_state["vault_t2v_draft"] = res
                         st_box.success(f"✓ Preview ready in {res['elapsed_s']}s via `{res['key_name']}`! खाली पहा आणि आवडलं तर Save करा.")
                         st.rerun()
@@ -105,7 +133,11 @@ def _render_prompt_to_clip_studio() -> None:
             with pv_l:
                 st.markdown("**👀 Draft Preview (अजून save केलेलं नाही)**")
                 st.video(draft["abs_path"])
-                st.caption(f"Seed: `{draft.get('seed')}` • `{draft.get('elapsed_s')}s` • via `{draft.get('key_name')}`")
+                kf_p = draft.get("preview_image_path", "")
+                if kf_p and Path(kf_p).exists():
+                    with st.expander("🎨 Gemini Keyframe (Step 1)", expanded=False):
+                        st.image(kf_p, use_container_width=True)
+                st.caption(f"Duration: `{draft.get('duration', 4.0):.1f}s` • Seed: `{draft.get('seed')}` • `{draft.get('elapsed_s')}s` • via `{draft.get('key_name')}`")
             with pv_r:
                 refine_txt = st.text_input(
                     "🛠 काय बदल हवा आहे? (Refine / Change Instruction)",
@@ -136,13 +168,20 @@ def _render_prompt_to_clip_studio() -> None:
                         new_p = draft.get("base_prompt", base_prompt.strip())
                         if refine_txt.strip():
                             new_p = f"{new_p}, {refine_txt.strip()}"
-                        full_p = f"{new_p}, {_CLAY_STYLE_SUFFIX}" if add_clay else new_p
+                        parts_p = [new_p]
+                        bg_s = _BG_PRESETS.get(bg_choice, ("", ""))[1]
+                        if bg_s:
+                            parts_p.append(bg_s)
+                        if add_clay:
+                            parts_p.append(_CLAY_STYLE_CORE)
+                        full_p = ", ".join(parts_p)
                         sb = st.empty()
                         try:
-                            from .hf_i2v import generate_hf_text_to_video
-                            res = generate_hf_text_to_video(
+                            from .hf_i2v import generate_hf_flow_video
+                            res = generate_hf_flow_video(
                                 full_p,
-                                duration=float(draft.get("duration", 2.5)),
+                                mode=draft.get("flow_mode", flow_mode),
+                                duration=float(draft.get("duration", t2v_dur)),
                                 seed=random.randint(1, 2_000_000_000),
                                 sharp_pop=True,
                                 on_status=lambda m: sb.info(m),
@@ -159,10 +198,11 @@ def _render_prompt_to_clip_studio() -> None:
                         full_p = draft.get("prompt") or base_prompt.strip()
                         sb = st.empty()
                         try:
-                            from .hf_i2v import generate_hf_text_to_video
-                            res = generate_hf_text_to_video(
+                            from .hf_i2v import generate_hf_flow_video
+                            res = generate_hf_flow_video(
                                 full_p,
-                                duration=float(draft.get("duration", 2.5)),
+                                mode=draft.get("flow_mode", flow_mode),
+                                duration=float(draft.get("duration", t2v_dur)),
                                 seed=random.randint(1, 2_000_000_000),
                                 sharp_pop=True,
                                 on_status=lambda m: sb.info(m),
@@ -187,6 +227,8 @@ def _render_prompt_to_clip_studio() -> None:
                         )
                         try:
                             dp.unlink(missing_ok=True)
+                            if draft.get("preview_image_path"):
+                                Path(draft["preview_image_path"]).unlink(missing_ok=True)
                         except Exception:
                             pass
                         st.session_state.pop("vault_t2v_draft", None)
@@ -196,6 +238,8 @@ def _render_prompt_to_clip_studio() -> None:
                     if st.button("🗑 Discard", use_container_width=True, key="vault_t2v_discard"):
                         try:
                             Path(draft["abs_path"]).unlink(missing_ok=True)
+                            if draft.get("preview_image_path"):
+                                Path(draft["preview_image_path"]).unlink(missing_ok=True)
                         except Exception:
                             pass
                         st.session_state.pop("vault_t2v_draft", None)
