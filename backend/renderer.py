@@ -221,7 +221,16 @@ def render_project_mp4(
     from .engine_registry import BLENDER_CLIP_ENGINES, BLENDER_CLIP_TAIL_STARTS, DYNAMIC_CRAFT_ENGINES
     from .craft_overlay import composite_craft_frame, overlay_opaque_frame
     try:
-        from .hf_i2v import sync_ai_clips_into_engine_registry
+        from .hf_i2v import ensure_ai_clips_from_r2, sync_ai_clips_into_engine_registry
+        _needed_ai_ids = [
+            str(b.get("engine") or "")
+            for b in render_payload.get("beats", [])
+            if str(b.get("engine") or "").startswith("clip_ai_")
+        ]
+        if _needed_ai_ids:
+            _ai_pulled = ensure_ai_clips_from_r2(_needed_ai_ids)
+            if _ai_pulled > 0:
+                _emit(0.16, f"☁ Auto-fetched {_ai_pulled} missing AI clip(s) from Cloudflare R2!")
         sync_ai_clips_into_engine_registry()
     except Exception:
         pass
@@ -516,13 +525,16 @@ def render_project_mp4(
                             elif loc_t >= 0.22:
                                 _prev_opaque_last["b_idx"] = b_idx
                                 _prev_opaque_last["img"] = comp.copy()
-                            # compress_level=0 skips CPU zlib overhead on temp frames (~3-4x faster I/O!)
-                            comp.save(out_png, "PNG", compress_level=0)
+                            # compress_level=1 cuts temp disk usage ~3-4x vs level=0 (prevents 1080p 30fps disk/OOM errors!)
+                            comp.save(out_png, "PNG", compress_level=1)
                         else:
                             shutil.copyfile(clip_png, out_png)
                 else:
                     page.evaluate(f"window.seekToFrame({t:.4f})")
                     page.screenshot(path=str(out_png))
+            if (i + 1) % 60 == 0:
+                import gc as _gc
+                _gc.collect()
             if i == 0 or (i + 1) % 5 == 0 or (i + 1) == total_frames:
                 done_n = i + 1
                 elapsed = _t.time() - _render_t0
@@ -579,6 +591,11 @@ def render_project_mp4(
                 page.screenshot(path=str(cover_png))
 
         browser.close()
+    # Release in-memory PIL frame caches before FFmpeg encoding (huge RAM win for 1080p 30FPS / Cloud!)
+    _prev_opaque_last["img"] = None
+    _last_fg_img = None
+    import gc as _gc_post
+    _gc_post.collect()
 
     _sfx_mode = str(project.get("sfx_mode") or "auto").lower().strip()
     _sfx_mult = {"off": 0.0, "subtle": 0.50, "auto": 0.88, "punchy": 1.25}.get(_sfx_mode, 0.88)
@@ -751,8 +768,17 @@ def render_project_mp4(
             "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
             "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_mp4),
         ],
+        [
+            "-vf", f"scale={out_w}:{out_h}:flags=bilinear",
+            "-filter_threads", "1", "-threads", "1", "-max_muxing_queue_size", "64",
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "22",
+            "-x264-params", "rc-lookahead=0:sync-lookahead=0:ref=1:bframes=0:threads=1",
+            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_mp4),
+        ],
     ]
     last_err: Exception | None = None
+    last_stderr = ""
     for prof in encode_profiles:
         try:
             subprocess.run(cmd + prof, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -760,8 +786,12 @@ def render_project_mp4(
             break
         except subprocess.CalledProcessError as exc:
             last_err = exc
+            try:
+                last_stderr = (exc.stderr or b"").decode("utf-8", errors="ignore")[-400:].strip()
+            except Exception:
+                last_stderr = ""
     if last_err is not None:
-        raise last_err
+        raise RuntimeError(f"FFmpeg encode failed ({out_w}x{out_h} @ {fps}fps): {last_stderr or last_err}")
     if mixed_audio and mixed_audio.exists():
         try:
             mixed_audio.unlink()

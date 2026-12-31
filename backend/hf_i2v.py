@@ -24,6 +24,8 @@ DATA_DIR = ROOT_DIR / "data"
 AI_CLIPS_DIR = ASSETS_DIR / "ai_clips"
 AI_REGISTRY_PATH = AI_CLIPS_DIR / "registry.json"
 HF_QUOTA_PATH = DATA_DIR / "hf_i2v_quota.json"
+R2_AI_PREFIX = "mangeshdataai/ai_clips"
+R2_AI_REGISTRY_KEY = f"{R2_AI_PREFIX}/registry.json"
 
 HF_SPACES = [
     "Lightricks/ltx-video-distilled",
@@ -338,6 +340,61 @@ def save_ai_clip_registry(reg: dict[str, dict]) -> None:
     AI_REGISTRY_PATH.write_text(json.dumps(reg, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
+def _r2_ai_key(rel_path: str) -> str:
+    clean = str(rel_path or "").replace("\\", "/").lstrip("/")
+    if clean.startswith("ai_clips/"):
+        clean = clean[len("ai_clips/"):]
+    return f"{R2_AI_PREFIX}/{clean}"
+
+
+def _fetch_r2_ai_registry() -> dict[str, dict]:
+    try:
+        from .r2_storage import r2_get
+        raw = r2_get(R2_AI_REGISTRY_KEY)
+        if not raw:
+            return {}
+        data = json.loads(raw.decode("utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _push_r2_ai_registry(reg: dict[str, dict]) -> bool:
+    try:
+        from .r2_storage import r2_put
+        payload = json.dumps(reg, indent=2, ensure_ascii=False).encode("utf-8")
+        return r2_put(R2_AI_REGISTRY_KEY, payload, content_type="application/json")
+    except Exception:
+        return False
+
+
+def _merge_ai_registries(local_reg: dict[str, dict], remote_reg: dict[str, dict]) -> dict[str, dict]:
+    """Conflict-free LWW (`updated_at`) merge preserving `deleted` tombstones."""
+    merged: dict[str, dict] = {}
+    for eid in set(local_reg.keys()) | set(remote_reg.keys()):
+        loc = local_reg.get(eid)
+        rem = remote_reg.get(eid)
+        if loc and not rem:
+            merged[eid] = loc
+        elif rem and not loc:
+            merged[eid] = rem
+        else:
+            lt = float(loc.get("updated_at", loc.get("created_at", 0)) or 0)
+            rt = float(rem.get("updated_at", rem.get("created_at", 0)) or 0)
+            merged[eid] = loc if lt >= rt else rem
+    return merged
+
+
+def get_ai_clips_storage_status() -> dict:
+    try:
+        from .r2_storage import get_r2_config, is_r2_configured
+        ok = is_r2_configured()
+        cfg = get_r2_config() if ok else {"bucket": ""}
+        return {"r2_enabled": ok, "bucket": cfg.get("bucket", ""), "prefix": R2_AI_PREFIX}
+    except Exception:
+        return {"r2_enabled": False, "bucket": "", "prefix": R2_AI_PREFIX}
+
+
 def register_ai_clip(
     engine_id: str,
     rel_path: str,
@@ -349,43 +406,193 @@ def register_ai_clip(
     tail_start_sec: float = 0.6,
     sharp_pop: bool = True,
 ) -> str:
-    """Persist an individual clip into ``assets/ai_clips/registry.json`` and live registry."""
+    """Persist an individual clip into ``assets/ai_clips/registry.json`` + Cloudflare R2 & live registry."""
     if not engine_id.startswith("clip_ai_"):
         engine_id = f"clip_ai_{slugify(engine_id)}"
-    reg = load_ai_clip_registry()
-    reg[engine_id] = {
+    clean_rel = rel_path.replace("\\", "/")
+    now_ts = int(time.time())
+    r2_key = _r2_ai_key(clean_rel)
+    r2_ok = False
+    try:
+        from .r2_storage import is_r2_configured, r2_put
+        abs_p = ASSETS_DIR / clean_rel
+        if is_r2_configured() and abs_p.exists():
+            r2_ok = r2_put(r2_key, abs_p.read_bytes(), content_type="video/mp4")
+    except Exception:
+        r2_ok = False
+
+    meta = {
         "engine_id": engine_id,
-        "rel_path": rel_path.replace("\\", "/"),
+        "rel_path": clean_rel,
         "pack": pack,
         "label": label or engine_id,
         "motion_mode": motion_mode,
         "source_image": source_image.replace("\\", "/"),
         "tail_start_sec": float(tail_start_sec),
         "sharp_pop": bool(sharp_pop),
-        "created_at": int(time.time()),
+        "r2_key": r2_key if r2_ok else "",
+        "r2_synced": r2_ok,
+        "created_at": now_ts,
+        "updated_at": now_ts,
+        "deleted": False,
     }
-    save_ai_clip_registry(reg)
+    reg = load_ai_clip_registry()
+    reg[engine_id] = meta
+    try:
+        from .r2_storage import is_r2_configured
+        if is_r2_configured():
+            merged = _merge_ai_registries(reg, _fetch_r2_ai_registry())
+            merged[engine_id] = meta
+            save_ai_clip_registry(merged)
+            _push_r2_ai_registry(merged)
+        else:
+            save_ai_clip_registry(reg)
+    except Exception:
+        save_ai_clip_registry(reg)
     sync_ai_clips_into_engine_registry()
     return engine_id
 
 
 def unregister_ai_clip(engine_id: str) -> None:
     reg = load_ai_clip_registry()
-    if engine_id in reg:
-        reg.pop(engine_id, None)
-        save_ai_clip_registry(reg)
+    meta = reg.get(engine_id)
+    if not meta:
+        return
+    clean_rel = str(meta.get("rel_path", ""))
+    r2_key = str(meta.get("r2_key") or (_r2_ai_key(clean_rel) if clean_rel else ""))
+    try:
+        from .r2_storage import is_r2_configured, r2_delete
+        if is_r2_configured() and r2_key:
+            r2_delete(r2_key)
+    except Exception:
+        pass
+    meta["deleted"] = True
+    meta["r2_synced"] = False
+    meta["updated_at"] = int(time.time())
+    reg[engine_id] = meta
+    save_ai_clip_registry(reg)
+    try:
+        from .r2_storage import is_r2_configured
+        if is_r2_configured():
+            _push_r2_ai_registry(reg)
+    except Exception:
+        pass
+
+
+def sync_ai_clips_with_r2(download_missing: bool = True, upload_missing: bool = True) -> dict[str, int]:
+    """Two-way conflict-free sync between Local AI Clips library and Cloudflare R2."""
+    stats = {"downloaded": 0, "uploaded": 0, "deleted": 0, "total": 0}
+    try:
+        from .r2_storage import is_r2_configured, r2_get, r2_put
+        if not is_r2_configured():
+            return stats
+    except Exception:
+        return stats
+    ensure_library_dirs()
+    local_reg = load_ai_clip_registry()
+    remote_reg = _fetch_r2_ai_registry()
+    merged = _merge_ai_registries(local_reg, remote_reg)
+    changed_remote = False
+    for eid, meta in list(merged.items()):
+        rel_p = str(meta.get("rel_path", ""))
+        if not rel_p:
+            continue
+        abs_p = ASSETS_DIR / rel_p
+        r2_key = str(meta.get("r2_key") or _r2_ai_key(rel_p))
+        if meta.get("deleted"):
+            if abs_p.exists():
+                try:
+                    abs_p.unlink()
+                    stats["deleted"] += 1
+                except Exception:
+                    pass
+            continue
+        if download_missing and not abs_p.exists():
+            raw = r2_get(r2_key)
+            if raw:
+                abs_p.parent.mkdir(parents=True, exist_ok=True)
+                abs_p.write_bytes(raw)
+                meta["r2_key"] = r2_key
+                meta["r2_synced"] = True
+                stats["downloaded"] += 1
+        elif upload_missing and abs_p.exists() and not meta.get("r2_synced"):
+            if r2_put(r2_key, abs_p.read_bytes(), content_type="video/mp4"):
+                meta["r2_key"] = r2_key
+                meta["r2_synced"] = True
+                stats["uploaded"] += 1
+                changed_remote = True
+    save_ai_clip_registry(merged)
+    if changed_remote or merged != remote_reg:
+        _push_r2_ai_registry(merged)
+    sync_ai_clips_into_engine_registry()
+    stats["total"] = sum(1 for m in merged.values() if not m.get("deleted"))
+    return stats
+
+
+def ensure_ai_clips_from_r2(engine_ids: list[str] | set[str]) -> int:
+    """Auto-pull ONLY missing `clip_ai_*` clips from Cloudflare R2 before rendering (0 overhead if present)."""
+    needed = {str(eid).strip() for eid in (engine_ids or []) if str(eid).strip().startswith("clip_ai_")}
+    if not needed:
+        return 0
+    local_reg = load_ai_clip_registry()
+    missing_locally = set()
+    for eid in needed:
+        meta = local_reg.get(eid)
+        if not meta or meta.get("deleted"):
+            missing_locally.add(eid)
+            continue
+        rel_p = str(meta.get("rel_path", ""))
+        if not rel_p or not (ASSETS_DIR / rel_p).exists():
+            missing_locally.add(eid)
+    if not missing_locally:
+        return 0
+    try:
+        from .r2_storage import is_r2_configured, r2_get
+        if not is_r2_configured():
+            return 0
+    except Exception:
+        return 0
+    remote_reg = _fetch_r2_ai_registry()
+    if not remote_reg:
+        return 0
+    merged = _merge_ai_registries(local_reg, remote_reg)
+    pulled = 0
+    for eid in missing_locally:
+        meta = merged.get(eid)
+        if not meta or meta.get("deleted"):
+            continue
+        rel_p = str(meta.get("rel_path", ""))
+        if not rel_p:
+            continue
+        abs_p = ASSETS_DIR / rel_p
+        if abs_p.exists():
+            continue
+        r2_key = str(meta.get("r2_key") or _r2_ai_key(rel_p))
+        raw = r2_get(r2_key)
+        if raw:
+            abs_p.parent.mkdir(parents=True, exist_ok=True)
+            abs_p.write_bytes(raw)
+            meta["r2_key"] = r2_key
+            meta["r2_synced"] = True
+            pulled += 1
+    if pulled > 0 or merged != local_reg:
+        save_ai_clip_registry(merged)
+    sync_ai_clips_into_engine_registry()
+    return pulled
 
 
 def list_ai_clips(pack: Optional[str] = None) -> list[dict]:
     reg = load_ai_clip_registry()
     items = []
     for eid, meta in reg.items():
+        if meta.get("deleted"):
+            continue
         if pack and meta.get("pack") != pack:
             continue
         abs_p = ASSETS_DIR / meta.get("rel_path", "")
         if abs_p.exists():
             items.append({**meta, "engine_id": eid, "abs_path": str(abs_p)})
-    items.sort(key=lambda x: x.get("created_at", 0), reverse=True)
+    items.sort(key=lambda x: x.get("updated_at", x.get("created_at", 0)), reverse=True)
     return items
 
 

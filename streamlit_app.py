@@ -767,6 +767,20 @@ with tab_ctrl:
                 height=104,
                 placeholder="Paste your exact [engine: ...] Hindi/English reel script here...",
             )
+            if prewritten.strip():
+                import re as _re_val
+                _tags = [m.group(1).strip() for m in _re_val.finditer(r"\[engine\s*:\s*([a-z0-9_]+)\]", prewritten, flags=_re_val.I)]
+                if _tags:
+                    from backend.clip_vault import list_user_clips as _lv_u, get_vault_storage_status as _vs_u
+                    from backend.hf_i2v import list_ai_clips as _lv_a
+                    _known = set(ALL_ENGINES) | {c["engine_id"] for c in _lv_u()} | {c["engine_id"] for c in _lv_a()}
+                    _missing = [t for t in dict.fromkeys(_tags) if t not in _known]
+                    if not _missing:
+                        st.caption(f"🟢 **All {len(_tags)} `[engine: ...]` tag(s) ready locally!**")
+                    else:
+                        _r2_on = _vs_u().get("r2_enabled", False)
+                        _r2_msg = " (Render सुरू होताच Cloudflare R2 मधून auto-check होईल!)" if _r2_on else " (आधी Clip Vault / AI Clips मध्ये सेव्ह करा!)"
+                        st.warning(f"⚠️ Local मध्ये **{len(_missing)}** tag(s) सापडले नाहीत: `{'`, `'.join(_missing)}`{_r2_msg}")
 
         # Horizontal Global Settings Row (all readable, zero truncation!)
         s1, s2, s3, s4, s5, s6, s7 = st.columns([1.0, 1.1, 1.15, 1.25, 1.0, 1.2, 0.95], gap="small")

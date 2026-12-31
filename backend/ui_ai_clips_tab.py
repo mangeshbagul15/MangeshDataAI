@@ -19,12 +19,14 @@ from backend.hf_i2v import (
     ASSETS_DIR,
     MOTION_MODE_LABELS,
     generate_ai_clip,
+    get_ai_clips_storage_status,
     get_live_hf_status,
     list_ai_clips,
     load_ai_clip_registry,
     make_script_from_beats,
     slugify,
     sync_ai_clips_into_engine_registry,
+    sync_ai_clips_with_r2,
     unregister_ai_clip,
 )
 
@@ -129,6 +131,29 @@ def render_ai_clips_tab() -> None:
     _inject_clay_tab_css()
     _ensure_state()
     sync_ai_clips_into_engine_registry()
+
+    # ── 0. CLOUDFLARE R2 PERMANENT SYNC BAR FOR AI CLIPS ────────────────────
+    _ai_stat = get_ai_clips_storage_status()
+    _rb1, _rb2 = st.columns([4.0, 1.0], gap="small")
+    with _rb1:
+        if _ai_stat["r2_enabled"]:
+            _ai_badge = f"<span class='ai-pill-mint'>🟢 R2 Sync • {_ai_stat['bucket']}</span>"
+            _ai_note = "AI Clips (`clip_ai_*`) Desktop + Laptop + Mobile + Cloud वर permanent synced राहतात!"
+        else:
+            _ai_badge = "<span class='ai-pill-skip'>🟡 Local Disk Only</span>"
+            _ai_note = "Permanent Cloud sync साठी `.env` / Streamlit Secrets मध्ये Cloudflare R2 keys टाका."
+        st.markdown(
+            f"<div style='padding:9px 15px;border-radius:14px;background:linear-gradient(145deg,#17203A,#10172A);"
+            f"border:1px solid rgba(129,140,248,0.34);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;'>"
+            f"<span style='font-size:12px;color:#E0E7FF;'><b>☁ AI Clips Auto-Sync:</b> {_ai_note}</span>{_ai_badge}</div>",
+            unsafe_allow_html=True,
+        )
+    with _rb2:
+        if st.button("🔄 Sync R2 Now", use_container_width=True, key="ai_clips_sync_r2_btn", disabled=not _ai_stat["r2_enabled"]):
+            with st.spinner("Syncing AI Clips ↔ Cloudflare R2..."):
+                _rs = sync_ai_clips_with_r2(download_missing=True, upload_missing=True)
+            st.success(f"✓ ↓{_rs['downloaded']} ↑{_rs['uploaded']} • Total {_rs['total']}")
+            st.rerun()
 
     # ── 1. LIVE DYNAMIC HF ZEROGPU QUOTA & SPACE HEALTH (Full-Width Bar!) ──
     _force_hf = bool(st.session_state.pop("ai_i2v_force_hf_refresh", False))
