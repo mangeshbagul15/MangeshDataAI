@@ -874,7 +874,7 @@ def _finish_single_pass_audio(
 
     full_raw = tmp_dir / f"{mode_label}_raw.{ext}"
     full_raw.write_bytes(raw_bytes)
-    if not _apply_studio_voice_eq(full_raw, out_mp3, trim_silence=True):
+    if not _apply_studio_voice_eq(full_raw, out_mp3, trim_silence=False):
         subprocess.run(
             ["ffmpeg", "-y", "-i", str(full_raw), "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "24000", str(out_mp3)],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True,
@@ -1035,11 +1035,13 @@ def generate_expressive_beats_tts(
 
     # 1) SMART HINDI AUTO-ROUTING CHAIN (honors explicit choice first, then gracefully rotates across ALL providers!)
     clean_parts = [_normalize_for_speech((b.get("spoken_text") or "").strip(), voice=edge_fallback_voice) for b in beats if (b.get("spoken_text") or "").strip()]
-    full_norm = " <short pause> ".join(clean_parts)
-    full_plain = " ... ".join(clean_parts)
+    full_norm = "\n\n".join(clean_parts)
+    full_plain = "\n\n".join(clean_parts)
     unified_style = (
-        "confident, energetic, friendly young Indian tech mentor speaking natural Hindi and Hinglish "
-        "in one consistent warm voice throughout, crisp Reels pacing, clear emphasis on key technical terms"
+        "authentic, warm, friendly young Indian tech mentor speaking natural conversational Hindi and Hinglish "
+        "in one consistent voice throughout. Let the script itself drive mood, energy, subtle audible natural breaths, "
+        "and organic pauses — curious and engaging on hooks, calm and clear during explanations, "
+        "slightly punchy on key numbers and fixes, warm on the outro"
     )
 
     # Order providers based on selected voice (auto:hindi tries ALL cloud providers in best quality order!)

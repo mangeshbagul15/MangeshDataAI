@@ -643,7 +643,7 @@ def render_project_mp4(
             acmd += ["-i", str(p_sfx)]
 
         filter_parts = [
-            "[0:a]dynaudnorm=f=150:g=15:p=0.92,volume=1.18[vo]",
+            "[0:a]alimiter=limit=0.95,volume=1.18[vo]",
             "[1:a]volume=0.09[bg]",
         ]
         mix_inputs = ["[vo]", "[bg]"]
