@@ -375,31 +375,36 @@ def composite_craft_frame(
         d.rounded_rectangle((cx, cy, cx + cw, cy + ch), radius=ch // 2, fill=(14, 18, 28, 232), outline=(250, 204, 21, 225), width=max(1, int(s * 1.3)))
         d.text((cx + int(14 * s), cy + int(4 * s)), cta_text, fill=(250, 204, 21, 255), font=f_cta)
 
-    # 5. Bold Reels/Shorts Safe-Zone Karaoke Captions (~20%–27% above bottom — clears Channel Name & Caption!)
+    # 5. Option 3: Floating Text + Soft Yellow Glow (ZERO dark strip, Reels/Shorts safe-zone!)
     beat_dur = max(0.5, float(beat.get("end", 4.5)) - float(beat.get("start", 0.0)))
     words, hi = _active_karaoke_chunk(beat, local_t, beat_dur, all_words=all_words, global_t=global_t)
     if words:
         ky = height - int(162 * s)
-        d.rounded_rectangle((int(26 * s), height - int(172 * s), width - int(26 * s), height - int(124 * s)), radius=int(14 * s), fill=(8, 10, 18, 196))
-        pad_x = int(7 * s)
-        gap_w = int(8 * s)
+        gap_w = int(9 * s)
         items = []
         total_w = 0
         for wi, wd in enumerate(words):
             wb = d.textbbox((0, 0), wd, font=f_kar)
             tw = wb[2] - wb[0]
-            ww = tw + (pad_x * 2 if wi == hi else int(4 * s))
-            items.append((wd, ww))
+            th = wb[3] - wb[1]
+            ww = tw + int(4 * s)
+            items.append((wd, ww, th))
             total_w += ww + gap_w
         total_w -= gap_w
         wx = (width - total_w) // 2
-        for wi, (wd, ww) in enumerate(items):
+        sw = max(2, int(round(2.3 * s)))
+        for wi, (wd, ww, th) in enumerate(items):
             if wi == hi:
-                d.rounded_rectangle((wx, ky - int(3 * s), wx + ww, ky + int(27 * s)), radius=int(8 * s), fill=(250, 204, 21, 255))
-                d.text((wx + pad_x, ky), wd, fill=(14, 16, 24, 255), font=f_kar)
+                for gr in (10, 6, 3):
+                    g = int(round(gr * s * 0.55))
+                    d.rounded_rectangle(
+                        (wx - g, ky - int(2 * s) - g, wx + ww + g, ky + th + int(7 * s) + g),
+                        radius=int(12 * s),
+                        fill=(250, 204, 21, 38),
+                    )
+                d.text((wx + int(2 * s), ky), wd, fill=(255, 224, 72, 255), font=f_kar, stroke_width=sw, stroke_fill=(20, 16, 6, 255))
             else:
-                d.text((wx + int(3 * s), ky + int(1 * s)), wd, fill=(10, 12, 18, 220), font=f_kar)
-                d.text((wx + int(2 * s), ky), wd, fill=(255, 255, 255, 255), font=f_kar)
+                d.text((wx + int(2 * s), ky), wd, fill=(248, 250, 255, 255), font=f_kar, stroke_width=sw, stroke_fill=(12, 16, 28, 255))
             wx += ww + gap_w
 
     return Image.alpha_composite(panel, ov).convert("RGB")
@@ -454,40 +459,35 @@ def overlay_opaque_frame(
     # Top-Right tactile 3D Clay `@MangeshDataAI` watermark pill
     _draw_clay_watermark(d, width, s, y_pad=10, x_pad=12)
 
-    # Reels/Shorts Safe-Zone Yellow Karaoke Pill (~20%–26% above bottom — clears Channel Name, Caption & Buttons!)
+    # Option 3: Floating Text + Soft Yellow Glow (ZERO dark strip, Reels/Shorts safe-zone!)
     words, hi = _active_karaoke_chunk(beat, local_t, beat_dur, all_words=all_words, global_t=global_t)
     if words:
         ky = height - int(158 * s)
-        d.rounded_rectangle(
-            (int(26 * s), height - int(166 * s), width - int(26 * s), height - int(129 * s)),
-            radius=int(12 * s),
-            fill=(8, 10, 18, 210),
-            outline=(255, 255, 255, 58),
-            width=max(1, int(round(0.8 * s))),
-        )
-        pad_x = int(6 * s)
-        gap_w = int(7 * s)
+        gap_w = int(9 * s)
         items = []
         total_w = 0
         for wi, wd in enumerate(words):
             wb = d.textbbox((0, 0), wd, font=f_kar)
             tw = wb[2] - wb[0]
-            ww = tw + (pad_x * 2 if wi == hi else int(3 * s))
-            items.append((wd, ww))
+            th = wb[3] - wb[1]
+            ww = tw + int(4 * s)
+            items.append((wd, ww, th))
             total_w += ww + gap_w
         total_w -= gap_w
         wx = (width - total_w) // 2
-        for wi, (wd, ww) in enumerate(items):
+        sw = max(2, int(round(2.3 * s)))
+        for wi, (wd, ww, th) in enumerate(items):
             if wi == hi:
-                d.rounded_rectangle(
-                    (wx, ky - int(3 * s), wx + ww, ky + int(22 * s)),
-                    radius=int(7 * s),
-                    fill=(250, 204, 21, 255),
-                )
-                d.text((wx + pad_x, ky), wd, fill=(14, 16, 24, 255), font=f_kar)
+                for gr in (10, 6, 3):
+                    g = int(round(gr * s * 0.55))
+                    d.rounded_rectangle(
+                        (wx - g, ky - int(2 * s) - g, wx + ww + g, ky + th + int(7 * s) + g),
+                        radius=int(12 * s),
+                        fill=(250, 204, 21, 38),
+                    )
+                d.text((wx + int(2 * s), ky), wd, fill=(255, 224, 72, 255), font=f_kar, stroke_width=sw, stroke_fill=(20, 16, 6, 255))
             else:
-                d.text((wx + int(2 * s), ky + int(1 * s)), wd, fill=(10, 12, 18, 230), font=f_kar)
-                d.text((wx + int(2 * s), ky), wd, fill=(255, 255, 255, 255), font=f_kar)
+                d.text((wx + int(2 * s), ky), wd, fill=(248, 250, 255, 255), font=f_kar, stroke_width=sw, stroke_fill=(12, 16, 28, 255))
             wx += ww + gap_w
 
     return img
