@@ -365,22 +365,22 @@ def composite_craft_frame(
     # Tactile 3D Clay `@MangeshDataAI` watermark pill
     _draw_clay_watermark(d, width, s, y_pad=18, x_pad=16)
 
-    # 4. Optional Comment / Save CTA on final beat (positioned cleanly between footer pill & karaoke!)
+    # 4. Optional Comment / Save CTA on final beat (positioned cleanly above safe-zone karaoke!)
     if cta_text and beat_idx == total_beats - 1:
         cbb = d.textbbox((0, 0), cta_text, font=f_cta)
         cw = cbb[2] - cbb[0] + int(28 * s)
         ch = int(24 * s)
         cx = (width - cw) // 2
-        cy = height - int(112 * s)
+        cy = height - int(204 * s)
         d.rounded_rectangle((cx, cy, cx + cw, cy + ch), radius=ch // 2, fill=(14, 18, 28, 232), outline=(250, 204, 21, 225), width=max(1, int(s * 1.3)))
         d.text((cx + int(14 * s), cy + int(4 * s)), cta_text, fill=(250, 204, 21, 255), font=f_cta)
 
-    # 5. Bold Bottom Safe-Zone Karaoke Captions (synced to real TTS word timestamps!)
+    # 5. Bold Reels/Shorts Safe-Zone Karaoke Captions (~20%–27% above bottom — clears Channel Name & Caption!)
     beat_dur = max(0.5, float(beat.get("end", 4.5)) - float(beat.get("start", 0.0)))
     words, hi = _active_karaoke_chunk(beat, local_t, beat_dur, all_words=all_words, global_t=global_t)
     if words:
-        ky = height - int(74 * s)
-        d.rounded_rectangle((int(18 * s), height - int(84 * s), width - int(18 * s), height - int(36 * s)), radius=int(14 * s), fill=(8, 10, 18, 160))
+        ky = height - int(162 * s)
+        d.rounded_rectangle((int(26 * s), height - int(172 * s), width - int(26 * s), height - int(124 * s)), radius=int(14 * s), fill=(8, 10, 18, 196))
         pad_x = int(7 * s)
         gap_w = int(8 * s)
         items = []
@@ -454,16 +454,16 @@ def overlay_opaque_frame(
     # Top-Right tactile 3D Clay `@MangeshDataAI` watermark pill
     _draw_clay_watermark(d, width, s, y_pad=10, x_pad=12)
 
-    # Bottom Synced Yellow Karaoke Pill (compact bottom edge so faces & headlines stay clear!)
+    # Reels/Shorts Safe-Zone Yellow Karaoke Pill (~20%–26% above bottom — clears Channel Name, Caption & Buttons!)
     words, hi = _active_karaoke_chunk(beat, local_t, beat_dur, all_words=all_words, global_t=global_t)
     if words:
-        ky = height - int(43 * s)
+        ky = height - int(158 * s)
         d.rounded_rectangle(
-            (int(20 * s), height - int(51 * s), width - int(20 * s), height - int(14 * s)),
+            (int(26 * s), height - int(166 * s), width - int(26 * s), height - int(129 * s)),
             radius=int(12 * s),
-            fill=(8, 10, 18, 195),
-            outline=(255, 255, 255, 42),
-            width=max(1, int(round(0.7 * s))),
+            fill=(8, 10, 18, 210),
+            outline=(255, 255, 255, 58),
+            width=max(1, int(round(0.8 * s))),
         )
         pad_x = int(6 * s)
         gap_w = int(7 * s)
