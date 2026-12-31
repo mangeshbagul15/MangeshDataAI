@@ -260,6 +260,63 @@ def _active_karaoke_chunk(
     return (chunk, active_global - c_start)
 
 
+def _draw_clay_watermark(d: ImageDraw.ImageDraw, width: int, s: float, y_pad: int = 10, x_pad: int = 12) -> None:
+    """Draw a tactile glossy 3D Clay `@MangeshDataAI` watermark pill with coral play dot & specular rim."""
+    wm = "@MangeshDataAI"
+    f_wm = _get_font(True, max(10, int(round(9.8 * s))))
+    wbb = d.textbbox((0, 0), wm, font=f_wm)
+    tw = wbb[2] - wbb[0]
+    th = wbb[3] - wbb[1]
+    dot_r = max(3, int(round(3.6 * s)))
+    dot_gap = int(round(5.0 * s))
+    pad_x = int(round(9.0 * s))
+    pad_y = int(round(4.5 * s))
+
+    pill_w = pad_x * 2 + dot_r * 2 + dot_gap + tw
+    pill_h = max(th + pad_y * 2, int(round(19 * s)))
+    rad = pill_h // 2
+
+    rx2 = width - int(round(x_pad * s))
+    rx1 = rx2 - pill_w
+    ry1 = int(round(y_pad * s))
+    ry2 = ry1 + pill_h
+
+    # Soft 3D clay drop shadow
+    sh_off = max(2, int(round(2.4 * s)))
+    d.rounded_rectangle((rx1, ry1 + sh_off, rx2, ry2 + sh_off), radius=rad, fill=(4, 6, 14, 150))
+    # Main puffy 3D dark-clay pill body
+    d.rounded_rectangle(
+        (rx1, ry1, rx2, ry2),
+        radius=rad,
+        fill=(32, 36, 58, 238),
+        outline=(176, 190, 255, 135),
+        width=max(1, int(round(0.95 * s))),
+    )
+    # Top inner specular gloss arc/line
+    gloss_m = max(4, rad // 2 + 2)
+    d.line(
+        [(rx1 + gloss_m, ry1 + max(1, int(round(1.6 * s)))), (rx2 - gloss_m, ry1 + max(1, int(round(1.6 * s))))],
+        fill=(255, 255, 255, 118),
+        width=max(1, int(round(1.0 * s))),
+    )
+    # Bottom inner depth shade line
+    d.line(
+        [(rx1 + gloss_m, ry2 - max(1, int(round(1.8 * s)))), (rx2 - gloss_m, ry2 - max(1, int(round(1.8 * s))))],
+        fill=(10, 12, 24, 140),
+        width=max(1, int(round(1.1 * s))),
+    )
+    # Tiny glossy coral clay status dot (matches MangeshDataAI Studio logo!)
+    dcx = rx1 + pad_x + dot_r
+    dcy = (ry1 + ry2) // 2
+    d.ellipse((dcx - dot_r, dcy - dot_r, dcx + dot_r, dcy + dot_r), fill=(255, 118, 86, 255))
+    hr = max(1, dot_r // 2)
+    d.ellipse((dcx - hr, dcy - dot_r + 1, dcx + hr - 1, dcy), fill=(255, 224, 210, 210))
+    # Crisp white bold handle text
+    tx = dcx + dot_r + dot_gap
+    ty = ry1 + (pill_h - th) // 2 - int(round(1.0 * s))
+    d.text((tx, ty), wm, fill=(248, 247, 255, 255), font=f_wm)
+
+
 def composite_craft_frame(
     fg_rgba_path: Path,
     palette_key: str,
@@ -305,11 +362,8 @@ def composite_craft_frame(
     f_kar  = _get_font(True, max(16, int(round(18 * s))))
     f_cta  = _get_font(True, max(11, int(round(12 * s))))
 
-    # Subtle `@MangeshDataAI` watermark only (progress bar & step/status pills removed per user request)
-    px = int(18 * s)
-    wm = "@MangeshDataAI"
-    wbb = d.textbbox((0, 0), wm, font=f_wm)
-    d.text((width - px - (wbb[2] - wbb[0]), int(20 * s)), wm, fill=(255, 255, 255, 175), font=f_wm)
+    # Tactile 3D Clay `@MangeshDataAI` watermark pill
+    _draw_clay_watermark(d, width, s, y_pad=18, x_pad=16)
 
     # 4. Optional Comment / Save CTA on final beat (positioned cleanly between footer pill & karaoke!)
     if cta_text and beat_idx == total_beats - 1:
@@ -375,18 +429,18 @@ def overlay_opaque_frame(
     beat_dur = max(0.5, float(beat.get("end", 4.5)) - float(beat.get("start", 0.0)))
     prog = max(0.0, min(1.0, local_t / beat_dur))
 
-    # Smooth eased camera push-in + slight top-left bias to crop out the bottom-right Gemini star!
+    # Smooth eased camera push-in + strong top-left crop (1.12x) to cleanly eliminate 100% of bottom-right Gemini star!
     if camera_push_in or strip_gemini_star:
-        base_zoom = 1.055 if strip_gemini_star else 1.00
-        dyn_zoom = (0.045 * (0.5 - 0.5 * np.cos(prog * np.pi))) if camera_push_in else 0.0
+        base_zoom = 1.12 if strip_gemini_star else 1.00
+        dyn_zoom = (0.04 * (0.5 - 0.5 * np.cos(prog * np.pi))) if camera_push_in else 0.0
         zoom = base_zoom + dyn_zoom
         nw, nh = int(round(width * zoom)), int(round(height * zoom))
         # BILINEAR is ~3x faster than BICUBIC on CPU and visually identical for smooth motion push-in
         img_z = img.resize((nw, nh), Image.Resampling.BILINEAR)
         if strip_gemini_star:
-            # Keep crisp top headroom above headline while cropping out the bottom-right Gemini star!
-            ox = int(round((nw - width) * 0.14))
-            oy = int(round((nh - height) * 0.02))
+            # Anchor top-left so bottom-right Gemini sparkle star (at ~7–10% inset) is 100% cropped out!
+            ox = int(round((nw - width) * 0.04))
+            oy = int(round((nh - height) * 0.01))
         else:
             ox = (nw - width) // 2
             oy = (nh - height) // 2
@@ -395,28 +449,10 @@ def overlay_opaque_frame(
     # Draw semi-transparent overlays directly in RGBA mode on the RGB image (no extra full-frame alloc/composite!)
     d = ImageDraw.Draw(img, "RGBA")
 
-    f_wm = _get_font(True, max(10, int(round(9.8 * s))))
     f_kar = _get_font(True, max(14, int(round(15.5 * s))))
 
-    # Top-Right `@MangeshDataAI` watermark pill (sleek corner clearance above headlines!)
-    px = int(12 * s)
-    wm = "@MangeshDataAI"
-    wbb = d.textbbox((0, 0), wm, font=f_wm)
-    ww_m = wbb[2] - wbb[0]
-    wh_m = wbb[3] - wbb[1]
-    pad_wx, pad_wy = int(8 * s), int(3.5 * s)
-    rx2 = width - px
-    rx1 = rx2 - ww_m - pad_wx * 2
-    ry1 = int(8 * s)
-    ry2 = ry1 + wh_m + pad_wy * 2
-    d.rounded_rectangle(
-        (rx1, ry1, rx2, ry2),
-        radius=max(6, (ry2 - ry1) // 2),
-        fill=(14, 16, 24, 185),
-        outline=(255, 255, 255, 72),
-        width=max(1, int(round(0.7 * s))),
-    )
-    d.text((rx1 + pad_wx, ry1 + pad_wy - int(1 * s)), wm, fill=(255, 255, 255, 245), font=f_wm)
+    # Top-Right tactile 3D Clay `@MangeshDataAI` watermark pill
+    _draw_clay_watermark(d, width, s, y_pad=10, x_pad=12)
 
     # Bottom Synced Yellow Karaoke Pill (compact bottom edge so faces & headlines stay clear!)
     words, hi = _active_karaoke_chunk(beat, local_t, beat_dur, all_words=all_words, global_t=global_t)
