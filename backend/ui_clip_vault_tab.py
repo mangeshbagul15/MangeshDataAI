@@ -209,7 +209,7 @@ def render_clip_vault_tab() -> None:
 
     # ── STORAGE AUTO-ROUTING STATUS BAR ─────────────────────────────────────
     if vstat["r2_enabled"]:
-        _r2_badge = f"<span class='pill-mint'>🟢 R2 Permanent Sync • {vstat['bucket']}</span>"
+        _r2_badge = f"<span class='pill-mint'>🟢 R2 Permanent Sync • {html.escape(str(vstat['bucket']), quote=True)}</span>"
         _r2_note = "Desktop + Laptop + Cloud सगळीकडे clips auto-sync व zero-duplicate राहतात!"
     else:
         _r2_badge = "<span class='pill-dark'>🟡 Local Disk Only</span>"
@@ -326,8 +326,8 @@ def render_clip_vault_tab() -> None:
                         else "<span style='display:inline-block;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,0.08);color:#CBD5E1;font-size:11px;margin-right:6px;'>Not selected</span>"
                     )
                     with bcols[ci]:
-                        _fn_esc = html.escape(fn)
-                        _ln_esc = html.escape(matched_ln[:58] + ("..." if len(matched_ln) > 58 else ""))
+                        _fn_esc = html.escape(fn, quote=True)
+                        _ln_esc = html.escape(matched_ln[:58] + ("..." if len(matched_ln) > 58 else ""), quote=True)
                         st.markdown(
                             f"<div style='border:1.5px solid {border_col};border-radius:12px;padding:7px 9px;background:rgba(17,19,36,0.85);margin-bottom:4px;'>"
                             f"{badge_html}<span style='font-size:12px;font-weight:700;color:#EEF2FF;word-break:break-all;'>{_fn_esc}</span>"
@@ -466,10 +466,12 @@ def render_clip_vault_tab() -> None:
                     with cols[ci]:
                         with st.container(border=True):
                             sync_dot = "☁" if item.get("r2_synced") else "💾"
+                            _disp_esc = html.escape(str(item.get("display_name", eid)), quote=True)
+                            _cat_esc = html.escape(str(item.get("category", "General")), quote=True)
                             st.markdown(
                                 f"<div style='display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;'>"
-                                f"<span style='font-weight:800;color:#FFD84D;font-size:13px;'>{sync_dot} {item.get('display_name', eid)}</span>"
-                                f"<span class='pill-lav' style='font-size:10px;padding:2px 8px;'>{item.get('category', 'General')}</span>"
+                                f"<span style='font-weight:800;color:#FFD84D;font-size:13px;'>{sync_dot} {_disp_esc}</span>"
+                                f"<span class='pill-lav' style='font-size:10px;padding:2px 8px;'>{_cat_esc}</span>"
                                 f"</div>",
                                 unsafe_allow_html=True,
                             )

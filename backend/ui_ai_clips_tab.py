@@ -9,6 +9,7 @@ Matches the exact MangeshDataAI Studio Clay palette:
 from __future__ import annotations
 
 import hashlib
+import html
 import re
 from pathlib import Path
 
@@ -137,7 +138,7 @@ def render_ai_clips_tab() -> None:
     _rb1, _rb2 = st.columns([4.0, 1.0], gap="small")
     with _rb1:
         if _ai_stat["r2_enabled"]:
-            _ai_badge = f"<span class='ai-pill-mint'>🟢 R2 Sync • {_ai_stat['bucket']}</span>"
+            _ai_badge = f"<span class='ai-pill-mint'>🟢 R2 Sync • {html.escape(str(_ai_stat['bucket']), quote=True)}</span>"
             _ai_note = "AI Clips (`clip_ai_*`) Desktop + Laptop + Mobile + Cloud वर permanent synced राहतात!"
         else:
             _ai_badge = "<span class='ai-pill-skip'>🟡 Local Disk Only</span>"
@@ -376,7 +377,7 @@ def render_ai_clips_tab() -> None:
                             st.markdown(
                                 f'<div class="{card_cls}" style="padding:6px 10px;margin-bottom:6px;">'
                                 f'<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">'
-                                f'<span style="font-weight:800;font-size:12px;color:#FFD84D;white-space:nowrap;">#{i + 1} {b["name"]}</span>'
+                                f'<span style="font-weight:800;font-size:12px;color:#FFD84D;white-space:nowrap;">#{i + 1} {html.escape(str(b["name"]), quote=True)}</span>'
                                 f'{badge_html}</div></div>',
                                 unsafe_allow_html=True,
                             )
