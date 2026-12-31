@@ -151,7 +151,11 @@ def render_project_mp4(
         try:
             from .whisper_align import _is_spoken_token, align_audio_with_groq_whisper
             _emit(0.14, "🎯 Aligning exact word & scene timestamps with Groq Whisper...")
-            _w_words = align_audio_with_groq_whisper(audio_path, beats=render_payload.get("beats", []))
+            _w_words = align_audio_with_groq_whisper(
+                audio_path,
+                beats=render_payload.get("beats", []),
+                on_status=lambda m: _emit(0.15, m),
+            )
             if _w_words:
                 render_payload["words"] = _w_words
                 render_payload["word_timings"] = _w_words
@@ -200,7 +204,9 @@ def render_project_mp4(
     full_dur = max(float(render_payload.get("target_duration", 10.0)), last_beat_end, real_audio_dur + 0.65 if real_audio_dur > 0 else 0.0, 2.0)
     render_payload["target_duration"] = round(full_dur, 3)
     if render_payload.get("beats"):
-        render_payload["beats"][-1]["end"] = round(full_dur, 3)
+        _lb = render_payload["beats"][-1]
+        _lb["end"] = round(full_dur, 3)
+        _lb["duration"] = round(max(0.0, _lb["end"] - float(_lb.get("start", 0.0))), 3)
     render_payload["palette_tokens"] = MOOD_PALETTES.get(
         render_payload.get("palette", "ocean_teal"), MOOD_PALETTES["ocean_teal"]
     )
