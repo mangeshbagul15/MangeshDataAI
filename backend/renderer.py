@@ -149,13 +149,39 @@ def render_project_mp4(
     _kl_mode = str(project.get("karaoke_lead_mode") or "whisper").lower()
     if _kl_mode in ("whisper", "auto") and audio_path.exists():
         try:
-            from .whisper_align import align_audio_with_groq_whisper
-            _emit(0.14, "🎯 Aligning exact word timestamps with Groq Whisper...")
+            from .whisper_align import _is_spoken_token, align_audio_with_groq_whisper
+            _emit(0.14, "🎯 Aligning exact word & scene timestamps with Groq Whisper...")
             _w_words = align_audio_with_groq_whisper(audio_path, beats=render_payload.get("beats", []))
             if _w_words:
                 render_payload["words"] = _w_words
                 render_payload["word_timings"] = _w_words
-                _emit(0.16, f"✓ Groq Whisper locked {len(_w_words)} exact word timestamps!")
+                # Re-lock EVERY beat's scene switch (`start`/`end`/`duration`) dynamically to the REAL spoken first word!
+                _beats_sync = render_payload.get("beats", [])
+                _cur_wi = 0
+                _raw_starts: list[float] = []
+                _counts: list[int] = []
+                for _bi, _b in enumerate(_beats_sync):
+                    _toks = [t for t in str(_b.get("spoken_text") or "").split() if _is_spoken_token(t)]
+                    _cnt = max(0, len(_toks))
+                    _counts.append(_cnt)
+                    if _bi == 0:
+                        _raw_starts.append(0.0)
+                    elif _cur_wi < len(_w_words):
+                        _ws = float(_w_words[_cur_wi]["start"])
+                        # Tiny natural visual cut lead (-0.08s) so scene lands RIGHT as the speaker begins the beat!
+                        _raw_starts.append(max(_raw_starts[-1] + 0.35, _ws - 0.08))
+                    else:
+                        _raw_starts.append(_raw_starts[-1] + 1.0)
+                    _cur_wi += _cnt
+                if _beats_sync and len(_raw_starts) == len(_beats_sync):
+                    _last_end = max(float(_w_words[-1]["end"]) + 0.35, _raw_starts[-1] + 0.8)
+                    for _bi, _b in enumerate(_beats_sync):
+                        _st = round(_raw_starts[_bi], 3)
+                        _en = round(_raw_starts[_bi + 1] if _bi + 1 < len(_beats_sync) else _last_end, 3)
+                        _b["start"] = _st
+                        _b["end"] = max(_st + 0.35, _en)
+                        _b["duration"] = round(_b["end"] - _b["start"], 3)
+                _emit(0.16, f"✓ AI locked {len(_w_words)} words + {len(_beats_sync)} exact scene switches!")
         except Exception:
             pass
     # CRITICAL FIX: Probe REAL audio.mp3 duration so FFmpeg -shortest NEVER cuts off voice mid-word!
