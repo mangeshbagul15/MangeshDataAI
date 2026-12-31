@@ -13,9 +13,11 @@ import streamlit as st
 from .clip_vault import (
     CATEGORIES,
     PLAY_MODES,
+    ai_suggest_batch_metadata,
     delete_user_clip,
     get_vault_storage_status,
     list_user_clips,
+    list_vault_categories,
     make_engine_id,
     save_user_clip,
     sync_user_clips_into_engine_registry,
@@ -231,69 +233,194 @@ def render_clip_vault_tab() -> None:
     # ── 1. PROMPT -> FREE AI CLIP STUDIO (PREVIEW -> REFINE -> SAVE!) ───────
     _render_prompt_to_clip_studio()
 
-    # ── 2. MANUAL UPLOAD & SAVE PANEL ───────────────────────────────────────
+    # ── 2. SMART BATCH UPLOAD & AUTO SCRIPT BUILDER ─────────────────────────
     with st.container(border=True):
         st.markdown(
             '<div class="clay-sec-mark clay-sec-indigo"></div>'
             '<div class="panel-head">'
-            '<span class="panel-title">📤 Upload Any Ready Clip (Gemini / Veo / Kling / Blender)</span>'
-            f'<span class="panel-badge">{len(clips)} Saved Clip(s)</span>'
+            '<span class="panel-title">📤 Smart Batch Upload & Auto Script Builder (Gemini / Veo / Kling / Blender)</span>'
+            f'<span class="panel-badge">Auto AI Naming • {len(clips)} Saved</span>'
             '</div>',
             unsafe_allow_html=True,
         )
-        u1, u2 = st.columns([1.2, 1.4], gap="medium")
-        with u1:
-            up_file = st.file_uploader(
-                "Upload Video Clip (.mp4 / .webm / .mov)",
-                type=["mp4", "webm", "mov"],
-                key="vault_upload_file",
-            )
-            eng_name = st.text_input(
-                "Engine Name (short & memorable)",
-                placeholder="e.g. snowflake_autopause_hook",
-                key="vault_eng_name",
-            )
-            if eng_name.strip():
-                st.caption(f"Ready Tag: **`[engine: {make_engine_id(eng_name)}]`**")
+        st.caption(
+            "1) खाली सगळ्या **voice lines** एकाखाली एक paste करा (1 शब्दही बदलणार नाही!). "
+            "2) Videos upload करून **योग्य क्रमाने tap करा** — नंबर (`#1`, `#2`, `#3`...) लगेच त्यावर दिसेल! "
+            "3) **Engine Name** व **एकच Category** AI आपोआप ठरवेल (0 duplicates!) आणि **`Pre-written Script`** तयार मिळेल."
+        )
 
-        with u2:
-            c1, c2 = st.columns(2, gap="small")
-            with c1:
-                cat = st.selectbox("Category / Topic", options=CATEGORIES, key="vault_cat")
-            with c2:
-                pmode = st.selectbox(
-                    "Play Mode",
-                    options=list(PLAY_MODES.keys()),
-                    format_func=lambda k: PLAY_MODES[k],
-                    key="vault_play_mode",
-                )
-            def_line = st.text_area(
-                "Optional Default Voice Line (template साठी)",
-                height=78,
-                placeholder="e.g. Yeh dekho kaise Auto-Suspend raat ka bill zero karta hai!",
-                key="vault_def_line",
+        batch_lines_raw = st.text_area(
+            "1. Paste All Voice Lines (1 Line = 1 Clip • Verbatim Locked)",
+            height=135,
+            placeholder=(
+                "DELETE, TRUNCATE aur DROP mein kya difference hai?\n"
+                "DELETE specific rows hatata hai, logs aur rollback ke saath.\n"
+                "TRUNCATE poori table fast khali karta, WHERE nahi lagta."
+            ),
+            key="vault_batch_voice_lines",
+        )
+        batch_lines = [ln.strip() for ln in (batch_lines_raw or "").splitlines() if ln.strip()]
+
+        meta_c1, meta_c2 = st.columns([1.9, 1.1], gap="medium")
+        with meta_c1:
+            st.markdown(
+                f"<div style='padding:9px 14px;border-radius:12px;background:rgba(86,224,181,0.10);"
+                f"border:1px solid rgba(86,224,181,0.35);font-size:12.5px;color:#DFFFE9;margin-top:6px;'>"
+                f"🤖 <b>AI Auto-Category & Unique Names:</b> Save करताना सर्व <b>{len(batch_lines)}</b> lines साठी "
+                f"<b>1च Category</b> (नवीन असल्यास auto-create!) व <b>0-duplicate</b> `clip_user_*` नावं आपोआप बनतील."
+                f"</div>",
+                unsafe_allow_html=True,
             )
-            if st.button("💾 Upload & Save to Vault", use_container_width=True, key="vault_save_btn"):
-                if not up_file:
-                    st.warning("आधी एक `.mp4` / `.webm` / `.mov` clip upload करा!")
-                elif not eng_name.strip():
-                    st.warning("कृपया clip साठी एक छोटा Engine Name टाका!")
-                else:
-                    with st.spinner("Saving to Local + Cloudflare R2..."):
+        with meta_c2:
+            pmode = st.selectbox(
+                "Play Mode",
+                options=list(PLAY_MODES.keys()),
+                format_func=lambda k: PLAY_MODES[k],
+                key="vault_play_mode",
+            )
+
+        up_files = st.file_uploader(
+            "2. Upload Clips (.mp4 / .webm / .mov) — Multiple Select Allowed",
+            type=["mp4", "webm", "mov"],
+            accept_multiple_files=True,
+            key="vault_batch_upload_files",
+        )
+
+        # Maintain stable tap-to-order selection across reruns
+        cur_fnames = [f.name for f in (up_files or [])]
+        file_map = {f.name: f for f in (up_files or [])}
+        order_key = "vault_batch_order"
+        raw_order = [nm for nm in st.session_state.get(order_key, []) if nm in file_map]
+        st.session_state[order_key] = raw_order
+
+        if up_files:
+            ob1, ob2, ob3 = st.columns([2.2, 1.0, 1.0], gap="small")
+            with ob1:
+                st.caption(
+                    f"📌 **Selected Order:** `{len(raw_order)}/{len(cur_fnames)}` clip(s) numbered "
+                    f"(प्रत्येक clip वर tap करून `#1`, `#2`, `#3`... क्रम द्या!)"
+                )
+            with ob2:
+                if st.button("⚡ Use Upload Order", use_container_width=True, key="vault_batch_auto_order"):
+                    st.session_state[order_key] = list(cur_fnames)
+                    st.rerun()
+            with ob3:
+                if st.button("↺ Reset Order", use_container_width=True, key="vault_batch_reset_order"):
+                    st.session_state[order_key] = []
+                    st.rerun()
+
+            COLS_B = 3
+            for r_i in range(0, len(cur_fnames), COLS_B):
+                row_names = cur_fnames[r_i : r_i + COLS_B]
+                bcols = st.columns(COLS_B, gap="small")
+                for ci, fn in enumerate(row_names):
+                    pos = raw_order.index(fn) + 1 if fn in raw_order else 0
+                    matched_ln = batch_lines[pos - 1] if (pos > 0 and pos - 1 < len(batch_lines)) else ""
+                    border_col = "#56E0B5" if pos > 0 else "rgba(184,172,255,0.22)"
+                    badge_html = (
+                        f"<span style='display:inline-block;min-width:26px;height:26px;line-height:26px;text-align:center;"
+                        f"border-radius:50%;background:linear-gradient(135deg,#FFD84D,#F59E0B);color:#1E1605;"
+                        f"font-weight:900;font-size:13px;margin-right:6px;'>#{pos}</span>"
+                        if pos > 0
+                        else "<span style='display:inline-block;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,0.08);color:#CBD5E1;font-size:11px;margin-right:6px;'>Not selected</span>"
+                    )
+                    with bcols[ci]:
+                        st.markdown(
+                            f"<div style='border:1.5px solid {border_col};border-radius:12px;padding:7px 9px;background:rgba(17,19,36,0.85);margin-bottom:4px;'>"
+                            f"{badge_html}<span style='font-size:12px;font-weight:700;color:#EEF2FF;word-break:break-all;'>{fn}</span>"
+                            + (
+                                f"<div style='font-size:11px;color:#A7F3D0;margin-top:4px;'>→ Line #{pos}: {matched_ln[:58]}{'...' if len(matched_ln) > 58 else ''}</div>"
+                                if matched_ln
+                                else (f"<div style='font-size:11px;color:#FDE68A;margin-top:4px;'>→ Line #{pos} (missing text)</div>" if pos > 0 else "")
+                            )
+                            + "</div>",
+                            unsafe_allow_html=True,
+                        )
+                        st.video(file_map[fn])
+                        btn_lbl = f"✓ Selected #{pos} (Remove)" if pos > 0 else f"Tap to Select as #{len(raw_order) + 1}"
+                        if st.button(btn_lbl, key=f"vault_pick_{r_i}_{ci}_{fn}", use_container_width=True):
+                            cur_ord = list(st.session_state.get(order_key, []))
+                            if fn in cur_ord:
+                                cur_ord.remove(fn)
+                            else:
+                                cur_ord.append(fn)
+                            st.session_state[order_key] = cur_ord
+                            st.rerun()
+
+        ordered_files = [file_map[nm] for nm in st.session_state.get(order_key, []) if nm in file_map]
+        n_sel = len(ordered_files)
+        save_label = (
+            f"💾 Upload & Save All {n_sel} Clips to Vault & R2 + Build Script"
+            if n_sel > 0
+            else "💾 Upload & Save Clips to Vault & R2 + Build Script"
+        )
+        if st.button(save_label, type="primary", use_container_width=True, key="vault_save_btn"):
+            if not batch_lines:
+                st.warning("आधी वरच्या box मध्ये voice lines paste करा!")
+            elif not ordered_files:
+                st.warning("आधी clips upload करून त्यांच्यावर tap करून क्रम (`#1`, `#2`, ...) निवडा!")
+            elif len(ordered_files) != len(batch_lines):
+                st.warning(f"Voice lines **`{len(batch_lines)}`** आहेत, पण निवडलेले clips **`{len(ordered_files)}`** आहेत! कृपया दोन्ही समान संख्या करा.")
+            else:
+                with st.spinner("🤖 AI naming clips, deciding 1 category, & syncing to Local + Cloudflare R2..."):
+                    existing_all = {c["engine_id"] for c in clips}
+                    ai_meta = ai_suggest_batch_metadata(
+                        voice_lines=batch_lines,
+                        existing_ids=existing_all,
+                        existing_categories=list_vault_categories(),
+                    )
+                    batch_cat = ai_meta["category"]
+                    auto_ids = ai_meta["engine_ids"]
+                    saved_rows: list[dict] = []
+                    script_blocks: list[str] = []
+                    for i, uf in enumerate(ordered_files):
+                        chosen_eid = auto_ids[i]
+                        short_name = chosen_eid.replace("clip_user_", "", 1)
+                        v_line = batch_lines[i]
                         meta = save_user_clip(
-                            raw_bytes=up_file.getvalue(),
-                            orig_filename=up_file.name,
-                            engine_name=eng_name.strip(),
-                            category=cat,
-                            default_line=def_line,
+                            raw_bytes=uf.getvalue(),
+                            orig_filename=uf.name,
+                            engine_name=short_name,
+                            category=batch_cat,
+                            default_line=v_line,
                             play_mode=pmode,
                         )
-                    if meta.get("deduped"):
-                        st.info(f"ℹ️ ही exact clip आधीपासून save आहे (0 duplicate!): **`[engine: {meta['engine_id']}]`**")
-                    else:
-                        sync_txt = "☁ R2 Synced!" if meta.get("r2_synced") else "Local saved"
-                        st.success(f"✅ Saved ({sync_txt})! आता **`[engine: {meta['engine_id']}]`** कोणत्याही व्हिडिओमध्ये वापरा!")
-                    st.rerun()
+                        final_eid = meta["engine_id"]
+                        saved_rows.append({
+                            "num": i + 1,
+                            "file": uf.name,
+                            "engine_id": final_eid,
+                            "deduped": bool(meta.get("deduped")),
+                            "r2_synced": bool(meta.get("r2_synced")),
+                        })
+                        script_blocks.append(f"[engine: {final_eid}]\n{v_line}")
+
+                st.session_state["vault_batch_result"] = {
+                    "category": batch_cat,
+                    "is_new_category": ai_meta["is_new_category"],
+                    "provider": ai_meta["provider"],
+                    "rows": saved_rows,
+                    "script": "\n\n".join(script_blocks),
+                }
+                st.session_state[order_key] = []
+                st.rerun()
+
+        b_res = st.session_state.get("vault_batch_result")
+        if b_res and b_res.get("rows"):
+            cat_tag = f"{b_res['category']} (New Auto-Created!)" if b_res.get("is_new_category") else b_res["category"]
+            st.success(
+                f"✅ **{len(b_res['rows'])} Clips Saved to Vault & Cloudflare R2** • "
+                f"Category: **`{cat_tag}`** • Naming by **`{b_res.get('provider', 'ai')}`**"
+            )
+            for row in b_res["rows"]:
+                dup_lbl = "ℹ️ Existing (0 dup)" if row["deduped"] else "Unique ✓"
+                r2_lbl = "☁ R2" if row["r2_synced"] else "💾 Local"
+                st.markdown(
+                    f"`#{row['num']}` **{row['file']}** → **`[engine: {row['engine_id']}]`** "
+                    f"• {r2_lbl} • **{dup_lbl}**"
+                )
+            st.markdown("**📋 Ready Pre-written Script (Copy → Paste in `Controls & Export` • 0 LLM Calls)**")
+            st.code(b_res["script"], language="text")
 
     # ── 3. SEARCHABLE SAVED CLIPS GALLERY ───────────────────────────────────
     with st.container(border=True):
@@ -309,7 +436,7 @@ def render_clip_vault_tab() -> None:
         with f1:
             q = st.text_input("Search Vault", placeholder="Search by name, engine ID, or voice line...", key="vault_search", label_visibility="collapsed")
         with f2:
-            cat_filter = st.selectbox("Filter", options=["All Categories"] + CATEGORIES, key="vault_cat_filter", label_visibility="collapsed")
+            cat_filter = st.selectbox("Filter", options=["All Categories"] + list_vault_categories(), key="vault_cat_filter", label_visibility="collapsed")
 
         ql = (q or "").strip().lower()
         filtered = [

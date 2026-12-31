@@ -175,7 +175,7 @@ def save_user_clip(
     meta: dict[str, Any] = {
         "engine_id": eid,
         "display_name": (engine_name or eid).strip(),
-        "category": category if category in CATEGORIES else "General",
+        "category": (category or "General").strip()[:40] or "General",
         "default_line": (default_line or "").strip(),
         "play_mode": play_mode if play_mode in PLAY_MODES else "smart",
         "rel_path": rel_path,
@@ -253,6 +253,176 @@ def sync_vault_with_r2(download_missing: bool = True, upload_missing: bool = Tru
     sync_user_clips_into_engine_registry()
     stats["total"] = sum(1 for m in merged.values() if not m.get("deleted"))
     return stats
+
+
+def list_vault_categories() -> list[str]:
+    """Return built-in categories plus any AI-created categories already saved in the Vault."""
+    seen = list(CATEGORIES)
+    for c in list_user_clips():
+        cat = str(c.get("category") or "").strip()
+        if cat and cat not in seen:
+            seen.append(cat)
+    return seen
+
+
+def _unique_engine_id(raw_slug: str, taken: set[str]) -> str:
+    base = make_engine_id(raw_slug)
+    if base not in taken:
+        taken.add(base)
+        return base
+    i = 2
+    while f"{base}_{i}" in taken:
+        i += 1
+    eid = f"{base}_{i}"
+    taken.add(eid)
+    return eid
+
+
+def _fallback_slug_from_line(line: str, idx: int) -> str:
+    stop = {"aur", "hai", "hain", "mein", "ka", "ki", "ke", "ko", "se", "par", "pe", "kya", "yeh", "ye", "to", "toh", "nahi", "kar", "karta", "karti", "sakte", "sirf", "poori", "sab", "the", "a", "an", "in", "of", "for", "and", "or", "is", "are", "with"}
+    toks = [t for t in re.findall(r"[a-z0-9]+", (line or "").lower()) if len(t) >= 2 and t not in stop]
+    if not toks:
+        return f"scene_{idx + 1}"
+    return "_".join(toks[:5])[:40]
+
+
+def ai_suggest_batch_metadata(
+    voice_lines: list[str],
+    existing_ids: set[str] | None = None,
+    existing_categories: list[str] | None = None,
+) -> dict[str, Any]:
+    """Ask AI (Gemini multi-key -> Groq -> smart local fallback) for:
+    - ONE single batch `category` (existing or newly invented concise name)
+    - Unique short `engine_ids` (`clip_user_<slug>`) matching each voice line 1:1
+    NEVER alters any voice line text!
+    """
+    import httpx
+    import os
+
+    cats = list(existing_categories or list_vault_categories())
+    taken: set[str] = set(existing_ids or set())
+    for k in load_user_clip_registry().keys():
+        taken.add(k)
+    try:
+        if is_r2_configured():
+            for k in _fetch_r2_registry().keys():
+                taken.add(k)
+    except Exception:
+        pass
+
+    n = len(voice_lines)
+    if n == 0:
+        return {"category": "General", "engine_ids": [], "provider": "none", "is_new_category": False}
+
+    # Collect Gemini & Groq keys safely (never printed)
+    def _keys(prefix: str) -> list[str]:
+        out: list[str] = []
+        seen_k: set[str] = set()
+        names = [prefix] + [f"{prefix}_{i}" for i in range(1, 20)]
+        for nm in names:
+            v = os.environ.get(nm, "").strip()
+            if v and v not in seen_k:
+                seen_k.add(v); out.append(v)
+        try:
+            import streamlit as st
+            for nm in names:
+                sv = st.secrets.get(nm, "")
+                if isinstance(sv, str) and sv.strip() and sv.strip() not in seen_k:
+                    seen_k.add(sv.strip()); out.append(sv.strip())
+        except Exception:
+            pass
+        env_p = Path(__file__).resolve().parent.parent / ".env"
+        if env_p.exists():
+            for ln in env_p.read_text(encoding="utf-8", errors="ignore").splitlines():
+                if "=" in ln and not ln.strip().startswith("#"):
+                    k, v = ln.split("=", 1)
+                    vv = v.strip().strip('"').strip("'")
+                    if k.strip() in names and vv and vv not in seen_k:
+                        seen_k.add(vv); out.append(vv)
+        return out
+
+    numbered = "\n".join(f"{i + 1}. {ln}" for i, ln in enumerate(voice_lines))
+    avoid_sample = sorted(taken)[-80:]
+    prompt = (
+        "You are naming reusable 3D clay video clip engines for a tech Reels studio.\n"
+        f"Existing categories: {cats}\n"
+        f"Already-used engine IDs to AVOID duplicating (sample): {avoid_sample}\n\n"
+        f"Voice lines ({n} total):\n{numbered}\n\n"
+        "Return ONLY valid JSON with this exact shape (no markdown, no prose):\n"
+        '{"category": "Single Short Category Name", "slugs": ["short_slug_1", "short_slug_2", ...]}\n'
+        "Rules:\n"
+        "- Choose ONE single category for ALL lines together. Reuse an existing category if it fits well; otherwise invent a concise new 1-3 word category (e.g. 'SQL Commands', 'PySpark', 'System Design').\n"
+        f"- Provide EXACTLY {n} lowercase snake_case slugs (3-5 words max each, descriptive of that line's visual concept).\n"
+        "- Do NOT prefix slugs with `clip_user_` (we add it automatically).\n"
+        "- Never duplicate any slug in the list or already-used IDs."
+    )
+
+    ai_cat = ""
+    ai_slugs: list[str] = []
+    provider = "smart_local"
+
+    # Tier 1: Gemini Flash multi-key (fast 8s timeout per key)
+    for gk in _keys("GEMINI_API_KEY")[:3]:
+        try:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={gk}"
+            body = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1024}}
+            with httpx.Client(timeout=8.0) as client:
+                resp = client.post(url, json=body)
+            if resp.status_code != 200:
+                continue
+            parts = (((resp.json().get("candidates") or [{}])[0].get("content") or {}).get("parts")) or []
+            txt = "".join(str(p.get("text") or "") for p in parts).strip()
+            txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt, flags=re.I).strip()
+            obj = json.loads(txt)
+            if isinstance(obj, dict) and isinstance(obj.get("slugs"), list) and len(obj["slugs"]) == n:
+                ai_cat = str(obj.get("category") or "").strip()[:40]
+                ai_slugs = [str(s) for s in obj["slugs"]]
+                provider = "gemini"
+                break
+        except Exception:
+            continue
+
+    # Tier 2: Groq backup (fast 8s timeout)
+    if not ai_slugs:
+        for qk in _keys("GROQ_API_KEY")[:2]:
+            try:
+                with httpx.Client(timeout=8.0) as client:
+                    resp = client.post(
+                        "https://api.groq.com/openai/v1/chat/completions",
+                        headers={"Authorization": f"Bearer {qk}"},
+                        json={
+                            "model": "llama-3.3-70b-versatile",
+                            "temperature": 0.2,
+                            "messages": [{"role": "user", "content": prompt}],
+                        },
+                    )
+                if resp.status_code != 200:
+                    continue
+                txt = str(resp.json()["choices"][0]["message"]["content"]).strip()
+                txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt, flags=re.I).strip()
+                obj = json.loads(txt)
+                if isinstance(obj, dict) and isinstance(obj.get("slugs"), list) and len(obj["slugs"]) == n:
+                    ai_cat = str(obj.get("category") or "").strip()[:40]
+                    ai_slugs = [str(s) for s in obj["slugs"]]
+                    provider = "groq"
+                    break
+            except Exception:
+                continue
+
+    final_cat = ai_cat or (cats[0] if cats else "General")
+    is_new_cat = final_cat not in cats
+    local_taken = set(taken)
+    final_ids: list[str] = []
+    for i, ln in enumerate(voice_lines):
+        raw_s = ai_slugs[i] if i < len(ai_slugs) and ai_slugs[i].strip() else _fallback_slug_from_line(ln, i)
+        final_ids.append(_unique_engine_id(raw_s, local_taken))
+
+    return {
+        "category": final_cat,
+        "engine_ids": final_ids,
+        "provider": provider,
+        "is_new_category": is_new_cat,
+    }
 
 
 def list_user_clips() -> list[dict[str, Any]]:
