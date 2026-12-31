@@ -260,61 +260,56 @@ def _active_karaoke_chunk(
     return (chunk, active_global - c_start)
 
 
-def _draw_clay_watermark(d: ImageDraw.ImageDraw, width: int, s: float, y_pad: int = 10, x_pad: int = 12) -> None:
-    """Draw a tactile glossy 3D Clay `@MangeshDataAI` watermark pill with coral play dot & specular rim."""
-    wm = "@MangeshDataAI"
+def _should_show_watermark(beat_idx: int, total_beats: int) -> bool:
+    """Pro creator schedule: NEVER on Hook (beat 0). Show on Beat 2, Beat 5, 7, 9... and Final Beat."""
+    if beat_idx == 0:
+        return False
+    if beat_idx == total_beats - 1:
+        return True
+    if beat_idx == 1:  # Beat 2
+        return True
+    if beat_idx >= 4 and (beat_idx % 2 == 0):  # Beat 5 (idx 4), 7 (idx 6), 9 (idx 8)...
+        return True
+    return False
+
+
+def _draw_smart_bare_watermark(
+    img_rgb: Image.Image,
+    d: ImageDraw.ImageDraw,
+    width: int,
+    height: int,
+    s: float,
+    beat_idx: int,
+    total_beats: int,
+    local_t: float,
+    beat_dur: float,
+) -> None:
+    """Draw `03 Top-Left Bare` @MangeshDataAI inside IG/YT Green Safe Zone with Auto Light/Dark ink & 0.4s fade."""
+    if not _should_show_watermark(beat_idx, total_beats):
+        return
+    # Smooth 0.4s fade-in and fade-out (except final beat stays visible till end!)
+    fade = 0.40
+    alpha_f = 1.0
+    if local_t < fade:
+        alpha_f = max(0.0, local_t / fade)
+    elif beat_idx != total_beats - 1 and (beat_dur - local_t) < fade:
+        alpha_f = max(0.0, (beat_dur - local_t) / fade)
+    alpha = int(round(158 * alpha_f))  # max ~62% opacity
+    if alpha < 8:
+        return
+
+    top_y = int(round(height * 0.105))
+    left_x = int(round(14 * s))
     f_wm = _get_font(True, max(10, int(round(9.8 * s))))
-    wbb = d.textbbox((0, 0), wm, font=f_wm)
-    tw = wbb[2] - wbb[0]
-    th = wbb[3] - wbb[1]
-    dot_r = max(3, int(round(3.6 * s)))
-    dot_gap = int(round(5.0 * s))
-    pad_x = int(round(9.0 * s))
-    pad_y = int(round(4.5 * s))
+    wm = "@MangeshDataAI"
 
-    pill_w = pad_x * 2 + dot_r * 2 + dot_gap + tw
-    pill_h = max(th + pad_y * 2, int(round(19 * s)))
-    rad = pill_h // 2
-
-    rx2 = width - int(round(x_pad * s))
-    rx1 = rx2 - pill_w
-    ry1 = int(round(y_pad * s))
-    ry2 = ry1 + pill_h
-
-    # Soft 3D clay drop shadow
-    sh_off = max(2, int(round(2.4 * s)))
-    d.rounded_rectangle((rx1, ry1 + sh_off, rx2, ry2 + sh_off), radius=rad, fill=(4, 6, 14, 150))
-    # Main puffy 3D dark-clay pill body
-    d.rounded_rectangle(
-        (rx1, ry1, rx2, ry2),
-        radius=rad,
-        fill=(32, 36, 58, 238),
-        outline=(176, 190, 255, 135),
-        width=max(1, int(round(0.95 * s))),
-    )
-    # Top inner specular gloss arc/line
-    gloss_m = max(4, rad // 2 + 2)
-    d.line(
-        [(rx1 + gloss_m, ry1 + max(1, int(round(1.6 * s)))), (rx2 - gloss_m, ry1 + max(1, int(round(1.6 * s))))],
-        fill=(255, 255, 255, 118),
-        width=max(1, int(round(1.0 * s))),
-    )
-    # Bottom inner depth shade line
-    d.line(
-        [(rx1 + gloss_m, ry2 - max(1, int(round(1.8 * s)))), (rx2 - gloss_m, ry2 - max(1, int(round(1.8 * s))))],
-        fill=(10, 12, 24, 140),
-        width=max(1, int(round(1.1 * s))),
-    )
-    # Tiny glossy coral clay status dot (matches MangeshDataAI Studio logo!)
-    dcx = rx1 + pad_x + dot_r
-    dcy = (ry1 + ry2) // 2
-    d.ellipse((dcx - dot_r, dcy - dot_r, dcx + dot_r, dcy + dot_r), fill=(255, 118, 86, 255))
-    hr = max(1, dot_r // 2)
-    d.ellipse((dcx - hr, dcy - dot_r + 1, dcx + hr - 1, dcy), fill=(255, 224, 210, 210))
-    # Crisp white bold handle text
-    tx = dcx + dot_r + dot_gap
-    ty = ry1 + (pill_h - th) // 2 - int(round(1.0 * s))
-    d.text((tx, ty), wm, fill=(248, 247, 255, 255), font=f_wm)
+    # Auto Light/Dark luminance check on the exact patch behind the text
+    x2 = min(width, left_x + int(round(125 * s)))
+    y2 = min(height, top_y + int(round(22 * s)))
+    patch = np.asarray(img_rgb.crop((left_x, top_y, x2, y2)).convert("L"))
+    lum = float(patch.mean()) if patch.size else 20.0
+    col = (24, 32, 48, alpha) if lum >= 145.0 else (255, 255, 255, alpha)
+    d.text((left_x, top_y + int(round(2 * s))), wm, fill=col, font=f_wm)
 
 
 def composite_craft_frame(
@@ -362,8 +357,9 @@ def composite_craft_frame(
     f_kar  = _get_font(True, max(16, int(round(18 * s))))
     f_cta  = _get_font(True, max(11, int(round(12 * s))))
 
-    # Tactile 3D Clay `@MangeshDataAI` watermark pill
-    _draw_clay_watermark(d, width, s, y_pad=18, x_pad=16)
+    beat_dur = max(0.5, float(beat.get("end", 4.5)) - float(beat.get("start", 0.0)))
+    # Smart `03 Top-Left Bare` watermark (Hook clean, Beat 2/5/7/9/Final with 0.4s fade + Auto Light/Dark!)
+    _draw_smart_bare_watermark(panel.convert("RGB"), d, width, height, s, beat_idx, total_beats, local_t, beat_dur)
 
     # 4. Optional Comment / Save CTA on final beat (positioned cleanly above safe-zone karaoke!)
     if cta_text and beat_idx == total_beats - 1:
@@ -456,8 +452,8 @@ def overlay_opaque_frame(
 
     f_kar = _get_font(True, max(14, int(round(15.5 * s))))
 
-    # Top-Right tactile 3D Clay `@MangeshDataAI` watermark pill
-    _draw_clay_watermark(d, width, s, y_pad=10, x_pad=12)
+    # Smart `03 Top-Left Bare` watermark (Hook clean, Beat 2/5/7/9/Final with 0.4s fade + Auto Light/Dark!)
+    _draw_smart_bare_watermark(img, d, width, height, s, beat_idx, total_beats, local_t, beat_dur)
 
     # Option 3: Floating Text + Soft Yellow Glow (ZERO dark strip, Reels/Shorts safe-zone!)
     words, hi = _active_karaoke_chunk(beat, local_t, beat_dur, all_words=all_words, global_t=global_t)
