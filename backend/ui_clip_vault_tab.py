@@ -268,8 +268,8 @@ def render_clip_vault_tab() -> None:
             st.markdown(
                 f"<div style='padding:9px 14px;border-radius:12px;background:rgba(86,224,181,0.10);"
                 f"border:1px solid rgba(86,224,181,0.35);font-size:12.5px;color:#DFFFE9;margin-top:6px;'>"
-                f"🤖 <b>AI Auto-Category & Unique Names:</b> Save करताना सर्व <b>{len(batch_lines)}</b> lines साठी "
-                f"<b>1च Category</b> (नवीन असल्यास auto-create!) व <b>0-duplicate</b> `clip_user_*` नावं आपोआप बनतील."
+                f"🤖 <b>AI Auto-Category &amp; Unique Names:</b> Save करताना सर्व <b>{len(batch_lines)}</b> lines साठी "
+                f"<b>1च Category</b> (नवीन असल्यास auto-create!) व <b>0-duplicate</b> <code>clip_user_*</code> नावं आपोआप बनतील."
                 f"</div>",
                 unsafe_allow_html=True,
             )
@@ -288,23 +288,24 @@ def render_clip_vault_tab() -> None:
             key="vault_batch_upload_files",
         )
 
-        # Maintain stable tap-to-order selection across reruns
-        cur_fnames = [f.name for f in (up_files or [])]
-        file_map = {f.name: f for f in (up_files or [])}
+        # Maintain stable tap-to-order selection across reruns (unique key handles duplicate filenames!)
+        file_entries = [(f"{getattr(f, 'file_id', idx)}_{f.name}_{getattr(f, 'size', 0)}", f) for idx, f in enumerate(up_files or [])]
+        cur_fids = [fid for fid, _ in file_entries]
+        file_map = {fid: f for fid, f in file_entries}
         order_key = "vault_batch_order"
-        raw_order = [nm for nm in st.session_state.get(order_key, []) if nm in file_map]
+        raw_order = [fid for fid in st.session_state.get(order_key, []) if fid in file_map]
         st.session_state[order_key] = raw_order
 
         if up_files:
             ob1, ob2, ob3 = st.columns([2.2, 1.0, 1.0], gap="small")
             with ob1:
                 st.caption(
-                    f"📌 **Selected Order:** `{len(raw_order)}/{len(cur_fnames)}` clip(s) numbered "
+                    f"📌 **Selected Order:** `{len(raw_order)}/{len(cur_fids)}` clip(s) numbered "
                     f"(प्रत्येक clip वर tap करून `#1`, `#2`, `#3`... क्रम द्या!)"
                 )
             with ob2:
                 if st.button("⚡ Use Upload Order", use_container_width=True, key="vault_batch_auto_order"):
-                    st.session_state[order_key] = list(cur_fnames)
+                    st.session_state[order_key] = list(cur_fids)
                     st.rerun()
             with ob3:
                 if st.button("↺ Reset Order", use_container_width=True, key="vault_batch_reset_order"):
@@ -312,11 +313,13 @@ def render_clip_vault_tab() -> None:
                     st.rerun()
 
             COLS_B = 3
-            for r_i in range(0, len(cur_fnames), COLS_B):
-                row_names = cur_fnames[r_i : r_i + COLS_B]
+            for r_i in range(0, len(cur_fids), COLS_B):
+                row_fids = cur_fids[r_i : r_i + COLS_B]
                 bcols = st.columns(COLS_B, gap="small")
-                for ci, fn in enumerate(row_names):
-                    pos = raw_order.index(fn) + 1 if fn in raw_order else 0
+                for ci, fid in enumerate(row_fids):
+                    uf_obj = file_map[fid]
+                    fn = uf_obj.name
+                    pos = raw_order.index(fid) + 1 if fid in raw_order else 0
                     matched_ln = batch_lines[pos - 1] if (pos > 0 and pos - 1 < len(batch_lines)) else ""
                     border_col = "#56E0B5" if pos > 0 else "rgba(184,172,255,0.22)"
                     badge_html = (
@@ -340,18 +343,18 @@ def render_clip_vault_tab() -> None:
                             + "</div>",
                             unsafe_allow_html=True,
                         )
-                        st.video(file_map[fn])
+                        st.video(uf_obj)
                         btn_lbl = f"✓ Selected #{pos} (Remove)" if pos > 0 else f"Tap to Select as #{len(raw_order) + 1}"
-                        if st.button(btn_lbl, key=f"vault_pick_{r_i}_{ci}_{fn}", use_container_width=True):
+                        if st.button(btn_lbl, key=f"vault_pick_{r_i}_{ci}_{fid}", use_container_width=True):
                             cur_ord = list(st.session_state.get(order_key, []))
-                            if fn in cur_ord:
-                                cur_ord.remove(fn)
+                            if fid in cur_ord:
+                                cur_ord.remove(fid)
                             else:
-                                cur_ord.append(fn)
+                                cur_ord.append(fid)
                             st.session_state[order_key] = cur_ord
                             st.rerun()
 
-        ordered_files = [file_map[nm] for nm in st.session_state.get(order_key, []) if nm in file_map]
+        ordered_files = [file_map[fid] for fid in st.session_state.get(order_key, []) if fid in file_map]
         n_sel = len(ordered_files)
         save_label = (
             f"💾 Upload & Save All {n_sel} Clips to Vault & R2 + Build Script"
@@ -381,8 +384,12 @@ def render_clip_vault_tab() -> None:
                         chosen_eid = auto_ids[i]
                         short_name = chosen_eid.replace("clip_user_", "", 1)
                         v_line = batch_lines[i]
+                        try:
+                            uf.seek(0)
+                        except Exception:
+                            pass
                         meta = save_user_clip(
-                            raw_bytes=uf.getvalue(),
+                            raw_bytes=bytes(uf.getvalue()),
                             orig_filename=uf.name,
                             engine_name=short_name,
                             category=batch_cat,
@@ -413,15 +420,17 @@ def render_clip_vault_tab() -> None:
         b_res = st.session_state.get("vault_batch_result")
         if b_res and b_res.get("rows"):
             cat_tag = f"{b_res['category']} (New Auto-Created!)" if b_res.get("is_new_category") else b_res["category"]
+            r2_ok_n = sum(1 for r in b_res["rows"] if r.get("r2_synced"))
+            r2_txt = f"☁ {r2_ok_n}/{len(b_res['rows'])} R2 Synced" if r2_ok_n > 0 else "💾 Local Saved"
             st.success(
-                f"✅ **{len(b_res['rows'])} Clips Saved to Vault & Cloudflare R2** • "
+                f"✅ **{len(b_res['rows'])} Clips Saved ({r2_txt})** • "
                 f"Category: **`{cat_tag}`** • Naming by **`{b_res.get('provider', 'ai')}`**"
             )
             for row in b_res["rows"]:
                 dup_lbl = "ℹ️ Existing (0 dup)" if row["deduped"] else "Unique ✓"
                 r2_lbl = "☁ R2" if row["r2_synced"] else "💾 Local"
                 st.markdown(
-                    f"`#{row['num']}` **{row['file']}** → **`[engine: {row['engine_id']}]`** "
+                    f"`#{row['num']}` `{row['file']}` → **`[engine: {row['engine_id']}]`** "
                     f"• {r2_lbl} • **{dup_lbl}**"
                 )
             st.markdown("**📋 Ready Pre-written Script (Manual edit करा किंवा थेट Copy करून `Controls & Export` मध्ये paste करा!)**")
