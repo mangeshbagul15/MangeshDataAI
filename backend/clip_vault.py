@@ -471,15 +471,46 @@ def list_user_clips() -> list[dict[str, Any]]:
 
 def update_user_clip_play_mode(engine_id: str, play_mode: str) -> bool:
     """Update a saved clip's play_mode locally and sync the merged registry to Cloudflare R2."""
-    if play_mode not in PLAY_MODES:
-        return False
+    return update_user_clip_metadata(engine_id, play_mode=play_mode)
+
+
+def update_user_clip_metadata(
+    engine_id: str,
+    *,
+    display_name: str | None = None,
+    category: str | None = None,
+    default_line: str | None = None,
+    play_mode: str | None = None,
+) -> bool:
+    """Manually edit a saved clip's metadata locally and sync the merged registry to Cloudflare R2."""
     reg = load_user_clip_registry()
     meta = reg.get(engine_id)
     if not meta or meta.get("deleted"):
         return False
-    if meta.get("play_mode") == play_mode:
+    changed = False
+    if display_name is not None:
+        dn = display_name.strip()[:80]
+        if dn and dn != meta.get("display_name"):
+            meta["display_name"] = dn
+            changed = True
+    if category is not None:
+        cat = category.strip()[:40] or "General"
+        if cat != meta.get("category"):
+            meta["category"] = cat
+            changed = True
+    if default_line is not None:
+        dl = default_line.strip()
+        if dl != meta.get("default_line"):
+            meta["default_line"] = dl
+            changed = True
+    if play_mode is not None:
+        if play_mode not in PLAY_MODES:
+            return False
+        if play_mode != meta.get("play_mode"):
+            meta["play_mode"] = play_mode
+            changed = True
+    if not changed:
         return False
-    meta["play_mode"] = play_mode
     meta["updated_at"] = int(time.time())
     reg[engine_id] = meta
     if is_r2_configured():

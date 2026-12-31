@@ -23,6 +23,7 @@ from .clip_vault import (
     save_user_clip,
     sync_user_clips_into_engine_registry,
     sync_vault_with_r2,
+    update_user_clip_metadata,
     update_user_clip_play_mode,
 )
 
@@ -405,6 +406,7 @@ def render_clip_vault_tab() -> None:
                     "rows": saved_rows,
                     "script": "\n\n".join(script_blocks),
                 }
+                st.session_state.pop("vault_batch_editable_script", None)
                 st.session_state[order_key] = []
                 st.rerun()
 
@@ -422,8 +424,15 @@ def render_clip_vault_tab() -> None:
                     f"`#{row['num']}` **{row['file']}** → **`[engine: {row['engine_id']}]`** "
                     f"• {r2_lbl} • **{dup_lbl}**"
                 )
-            st.markdown("**📋 Ready Pre-written Script (Copy → Paste in `Controls & Export` • 0 LLM Calls)**")
-            st.code(b_res["script"], language="text")
+            st.markdown("**📋 Ready Pre-written Script (Manual edit करा किंवा थेट Copy करून `Controls & Export` मध्ये paste करा!)**")
+            edited_script = st.text_area(
+                "Edit Script (Optional Manual Override)",
+                value=b_res["script"],
+                height=160,
+                key="vault_batch_editable_script",
+                label_visibility="collapsed",
+            )
+            st.code(edited_script, language="text")
 
     # ── 3. SEARCHABLE SAVED CLIPS GALLERY ───────────────────────────────────
     with st.container(border=True):
@@ -498,6 +507,16 @@ def render_clip_vault_tab() -> None:
                                     st.toast(f"✓ {eid} → {PLAY_MODES[new_pm]}")
                                     st.rerun()
                             st.caption(f"Size: `{item.get('size_kb', 0)} KB`")
+                            with st.expander("✏️ Edit Details", expanded=False):
+                                ed_name = st.text_input("Display Name", value=str(item.get("display_name", eid)), key=f"vault_ed_nm_{eid}")
+                                ed_cat = st.text_input("Category", value=str(item.get("category", "General")), key=f"vault_ed_cat_{eid}")
+                                ed_line = st.text_area("Default Voice Line", value=str(item.get("default_line", "")), height=68, key=f"vault_ed_ln_{eid}")
+                                if st.button("💾 Save Changes", key=f"vault_ed_save_{eid}", use_container_width=True):
+                                    if update_user_clip_metadata(eid, display_name=ed_name, category=ed_cat, default_line=ed_line):
+                                        st.toast(f"✓ Updated & synced {eid}")
+                                        st.rerun()
+                                    else:
+                                        st.info("कोणताही बदल नाही.")
                             if st.button("🗑 Delete", key=f"vault_del_{eid}", use_container_width=True):
                                 delete_user_clip(eid)
                                 st.rerun()
