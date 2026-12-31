@@ -271,6 +271,31 @@ def list_user_clips() -> list[dict[str, Any]]:
     return items
 
 
+def update_user_clip_play_mode(engine_id: str, play_mode: str) -> bool:
+    """Update a saved clip's play_mode locally and sync the merged registry to Cloudflare R2."""
+    if play_mode not in PLAY_MODES:
+        return False
+    reg = load_user_clip_registry()
+    meta = reg.get(engine_id)
+    if not meta or meta.get("deleted"):
+        return False
+    if meta.get("play_mode") == play_mode:
+        return False
+    meta["play_mode"] = play_mode
+    meta["updated_at"] = int(time.time())
+    reg[engine_id] = meta
+    if is_r2_configured():
+        remote_reg = _fetch_r2_registry()
+        merged = _merge_registries(reg, remote_reg)
+        merged[engine_id] = meta
+        save_user_clip_registry(merged)
+        _push_r2_registry(merged)
+    else:
+        save_user_clip_registry(reg)
+    sync_user_clips_into_engine_registry()
+    return True
+
+
 def delete_user_clip(engine_id: str) -> bool:
     reg = load_user_clip_registry()
     meta = reg.get(engine_id)

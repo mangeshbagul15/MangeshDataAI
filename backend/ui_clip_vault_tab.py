@@ -20,6 +20,7 @@ from .clip_vault import (
     save_user_clip,
     sync_user_clips_into_engine_registry,
     sync_vault_with_r2,
+    update_user_clip_play_mode,
 )
 
 _CLAY_STYLE_SUFFIX = (
@@ -117,6 +118,12 @@ def _render_prompt_to_clip_studio() -> None:
                     placeholder="e.g. Data Lake mein har format ka raw data sasta store hota hai!",
                     key="vault_t2v_save_line",
                 )
+                t2v_pmode = st.selectbox(
+                    "Play Mode",
+                    options=list(PLAY_MODES.keys()),
+                    format_func=lambda k: PLAY_MODES[k],
+                    key="vault_t2v_play_mode",
+                )
                 st.caption(f"Save केल्यावर Tag: **`[engine: {make_engine_id(save_name)}]`**")
 
                 a1, a2, a3, a4 = st.columns(4, gap="small")
@@ -172,7 +179,7 @@ def _render_prompt_to_clip_studio() -> None:
                             engine_name=save_name.strip() or "ai_clay_clip",
                             category=draft.get("category", t2v_cat),
                             default_line=save_line,
-                            play_mode="smart",
+                            play_mode=t2v_pmode,
                         )
                         try:
                             dp.unlink(missing_ok=True)
@@ -343,7 +350,22 @@ def render_clip_vault_tab() -> None:
                                 st.warning("Sync R2 click करून पुन्हा download करा!")
                             tag_snippet = f"[engine: {eid}]\n{item.get('default_line') or 'Your voice line here...'}"
                             st.code(tag_snippet, language="text")
-                            st.caption(f"Mode: `{item.get('play_mode', 'smart')}` • `{item.get('size_kb', 0)} KB`")
+                            pm_keys = list(PLAY_MODES.keys())
+                            cur_pm = item.get("play_mode", "smart")
+                            if cur_pm not in pm_keys:
+                                cur_pm = "smart"
+                            new_pm = st.selectbox(
+                                "Play Mode",
+                                options=pm_keys,
+                                index=pm_keys.index(cur_pm),
+                                format_func=lambda k: PLAY_MODES[k],
+                                key=f"vault_pm_{eid}",
+                            )
+                            if new_pm != cur_pm:
+                                if update_user_clip_play_mode(eid, new_pm):
+                                    st.toast(f"✓ {eid} → {PLAY_MODES[new_pm]}")
+                                    st.rerun()
+                            st.caption(f"Size: `{item.get('size_kb', 0)} KB`")
                             if st.button("🗑 Delete", key=f"vault_del_{eid}", use_container_width=True):
                                 delete_user_clip(eid)
                                 st.rerun()

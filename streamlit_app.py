@@ -485,11 +485,19 @@ st.markdown(
           min-width: 100% !important;
           flex: 1 1 100% !important;
         }
-        /* Touch-friendly buttons */
+        /* Touch-friendly buttons & dropdowns */
         .stButton > button,
         [data-testid="stDownloadButton"] > button {
           min-height: 44px !important;
           width: 100% !important;
+        }
+        div[data-testid="stSelectbox"],
+        div[data-baseweb="select"] {
+          width: 100% !important;
+          min-width: 100% !important;
+        }
+        div[data-baseweb="select"] > div {
+          min-height: 44px !important;
         }
         .tl-chip {
           min-width: 142px;
