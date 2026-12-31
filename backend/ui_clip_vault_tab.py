@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import html
 import random
 from pathlib import Path
 
@@ -325,11 +326,13 @@ def render_clip_vault_tab() -> None:
                         else "<span style='display:inline-block;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,0.08);color:#CBD5E1;font-size:11px;margin-right:6px;'>Not selected</span>"
                     )
                     with bcols[ci]:
+                        _fn_esc = html.escape(fn)
+                        _ln_esc = html.escape(matched_ln[:58] + ("..." if len(matched_ln) > 58 else ""))
                         st.markdown(
                             f"<div style='border:1.5px solid {border_col};border-radius:12px;padding:7px 9px;background:rgba(17,19,36,0.85);margin-bottom:4px;'>"
-                            f"{badge_html}<span style='font-size:12px;font-weight:700;color:#EEF2FF;word-break:break-all;'>{fn}</span>"
+                            f"{badge_html}<span style='font-size:12px;font-weight:700;color:#EEF2FF;word-break:break-all;'>{_fn_esc}</span>"
                             + (
-                                f"<div style='font-size:11px;color:#A7F3D0;margin-top:4px;'>→ Line #{pos}: {matched_ln[:58]}{'...' if len(matched_ln) > 58 else ''}</div>"
+                                f"<div style='font-size:11px;color:#A7F3D0;margin-top:4px;'>→ Line #{pos}: {_ln_esc}</div>"
                                 if matched_ln
                                 else (f"<div style='font-size:11px;color:#FDE68A;margin-top:4px;'>→ Line #{pos} (missing text)</div>" if pos > 0 else "")
                             )

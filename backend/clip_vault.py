@@ -382,34 +382,62 @@ def ai_suggest_batch_metadata(
         except Exception:
             continue
 
-    # Tier 2: Groq backup (fast 8s timeout)
+    # Tier 2: Groq backup (live Groq models: openai/gpt-oss-120b -> qwen/qwen3.8-27b)
     if not ai_slugs:
         for qk in _keys("GROQ_API_KEY")[:2]:
-            try:
-                with httpx.Client(timeout=8.0) as client:
-                    resp = client.post(
-                        "https://api.groq.com/openai/v1/chat/completions",
-                        headers={"Authorization": f"Bearer {qk}"},
-                        json={
-                            "model": "llama-3.3-70b-versatile",
-                            "temperature": 0.2,
-                            "messages": [{"role": "user", "content": prompt}],
-                        },
-                    )
-                if resp.status_code != 200:
+            for q_model in ("openai/gpt-oss-120b", "qwen/qwen3.8-27b"):
+                try:
+                    with httpx.Client(timeout=8.0) as client:
+                        resp = client.post(
+                            "https://api.groq.com/openai/v1/chat/completions",
+                            headers={"Authorization": f"Bearer {qk}"},
+                            json={
+                                "model": q_model,
+                                "temperature": 0.2,
+                                "messages": [{"role": "user", "content": prompt}],
+                            },
+                        )
+                    if resp.status_code != 200:
+                        continue
+                    txt = str(resp.json()["choices"][0]["message"]["content"]).strip()
+                    txt = re.sub(r"<think>.*?</think>", "", txt, flags=re.S | re.I).strip()
+                    txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt, flags=re.I).strip()
+                    m_j = re.search(r"\{.*\}", txt, flags=re.S)
+                    if m_j:
+                        txt = m_j.group(0)
+                    obj = json.loads(txt)
+                    if isinstance(obj, dict) and isinstance(obj.get("slugs"), list) and len(obj["slugs"]) == n:
+                        ai_cat = str(obj.get("category") or "").strip()[:40]
+                        ai_slugs = [str(s) for s in obj["slugs"]]
+                        provider = f"groq:{q_model}"
+                        break
+                except Exception:
                     continue
-                txt = str(resp.json()["choices"][0]["message"]["content"]).strip()
-                txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt, flags=re.I).strip()
-                obj = json.loads(txt)
-                if isinstance(obj, dict) and isinstance(obj.get("slugs"), list) and len(obj["slugs"]) == n:
-                    ai_cat = str(obj.get("category") or "").strip()[:40]
-                    ai_slugs = [str(s) for s in obj["slugs"]]
-                    provider = "groq"
-                    break
-            except Exception:
-                continue
+            if ai_slugs:
+                break
 
-    final_cat = ai_cat or (cats[0] if cats else "General")
+    def _infer_cat(lines: list[str]) -> str:
+        blob = " ".join(lines).lower()
+        rules = [
+            ("SQL", ("sql", "select ", "where ", "group by", "having", "order by", "truncate", "delete", "drop table", "join", "rollback")),
+            ("PySpark", ("pyspark", "spark", "executor", "shuffle", "partition", "broadcast", "dataframe", "skew", "oom")),
+            ("Kafka / Streaming", ("kafka", "streaming", "consumer", "producer", "topic", "offset", "avro")),
+            ("Snowflake", ("snowflake", "warehouse", "micro-partition", "time travel", "auto-suspend", "clustering")),
+            ("Airflow", ("airflow", "dag", "xcom", "operator", "scheduler")),
+            ("AWS / Cloud", ("aws", "s3", "glue", "emr", "redshift", "iam", "lambda", "cloud")),
+            ("Data Modeling", ("star schema", "snowflake schema", "fact table", "dimension", "scd", "normalization", "er diagram")),
+            ("Data Engineering", ("lakehouse", "data lake", "parquet", "delta lake", "iceberg", "etl", "elt", "pipeline", "csv")),
+            ("Python", ("python", "pandas", "numpy", "decorator", "asyncio", "dict", "list")),
+            ("AI / Agents", ("llm", "rag", "agent", "embedding", "prompt", "vector", "transformer")),
+            ("Security / Networking", ("oauth", "jwt", "tls", "ssl", "firewall", "zero trust", "encryption")),
+            ("Banking / FinOps", ("finops", "upi", "payment", "ledger", "pci", "billing", "cost")),
+        ]
+        for label, kws in rules:
+            if any(k in blob for k in kws):
+                return label
+        return cats[0] if cats else "General"
+
+    final_cat = ai_cat or _infer_cat(voice_lines)
     is_new_cat = final_cat not in cats
     local_taken = set(taken)
     final_ids: list[str] = []
