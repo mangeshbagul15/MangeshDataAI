@@ -227,7 +227,16 @@ def render_project_mp4(
         pass
     _user_clip_reg: dict[str, dict] = {}
     try:
-        from .clip_vault import load_user_clip_registry, sync_user_clips_into_engine_registry
+        from .clip_vault import ensure_user_clips_from_r2, load_user_clip_registry, sync_user_clips_into_engine_registry
+        _needed_user_ids = [
+            str(b.get("engine") or "")
+            for b in render_payload.get("beats", [])
+            if str(b.get("engine") or "").startswith("clip_user_")
+        ]
+        if _needed_user_ids:
+            _pulled = ensure_user_clips_from_r2(_needed_user_ids)
+            if _pulled > 0:
+                _emit(0.17, f"☁ Auto-fetched {_pulled} missing clip(s) from Cloudflare R2!")
         sync_user_clips_into_engine_registry()
         _user_clip_reg = load_user_clip_registry()
     except Exception:

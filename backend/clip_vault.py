@@ -331,6 +331,61 @@ def delete_user_clip(engine_id: str) -> bool:
     return True
 
 
+def ensure_user_clips_from_r2(engine_ids: list[str] | set[str]) -> int:
+    """Auto-pull ONLY missing `clip_user_*` clips (and their R2 registry entries) before rendering.
+
+    Zero network overhead when all requested clips already exist locally!
+    """
+    needed = {
+        str(eid).strip()
+        for eid in (engine_ids or [])
+        if str(eid).strip().startswith("clip_user_")
+    }
+    if not needed:
+        return 0
+    local_reg = load_user_clip_registry()
+    missing_locally: set[str] = set()
+    for eid in needed:
+        meta = local_reg.get(eid)
+        if not meta or meta.get("deleted"):
+            missing_locally.add(eid)
+            continue
+        rel_p = str(meta.get("rel_path", ""))
+        if not rel_p or not (ASSETS_DIR / rel_p).exists():
+            missing_locally.add(eid)
+    if not missing_locally or not is_r2_configured():
+        return 0
+
+    ensure_vault_dir()
+    remote_reg = _fetch_r2_registry()
+    if not remote_reg:
+        return 0
+    merged = _merge_registries(local_reg, remote_reg)
+    pulled = 0
+    for eid in missing_locally:
+        meta = merged.get(eid)
+        if not meta or meta.get("deleted"):
+            continue
+        rel_p = str(meta.get("rel_path", ""))
+        if not rel_p:
+            continue
+        abs_p = ASSETS_DIR / rel_p
+        if abs_p.exists():
+            continue
+        r2_key = str(meta.get("r2_key") or _r2_key_for_filename(Path(rel_p).name))
+        raw = r2_get(r2_key)
+        if raw:
+            abs_p.parent.mkdir(parents=True, exist_ok=True)
+            abs_p.write_bytes(raw)
+            meta["r2_key"] = r2_key
+            meta["r2_synced"] = True
+            pulled += 1
+    if pulled > 0 or merged != local_reg:
+        save_user_clip_registry(merged)
+    sync_user_clips_into_engine_registry()
+    return pulled
+
+
 def sync_user_clips_into_engine_registry() -> int:
     """Register every active saved vault clip into CORE_ENGINES, ALL_ENGINES, and BLENDER_CLIP_ENGINES."""
     reg = load_user_clip_registry()
